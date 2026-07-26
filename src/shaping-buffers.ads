@@ -6,10 +6,21 @@ is
 
    type Shape_Workspace is limited private;
 
+   --  Return the number of buffer mutations recorded since the last reset.
+   --  @param Workspace Workspace to inspect.
+   --  @return Mutation operation count.
+   function Mutation_Count (Workspace : Shape_Workspace) return Operation_Count;
+
+   --  Record one successful bounded buffer mutation.
+   --  @param Workspace Workspace to update.
+   procedure Record_Mutation (Workspace : in out Shape_Workspace);
+
    --  Reset a workspace for reuse after success or failure.
    --  @param Workspace Workspace to reset.
    procedure Reset (Workspace : in out Shape_Workspace);
 
 private
-   type Shape_Workspace is limited null record;
+   type Shape_Workspace is limited record
+      Mutations : Operation_Count := 0;
+   end record;
 end Shaping.Buffers;

@@ -3,12 +3,14 @@ with Ada.Text_IO;
 with AUnit.Assertions;
 with Interfaces;
 with Shaping.Generated.OpenType_Head;
+with Shaping.Buffers;
 with Shaping.Containers;
 with Shaping.Diagnostics;
 with Shaping.Errors;
 with Shaping.Faces;
 with Shaping.Faces.Fingerprints;
 with Shaping.Fonts;
+with Shaping.Glyphs;
 with Shaping.Internal.Byte_Views;
 with Shaping.Internal.Byte_Writers;
 with Shaping.Internal.Checked_Arithmetic;
@@ -23,15 +25,20 @@ with Shaping.Internal.Definition_Parser;
 with Shaping.Internal.Definition_Generation;
 with Shaping.Internal.Definition_Semantics;
 with Shaping.Internal.Definition_Sets;
+with Shaping.Internal.Attachments;
 with Shaping.Internal.OpenType_Checksums;
+with Shaping.Internal.Glyph_Buffers;
+with Shaping.Internal.Lookup_Kernel;
 with Shaping.Internal.OpenType_Manifests;
 with Shaping.Internal.OpenType_Schemas;
+with Shaping.Internal.Operation_Budgets;
 with Shaping.Internal.SFNT_Serialization;
 with Shaping.Internal.Synthetic_SFNT;
 with Shaping.Internal.Unicode_Manifests;
 with Shaping.Results;
 with Shaping.Scripts;
 with Shaping.Tags;
+with Shaping.Text;
 with Shaping.Unicode;
 
 procedure Shaping_Tests is
@@ -41,6 +48,7 @@ procedure Shaping_Tests is
    use type Shaping.Byte;
    use type Shaping.Byte_Count;
    use type Shaping.Code_Point;
+   use type Shaping.Cluster_ID;
    use type Shaping.Design_Units;
    use type Shaping.Diagnostics.Diagnostic_ID;
    use type Shaping.Diagnostics.Subsystem;
@@ -49,9 +57,13 @@ procedure Shaping_Tests is
    use type Shaping.Faces.Fingerprints.SHA256_Fingerprint;
    use type Shaping.Fonts.Mapping_Status;
    use type Shaping.Glyph_ID;
+   use type Shaping.Internal.Glyph_Buffers.Feature_Mask;
    use type Shaping.Internal.Definition_Lexer.Source_Position;
    use type Shaping.Internal.Definition_Lexer.Token_Kind;
    use type Shaping.Support_Level;
+   use type Shaping.Operation_Count;
+   use type Shaping.Position_Value;
+   use type Shaping.Source_Index;
    use type Shaping.Table_Length;
    use type Shaping.Table_Offset;
    use type Shaping.Table_Tag;
@@ -1800,6 +1812,221 @@ begin
             "font delegates missing glyph status");
          Assert (Glyph = 0, "font delegated missing glyph clears glyph");
       end;
+   end;
+
+   declare
+      UTF8_Data : aliased constant Shaping.Byte_Array :=
+        [1 => 16#41#, 2 => 16#C3#, 3 => 16#A9#,
+         4 => 16#F0#, 5 => 16#9F#, 6 => 16#98#, 7 => 16#80#];
+      Invalid_UTF8_Data : aliased constant Shaping.Byte_Array :=
+        [1 => 16#C0#, 2 => 16#AF#];
+      Short_UTF8_Data : aliased constant Shaping.Byte_Array :=
+        [1 => 16#41#, 2 => 16#42#];
+      Text_View : constant Shaping.Text.Text_View :=
+        Shaping.Text.From_UTF_8 (UTF8_Data'Unchecked_Access);
+      Invalid_Text_View : constant Shaping.Text.Text_View :=
+        Shaping.Text.From_UTF_8 (Invalid_UTF8_Data'Unchecked_Access);
+      Short_Text_View : constant Shaping.Text.Text_View :=
+        Shaping.Text.From_UTF_8 (Short_UTF8_Data'Unchecked_Access);
+      Decoded : Shaping.Code_Point_Array (1 .. 3);
+      Short_Decoded : Shaping.Code_Point_Array (1 .. 1);
+      Decoded_Count : Natural;
+      Buffer : Shaping.Internal.Glyph_Buffers.Glyph_Buffer;
+      Workspace : Shaping.Buffers.Shape_Workspace;
+      Budget : Shaping.Internal.Operation_Budgets.Operation_Budget;
+      Tiny_Budget : Shaping.Internal.Operation_Budgets.Operation_Budget;
+      Glyph : Shaping.Glyphs.Positioned_Glyph;
+      Before_Glyph : Shaping.Glyphs.Positioned_Glyph;
+      Many : constant Shaping.Internal.Glyph_Buffers.Glyph_Run :=
+        [1 => (ID => 20,
+               Cluster => 20,
+               X_Advance => 0,
+               Y_Advance => 0,
+               X_Offset => 0,
+               Y_Offset => 0,
+               Flags => <>),
+         2 => (ID => 21,
+               Cluster => 21,
+               X_Advance => 0,
+               Y_Advance => 0,
+               X_Offset => 0,
+               Y_Offset => 0,
+               Flags => <>)];
+   begin
+      Status := Shaping.Text.Decode_UTF_8 (Text_View, Decoded, Decoded_Count);
+      Assert (Shaping.Results.Is_Success (Status), "utf-8 decode succeeds");
+      Assert (Decoded_Count = 3, "utf-8 decoded count");
+      Assert (Decoded (1) = 16#0041#, "utf-8 ascii scalar");
+      Assert (Decoded (2) = 16#00E9#, "utf-8 two-byte scalar");
+      Assert (Decoded (3) = 16#1F600#, "utf-8 four-byte scalar");
+      Status := Shaping.Text.Decode_UTF_8 (Invalid_Text_View, Decoded, Decoded_Count);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "utf-8 rejects overlong input");
+      Assert (Decoded_Count = 0, "utf-8 failure clears count");
+      Status := Shaping.Text.Decode_UTF_8 (Short_Text_View, Short_Decoded, Decoded_Count);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "utf-8 capacity failure");
+      Assert (Decoded_Count = 0, "utf-8 capacity failure clears count");
+
+      Shaping.Internal.Glyph_Buffers.Clear (Buffer);
+      Shaping.Buffers.Reset (Workspace);
+      Glyph :=
+        (ID => 10,
+         Cluster => 10,
+         X_Advance => 0,
+         Y_Advance => 0,
+         X_Offset => 0,
+         Y_Offset => 0,
+         Flags => <>);
+      Status :=
+        Shaping.Internal.Glyph_Buffers.Append
+          (Buffer => Buffer,
+           Glyph => Glyph,
+           First_Source => 1,
+           Last_Source => 1,
+           Workspace => Workspace);
+      Assert (Shaping.Results.Is_Success (Status), "glyph append succeeds");
+      Glyph.ID := 11;
+      Glyph.Cluster := 11;
+      Status :=
+        Shaping.Internal.Glyph_Buffers.Append
+          (Buffer => Buffer,
+           Glyph => Glyph,
+           First_Source => 2,
+           Last_Source => 2,
+           Workspace => Workspace);
+      Assert (Shaping.Results.Is_Success (Status), "second glyph append succeeds");
+      Glyph.ID := 12;
+      Glyph.Cluster := 12;
+      Status :=
+        Shaping.Internal.Glyph_Buffers.Append
+          (Buffer => Buffer,
+           Glyph => Glyph,
+           First_Source => 3,
+           Last_Source => 3,
+           Workspace => Workspace);
+      Assert (Shaping.Results.Is_Success (Status), "third glyph append succeeds");
+      Assert (Shaping.Internal.Glyph_Buffers.Length (Buffer) = 3, "glyph buffer length");
+      Assert (Shaping.Buffers.Mutation_Count (Workspace) = 3, "workspace mutation count");
+
+      Status :=
+        Shaping.Internal.Glyph_Buffers.Replace_One_With_Many
+          (Buffer => Buffer,
+           Index => 2,
+           Glyphs => Many,
+           Workspace => Workspace);
+      Assert (Shaping.Results.Is_Success (Status), "glyph replace one with many");
+      Assert (Shaping.Internal.Glyph_Buffers.Length (Buffer) = 4, "expanded glyph length");
+      Assert (Shaping.Internal.Glyph_Buffers.Source_First (Buffer, 2) = 2,
+              "replacement preserves source start");
+      Assert (Shaping.Internal.Glyph_Buffers.Source_Last (Buffer, 3) = 2,
+              "replacement preserves source end");
+
+      Status :=
+        Shaping.Internal.Glyph_Buffers.Merge_Clusters
+          (Buffer => Buffer,
+           First => 1,
+           Count => 3,
+           Workspace => Workspace);
+      Assert (Shaping.Results.Is_Success (Status), "glyph cluster merge succeeds");
+      Assert (Shaping.Internal.Glyph_Buffers.Glyph_At (Buffer, 3).Cluster = 10,
+              "glyph cluster merge uses minimum cluster");
+      Assert (Shaping.Internal.Glyph_Buffers.Source_Last (Buffer, 1) = 2,
+              "glyph cluster merge provenance");
+
+      Status :=
+        Shaping.Internal.Glyph_Buffers.Assign_Feature_Mask
+          (Buffer => Buffer,
+           First => 1,
+           Count => 2,
+           Mask => 16#0000_0003#,
+           Workspace => Workspace);
+      Assert (Shaping.Results.Is_Success (Status), "feature mask assignment");
+      Assert (Shaping.Internal.Glyph_Buffers.Mask_At (Buffer, 2) = 16#0000_0003#,
+              "feature mask is stored");
+
+      Glyph.ID := 99;
+      Glyph.Cluster := 99;
+      Status :=
+        Shaping.Internal.Glyph_Buffers.Insert_Synthetic
+          (Buffer => Buffer,
+           Before => 2,
+           Glyph => Glyph,
+           Source => 2,
+           Workspace => Workspace);
+      Assert (Shaping.Results.Is_Success (Status), "synthetic glyph insertion");
+      Assert (Shaping.Internal.Glyph_Buffers.Glyph_At (Buffer, 2).Flags.Synthetic,
+              "synthetic glyph flag is forced");
+
+      Status :=
+        Shaping.Internal.Glyph_Buffers.Move_Range
+          (Buffer => Buffer,
+           First => 2,
+           Count => 1,
+           Before => Shaping.Internal.Glyph_Buffers.Length (Buffer),
+           Workspace => Workspace);
+      Assert (Shaping.Results.Is_Success (Status), "stable range movement");
+
+      Budget := Shaping.Internal.Operation_Budgets.Create (3);
+      Status :=
+        Shaping.Internal.Lookup_Kernel.Apply_Single_Substitution
+          (Buffer => Buffer,
+           Index => 1,
+           Replacement => 77,
+           Budget => Budget,
+           Workspace => Workspace);
+      Assert (Shaping.Results.Is_Success (Status), "single substitution lookup");
+      Assert (Shaping.Internal.Glyph_Buffers.Glyph_At (Buffer, 1).ID = 77,
+              "single substitution replacement");
+      Status :=
+        Shaping.Internal.Lookup_Kernel.Apply_Single_Adjustment
+          (Buffer => Buffer,
+           Index => 1,
+           X_Advance => 10,
+           Y_Advance => 0,
+           X_Offset => 2,
+           Y_Offset => 0,
+           Budget => Budget,
+           Workspace => Workspace);
+      Assert (Shaping.Results.Is_Success (Status), "single adjustment lookup");
+      Assert (Shaping.Internal.Glyph_Buffers.Glyph_At (Buffer, 1).X_Advance = 10,
+              "single adjustment advance");
+      Assert (Shaping.Internal.Operation_Budgets.Consumed (Budget) = 2,
+              "lookup budget consumption");
+
+      Before_Glyph := Shaping.Internal.Glyph_Buffers.Glyph_At (Buffer, 1);
+      Tiny_Budget := Shaping.Internal.Operation_Budgets.Create (0);
+      Status :=
+        Shaping.Internal.Lookup_Kernel.Apply_Single_Substitution
+          (Buffer => Buffer,
+           Index => 1,
+           Replacement => 88,
+           Budget => Tiny_Budget,
+           Workspace => Workspace);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Resource_Limit_Exceeded,
+              "lookup budget failure");
+      Assert (Shaping.Internal.Glyph_Buffers.Glyph_At (Buffer, 1).ID = Before_Glyph.ID,
+              "lookup budget failure leaves glyph unchanged");
+
+      Status :=
+        Shaping.Internal.Attachments.Attach
+          (Buffer => Buffer,
+           Child => 2,
+           Parent => 1,
+           Workspace => Workspace);
+      Assert (Shaping.Results.Is_Success (Status), "attachment setup");
+      Status := Shaping.Internal.Attachments.Validate_Chains (Buffer);
+      Assert (Shaping.Results.Is_Success (Status), "attachment validation succeeds");
+      Status :=
+        Shaping.Internal.Attachments.Attach
+          (Buffer => Buffer,
+           Child => 1,
+           Parent => 2,
+           Workspace => Workspace);
+      Assert (Shaping.Results.Is_Success (Status), "attachment cycle setup");
+      Status := Shaping.Internal.Attachments.Validate_Chains (Buffer);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Resource_Limit_Exceeded,
+              "attachment cycle is rejected");
    end;
 
    Status :=
