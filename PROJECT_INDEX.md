@@ -18,3 +18,11 @@
 * `fixtures/`: test fonts and generated fixtures with provenance.
 * `docs/`: human-readable project documentation.
 * `ai/`: machine-readable project metadata.
+
+## AI Metadata
+
+* `ai/package_map.json`: public package namespace inventory.
+* `ai/capability_matrix.json`: current capability status records.
+* `ai/invariant_registry.json`: stable invariant records.
+* `ai/prohibited_patterns.json`: prohibited shortcut inventory.
+* `ai/file_role_map.json`: machine-readable file role groups.

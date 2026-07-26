@@ -4,10 +4,11 @@
 provide a practical Ada-native replacement for HarfBuzz in desktop and server
 applications.
 
-The project is in Stage 0/1 foundation work. The repository defines the crate
+The project is in Stage 0-2 foundation work. The repository defines the crate
 layout, public package map, explicit result and diagnostic types, initial
-bounded byte-view primitives, release metadata, and subordinate crates for
-tests, tools, examples, benchmarks, and conformance.
+bounded byte-view primitives, Shaping-DSL parsing and generation foundations,
+release metadata, and subordinate crates for tests, tools, examples,
+benchmarks, and conformance.
 
 ## Scope
 

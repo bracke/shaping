@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "role_groups": [
+    {
+      "id": "ROLE-ROOT-MANIFESTS",
+      "description": "Main crate manifests, licensing, project index, and security policy",
+      "paths": [
+        "alire.toml",
+        "shaping.gpr",
+        "LICENSE",
+        "README.md",
+        "PROJECT_INDEX.md",
+        "SECURITY.md"
+      ]
+    },
+    {
+      "id": "ROLE-PUBLIC-API",
+      "description": "Stable public Ada API package specifications and bodies",
+      "paths": ["src/shaping*.ads", "src/shaping*.adb"],
+      "excludes": ["src/shaping-internal*"]
+    },
+    {
+      "id": "ROLE-INTERNAL-RUNTIME",
+      "description": "Private byte, arithmetic, SFNT, checksum, and serialization runtime kernels",
+      "paths": [
+        "src/shaping-internal-byte_*",
+        "src/shaping-internal-checked_arithmetic.*",
+        "src/shaping-internal-opentype_checksums.*",
+        "src/shaping-internal-sfnt*"
+      ]
+    },
+    {
+      "id": "ROLE-DSL-TOOLING",
+      "description": "Ada implementation of Shaping-DSL parsing, validation, formatting, generation, and migration",
+      "paths": ["src/shaping-internal-definition_*"]
+    },
+    {
+      "id": "ROLE-DEFINITIONS",
+      "description": "Project-owned Shaping-DSL source definitions and fixtures",
+      "paths": ["definitions/*.shaping"]
+    },
+    {
+      "id": "ROLE-TESTS",
+      "description": "AUnit regression, integration, and generated-code tests",
+      "paths": ["tests/alire.toml", "tests/shaping_tests.gpr", "tests/src/*.adb"]
+    },
+    {
+      "id": "ROLE-TOOLS",
+      "description": "Subordinate Ada tooling crate and CLI foundation",
+      "paths": ["tools/alire.toml", "tools/shaping_tools.gpr", "tools/src/*.adb"]
+    },
+    {
+      "id": "ROLE-EXAMPLES",
+      "description": "Subordinate Ada examples crate",
+      "paths": ["examples/alire.toml", "examples/shaping_examples.gpr", "examples/src/*.adb"]
+    },
+    {
+      "id": "ROLE-BENCHMARKS",
+      "description": "Subordinate Ada benchmark crate",
+      "paths": [
+        "benchmarks/alire.toml",
+        "benchmarks/shaping_benchmarks.gpr",
+        "benchmarks/src/*.adb"
+      ]
+    },
+    {
+      "id": "ROLE-CONFORMANCE",
+      "description": "Subordinate Ada conformance crate",
+      "paths": [
+        "conformance/alire.toml",
+        "conformance/shaping_conformance.gpr",
+        "conformance/src/*.adb"
+      ]
+    },
+    {
+      "id": "ROLE-DOCUMENTATION",
+      "description": "Human-readable project architecture and Shaping-DSL documentation",
+      "paths": ["docs/*.md"]
+    },
+    {
+      "id": "ROLE-AI-METADATA",
+      "description": "Machine-readable package, capability, invariant, file-role, and prohibition metadata",
+      "paths": ["ai/*.json"]
+    }
+  ]
+}
