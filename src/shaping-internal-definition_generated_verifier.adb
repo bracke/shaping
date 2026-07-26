@@ -15,6 +15,12 @@ package body Shaping.Internal.Definition_Generated_Verifier is
    Bound_End_Line : constant String := "   end record;";
    Bound_Array_Line : constant String :=
      "   type Bound_Array is array (Natural range <>) of Bound;";
+   Text_Span_Type_Line : constant String := "   type Text_Span is record";
+   Text_Span_First_Line : constant String := "      First : Natural;";
+   Text_Span_Last_Line : constant String := "      Last : Natural;";
+   Text_Span_End_Line : constant String := "   end record;";
+   Text_Span_Array_Line : constant String :=
+     "   type Text_Span_Array is array (Natural range <>) of Text_Span;";
    Stable_Count_Start : constant String :=
      "   Stable_ID_Count : constant Natural := ";
    Category_Count_Start : constant String :=
@@ -25,6 +31,12 @@ package body Shaping.Internal.Definition_Generated_Verifier is
      "   Category_Bounds : constant Bound_Array := ";
    Range_Bounds_Start : constant String :=
      "   Range_Bounds : constant Bound_Array := ";
+   Stable_Text_Start : constant String :=
+     "   Stable_ID_Text : constant String := ";
+   Stable_Targets_Start : constant String :=
+     "   Stable_ID_Targets : constant Text_Span_Array := ";
+   Stable_Values_Start : constant String :=
+     "   Stable_ID_Values : constant Text_Span_Array := ";
    End_Start : constant String := "end ";
 
    function Failure return Results.Status;
@@ -120,6 +132,16 @@ package body Shaping.Internal.Definition_Generated_Verifier is
       Bound_End_End : Natural;
       Bound_Array_Start : Natural;
       Bound_Array_End : Natural;
+      Text_Span_Type_Start : Natural;
+      Text_Span_Type_End : Natural;
+      Text_Span_First_Start : Natural;
+      Text_Span_First_End : Natural;
+      Text_Span_Last_Start : Natural;
+      Text_Span_Last_End : Natural;
+      Text_Span_End_Start : Natural;
+      Text_Span_End_End : Natural;
+      Text_Span_Array_Start : Natural;
+      Text_Span_Array_End : Natural;
       Stable_Line_Start : Natural;
       Stable_Line_End : Natural;
       Category_Line_Start : Natural;
@@ -130,6 +152,12 @@ package body Shaping.Internal.Definition_Generated_Verifier is
       Category_Bounds_Line_End : Natural;
       Range_Bounds_Line_Start : Natural;
       Range_Bounds_Line_End : Natural;
+      Stable_Text_Line_Start : Natural;
+      Stable_Text_Line_End : Natural;
+      Stable_Targets_Line_Start : Natural;
+      Stable_Targets_Line_End : Natural;
+      Stable_Values_Line_Start : Natural;
+      Stable_Values_Line_End : Natural;
       End_Line_Start : Natural;
       End_Line_End : Natural;
       Package_Name_First : Natural;
@@ -209,7 +237,47 @@ package body Shaping.Internal.Definition_Generated_Verifier is
          return Failure;
       end if;
 
-      Stable_Line_Start := Bound_Array_End + 1;
+      Text_Span_Type_Start := Bound_Array_End + 1;
+      Text_Span_Type_End := Find_Line_End (Text, Text_Span_Type_Start);
+      if not Line_Equals
+        (Text, Text_Span_Type_Start, Text_Span_Type_End, Text_Span_Type_Line)
+      then
+         return Failure;
+      end if;
+
+      Text_Span_First_Start := Text_Span_Type_End + 1;
+      Text_Span_First_End := Find_Line_End (Text, Text_Span_First_Start);
+      if not Line_Equals
+        (Text, Text_Span_First_Start, Text_Span_First_End, Text_Span_First_Line)
+      then
+         return Failure;
+      end if;
+
+      Text_Span_Last_Start := Text_Span_First_End + 1;
+      Text_Span_Last_End := Find_Line_End (Text, Text_Span_Last_Start);
+      if not Line_Equals
+        (Text, Text_Span_Last_Start, Text_Span_Last_End, Text_Span_Last_Line)
+      then
+         return Failure;
+      end if;
+
+      Text_Span_End_Start := Text_Span_Last_End + 1;
+      Text_Span_End_End := Find_Line_End (Text, Text_Span_End_Start);
+      if not Line_Equals
+        (Text, Text_Span_End_Start, Text_Span_End_End, Text_Span_End_Line)
+      then
+         return Failure;
+      end if;
+
+      Text_Span_Array_Start := Text_Span_End_End + 1;
+      Text_Span_Array_End := Find_Line_End (Text, Text_Span_Array_Start);
+      if not Line_Equals
+        (Text, Text_Span_Array_Start, Text_Span_Array_End, Text_Span_Array_Line)
+      then
+         return Failure;
+      end if;
+
+      Stable_Line_Start := Text_Span_Array_End + 1;
       Stable_Line_End := Find_Line_End (Text, Stable_Line_Start);
       if not Starts_With
         (Text, Stable_Line_Start, Stable_Line_End, Stable_Count_Start)
@@ -276,7 +344,52 @@ package body Shaping.Internal.Definition_Generated_Verifier is
          return Failure;
       end if;
 
-      End_Line_Start := Range_Bounds_Line_End + 1;
+      Stable_Text_Line_Start := Range_Bounds_Line_End + 1;
+      Stable_Text_Line_End := Find_Line_End (Text, Stable_Text_Line_Start);
+      if not Starts_With
+        (Text, Stable_Text_Line_Start, Stable_Text_Line_End, Stable_Text_Start)
+      then
+         return Failure;
+      end if;
+
+      if Stable_Text_Line_End = 0
+        or else Text (Stable_Text_Line_End - 1) /= ';'
+      then
+         return Failure;
+      end if;
+
+      Stable_Targets_Line_Start := Stable_Text_Line_End + 1;
+      Stable_Targets_Line_End := Find_Line_End (Text, Stable_Targets_Line_Start);
+      if not Starts_With
+        (Text,
+         Stable_Targets_Line_Start,
+         Stable_Targets_Line_End,
+         Stable_Targets_Start)
+      then
+         return Failure;
+      end if;
+
+      if Stable_Targets_Line_End = 0
+        or else Text (Stable_Targets_Line_End - 1) /= ';'
+      then
+         return Failure;
+      end if;
+
+      Stable_Values_Line_Start := Stable_Targets_Line_End + 1;
+      Stable_Values_Line_End := Find_Line_End (Text, Stable_Values_Line_Start);
+      if not Starts_With
+        (Text, Stable_Values_Line_Start, Stable_Values_Line_End, Stable_Values_Start)
+      then
+         return Failure;
+      end if;
+
+      if Stable_Values_Line_End = 0
+        or else Text (Stable_Values_Line_End - 1) /= ';'
+      then
+         return Failure;
+      end if;
+
+      End_Line_Start := Stable_Values_Line_End + 1;
       End_Line_End := Find_Line_End (Text, End_Line_Start);
       if not Starts_With (Text, End_Line_Start, End_Line_End, End_Start) then
          return Failure;
