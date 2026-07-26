@@ -59,11 +59,31 @@ package body Shaping.Internal.Definition_Generated_Verifier is
       Last     : Natural;
       Expected : String) return Boolean;
 
+   function Count_Manifest_Entries
+     (Text   : String;
+      First  : Natural;
+      Last   : Natural;
+      Prefix : String) return Natural;
+
+   function Line_Count
+     (Text   : String;
+      First  : Natural;
+      Last   : Natural;
+      Prefix : String;
+      Value  : out Natural) return Boolean;
+
    function Starts_With
      (Text     : String;
       First    : Natural;
       Last     : Natural;
       Expected : String) return Boolean;
+
+   function Verify_Manifest_Line
+     (Text           : String;
+      First          : Natural;
+      Last           : Natural;
+      Prefix         : String;
+      Expected_Count : Natural) return Boolean;
 
    function Failure return Results.Status is
    begin
@@ -105,6 +125,71 @@ package body Shaping.Internal.Definition_Generated_Verifier is
       return Text (First .. Last - 1) = Expected;
    end Line_Equals;
 
+   function Count_Manifest_Entries
+     (Text   : String;
+      First  : Natural;
+      Last   : Natural;
+      Prefix : String) return Natural
+   is
+      Count : Natural := 0;
+      Index : Natural;
+   begin
+      if not Starts_With (Text, First, Last, Prefix) then
+         return Natural'Last;
+      end if;
+
+      Index := First + Prefix'Length;
+      while Index + 3 <= Last loop
+         if Text (Index) = '='
+           and then Text (Index + 1) = '>'
+           and then Text (Index + 2) = ' '
+           and then Text (Index + 3) = '('
+         then
+            Count := Count + 1;
+            Index := Index + 4;
+         else
+            Index := Index + 1;
+         end if;
+      end loop;
+
+      return Count;
+   end Count_Manifest_Entries;
+
+   function Line_Count
+     (Text   : String;
+      First  : Natural;
+      Last   : Natural;
+      Prefix : String;
+      Value  : out Natural) return Boolean
+   is
+      Digit_Value : Natural;
+   begin
+      Value := 0;
+
+      if Last = 0
+        or else Last <= First + Prefix'Length
+        or else Text (Last - 1) /= ';'
+        or else not Starts_With (Text, First, Last, Prefix)
+      then
+         return False;
+      end if;
+
+      for Index in First + Prefix'Length .. Last - 2 loop
+         if Text (Index) not in '0' .. '9' then
+            return False;
+         end if;
+
+         Digit_Value := Character'Pos (Text (Index)) - Character'Pos ('0');
+         if Value > (Natural'Last - Digit_Value) / 10 then
+            return False;
+         end if;
+
+         Value := Value * 10 + Digit_Value;
+      end loop;
+
+      return True;
+   end Line_Count;
+
    function Starts_With
      (Text     : String;
       First    : Natural;
@@ -121,6 +206,33 @@ package body Shaping.Internal.Definition_Generated_Verifier is
 
       return Text (First .. First + Expected'Length - 1) = Expected;
    end Starts_With;
+
+   function Verify_Manifest_Line
+     (Text           : String;
+      First          : Natural;
+      Last           : Natural;
+      Prefix         : String;
+      Expected_Count : Natural) return Boolean
+   is
+      Null_Array_Start : constant String := "(1 .. 0 => ";
+      Aggregate_Count : Natural;
+      Value_Start : Natural;
+   begin
+      if Last = 0
+        or else Text (Last - 1) /= ';'
+        or else not Starts_With (Text, First, Last, Prefix)
+      then
+         return False;
+      end if;
+
+      Value_Start := First + Prefix'Length;
+      if Expected_Count = 0 then
+         return Starts_With (Text, Value_Start, Last, Null_Array_Start);
+      end if;
+
+      Aggregate_Count := Count_Manifest_Entries (Text, First, Last, Prefix);
+      return Aggregate_Count = Expected_Count;
+   end Verify_Manifest_Line;
 
    function Verify_Package_Spec (Text : String) return Results.Status is
       First_Line_End : Natural;
@@ -180,6 +292,9 @@ package body Shaping.Internal.Definition_Generated_Verifier is
       Package_Name_Last : Natural;
       End_Name_First : Natural;
       End_Name_Last : Natural;
+      Stable_Count : Natural;
+      Category_Count : Natural;
+      Range_Count : Natural;
    begin
       if Text'Length = 0 then
          return Failure;
@@ -295,37 +410,25 @@ package body Shaping.Internal.Definition_Generated_Verifier is
 
       Stable_Line_Start := Text_Span_Array_End + 1;
       Stable_Line_End := Find_Line_End (Text, Stable_Line_Start);
-      if not Starts_With
-        (Text, Stable_Line_Start, Stable_Line_End, Stable_Count_Start)
+      if not Line_Count
+        (Text, Stable_Line_Start, Stable_Line_End, Stable_Count_Start, Stable_Count)
       then
-         return Failure;
-      end if;
-
-      if Stable_Line_End = 0 or else Text (Stable_Line_End - 1) /= ';' then
          return Failure;
       end if;
 
       Category_Line_Start := Stable_Line_End + 1;
       Category_Line_End := Find_Line_End (Text, Category_Line_Start);
-      if not Starts_With
-        (Text, Category_Line_Start, Category_Line_End, Category_Count_Start)
+      if not Line_Count
+        (Text, Category_Line_Start, Category_Line_End, Category_Count_Start, Category_Count)
       then
-         return Failure;
-      end if;
-
-      if Category_Line_End = 0 or else Text (Category_Line_End - 1) /= ';' then
          return Failure;
       end if;
 
       Range_Line_Start := Category_Line_End + 1;
       Range_Line_End := Find_Line_End (Text, Range_Line_Start);
-      if not Starts_With
-        (Text, Range_Line_Start, Range_Line_End, Range_Count_Start)
+      if not Line_Count
+        (Text, Range_Line_Start, Range_Line_End, Range_Count_Start, Range_Count)
       then
-         return Failure;
-      end if;
-
-      if Range_Line_End = 0 or else Text (Range_Line_End - 1) /= ';' then
          return Failure;
       end if;
 
@@ -340,8 +443,12 @@ package body Shaping.Internal.Definition_Generated_Verifier is
          return Failure;
       end if;
 
-      if Category_Bounds_Line_End = 0
-        or else Text (Category_Bounds_Line_End - 1) /= ';'
+      if not Verify_Manifest_Line
+        (Text,
+         Category_Bounds_Line_Start,
+         Category_Bounds_Line_End,
+         Category_Bounds_Start,
+         Category_Count)
       then
          return Failure;
       end if;
@@ -354,8 +461,8 @@ package body Shaping.Internal.Definition_Generated_Verifier is
          return Failure;
       end if;
 
-      if Range_Bounds_Line_End = 0
-        or else Text (Range_Bounds_Line_End - 1) /= ';'
+      if not Verify_Manifest_Line
+        (Text, Range_Bounds_Line_Start, Range_Bounds_Line_End, Range_Bounds_Start, Range_Count)
       then
          return Failure;
       end if;
@@ -385,8 +492,12 @@ package body Shaping.Internal.Definition_Generated_Verifier is
          return Failure;
       end if;
 
-      if Category_Targets_Line_End = 0
-        or else Text (Category_Targets_Line_End - 1) /= ';'
+      if not Verify_Manifest_Line
+        (Text,
+         Category_Targets_Line_Start,
+         Category_Targets_Line_End,
+         Category_Targets_Start,
+         Category_Count)
       then
          return Failure;
       end if;
@@ -413,8 +524,8 @@ package body Shaping.Internal.Definition_Generated_Verifier is
          return Failure;
       end if;
 
-      if Range_Targets_Line_End = 0
-        or else Text (Range_Targets_Line_End - 1) /= ';'
+      if not Verify_Manifest_Line
+        (Text, Range_Targets_Line_Start, Range_Targets_Line_End, Range_Targets_Start, Range_Count)
       then
          return Failure;
       end if;
@@ -444,8 +555,12 @@ package body Shaping.Internal.Definition_Generated_Verifier is
          return Failure;
       end if;
 
-      if Stable_Targets_Line_End = 0
-        or else Text (Stable_Targets_Line_End - 1) /= ';'
+      if not Verify_Manifest_Line
+        (Text,
+         Stable_Targets_Line_Start,
+         Stable_Targets_Line_End,
+         Stable_Targets_Start,
+         Stable_Count)
       then
          return Failure;
       end if;
@@ -458,8 +573,12 @@ package body Shaping.Internal.Definition_Generated_Verifier is
          return Failure;
       end if;
 
-      if Stable_Values_Line_End = 0
-        or else Text (Stable_Values_Line_End - 1) /= ';'
+      if not Verify_Manifest_Line
+        (Text,
+         Stable_Values_Line_Start,
+         Stable_Values_Line_End,
+         Stable_Values_Start,
+         Stable_Count)
       then
          return Failure;
       end if;

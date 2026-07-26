@@ -225,6 +225,8 @@ procedure Shaping_Tests is
    Seed_Formatted_Output : String (1 .. 512) := [others => 'X'];
    Small_Formatted_Output : String (1 .. 10) := [others => 'X'];
    Generated_Output : String (1 .. 1_800) := [others => 'Y'];
+   Mismatched_Count_Output : String (1 .. Expected_Generated_Counts'Length) :=
+     [others => 'Y'];
    Small_Generated_Output : String (1 .. 20) := [others => 'Y'];
    Data : aliased constant Shaping.Byte_Array :=
      [1 => 16#00#, 2 => 16#01#, 3 => 16#02#, 4 => 16#03#];
@@ -1035,6 +1037,37 @@ begin
         (Generated_Output'First .. Generated_Output'First + Generated_Written - 1)
       = Expected_Generated_Counts,
       "ada generator counts output");
+   Status :=
+     Shaping.Internal.Definition_Generated_Verifier.Verify_Package_Spec
+       (Generated_Output
+          (Generated_Output'First .. Generated_Output'First + Generated_Written - 1));
+   Assert (Shaping.Results.Is_Success (Status), "generated verifier accepts counts");
+   Mismatched_Count_Output :=
+     Generated_Output
+       (Generated_Output'First .. Generated_Output'First + Generated_Written - 1);
+   declare
+      Count_Prefix : constant String := "   Stable_ID_Count : constant Natural := ";
+      Replaced : Boolean := False;
+   begin
+      for Index in Mismatched_Count_Output'First
+        .. Mismatched_Count_Output'Last - Count_Prefix'Length
+      loop
+         if Mismatched_Count_Output (Index .. Index + Count_Prefix'Length - 1)
+           = Count_Prefix
+         then
+            Mismatched_Count_Output (Index + Count_Prefix'Length) := '2';
+            Replaced := True;
+            exit;
+         end if;
+      end loop;
+
+      Assert (Replaced, "generated count test mutates stable count");
+   end;
+   Status :=
+     Shaping.Internal.Definition_Generated_Verifier.Verify_Package_Spec
+       (Mismatched_Count_Output);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+           "generated verifier rejects count mismatch");
 
    Status :=
      Shaping.Internal.Definition_Parser.Parse
