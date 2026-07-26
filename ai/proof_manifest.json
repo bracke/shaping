@@ -142,6 +142,27 @@
       "assumptions": [],
       "unproved_checks": [],
       "justification": "Generic shaping bounded execution and cluster propagation target"
+    },
+    {
+      "package": "Shaping.Scripts",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Script support and pipeline classification target"
+    },
+    {
+      "package": "Shaping.Complex",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Complex-script category classification target"
+    },
+    {
+      "package": "Shaping.Generated.Script_Pipelines",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Generated script pipeline descriptor target"
     }
   ]
 }

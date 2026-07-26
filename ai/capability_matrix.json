@@ -410,6 +410,41 @@
       ],
       "tests": ["shaping_tests"],
       "v1_complete": false
+    },
+    {
+      "id": "CAP-COMPLEX-SCRIPT-REGISTRY",
+      "description": "Generated support classification for required V1 complex-script families",
+      "status": "foundation",
+      "public_api": ["Shaping.Scripts"],
+      "implementation_packages": [
+        "Shaping.Scripts",
+        "Shaping.Generated.Script_Registry"
+      ],
+      "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
+      "tests": ["shaping_tests", "shaping_tool release-check"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-SCRIPT-PIPELINES",
+      "description": "Generated script-to-pipeline descriptors for generic, Arabic, Indic, USE, and Hangul paths",
+      "status": "foundation",
+      "public_api": ["Shaping.Scripts"],
+      "implementation_packages": [
+        "Shaping.Scripts",
+        "Shaping.Generated.Script_Pipelines"
+      ],
+      "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
+      "tests": ["shaping_tests", "shaping_tool release-check"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-COMPLEX-CATEGORIES",
+      "description": "Runtime category hooks for Arabic joining, Indic, USE, and Hangul shaping",
+      "status": "foundation",
+      "public_api": ["Shaping.Complex"],
+      "implementation_packages": ["Shaping.Complex", "Shaping.Unicode"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
     }
   ]
 }

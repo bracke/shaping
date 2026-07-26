@@ -486,6 +486,24 @@
       "proof_coverage": "planned",
       "release_gate": true,
       "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-SCRIPT-PIPELINE-001",
+      "statement": "Every generated supported script has an explicit pipeline descriptor.",
+      "enforcing_package": "Shaping.Generated.Script_Pipelines",
+      "aunit_coverage": ["Complex_Script_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "release gate failure"
+    },
+    {
+      "id": "INV-COMPLEX-CATEGORY-001",
+      "statement": "Complex-script category hooks are deterministic functions of Unicode scalar values.",
+      "enforcing_package": "Shaping.Complex",
+      "aunit_coverage": ["Complex_Script_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "typed category result"
     }
   ]
 }

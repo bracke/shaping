@@ -7,6 +7,7 @@
     "Shaping.Tags",
     "Shaping.Unicode",
     "Shaping.Scripts",
+    "Shaping.Complex",
     "Shaping.Languages",
     "Shaping.Features",
     "Shaping.Text",

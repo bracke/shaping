@@ -263,6 +263,7 @@ procedure Shaping_Tool is
         and then Ada.Directories.Exists ("fixtures")
         and then Ada.Directories.Exists ("definitions")
         and then Ada.Directories.Exists ("docs/architecture.md")
+        and then Ada.Directories.Exists ("docs/complex-scripts.md")
         and then Ada.Directories.Exists ("docs/face-font-model.md")
         and then Ada.Directories.Exists ("docs/generic-shaping.md")
         and then Ada.Directories.Exists ("docs/glyph-buffer-kernel.md")
@@ -348,7 +349,11 @@ procedure Shaping_Tool is
         and then File_Contains
           ("generated/shaping-generated-script_registry.ads", "Unicode source version: 17.0.0.")
         and then File_Contains
-          ("generated/shaping-generated-script_registry.adb", "Unicode source version: 17.0.0.");
+          ("generated/shaping-generated-script_registry.adb", "Unicode source version: 17.0.0.")
+        and then File_Contains
+          ("generated/shaping-generated-script_pipelines.ads", "Unicode source version: 17.0.0.")
+        and then File_Contains
+          ("generated/shaping-generated-script_pipelines.adb", "Unicode source version: 17.0.0.");
    end Unicode_Check;
 
    function Unicode_Manifest_File_Check (Path : String) return Boolean is

@@ -49,6 +49,8 @@
 ## Security Documentation
 
 * `SECURITY.md`: reporting and supported-release policy foundation.
+* `docs/complex-scripts.md`: complex-script support registry, pipeline, and
+  category foundation.
 * `docs/face-font-model.md`: validated face and immutable font model
   foundation.
 * `docs/generic-shaping.md`: public generic shaping API and bounded result
