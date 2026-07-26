@@ -87,6 +87,22 @@ is
    --  @return Coordinate count.
    function Variation_Count (Item : Variation_Set) return Natural;
 
+   --  Return the axis tag at a one-based variation-set index.
+   --  @param Item Variation set to inspect.
+   --  @param Index One-based variation coordinate index.
+   --  @return Axis tag, or a zero tag when out of range.
+   function Variation_Tag
+     (Item  : Variation_Set;
+      Index : Positive) return Tags.Axis_Tag;
+
+   --  Return the coordinate at a one-based variation-set index.
+   --  @param Item Variation set to inspect.
+   --  @param Index One-based variation coordinate index.
+   --  @return Coordinate, or zero when out of range.
+   function Variation_Coordinate_At
+     (Item  : Variation_Set;
+      Index : Positive) return Variation_Coordinate;
+
    --  Return a font with updated variation coordinates.
    --  @param Item Font to copy.
    --  @param Variations New variation coordinate set.
@@ -112,6 +128,22 @@ is
    --  @param Item Font to inspect.
    --  @return Coordinate count.
    function Variation_Count (Item : Font) return Natural;
+
+   --  Return the font variation axis tag at a one-based index.
+   --  @param Item Font to inspect.
+   --  @param Index One-based variation coordinate index.
+   --  @return Axis tag, or a zero tag when out of range.
+   function Variation_Tag
+     (Item  : Font;
+      Index : Positive) return Tags.Axis_Tag;
+
+   --  Return the font variation coordinate at a one-based index.
+   --  @param Item Font to inspect.
+   --  @param Index One-based variation coordinate index.
+   --  @return Coordinate, or zero when out of range.
+   function Variation_Coordinate_At
+     (Item  : Font;
+      Index : Positive) return Variation_Coordinate;
 
    --  Read unitsPerEm from the validated head table.
    --  @param Item Font to inspect.

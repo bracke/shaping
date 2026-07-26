@@ -88,6 +88,30 @@ package body Shaping.Fonts is
       return Item.Total;
    end Variation_Count;
 
+   function Variation_Tag
+     (Item  : Variation_Set;
+      Index : Positive) return Tags.Axis_Tag
+   is
+   begin
+      if Index > Item.Total then
+         return [others => 0];
+      end if;
+
+      return Item.Entries (Index).Tag;
+   end Variation_Tag;
+
+   function Variation_Coordinate_At
+     (Item  : Variation_Set;
+      Index : Positive) return Variation_Coordinate
+   is
+   begin
+      if Index > Item.Total then
+         return 0;
+      end if;
+
+      return Item.Entries (Index).Coordinate;
+   end Variation_Coordinate_At;
+
    function With_Variations
      (Item       : Font;
       Variations : Variation_Set) return Font
@@ -123,6 +147,22 @@ package body Shaping.Fonts is
    begin
       return Item.Variations.Total;
    end Variation_Count;
+
+   function Variation_Tag
+     (Item  : Font;
+      Index : Positive) return Tags.Axis_Tag
+   is
+   begin
+      return Variation_Tag (Item.Variations, Index);
+   end Variation_Tag;
+
+   function Variation_Coordinate_At
+     (Item  : Font;
+      Index : Positive) return Variation_Coordinate
+   is
+   begin
+      return Variation_Coordinate_At (Item.Variations, Index);
+   end Variation_Coordinate_At;
 
    function Units_Per_Em
      (Item  : Font;

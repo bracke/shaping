@@ -2,6 +2,7 @@ with Ada.Text_IO;
 
 with AUnit.Assertions;
 with Interfaces;
+with Shaping.Generated.OpenType_Fvar;
 with Shaping.Generated.OpenType_Head;
 with Shaping.Buffers;
 with Shaping.Complex;
@@ -38,6 +39,7 @@ with Shaping.Internal.SFNT_Serialization;
 with Shaping.Internal.Synthetic_SFNT;
 with Shaping.Internal.Unicode_Manifests;
 with Shaping.Languages;
+with Shaping.OpenType.Variations;
 with Shaping.Results;
 with Shaping.Plans;
 with Shaping.Shape_Results;
@@ -70,6 +72,7 @@ procedure Shaping_Tests is
    use type Shaping.Fonts.Mapping_Status;
    use type Shaping.Features.Feature_Value;
    use type Shaping.Tags.Feature_Tag;
+   use type Shaping.Tags.Axis_Tag;
    use type Shaping.Glyph_ID;
    use type Shaping.Internal.Glyph_Buffers.Feature_Mask;
    use type Shaping.Languages.Language_ID;
@@ -77,6 +80,8 @@ procedure Shaping_Tests is
    use type Shaping.Internal.Definition_Lexer.Token_Kind;
    use type Shaping.Support_Level;
    use type Shaping.Operation_Count;
+   use type Shaping.OpenType.Variations.Design_Coordinate;
+   use type Shaping.OpenType.Variations.Normalized_Coordinate;
    use type Shaping.Position_Value;
    use type Shaping.Source_Index;
    use type Shaping.Scripts.Script_ID;
@@ -90,6 +95,7 @@ procedure Shaping_Tests is
    use type Shaping.Unicode.Joining_Type_Kind;
    use type Shaping.Unicode.Script_Property;
    use type Shaping.Unicode.Vertical_Orientation_Kind;
+   use type Shaping.Variation_Coordinate;
 
    Payload : constant Shaping.Byte_Array :=
      [1 => 16#12#, 2 => 16#34#, 3 => 16#56#, 4 => 16#78#];
@@ -462,6 +468,111 @@ begin
               "generated head rejects short table");
       Assert (Shaping.Generated.OpenType_Head.Magic_Number (Head_Table) = 0,
               "short generated head clears table");
+   end;
+
+   declare
+      Axis : constant Shaping.OpenType.Variations.Axis_Record :=
+        (Tag => Shaping.Tags.Axis_Tag (Shaping.Tags.Make ('w', 'g', 'h', 't')),
+         Minimum => 100,
+         Default => 400,
+         Maximum => 900);
+      Broken_Axis : constant Shaping.OpenType.Variations.Axis_Record :=
+        (Tag => Shaping.Tags.Axis_Tag (Shaping.Tags.Make ('b', 'a', 'd', ' ')),
+         Minimum => 900,
+         Default => 400,
+         Maximum => 100);
+      Normalized : Shaping.OpenType.Variations.Normalized_Coordinate;
+      Fvar_Data : aliased Shaping.Byte_Array := [1 .. 36 => 0];
+      Broken_Fvar_Data : aliased Shaping.Byte_Array := [1 .. 36 => 0];
+      Fvar_Table : Shaping.Generated.OpenType_Fvar.Fvar_Table;
+      Fvar_Axis : Shaping.OpenType.Variations.Axis_Record;
+   begin
+      Status := Shaping.OpenType.Variations.Validate_Axis (Axis);
+      Assert (Shaping.Results.Is_Success (Status), "variation axis validates");
+      Status := Shaping.OpenType.Variations.Validate_Axis (Broken_Axis);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "variation axis rejects invalid bounds");
+      Status :=
+        Shaping.OpenType.Variations.Normalize
+          (Axis => Axis,
+           Coordinate => 400,
+           Normalized => Normalized);
+      Assert (Shaping.Results.Is_Success (Status), "variation default normalizes");
+      Assert (Normalized = 0, "variation default normalized value");
+      Status :=
+        Shaping.OpenType.Variations.Normalize
+          (Axis => Axis,
+           Coordinate => 900,
+           Normalized => Normalized);
+      Assert (Shaping.Results.Is_Success (Status), "variation maximum normalizes");
+      Assert (Normalized = 16#4000#, "variation maximum normalized value");
+      Status :=
+        Shaping.OpenType.Variations.Normalize
+          (Axis => Axis,
+           Coordinate => 100,
+           Normalized => Normalized);
+      Assert (Shaping.Results.Is_Success (Status), "variation minimum normalizes");
+      Assert (Normalized = -16#4000#, "variation minimum normalized value");
+
+      declare
+         Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
+           Shaping.Internal.Byte_Writers.Create (Fvar_Data'Unchecked_Access);
+      begin
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "fvar major");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "fvar minor");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16);
+         Assert (Shaping.Results.Is_Success (Status), "fvar axes offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 2);
+         Assert (Shaping.Results.Is_Success (Status), "fvar reserved");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "fvar axis count");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 20);
+         Assert (Shaping.Results.Is_Success (Status), "fvar axis size");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "fvar instance count");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "fvar instance size");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#7767_6874#);
+         Assert (Shaping.Results.Is_Success (Status), "fvar axis tag");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#0064_0000#);
+         Assert (Shaping.Results.Is_Success (Status), "fvar min value");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#0190_0000#);
+         Assert (Shaping.Results.Is_Success (Status), "fvar default value");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#0384_0000#);
+         Assert (Shaping.Results.Is_Success (Status), "fvar max value");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "fvar flags");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 256);
+         Assert (Shaping.Results.Is_Success (Status), "fvar name id");
+         Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 36, "fvar fixture length");
+      end;
+
+      Status :=
+        Shaping.Generated.OpenType_Fvar.Read
+          (View => Shaping.Internal.Byte_Views.Borrow (Fvar_Data'Unchecked_Access),
+           Table => Fvar_Table);
+      Assert (Shaping.Results.Is_Success (Status), "generated fvar reads");
+      Assert (Shaping.Generated.OpenType_Fvar.Axis_Count (Fvar_Table) = 1,
+              "generated fvar axis count");
+      Fvar_Axis := Shaping.Generated.OpenType_Fvar.Axis (Fvar_Table, 1);
+      Assert (Fvar_Axis.Tag = Shaping.Tags.Axis_Tag (Shaping.Tags.Make ('w', 'g', 'h', 't')),
+              "generated fvar axis tag");
+      Assert (Fvar_Axis.Minimum = 100, "generated fvar min");
+      Assert (Fvar_Axis.Default = 400, "generated fvar default");
+      Assert (Fvar_Axis.Maximum = 900, "generated fvar max");
+
+      Broken_Fvar_Data := Fvar_Data;
+      Broken_Fvar_Data (29) := 16#00#;
+      Status :=
+        Shaping.Generated.OpenType_Fvar.Read
+          (View => Shaping.Internal.Byte_Views.Borrow (Broken_Fvar_Data'Unchecked_Access),
+           Table => Fvar_Table);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+              "generated fvar rejects invalid axis");
+      Assert (Shaping.Generated.OpenType_Fvar.Axis_Count (Fvar_Table) = 0,
+              "failed generated fvar clears output");
    end;
 
    declare
@@ -1823,9 +1934,21 @@ begin
       Assert (Shaping.Results.Is_Success (Status), "font variation include");
       Assert (Shaping.Fonts.Variation_Count (Updated_Variations) = 1,
               "font variation count");
+      Assert
+        (Shaping.Fonts.Variation_Tag (Updated_Variations, 1)
+         = Shaping.Tags.Axis_Tag (Shaping.Tags.Make ('w', 'g', 'h', 't')),
+         "font variation tag");
+      Assert (Shaping.Fonts.Variation_Coordinate_At (Updated_Variations, 1) = 16#0001_0000#,
+              "font variation coordinate");
       Varied_Font := Shaping.Fonts.With_Variations (Scaled_Font, Updated_Variations);
       Assert (Shaping.Fonts.Variation_Count (Varied_Font) = 1,
               "font stores variations");
+      Assert
+        (Shaping.Fonts.Variation_Tag (Varied_Font, 1)
+         = Shaping.Tags.Axis_Tag (Shaping.Tags.Make ('w', 'g', 'h', 't')),
+         "font stores variation tag");
+      Assert (Shaping.Fonts.Variation_Coordinate_At (Varied_Font, 1) = 16#0001_0000#,
+              "font stores variation coordinate");
       Assert
         (Shaping.Fonts.Map_Nominal_Glyph (Varied_Font, 16#0041#, Glyph)
          = Shaping.Fonts.Unsupported_Mapping,
