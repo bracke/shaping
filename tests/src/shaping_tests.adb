@@ -211,6 +211,8 @@ procedure Shaping_Tests is
    Duplicate_Collection_Data : aliased Shaping.Byte_Array := [1 .. 84 => 0];
    Broken_Font_Data : aliased Shaping.Byte_Array := [1 .. 32 => 0];
    Formatted_Output : String (1 .. 140) := [others => 'X'];
+   Second_Formatted_Output : String (1 .. 512) := [others => 'X'];
+   Seed_Formatted_Output : String (1 .. 512) := [others => 'X'];
    Small_Formatted_Output : String (1 .. 10) := [others => 'X'];
    Generated_Output : String (1 .. 1_800) := [others => 'Y'];
    Small_Generated_Output : String (1 .. 20) := [others => 'Y'];
@@ -307,6 +309,33 @@ begin
               Parsed => Parsed,
               Semantic => Semantic);
          Assert (Shaping.Results.Is_Success (Status), "seed semantic validation");
+
+         Status :=
+           Shaping.Internal.Definition_Formatter.Format
+             (Seed_Source'Unchecked_Access, Seed_Formatted_Output, Text_Written);
+         Assert (Shaping.Results.Is_Success (Status), "seed formatter succeeds");
+         Assert (Text_Written > 0, "seed formatter writes text");
+
+         declare
+            Canonical_Seed_Source : aliased constant String :=
+              Seed_Formatted_Output (Seed_Formatted_Output'First
+                                     .. Seed_Formatted_Output'First + Text_Written - 1);
+            Second_Text_Written : Natural;
+         begin
+            Status :=
+              Shaping.Internal.Definition_Formatter.Format
+                (Canonical_Seed_Source'Unchecked_Access,
+                 Second_Formatted_Output,
+                 Second_Text_Written);
+            Assert (Shaping.Results.Is_Success (Status), "seed formatter is repeatable");
+            Assert (Second_Text_Written = Text_Written, "seed repeated formatter length");
+            Assert
+              (Second_Formatted_Output
+                 (Second_Formatted_Output'First
+                  .. Second_Formatted_Output'First + Second_Text_Written - 1)
+               = Canonical_Seed_Source,
+               "seed repeated formatter output");
+         end;
       end;
    end;
 
@@ -633,6 +662,23 @@ begin
      (Formatted_Output (Formatted_Output'First .. Formatted_Output'First + Text_Written - 1)
       = Expected_Formatted,
       "dsl formatter canonical output");
+   declare
+      Canonical_Source : aliased constant String :=
+        Formatted_Output (Formatted_Output'First .. Formatted_Output'First + Text_Written - 1);
+      Second_Text_Written : Natural;
+   begin
+      Status :=
+        Shaping.Internal.Definition_Formatter.Format
+          (Canonical_Source'Unchecked_Access, Second_Formatted_Output, Second_Text_Written);
+      Assert (Shaping.Results.Is_Success (Status), "dsl formatter idempotence succeeds");
+      Assert (Second_Text_Written = Text_Written, "dsl formatter idempotence length");
+      Assert
+        (Second_Formatted_Output
+           (Second_Formatted_Output'First
+            .. Second_Formatted_Output'First + Second_Text_Written - 1)
+         = Canonical_Source,
+         "dsl formatter idempotence output");
+   end;
    Status :=
      Shaping.Internal.Definition_Formatter.Format
        (Comment_Formatter_Source'Unchecked_Access, Formatted_Output, Text_Written);
@@ -657,6 +703,27 @@ begin
      (Formatted_Output (Formatted_Output'First .. Formatted_Output'First + Text_Written - 1)
       = Expected_Formatted,
       "dsl migration canonical output");
+   declare
+      Migrated_Source : aliased constant String :=
+        Formatted_Output (Formatted_Output'First .. Formatted_Output'First + Text_Written - 1);
+      Second_Text_Written : Natural;
+   begin
+      Status :=
+        Shaping.Internal.Definition_Migration.Migrate_To_Current
+          (Migrated_Source'Unchecked_Access,
+           1,
+           Second_Formatted_Output,
+           Second_Text_Written,
+           Migration_Report);
+      Assert (Shaping.Results.Is_Success (Status), "dsl migration idempotence succeeds");
+      Assert (Second_Text_Written = Text_Written, "dsl migration idempotence length");
+      Assert
+        (Second_Formatted_Output
+           (Second_Formatted_Output'First
+            .. Second_Formatted_Output'First + Second_Text_Written - 1)
+         = Migrated_Source,
+         "dsl migration idempotence output");
+   end;
    Assert
      (Shaping.Internal.Definition_Migration.Source_Schema (Migration_Report) = 1,
       "dsl migration source schema");
