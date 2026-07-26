@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "library": {
+    "crate": "shaping",
+    "root_package": "Shaping",
+    "language": "Ada 2022",
+    "license": "MIT"
+  },
+  "public_contract": {
+    "api_language": "Ada only",
+    "c_abi": false,
+    "foreign_bindings": false,
+    "platform_text_engines": false,
+    "font_discovery": false,
+    "rendering": false,
+    "bidi_analysis": false,
+    "itemization": false,
+    "fallback": false
+  },
+  "runtime_contracts": [
+    "Explicit result statuses for ordinary errors",
+    "Private validated face objects",
+    "Checked byte and SFNT access",
+    "Structured locale-neutral diagnostics",
+    "Generated Ada emitted only from generation models",
+    "Normal library builds do not run generators"
+  ],
+  "stage_foundation_contracts": [
+    "Subordinate crates are repository crates without separate release lifecycles",
+    "Tools are Ada executables",
+    "Shaping-DSL schema version is pinned",
+    "Checked-in generated source directory is part of the build path"
+  ]
+}

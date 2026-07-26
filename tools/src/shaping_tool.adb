@@ -134,6 +134,7 @@ procedure Shaping_Tool is
         and then Ada.Directories.Exists ("docs/architecture.md")
         and then Ada.Directories.Exists ("docs/shaping-dsl.md")
         and then Ada.Directories.Exists ("ai/package_map.json")
+        and then Ada.Directories.Exists ("ai/contract_summary.json")
         and then Ada.Directories.Exists ("ai/capability_matrix.json")
         and then Ada.Directories.Exists ("ai/invariant_registry.json")
         and then Ada.Directories.Exists ("ai/dependency_manifest.json")

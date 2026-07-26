@@ -22,6 +22,7 @@
 ## AI Metadata
 
 * `ai/package_map.json`: public package namespace inventory.
+* `ai/contract_summary.json`: public contract and current foundation summary.
 * `ai/capability_matrix.json`: current capability status records.
 * `ai/invariant_registry.json`: stable invariant records.
 * `ai/dependency_manifest.json`: dependency policy and crate dependency roles.
