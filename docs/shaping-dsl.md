@@ -16,8 +16,8 @@ verification.
 The Stage 2 lexer is implemented in Ada as
 `Shaping.Internal.Definition_Lexer`. It scans caller-owned source text without
 building an AST or allocating semantic structures. Each token carries a
-one-based inclusive source span so later parser diagnostics can point back to
-the original `.shaping` file.
+one-based inclusive source span so parser diagnostics can point back to the
+original `.shaping` file.
 
 Implemented token categories include identifiers, Ada reserved words, numeric
 literals, `--` comments, semicolons, commas, colons, dots, `..`, `=>`, and
@@ -93,8 +93,8 @@ bounded generation model. The current model stores deterministic unit plans:
 unit name spans plus stable-ID, category, and range counts in
 dependency-before-dependent order. Stable-ID declarations are carried as target
 and value spans. Category and range declarations are carried as target spans
-plus checked unsigned bounds so later generated tables and documentation can be
-emitted from typed generation data rather than reparsing source text.
+plus checked unsigned bounds so generated tables and documentation can be emitted
+from typed generation data rather than reparsing source text.
 
 Lowering revalidates the semantic dependency graph before emitting any plan
 entries. If validation fails, the generation model is cleared. Units with no
@@ -106,9 +106,9 @@ does not depend on caller array order or hash-table iteration.
 `Shaping.Internal.Definition_Sets` builds a bounded definition set from
 separate source units. It parses and validates each unit, retains the source
 reference needed for stable spans, and rejects duplicate unit names, unknown
-dependencies, dependency cycles, and duplicate stable-ID targets or values
-before later lowering or generation. It also rejects duplicate category and
-range targets across separate source units.
+dependencies, dependency cycles, and duplicate stable-ID targets or values before
+generation-model lowering. It also rejects duplicate category and range targets
+across separate source units.
 
 ## Formatter Foundation
 
