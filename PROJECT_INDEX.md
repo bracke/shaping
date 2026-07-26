@@ -60,3 +60,5 @@
 * `docs/opentype-schema.md`: OpenType schema compiler foundation.
 * `docs/threat-model.md`: current threat model foundation.
 * `docs/unicode-data.md`: Unicode 17.0.0 data and generated-runtime boundary.
+* `docs/variable-fonts.md`: variable axis, `fvar`, and font coordinate
+  foundation.

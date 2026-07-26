@@ -504,6 +504,33 @@
       "proof_coverage": "planned",
       "release_gate": true,
       "failure_behavior": "typed category result"
+    },
+    {
+      "id": "INV-VARIATION-AXIS-001",
+      "statement": "Variation axes validate minimum <= default <= maximum before normalization.",
+      "enforcing_package": "Shaping.OpenType.Variations",
+      "aunit_coverage": ["Variable_Font_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "invalid-argument failure"
+    },
+    {
+      "id": "INV-FVAR-NO-PARTIAL-001",
+      "statement": "Generated fvar parsing publishes no axis records until full validation succeeds.",
+      "enforcing_package": "Shaping.Generated.OpenType_Fvar",
+      "aunit_coverage": ["Variable_Font_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "malformed-font failure with cleared output"
+    },
+    {
+      "id": "INV-FONT-VARIATION-001",
+      "statement": "Font variation coordinate updates are functional and inspectable by one-based index.",
+      "enforcing_package": "Shaping.Fonts",
+      "aunit_coverage": ["Variable_Font_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "original font remains reusable"
     }
   ]
 }

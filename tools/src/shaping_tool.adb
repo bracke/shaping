@@ -271,6 +271,7 @@ procedure Shaping_Tool is
         and then Ada.Directories.Exists ("docs/shaping-dsl.md")
         and then Ada.Directories.Exists ("docs/unicode-data.md")
         and then Ada.Directories.Exists ("docs/threat-model.md")
+        and then Ada.Directories.Exists ("docs/variable-fonts.md")
         and then Ada.Directories.Exists ("ai/api_manifest.json")
         and then Ada.Directories.Exists ("ai/package_map.json")
         and then Ada.Directories.Exists ("ai/contract_summary.json")
@@ -294,7 +295,11 @@ procedure Shaping_Tool is
         and then File_Contains
           ("generated/shaping-generated-opentype_head.ads", "OpenType source version: 1.9.1.")
         and then File_Contains
-          ("generated/shaping-generated-opentype_head.adb", "OpenType source version: 1.9.1.");
+          ("generated/shaping-generated-opentype_head.adb", "OpenType source version: 1.9.1.")
+        and then File_Contains
+          ("generated/shaping-generated-opentype_fvar.ads", "OpenType source version: 1.9.1.")
+        and then File_Contains
+          ("generated/shaping-generated-opentype_fvar.adb", "OpenType source version: 1.9.1.");
    end OpenType_Check;
 
    function OpenType_Manifest_File_Check (Path : String) return Boolean is

@@ -445,6 +445,34 @@
       "implementation_packages": ["Shaping.Complex", "Shaping.Unicode"],
       "tests": ["shaping_tests"],
       "v1_complete": false
+    },
+    {
+      "id": "CAP-VARIATION-AXES",
+      "description": "Deterministic variable-font axis validation, clamping, and normalization",
+      "status": "foundation",
+      "public_api": ["Shaping.OpenType.Variations"],
+      "implementation_packages": ["Shaping.OpenType.Variations"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-OPENTYPE-FVAR-CODEC",
+      "description": "Generated OpenType 1.9.1 fvar table reader and axis validator",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Generated.OpenType_Fvar"],
+      "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
+      "tests": ["shaping_tests", "shaping_tool release-check"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-FONT-VARIATION-COORDINATES",
+      "description": "Immutable font variation coordinate storage and public lookup",
+      "status": "foundation",
+      "public_api": ["Shaping.Fonts"],
+      "implementation_packages": ["Shaping.Fonts"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
     }
   ]
 }

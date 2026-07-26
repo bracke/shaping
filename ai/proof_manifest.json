@@ -163,6 +163,20 @@
       "assumptions": [],
       "unproved_checks": [],
       "justification": "Generated script pipeline descriptor target"
+    },
+    {
+      "package": "Shaping.OpenType.Variations",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Variable axis validation and normalization target"
+    },
+    {
+      "package": "Shaping.Generated.OpenType_Fvar",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Generated fvar table bounds and no-partial-output target"
     }
   ]
 }

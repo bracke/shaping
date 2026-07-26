@@ -1,0 +1,43 @@
+# Variable Fonts
+
+Stage 9 establishes the first variable-font foundation.  It provides
+deterministic axis math, a generated-style `fvar` reader, and public inspection
+of immutable font variation coordinates.
+
+## Axis Coordinates
+
+`Shaping.OpenType.Variations` defines:
+
+* design-space coordinates;
+* normalized OpenType 2.14 coordinates;
+* axis records with minimum, default, and maximum values;
+* deterministic clamping and normalization.
+
+Normalization uses integer arithmetic only.  Host floating-point behavior does
+not affect results.
+
+## fvar Foundation
+
+`Shaping.Generated.OpenType_Fvar` reads the OpenType 1.9.1 `fvar` table header
+and axis records through checked byte views.  It validates:
+
+* table version;
+* axis count;
+* axis record size;
+* table bounds;
+* axis minimum, default, and maximum ordering.
+
+The reader publishes parsed output only after full validation succeeds.
+
+## Font Integration
+
+`Shaping.Fonts` stores immutable variation coordinate sets and exposes
+one-based coordinate lookup functions.  Functional font updates preserve the
+existing face, scale, and service values while replacing the variation set.
+
+## Current Scope
+
+This stage does not yet implement `avar`, `gvar`, `HVAR`, `VVAR`, `MVAR`, item
+variation stores, feature variations, variable color paints, static instancing,
+or variable subsetting.  Those build on the axis and normalized-coordinate
+boundary established here.
