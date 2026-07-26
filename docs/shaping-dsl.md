@@ -151,7 +151,8 @@ is emitted only from the generation model, not directly from parsed text.
 
 `Shaping.Internal.Definition_Generated_Verifier` validates the current generated
 Ada skeleton contract. It checks the generated-file header, Shaping-DSL schema
-header, package declaration, stable-ID count line, and matching `end` name.
+header, package declaration, stable-ID, category, and range count lines,
+matching manifest aggregate entry counts, and matching `end` name.
 
 This verifier is intentionally narrow. It is not a general Ada parser; it is a
 release-tooling foundation for checking that generated files conform to the

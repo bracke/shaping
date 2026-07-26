@@ -41,6 +41,11 @@
       "paths": ["definitions/*.shaping"]
     },
     {
+      "id": "ROLE-GENERATED-SOURCES",
+      "description": "Checked-in generated Ada sources and generated-source directory contract",
+      "paths": ["generated/*.ads", "generated/*.adb", "generated/README.md"]
+    },
+    {
       "id": "ROLE-TESTS",
       "description": "AUnit regression, integration, and generated-code tests",
       "paths": ["tests/alire.toml", "tests/shaping_tests.gpr", "tests/src/*.adb"]
