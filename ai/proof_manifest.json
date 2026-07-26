@@ -2,6 +2,13 @@
   "schema_version": 1,
   "proof_tool": "GNATprove",
   "release_gate": true,
+  "current_project_flow_pass": {
+    "command": "gnatprove -P shaping.gpr --mode=flow --level=0",
+    "status": "passed",
+    "analyzed_units": 64,
+    "flow_checks": 159,
+    "flow_checks_proved": 159
+  },
   "targets": [
     {
       "package": "Shaping.Internal.Byte_Views",
