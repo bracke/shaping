@@ -4,6 +4,8 @@ with Shaping.Internal.Definition_Lexer;
 package body Shaping.Internal.Definition_Sets is
    use type Definition_Lexer.Source_Position;
 
+   type Declaration_Kind is (Category_Declaration, Range_Declaration);
+
    type Visit_State is (Unvisited, Visiting, Visited);
 
    type Visit_State_Array is array (Positive range 1 .. Max_Units) of Visit_State;
@@ -15,9 +17,18 @@ package body Shaping.Internal.Definition_Sets is
       Source : not null Source_Text_Access;
       Name   : Source_Span) return Natural;
 
-   function Has_Duplicate_Category_Targets (Set : Definition_Set) return Boolean;
+   function Declaration_Count
+     (Unit : Definition_Semantics.Semantic_Unit;
+      Kind : Declaration_Kind) return Natural;
 
-   function Has_Duplicate_Range_Targets (Set : Definition_Set) return Boolean;
+   function Declaration_Target
+     (Unit  : Definition_Semantics.Semantic_Unit;
+      Kind  : Declaration_Kind;
+      Index : Positive) return Source_Span;
+
+   function Has_Duplicate_Declaration_Targets
+     (Set  : Definition_Set;
+      Kind : Declaration_Kind) return Boolean;
 
    function Has_Duplicate_Stable_IDs (Set : Definition_Set) return Boolean;
 
@@ -67,29 +78,55 @@ package body Shaping.Internal.Definition_Sets is
       return 0;
    end Find_Unit;
 
-   function Has_Duplicate_Category_Targets (Set : Definition_Set) return Boolean is
+   function Declaration_Count
+     (Unit : Definition_Semantics.Semantic_Unit;
+      Kind : Declaration_Kind) return Natural
+   is
+   begin
+      case Kind is
+         when Category_Declaration =>
+            return Definition_Semantics.Category_Count (Unit);
+         when Range_Declaration =>
+            return Definition_Semantics.Range_Count (Unit);
+      end case;
+   end Declaration_Count;
+
+   function Declaration_Target
+     (Unit  : Definition_Semantics.Semantic_Unit;
+      Kind  : Declaration_Kind;
+      Index : Positive) return Source_Span
+   is
+   begin
+      case Kind is
+         when Category_Declaration =>
+            return Definition_Semantics.Category_Target_Span (Unit, Index);
+         when Range_Declaration =>
+            return Definition_Semantics.Range_Target_Span (Unit, Index);
+      end case;
+   end Declaration_Target;
+
+   function Has_Duplicate_Declaration_Targets
+     (Set  : Definition_Set;
+      Kind : Declaration_Kind) return Boolean
+   is
       Left_Count : Natural;
       Right_Count : Natural;
       Left_Target : Source_Span;
       Right_Target : Source_Span;
    begin
       for Left_Unit in 1 .. Set.Unit_Total loop
-         Left_Count := Definition_Semantics.Category_Count (Set.Units (Left_Unit));
+         Left_Count := Declaration_Count (Set.Units (Left_Unit), Kind);
 
          for Left_Index in 1 .. Left_Count loop
-            Left_Target :=
-              Definition_Semantics.Category_Target_Span
-                (Set.Units (Left_Unit), Left_Index);
+            Left_Target := Declaration_Target (Set.Units (Left_Unit), Kind, Left_Index);
 
             for Right_Unit in Left_Unit .. Set.Unit_Total loop
-               Right_Count :=
-                 Definition_Semantics.Category_Count (Set.Units (Right_Unit));
+               Right_Count := Declaration_Count (Set.Units (Right_Unit), Kind);
 
                for Right_Index in 1 .. Right_Count loop
                   if Right_Unit /= Left_Unit or else Right_Index > Left_Index then
                      Right_Target :=
-                       Definition_Semantics.Category_Target_Span
-                         (Set.Units (Right_Unit), Right_Index);
+                       Declaration_Target (Set.Units (Right_Unit), Kind, Right_Index);
 
                      if Same_Text
                        (Set.Sources (Left_Unit).all,
@@ -106,47 +143,7 @@ package body Shaping.Internal.Definition_Sets is
       end loop;
 
       return False;
-   end Has_Duplicate_Category_Targets;
-
-   function Has_Duplicate_Range_Targets (Set : Definition_Set) return Boolean is
-      Left_Count : Natural;
-      Right_Count : Natural;
-      Left_Target : Source_Span;
-      Right_Target : Source_Span;
-   begin
-      for Left_Unit in 1 .. Set.Unit_Total loop
-         Left_Count := Definition_Semantics.Range_Count (Set.Units (Left_Unit));
-
-         for Left_Index in 1 .. Left_Count loop
-            Left_Target :=
-              Definition_Semantics.Range_Target_Span
-                (Set.Units (Left_Unit), Left_Index);
-
-            for Right_Unit in Left_Unit .. Set.Unit_Total loop
-               Right_Count := Definition_Semantics.Range_Count (Set.Units (Right_Unit));
-
-               for Right_Index in 1 .. Right_Count loop
-                  if Right_Unit /= Left_Unit or else Right_Index > Left_Index then
-                     Right_Target :=
-                       Definition_Semantics.Range_Target_Span
-                         (Set.Units (Right_Unit), Right_Index);
-
-                     if Same_Text
-                       (Set.Sources (Left_Unit).all,
-                        Left_Target,
-                        Set.Sources (Right_Unit).all,
-                        Right_Target)
-                     then
-                        return True;
-                     end if;
-                  end if;
-               end loop;
-            end loop;
-         end loop;
-      end loop;
-
-      return False;
-   end Has_Duplicate_Range_Targets;
+   end Has_Duplicate_Declaration_Targets;
 
    function Has_Duplicate_Stable_IDs (Set : Definition_Set) return Boolean is
       Left_Count : Natural;
@@ -353,8 +350,8 @@ package body Shaping.Internal.Definition_Sets is
          return Failure;
       end if;
 
-      if Has_Duplicate_Category_Targets (Set)
-        or else Has_Duplicate_Range_Targets (Set)
+      if Has_Duplicate_Declaration_Targets (Set, Category_Declaration)
+        or else Has_Duplicate_Declaration_Targets (Set, Range_Declaration)
       then
          Set.Unit_Total := 0;
          return Failure;
