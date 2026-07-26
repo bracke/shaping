@@ -7,13 +7,13 @@ package Shaping.Plans
 is
    type Shaping_Plan is private;
 
-   --  Create a deterministic plan identity placeholder.
+   --  Create a deterministic immutable shaping plan identity.
    --  @param Font Font configuration.
    --  @param Script Primary script.
    --  @param Language Language context.
    --  @param Text_Direction Explicit run direction.
    --  @param Active_Features Normalized feature set.
-   --  @return Immutable plan placeholder.
+   --  @return Immutable shaping plan identity.
    function Create
      (Font            : Fonts.Font;
       Script          : Scripts.Script_ID;

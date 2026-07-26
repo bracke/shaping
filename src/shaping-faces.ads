@@ -10,7 +10,7 @@ package Shaping.Faces is
    type Table_View is private;
    type Table_Iterator is private;
 
-   --  Return an empty invalid face placeholder.
+   --  Return an empty invalid face value.
    --  @return Empty face value.
    function Empty return Face;
 
