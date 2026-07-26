@@ -282,7 +282,7 @@
     },
     {
       "id": "INV-DSL-GENERATED-VERIFY-001",
-      "statement": "Generated Ada skeleton verification requires matching package and end names.",
+      "statement": "Generated Ada skeleton verification requires matching names and manifest counts.",
       "enforcing_package": "Shaping.Internal.Definition_Generated_Verifier",
       "aunit_coverage": ["Definition_Generated_Verifier_Tests"],
       "proof_coverage": "planned",
