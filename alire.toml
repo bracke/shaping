@@ -1,0 +1,31 @@
+name = "shaping"
+description = "Ada 2022 text shaping and font subsetting library"
+version = "0.1.0-dev"
+licenses = "MIT"
+website = "https://github.com/bracke/shaping"
+tags = ["ada", "unicode", "opentype", "text", "shaping", "fonts"]
+
+project-files = ["shaping.gpr"]
+
+authors = ["shaping contributors"]
+maintainers = ["shaping contributors <maintainers@example.invalid>"]
+maintainers-logins = ["bracke"]
+
+[[depends-on]]
+zlib = "*"
+cryptolib = "*"
+project_tools = "*"
+i18n = "*"
+
+[[pins]]
+cryptolib = { path = "../cryptolib" }
+
+[[pins]]
+project_tools = { path = "../project_tools" }
+
+[[pins]]
+i18n = { path = "../i18n" }
+
+[configuration]
+generate_ada = false
+generate_c = false

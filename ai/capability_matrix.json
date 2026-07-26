@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "capabilities": [
+    {
+      "id": "CAP-CORE-RESULTS",
+      "description": "Explicit success and failure result status",
+      "status": "foundation",
+      "public_api": ["Shaping.Results"],
+      "implementation_packages": ["Shaping.Results"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-CORE-TAGS",
+      "description": "Strict four-byte OpenType tag representation",
+      "status": "foundation",
+      "public_api": ["Shaping.Tags"],
+      "implementation_packages": ["Shaping.Tags"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-SAFE-BYTES",
+      "description": "Bounded immutable byte views and big-endian readers",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Internal.Byte_Views"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-SFNT-DIRECTORY",
+      "description": "SFNT/TTC validation and immutable public face container metadata",
+      "status": "foundation",
+      "public_api": ["Shaping.Faces", "Shaping.Containers"],
+      "implementation_packages": [
+        "Shaping.Internal.SFNT",
+        "Shaping.Internal.OpenType_Checksums"
+      ],
+      "tests": ["shaping_tests", "shaping_tool"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-BOUNDED-WRITERS",
+      "description": "Bounded byte writers for deterministic big-endian serialization",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Internal.Byte_Writers"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-SYNTHETIC-SFNT",
+      "description": "Ada-generated SFNT and TTC fixtures for internal tests",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Internal.Synthetic_SFNT"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-SFNT-SERIALIZATION",
+      "description": "Deterministic bounded SFNT face serialization with head checksum adjustment",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Internal.SFNT_Serialization"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-FACE-TABLE-METADATA",
+      "description": "Validated face table metadata queries by index and tag",
+      "status": "foundation",
+      "public_api": ["Shaping.Faces"],
+      "implementation_packages": ["Shaping.Faces", "Shaping.Internal.SFNT"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-FACE-TABLE-VIEWS",
+      "description": "Validated immutable table payload views with bounded relative reads",
+      "status": "foundation",
+      "public_api": ["Shaping.Faces"],
+      "implementation_packages": ["Shaping.Faces", "Shaping.Internal.Byte_Views"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-FACE-TABLE-ITERATION",
+      "description": "Deterministic bounded iteration over validated face table directories",
+      "status": "foundation",
+      "public_api": ["Shaping.Faces"],
+      "implementation_packages": ["Shaping.Faces", "Shaping.Internal.SFNT"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-FACE-FINGERPRINTS",
+      "description": "SHA-256 face source fingerprints computed through cryptolib",
+      "status": "foundation",
+      "public_api": ["Shaping.Faces.Fingerprints"],
+      "implementation_packages": ["Shaping.Faces.Fingerprints"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-FACE-OWNERSHIP",
+      "description": "Controlled face ownership with explicit owned-copy and borrowed constructors",
+      "status": "foundation",
+      "public_api": ["Shaping.Faces"],
+      "implementation_packages": ["Shaping.Faces"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-DSL-LEXER",
+      "description": "Ada-like Shaping-DSL lexical scanner with source spans and reserved-word classification",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Internal.Definition_Lexer"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-DSL-PARSED-MODEL",
+      "description": "Span-preserving parsed Shaping-DSL model for dependencies, stable IDs, and numeric ranges",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Internal.Definition_Parser"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-DSL-SEMANTIC-MODEL",
+      "description": "Validated Shaping-DSL semantic units with duplicate, range, and dependency-graph checks",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Internal.Definition_Semantics"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-DSL-GENERATION-MODEL",
+      "description": "Deterministic Shaping-DSL generation model lowering with topological unit order",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Internal.Definition_Generation"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-DSL-FORMATTER",
+      "description": "Bounded canonical formatter for parsed Shaping-DSL dependencies, stable IDs, and ranges",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Internal.Definition_Formatter"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-DSL-ADA-GENERATOR",
+      "description": "Bounded Ada package-spec generator for Shaping-DSL generation-model unit plans",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Internal.Definition_Ada_Generator"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-DSL-GENERATED-VERIFIER",
+      "description": "Generated Ada skeleton verifier for Shaping-DSL generator output",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Internal.Definition_Generated_Verifier"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-DSL-NUMBERS",
+      "description": "Checked parser for decimal and based Shaping-DSL numeric literals",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Internal.Definition_Numbers"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    }
+  ]
+}

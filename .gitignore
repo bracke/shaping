@@ -1,0 +1,26 @@
+# Alire generated state
+/.alire/
+/alire/
+/alire.lock
+**/.alire/
+**/alire/
+**/alire.lock
+
+# Generated build configuration
+/config/
+**/config/
+
+# Ada build outputs
+/obj/
+/lib/
+/bin/
+**/obj/
+**/lib/
+**/bin/
+
+# Editor and OS noise
+*~
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

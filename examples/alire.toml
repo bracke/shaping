@@ -1,0 +1,21 @@
+name = "shaping_examples"
+description = "Examples for shaping"
+version = "0.1.0-dev"
+licenses = "MIT"
+
+project-files = ["shaping_examples.gpr"]
+
+[[depends-on]]
+shaping = "*"
+
+[[pins]]
+shaping = { path = ".." }
+
+[[pins]]
+cryptolib = { path = "../../cryptolib" }
+
+[[pins]]
+project_tools = { path = "../../project_tools" }
+
+[[pins]]
+i18n = { path = "../../i18n" }

@@ -1,0 +1,239 @@
+{
+  "schema_version": 1,
+  "invariants": [
+    {
+      "id": "INV-BYTE-BOUNDS-001",
+      "statement": "Every byte read validates the requested range before indexing storage.",
+      "enforcing_package": "Shaping.Internal.Byte_Views",
+      "aunit_coverage": ["Byte_View_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-ARITH-001",
+      "statement": "Unsigned 32-bit addition and multiplication report overflow before narrowing.",
+      "enforcing_package": "Shaping.Internal.Checked_Arithmetic",
+      "aunit_coverage": ["Checked_Arithmetic_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-SFNT-DIRECTORY-001",
+      "statement": "A validated SFNT face has a readable header, unique table tags, and no partial overlap.",
+      "enforcing_package": "Shaping.Internal.SFNT",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-OPENTYPE-CHECKSUM-001",
+      "statement": "Non-head SFNT table checksums must match the directory checksum field.",
+      "enforcing_package": "Shaping.Internal.OpenType_Checksums",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-BYTE-WRITER-001",
+      "statement": "Bounded byte writers report capacity failure before writing past caller-owned storage.",
+      "enforcing_package": "Shaping.Internal.Byte_Writers",
+      "aunit_coverage": ["Byte_Writer_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-SYNTHETIC-SFNT-001",
+      "statement": "Synthetic SFNT/TTC fixtures use bounded writers and validate through the normal face path.",
+      "enforcing_package": "Shaping.Internal.Synthetic_SFNT",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-SFNT-SERIALIZATION-001",
+      "statement": "Serialized SFNT faces use deterministic tag ordering and bounded writes.",
+      "enforcing_package": "Shaping.Internal.SFNT_Serialization",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-SFNT-CHECKSUM-ADJUSTMENT-001",
+      "statement": "Serialized head tables with a checkSumAdjustment field make the whole-font checksum canonical.",
+      "enforcing_package": "Shaping.Internal.SFNT_Serialization",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-SFNT-MULTI-TABLE-001",
+      "statement": "Validated SFNT directories reject duplicate table tags and overlapping table payloads.",
+      "enforcing_package": "Shaping.Internal.SFNT",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-TTC-OFFSETS-001",
+      "statement": "A validated TTC has nonzero face count and no duplicate face directory offsets.",
+      "enforcing_package": "Shaping.Internal.SFNT",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-FACE-TABLE-METADATA-001",
+      "statement": "Public face table metadata is read only from previously validated SFNT directories.",
+      "enforcing_package": "Shaping.Faces",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-FACE-TABLE-VIEW-001",
+      "statement": "A public table view retains owned face bytes and reads only inside its table range.",
+      "enforcing_package": "Shaping.Faces",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-FACE-TABLE-ITERATION-001",
+      "statement": "Face table iteration visits only validated directory entries in directory order.",
+      "enforcing_package": "Shaping.Faces",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-FACE-FINGERPRINT-001",
+      "statement": "Face source SHA-256 fingerprints are computed only through cryptolib.",
+      "enforcing_package": "Shaping.Faces.Fingerprints",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-FACE-OWNERSHIP-001",
+      "statement": "Faces created from owned bytes remain valid independently of the caller input buffer.",
+      "enforcing_package": "Shaping.Faces",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-DSL-LEXER-001",
+      "statement": "The Shaping-DSL lexer preserves source spans and classifies Ada reserved words distinctly.",
+      "enforcing_package": "Shaping.Internal.Definition_Lexer",
+      "aunit_coverage": ["Definition_Lexer_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-DSL-PARSE-001",
+      "statement": "A failed Shaping-DSL parse returns a structured failure and clears the parsed model.",
+      "enforcing_package": "Shaping.Internal.Definition_Parser",
+      "aunit_coverage": ["Definition_Parser_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-DSL-SEMANTICS-001",
+      "statement": "A semantic Shaping-DSL unit rejects duplicate dependency and stable-ID text.",
+      "enforcing_package": "Shaping.Internal.Definition_Semantics",
+      "aunit_coverage": ["Definition_Semantics_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-DSL-DAG-001",
+      "statement": "Validated Shaping-DSL unit dependencies must be closed and acyclic.",
+      "enforcing_package": "Shaping.Internal.Definition_Semantics",
+      "aunit_coverage": ["Definition_Semantics_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-DSL-RANGES-001",
+      "statement": "Validated Shaping-DSL numeric ranges reject duplicates and invalid bounds.",
+      "enforcing_package": "Shaping.Internal.Definition_Semantics",
+      "aunit_coverage": ["Definition_Semantics_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-DSL-GENERATION-001",
+      "statement": "Shaping-DSL generation lowering emits deterministic dependency-before-dependent unit order.",
+      "enforcing_package": "Shaping.Internal.Definition_Generation",
+      "aunit_coverage": ["Definition_Generation_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-DSL-GENERATION-FAILURE-001",
+      "statement": "Failed Shaping-DSL generation lowering clears the generation model.",
+      "enforcing_package": "Shaping.Internal.Definition_Generation",
+      "aunit_coverage": ["Definition_Generation_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-DSL-FORMATTER-001",
+      "statement": "Shaping-DSL formatting preflights output capacity before writing canonical text.",
+      "enforcing_package": "Shaping.Internal.Definition_Formatter",
+      "aunit_coverage": ["Definition_Formatter_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-DSL-ADA-GENERATOR-001",
+      "statement": "Generated Ada source emission preflights output capacity before writing text.",
+      "enforcing_package": "Shaping.Internal.Definition_Ada_Generator",
+      "aunit_coverage": ["Definition_Ada_Generator_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-DSL-GENERATED-VERIFY-001",
+      "statement": "Generated Ada skeleton verification requires matching package and end names.",
+      "enforcing_package": "Shaping.Internal.Definition_Generated_Verifier",
+      "aunit_coverage": ["Definition_Generated_Verifier_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-DSL-NUMBERS-001",
+      "statement": "Shaping-DSL numeric literal parsing rejects malformed underscores and checked overflow.",
+      "enforcing_package": "Shaping.Internal.Definition_Numbers",
+      "aunit_coverage": ["Definition_Number_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    }
+  ]
+}

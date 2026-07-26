@@ -1,0 +1,439 @@
+with Shaping.Errors;
+
+package body Shaping.Internal.Definition_Parser is
+   use type Definition_Lexer.Token_Kind;
+
+   function Failure return Results.Status;
+
+   function Invalid_Unit return Parsed_Unit;
+
+   function Join
+     (First : Source_Span;
+      Last  : Source_Span) return Source_Span;
+
+   function Next_Non_Comment
+     (Source : String;
+      Lexer  : in out Definition_Lexer.Lexer_State;
+      Token  : out Definition_Lexer.Token) return Results.Status;
+
+   function Parse_Qualified_Name
+     (Source : String;
+      Lexer  : in out Definition_Lexer.Lexer_State;
+      Token  : in out Definition_Lexer.Token;
+      Span   : out Source_Span) return Results.Status;
+
+   function Parse_Stable_ID
+     (Source : String;
+      Lexer  : in out Definition_Lexer.Lexer_State;
+      Token  : in out Definition_Lexer.Token;
+      Unit   : in out Parsed_Unit) return Results.Status;
+
+   function Parse_Range
+     (Source : String;
+      Lexer  : in out Definition_Lexer.Lexer_State;
+      Token  : in out Definition_Lexer.Token;
+      Unit   : in out Parsed_Unit) return Results.Status;
+
+   function Parse_With
+     (Source : String;
+      Lexer  : in out Definition_Lexer.Lexer_State;
+      Token  : in out Definition_Lexer.Token;
+      Unit   : in out Parsed_Unit) return Results.Status;
+
+   function Zero_Span return Source_Span;
+
+   function Failure return Results.Status is
+   begin
+      return Results.Failure (Errors.Invalid_Text);
+   end Failure;
+
+   function Invalid_Unit return Parsed_Unit is
+   begin
+      return
+        (Dependencies => [others => Zero_Span],
+         Dependency_Total => 0,
+         Stable_IDs =>
+           [others => (Target => Zero_Span, Value => Zero_Span)],
+         Stable_ID_Total => 0,
+         Ranges =>
+           [others => (Target => Zero_Span,
+                       First_Value => Zero_Span,
+                       Last_Value => Zero_Span)],
+         Range_Total => 0);
+   end Invalid_Unit;
+
+   function Join
+     (First : Source_Span;
+      Last  : Source_Span) return Source_Span
+   is
+   begin
+      return (First => First.First, Last => Last.Last);
+   end Join;
+
+   function Next_Non_Comment
+     (Source : String;
+      Lexer  : in out Definition_Lexer.Lexer_State;
+      Token  : out Definition_Lexer.Token) return Results.Status
+   is
+      Status : Results.Status;
+      pragma Unreferenced (Source);
+   begin
+      loop
+         Status := Definition_Lexer.Next (Lexer, Token);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
+
+         exit when Definition_Lexer.Kind (Token) /= Definition_Lexer.Comment;
+      end loop;
+
+      return Results.Success;
+   end Next_Non_Comment;
+
+   function Parse_Qualified_Name
+     (Source : String;
+      Lexer  : in out Definition_Lexer.Lexer_State;
+      Token  : in out Definition_Lexer.Token;
+      Span   : out Source_Span) return Results.Status
+   is
+      First : Source_Span;
+      Last : Source_Span;
+      Dot : Definition_Lexer.Token;
+      Status : Results.Status;
+   begin
+      Span := Zero_Span;
+
+      if Definition_Lexer.Kind (Token) /= Definition_Lexer.Identifier then
+         return Failure;
+      end if;
+
+      First := Definition_Lexer.Span (Token);
+      Last := First;
+
+      loop
+         Status := Next_Non_Comment (Source, Lexer, Dot);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
+
+         exit when Definition_Lexer.Kind (Dot) /= Definition_Lexer.Dot;
+
+         Status := Next_Non_Comment (Source, Lexer, Token);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
+
+         if Definition_Lexer.Kind (Token) /= Definition_Lexer.Identifier then
+            return Failure;
+         end if;
+
+         Last := Definition_Lexer.Span (Token);
+      end loop;
+
+      Token := Dot;
+      Span := Join (First, Last);
+      return Results.Success;
+   end Parse_Qualified_Name;
+
+   function Parse_Stable_ID
+     (Source : String;
+      Lexer  : in out Definition_Lexer.Lexer_State;
+      Token  : in out Definition_Lexer.Token;
+      Unit   : in out Parsed_Unit) return Results.Status
+   is
+      Target : Source_Span;
+      Value : Source_Span;
+      Status : Results.Status;
+   begin
+      if Unit.Stable_ID_Total = Max_Stable_IDs then
+         return Results.Failure (Errors.Capacity_Exceeded);
+      end if;
+
+      Status := Next_Non_Comment (Source, Lexer, Token);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Definition_Lexer.Kind (Token) /= Definition_Lexer.Identifier then
+         return Failure;
+      end if;
+      Target := Definition_Lexer.Span (Token);
+
+      Status := Next_Non_Comment (Source, Lexer, Token);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Definition_Lexer.Kind (Token) /= Definition_Lexer.Association then
+         return Failure;
+      end if;
+
+      Status := Next_Non_Comment (Source, Lexer, Token);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Parse_Qualified_Name (Source, Lexer, Token, Value);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Definition_Lexer.Kind (Token) /= Definition_Lexer.Semicolon then
+         return Failure;
+      end if;
+
+      Unit.Stable_ID_Total := Unit.Stable_ID_Total + 1;
+      Unit.Stable_IDs (Unit.Stable_ID_Total) :=
+        (Target => Target, Value => Value);
+      return Results.Success;
+   end Parse_Stable_ID;
+
+   function Parse_Range
+     (Source : String;
+      Lexer  : in out Definition_Lexer.Lexer_State;
+      Token  : in out Definition_Lexer.Token;
+      Unit   : in out Parsed_Unit) return Results.Status
+   is
+      Target : Source_Span;
+      First_Value : Source_Span;
+      Last_Value : Source_Span;
+      Status : Results.Status;
+   begin
+      if Unit.Range_Total = Max_Ranges then
+         return Results.Failure (Errors.Capacity_Exceeded);
+      end if;
+
+      Status := Next_Non_Comment (Source, Lexer, Token);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Definition_Lexer.Kind (Token) /= Definition_Lexer.Identifier then
+         return Failure;
+      end if;
+      Target := Definition_Lexer.Span (Token);
+
+      Status := Next_Non_Comment (Source, Lexer, Token);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Definition_Lexer.Kind (Token) /= Definition_Lexer.Association then
+         return Failure;
+      end if;
+
+      Status := Next_Non_Comment (Source, Lexer, Token);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Definition_Lexer.Kind (Token) /= Definition_Lexer.Numeric_Literal then
+         return Failure;
+      end if;
+      First_Value := Definition_Lexer.Span (Token);
+
+      Status := Next_Non_Comment (Source, Lexer, Token);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Definition_Lexer.Kind (Token) /= Definition_Lexer.Range_Delimiter then
+         return Failure;
+      end if;
+
+      Status := Next_Non_Comment (Source, Lexer, Token);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Definition_Lexer.Kind (Token) /= Definition_Lexer.Numeric_Literal then
+         return Failure;
+      end if;
+      Last_Value := Definition_Lexer.Span (Token);
+
+      Status := Next_Non_Comment (Source, Lexer, Token);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Definition_Lexer.Kind (Token) /= Definition_Lexer.Semicolon then
+         return Failure;
+      end if;
+
+      Unit.Range_Total := Unit.Range_Total + 1;
+      Unit.Ranges (Unit.Range_Total) :=
+        (Target => Target,
+         First_Value => First_Value,
+         Last_Value => Last_Value);
+      return Results.Success;
+   end Parse_Range;
+
+   function Parse_With
+     (Source : String;
+      Lexer  : in out Definition_Lexer.Lexer_State;
+      Token  : in out Definition_Lexer.Token;
+      Unit   : in out Parsed_Unit) return Results.Status
+   is
+      Dependency : Source_Span;
+      Status : Results.Status;
+   begin
+      if Unit.Dependency_Total = Max_Dependencies then
+         return Results.Failure (Errors.Capacity_Exceeded);
+      end if;
+
+      Status := Next_Non_Comment (Source, Lexer, Token);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Parse_Qualified_Name (Source, Lexer, Token, Dependency);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Definition_Lexer.Kind (Token) /= Definition_Lexer.Semicolon then
+         return Failure;
+      end if;
+
+      Unit.Dependency_Total := Unit.Dependency_Total + 1;
+      Unit.Dependencies (Unit.Dependency_Total) := Dependency;
+      return Results.Success;
+   end Parse_With;
+
+   function Zero_Span return Source_Span is
+   begin
+      return (First => 0, Last => 0);
+   end Zero_Span;
+
+   function Parse
+     (Source : not null access constant String;
+      Unit   : out Parsed_Unit) return Results.Status
+   is
+      Lexer : Definition_Lexer.Lexer_State := Definition_Lexer.Create (Source);
+      Token : Definition_Lexer.Token;
+      Status : Results.Status;
+   begin
+      Unit := Invalid_Unit;
+
+      loop
+         Status := Next_Non_Comment (Source.all, Lexer, Token);
+         if not Results.Is_Success (Status) then
+            Unit := Invalid_Unit;
+            return Status;
+         end if;
+
+         exit when Definition_Lexer.Kind (Token) = Definition_Lexer.End_Of_Input;
+
+         if Definition_Lexer.Kind (Token) = Definition_Lexer.Reserved_Word
+           and then Definition_Lexer.Text_Equals (Source.all, Token, "with")
+         then
+            Status := Parse_With (Source.all, Lexer, Token, Unit);
+         elsif Definition_Lexer.Kind (Token) = Definition_Lexer.Identifier
+           and then Definition_Lexer.Text_Equals (Source.all, Token, "id")
+         then
+            Status := Parse_Stable_ID (Source.all, Lexer, Token, Unit);
+         elsif Definition_Lexer.Kind (Token) = Definition_Lexer.Reserved_Word
+           and then Definition_Lexer.Text_Equals (Source.all, Token, "range")
+         then
+            Status := Parse_Range (Source.all, Lexer, Token, Unit);
+         else
+            Status := Failure;
+         end if;
+
+         if not Results.Is_Success (Status) then
+            Unit := Invalid_Unit;
+            return Status;
+         end if;
+      end loop;
+
+      return Results.Success;
+   end Parse;
+
+   function Dependency_Count (Unit : Parsed_Unit) return Natural is
+   begin
+      return Unit.Dependency_Total;
+   end Dependency_Count;
+
+   function Dependency_Span
+     (Unit  : Parsed_Unit;
+      Index : Positive) return Source_Span
+   is
+   begin
+      if Index > Unit.Dependency_Total then
+         return Zero_Span;
+      end if;
+
+      return Unit.Dependencies (Index);
+   end Dependency_Span;
+
+   function Stable_ID_Count (Unit : Parsed_Unit) return Natural is
+   begin
+      return Unit.Stable_ID_Total;
+   end Stable_ID_Count;
+
+   function Stable_ID_Target_Span
+     (Unit  : Parsed_Unit;
+      Index : Positive) return Source_Span
+   is
+   begin
+      if Index > Unit.Stable_ID_Total then
+         return Zero_Span;
+      end if;
+
+      return Unit.Stable_IDs (Index).Target;
+   end Stable_ID_Target_Span;
+
+   function Stable_ID_Value_Span
+     (Unit  : Parsed_Unit;
+      Index : Positive) return Source_Span
+   is
+   begin
+      if Index > Unit.Stable_ID_Total then
+         return Zero_Span;
+      end if;
+
+      return Unit.Stable_IDs (Index).Value;
+   end Stable_ID_Value_Span;
+
+   function Range_Count (Unit : Parsed_Unit) return Natural is
+   begin
+      return Unit.Range_Total;
+   end Range_Count;
+
+   function Range_Target_Span
+     (Unit  : Parsed_Unit;
+      Index : Positive) return Source_Span
+   is
+   begin
+      if Index > Unit.Range_Total then
+         return Zero_Span;
+      end if;
+
+      return Unit.Ranges (Index).Target;
+   end Range_Target_Span;
+
+   function Range_First_Span
+     (Unit  : Parsed_Unit;
+      Index : Positive) return Source_Span
+   is
+   begin
+      if Index > Unit.Range_Total then
+         return Zero_Span;
+      end if;
+
+      return Unit.Ranges (Index).First_Value;
+   end Range_First_Span;
+
+   function Range_Last_Span
+     (Unit  : Parsed_Unit;
+      Index : Positive) return Source_Span
+   is
+   begin
+      if Index > Unit.Range_Total then
+         return Zero_Span;
+      end if;
+
+      return Unit.Ranges (Index).Last_Value;
+   end Range_Last_Span;
+
+end Shaping.Internal.Definition_Parser;

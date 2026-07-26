@@ -1,0 +1,261 @@
+with Ada.Finalization;
+with Interfaces;
+with Shaping.Containers;
+with Shaping.Results;
+with Shaping.Tags;
+
+package Shaping.Faces is
+   type Face is private;
+   type Table_Info is private;
+   type Table_View is private;
+   type Table_Iterator is private;
+
+   --  Return an empty invalid face placeholder.
+   --  @return Empty face value.
+   function Empty return Face;
+
+   --  Return whether a face has validated font data.
+   --  @param Item Face to inspect.
+   --  @return True when Item contains validated font data.
+   function Is_Valid (Item : Face) return Boolean;
+
+   --  Return the number of faces in the validated source container.
+   --  @param Item Face to inspect.
+   --  @return Face count, or zero for an invalid face.
+   function Face_Count (Item : Face) return Natural;
+
+   --  Return the source byte length for a validated face container.
+   --  @param Item Face to inspect.
+   --  @return Source byte length, or zero for an invalid face.
+   function Source_Length (Item : Face) return Byte_Count;
+
+   --  Read one source byte from a validated face container.
+   --  @param Item Face to inspect.
+   --  @param Offset Zero-based source byte offset.
+   --  @param Value Byte value when successful.
+   --  @return Success unless Item is invalid or Offset is out of bounds.
+   function Read_Source_Byte
+     (Item   : Face;
+      Offset : Byte_Count;
+      Value  : out Byte) return Results.Status;
+
+   --  Return the number of table records in the first validated face.
+   --  @param Item Face to inspect.
+   --  @return Table count, or zero for an invalid face.
+   function First_Table_Count (Item : Face) return Natural;
+
+   --  Return the number of table records in a specific face.
+   --  @param Item Face to inspect.
+   --  @param Index Zero-based face index.
+   --  @param Count Table count when successful.
+   --  @return Success when Item is valid and Index exists.
+   function Table_Count
+     (Item  : Face;
+      Index : Face_Index;
+      Count : out Natural) return Results.Status;
+
+   --  Return the detected source container format.
+   --  @param Item Face to inspect.
+   --  @return Container format. Invalid faces report SFNT_Format.
+   function Container (Item : Face) return Containers.Container_Format;
+
+   --  Return whether the validated source is a font collection.
+   --  @param Item Face to inspect.
+   --  @return True for TTC and OTC containers.
+   function Is_Collection (Item : Face) return Boolean;
+
+   --  Return table metadata by one-based table index.
+   --  @param Item Face to inspect.
+   --  @param Face Zero-based face index.
+   --  @param Table One-based table index.
+   --  @param Info Table metadata when successful.
+   --  @return Success when the face and table indexes exist.
+   function Table
+     (Item  : Face;
+      Face_Number : Face_Index;
+      Table : Positive;
+      Info  : out Table_Info) return Results.Status;
+
+   --  Return table metadata by tag.
+   --  @param Item Face to inspect.
+   --  @param Face Zero-based face index.
+   --  @param Tag Table tag to find.
+   --  @param Info Table metadata when successful.
+   --  @return Success when the table exists.
+   function Find_Table
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Tag         : Tags.Table_Tag;
+      Info        : out Table_Info) return Results.Status;
+
+   --  Return whether a table tag exists in a validated face.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Tag Table tag to find.
+   --  @return True when the table exists.
+   function Contains_Table
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Tag         : Tags.Table_Tag) return Boolean;
+
+   --  Create a table iterator for one validated face.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @return Iterator positioned at the first table or at end.
+   function Iterate_Tables
+     (Item        : Face;
+      Face_Number : Face_Index) return Table_Iterator;
+
+   --  Return whether an iterator is positioned at a table.
+   --  @param Cursor Iterator to inspect.
+   --  @return True when Element can return table metadata.
+   function Has_Element (Cursor : Table_Iterator) return Boolean;
+
+   --  Return the current table metadata from an iterator.
+   --  @param Cursor Iterator to inspect.
+   --  @param Info Table metadata when successful.
+   --  @return Success when Cursor has an element.
+   function Element
+     (Cursor : Table_Iterator;
+      Info   : out Table_Info) return Results.Status;
+
+   --  Advance an iterator to the next table.
+   --  @param Cursor Iterator to advance.
+   --  @return Success when the iterator was advanced or is already at end.
+   function Next (Cursor : in out Table_Iterator) return Results.Status;
+
+   --  Return the table tag.
+   --  @param Info Table metadata to inspect.
+   --  @return Table tag.
+   function Tag (Info : Table_Info) return Tags.Table_Tag;
+
+   --  Return the table offset in the original source.
+   --  @param Info Table metadata to inspect.
+   --  @return Table offset.
+   function Offset (Info : Table_Info) return Table_Offset;
+
+   --  Return the table length.
+   --  @param Info Table metadata to inspect.
+   --  @return Table length.
+   function Length (Info : Table_Info) return Table_Length;
+
+   --  Return the stored OpenType table checksum.
+   --  @param Info Table metadata to inspect.
+   --  @return Table checksum from the directory.
+   function Checksum (Info : Table_Info) return Interfaces.Unsigned_32;
+
+   --  Create an immutable validated view over a table payload.
+   --  @param Item Face containing the table bytes.
+   --  @param Info Validated table metadata.
+   --  @param View Table payload view when successful.
+   --  @return Success when Info identifies bytes inside Item.
+   function Table_Data
+     (Item : Face;
+      Info : Table_Info;
+      View : out Table_View) return Results.Status;
+
+   --  Return the number of bytes in a table view.
+   --  @param View Table view to inspect.
+   --  @return Table byte length.
+   function Byte_Length (View : Table_View) return Table_Length;
+
+   --  Read one byte at a relative table offset.
+   --  @param View Table view to read.
+   --  @param Offset Relative table offset.
+   --  @param Value Byte value when successful.
+   --  @return Success unless Offset is out of bounds.
+   function Read_Byte
+     (View   : Table_View;
+      Offset : Table_Offset;
+      Value  : out Byte) return Results.Status;
+
+   --  Read a big-endian unsigned 16-bit value at a relative table offset.
+   --  @param View Table view to read.
+   --  @param Offset Relative table offset.
+   --  @param Value Value when successful.
+   --  @return Success unless the read would exceed table bounds.
+   function Read_U16_BE
+     (View   : Table_View;
+      Offset : Table_Offset;
+      Value  : out Natural) return Results.Status;
+
+   --  Read a big-endian unsigned 32-bit value at a relative table offset.
+   --  @param View Table view to read.
+   --  @param Offset Relative table offset.
+   --  @param Value Value when successful.
+   --  @return Success unless the read would exceed table bounds.
+   function Read_U32_BE
+     (View   : Table_View;
+      Offset : Table_Offset;
+      Value  : out Interfaces.Unsigned_32) return Results.Status;
+
+   --  Validate and copy face bytes into an immutable owned face.
+   --  @param Data Font bytes to copy.
+   --  @param Item Face result when validation succeeds.
+   --  @return Success when Data is a supported validated face container.
+   function From_Owned_Bytes
+     (Data : not null Byte_Array_Access;
+      Item : out Face) return Results.Status;
+
+   --  Validate borrowed face bytes without taking ownership.
+   --  @param Data Borrowed font bytes. The caller must keep Data alive.
+   --  @param Item Face result when validation succeeds.
+   --  @return Success when Data is a supported validated face container.
+   function From_Borrowed_Bytes
+     (Data : not null Byte_Array_Access;
+      Item : out Face) return Results.Status;
+
+private
+   type Owned_Byte_Array_Access is access Byte_Array;
+
+   type Face is new Ada.Finalization.Controlled with record
+      Valid : Boolean := False;
+      Owned_Data : Owned_Byte_Array_Access := null;
+      Data : Byte_Array_Access := null;
+      Format : Containers.Container_Format := Containers.SFNT_Format;
+      Faces : Natural := 0;
+      First_Tables : Natural := 0;
+   end record;
+
+   --  Deep-copy owned data when a face value is copied.
+   --  @param Item Face to adjust.
+   overriding procedure Adjust (Item : in out Face);
+
+   --  Release owned face bytes when a face value is finalized.
+   --  @param Item Face to finalize.
+   overriding procedure Finalize (Item : in out Face);
+
+   type Table_Info is record
+      Stored_Tag : Tags.Table_Tag;
+      Stored_Offset : Table_Offset;
+      Stored_Length : Table_Length;
+      Stored_Checksum : Interfaces.Unsigned_32;
+   end record;
+
+   type Table_View is record
+      Valid : Boolean := False;
+      Source : Face := (Ada.Finalization.Controlled with
+                        Valid => False,
+                        Owned_Data => null,
+                        Data => null,
+                        Format => Containers.SFNT_Format,
+                        Faces => 0,
+                        First_Tables => 0);
+      Stored_Offset : Table_Offset := 0;
+      Stored_Length : Table_Length := 0;
+   end record;
+
+   type Table_Iterator is record
+      Source : Face := (Ada.Finalization.Controlled with
+                        Valid => False,
+                        Owned_Data => null,
+                        Data => null,
+                        Format => Containers.SFNT_Format,
+                        Faces => 0,
+                        First_Tables => 0);
+      Face_Number : Face_Index := 0;
+      Current : Natural := 1;
+      Count : Natural := 0;
+      Valid : Boolean := False;
+   end record;
+end Shaping.Faces;

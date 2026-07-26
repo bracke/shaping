@@ -1,0 +1,43 @@
+with "../cryptolib/cryptolib.gpr";
+
+library project Shaping is
+   for Source_Dirs use ("src", "generated");
+   for Object_Dir use "obj";
+   for Library_Dir use "lib";
+   for Library_Name use "shaping";
+   for Library_Kind use "static";
+   for Library_Interface use
+     ("Shaping",
+      "Shaping.Buffers",
+      "Shaping.Containers",
+      "Shaping.Containers.WOFF",
+      "Shaping.Containers.WOFF2",
+      "Shaping.Diagnostics",
+      "Shaping.Errors",
+      "Shaping.Faces",
+      "Shaping.Faces.Fingerprints",
+      "Shaping.Features",
+      "Shaping.Fonts",
+      "Shaping.Glyphs",
+      "Shaping.Languages",
+      "Shaping.OpenType",
+      "Shaping.OpenType.Color",
+      "Shaping.OpenType.Layout",
+      "Shaping.OpenType.Metrics",
+      "Shaping.OpenType.Names",
+      "Shaping.OpenType.Variations",
+      "Shaping.Plans",
+      "Shaping.Results",
+      "Shaping.Scripts",
+      "Shaping.Serialization",
+      "Shaping.Subsetting",
+      "Shaping.Tags",
+      "Shaping.Text",
+      "Shaping.Tracing",
+      "Shaping.Unicode");
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnata", "-gnatwa", "-gnatwe", "-gnaty", "-gnatyM120");
+   end Compiler;
+end Shaping;

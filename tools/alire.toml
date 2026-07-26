@@ -1,0 +1,24 @@
+name = "shaping_tools"
+description = "Ada tooling for shaping"
+version = "0.1.0-dev"
+licenses = "MIT"
+
+project-files = ["shaping_tools.gpr"]
+
+[[depends-on]]
+project_tools = "*"
+i18n = "*"
+cryptolib = "*"
+shaping = "*"
+
+[[pins]]
+shaping = { path = ".." }
+
+[[pins]]
+cryptolib = { path = "../../cryptolib" }
+
+[[pins]]
+project_tools = { path = "../../project_tools" }
+
+[[pins]]
+i18n = { path = "../../i18n" }

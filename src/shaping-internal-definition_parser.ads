@@ -1,0 +1,119 @@
+with Shaping.Internal.Definition_Lexer;
+with Shaping.Results;
+
+package Shaping.Internal.Definition_Parser
+  with Pure
+is
+   Max_Dependencies : constant Positive := 32;
+   Max_Stable_IDs : constant Positive := 128;
+   Max_Ranges : constant Positive := 128;
+
+   subtype Source_Span is Definition_Lexer.Source_Span;
+
+   type Parsed_Unit is private;
+
+   --  Parse a Shaping-DSL source unit into a span-preserving parsed model.
+   --  @param Source Source text to parse.
+   --  @param Unit Parsed model returned on success.
+   --  @return Success unless syntax is invalid or fixed parsed-model capacity is exceeded.
+   function Parse
+     (Source : not null access constant String;
+      Unit   : out Parsed_Unit) return Results.Status;
+
+   --  Return the number of explicit with dependencies.
+   --  @param Unit Parsed unit to inspect.
+   --  @return Dependency count.
+   function Dependency_Count (Unit : Parsed_Unit) return Natural;
+
+   --  Return the source span for one explicit dependency.
+   --  @param Unit Parsed unit to inspect.
+   --  @param Index One-based dependency index.
+   --  @return Dependency source span, or a zero span when Index is invalid.
+   function Dependency_Span
+     (Unit  : Parsed_Unit;
+      Index : Positive) return Source_Span;
+
+   --  Return the number of parsed stable-ID declarations.
+   --  @param Unit Parsed unit to inspect.
+   --  @return Stable-ID declaration count.
+   function Stable_ID_Count (Unit : Parsed_Unit) return Natural;
+
+   --  Return the source span for one stable-ID declaration target.
+   --  @param Unit Parsed unit to inspect.
+   --  @param Index One-based stable-ID declaration index.
+   --  @return Target source span, or a zero span when Index is invalid.
+   function Stable_ID_Target_Span
+     (Unit  : Parsed_Unit;
+      Index : Positive) return Source_Span;
+
+   --  Return the source span for one stable identifier value.
+   --  @param Unit Parsed unit to inspect.
+   --  @param Index One-based stable-ID declaration index.
+   --  @return Stable identifier source span, or a zero span when Index is invalid.
+   function Stable_ID_Value_Span
+     (Unit  : Parsed_Unit;
+      Index : Positive) return Source_Span;
+
+   --  Return the number of parsed numeric range declarations.
+   --  @param Unit Parsed unit to inspect.
+   --  @return Numeric range declaration count.
+   function Range_Count (Unit : Parsed_Unit) return Natural;
+
+   --  Return the source span for one numeric range declaration target.
+   --  @param Unit Parsed unit to inspect.
+   --  @param Index One-based numeric range declaration index.
+   --  @return Target source span, or a zero span when Index is invalid.
+   function Range_Target_Span
+     (Unit  : Parsed_Unit;
+      Index : Positive) return Source_Span;
+
+   --  Return the first numeric literal span for one range declaration.
+   --  @param Unit Parsed unit to inspect.
+   --  @param Index One-based numeric range declaration index.
+   --  @return First numeric literal span, or a zero span when Index is invalid.
+   function Range_First_Span
+     (Unit  : Parsed_Unit;
+      Index : Positive) return Source_Span;
+
+   --  Return the last numeric literal span for one range declaration.
+   --  @param Unit Parsed unit to inspect.
+   --  @param Index One-based numeric range declaration index.
+   --  @return Last numeric literal span, or a zero span when Index is invalid.
+   function Range_Last_Span
+     (Unit  : Parsed_Unit;
+      Index : Positive) return Source_Span;
+
+private
+   type Dependency_Array is array (Positive range 1 .. Max_Dependencies) of Source_Span;
+
+   type Stable_ID_Declaration is record
+      Target : Source_Span := (First => 0, Last => 0);
+      Value : Source_Span := (First => 0, Last => 0);
+   end record;
+
+   type Stable_ID_Array is array (Positive range 1 .. Max_Stable_IDs)
+     of Stable_ID_Declaration;
+
+   type Range_Declaration is record
+      Target : Source_Span := (First => 0, Last => 0);
+      First_Value : Source_Span := (First => 0, Last => 0);
+      Last_Value : Source_Span := (First => 0, Last => 0);
+   end record;
+
+   type Range_Array is array (Positive range 1 .. Max_Ranges)
+     of Range_Declaration;
+
+   type Parsed_Unit is record
+      Dependencies : Dependency_Array := [others => (First => 0, Last => 0)];
+      Dependency_Total : Natural := 0;
+      Stable_IDs : Stable_ID_Array :=
+        [others => (Target => (First => 0, Last => 0),
+                    Value => (First => 0, Last => 0))];
+      Stable_ID_Total : Natural := 0;
+      Ranges : Range_Array :=
+        [others => (Target => (First => 0, Last => 0),
+                    First_Value => (First => 0, Last => 0),
+                    Last_Value => (First => 0, Last => 0))];
+      Range_Total : Natural := 0;
+   end record;
+end Shaping.Internal.Definition_Parser;

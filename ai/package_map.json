@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "public_packages": [
+    "Shaping",
+    "Shaping.Errors",
+    "Shaping.Results",
+    "Shaping.Tags",
+    "Shaping.Unicode",
+    "Shaping.Scripts",
+    "Shaping.Languages",
+    "Shaping.Features",
+    "Shaping.Text",
+    "Shaping.Buffers",
+    "Shaping.Faces",
+    "Shaping.Faces.Fingerprints",
+    "Shaping.Fonts",
+    "Shaping.Plans",
+    "Shaping.Glyphs",
+    "Shaping.Diagnostics",
+    "Shaping.Tracing",
+    "Shaping.OpenType",
+    "Shaping.OpenType.Layout",
+    "Shaping.OpenType.Variations",
+    "Shaping.OpenType.Color",
+    "Shaping.OpenType.Metrics",
+    "Shaping.OpenType.Names",
+    "Shaping.Containers",
+    "Shaping.Containers.WOFF",
+    "Shaping.Containers.WOFF2",
+    "Shaping.Subsetting",
+    "Shaping.Serialization"
+  ]
+}

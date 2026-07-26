@@ -1,0 +1,48 @@
+# shaping
+
+`shaping` is an Ada 2022 text-shaping and font-subsetting library intended to
+provide a practical Ada-native replacement for HarfBuzz in desktop and server
+applications.
+
+The project is in Stage 0/1 foundation work. The repository defines the crate
+layout, public package map, explicit result and diagnostic types, initial
+bounded byte-view primitives, release metadata, and subordinate crates for
+tests, tools, examples, benchmarks, and conformance.
+
+## Scope
+
+The V1 scope is intentionally broad: Unicode shaping data, OpenType layout,
+complex scripts, variable fonts, color fonts, SFNT/TTC/OTC/WOFF/WOFF2
+containers, and deterministic subsetting.
+
+Out of scope for the library are bidi analysis, itemization, font fallback,
+font discovery, layout, rendering, glyph rasterization, GUI integration, C
+bindings, and foreign-language bindings.
+
+## Build
+
+All project builds are coordinated by Alire. Generated runtime Ada sources are
+checked in and normal library builds do not run generators.
+
+```sh
+alr build
+```
+
+## Standards Baseline
+
+The initial implementation baselines are:
+
+* Unicode 17.0.0
+* OpenType 1.9.1
+* CLDR 48.2
+* HarfBuzz compatibility reference 14.2.1
+* Shaping-DSL schema 1
+* semantic model schema 1
+* compatibility profile schema 1
+* diagnostic schema 1
+* trace schema 1
+* subset-report schema 1
+
+## License
+
+MIT. See `LICENSE`.

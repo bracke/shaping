@@ -1,0 +1,20 @@
+# Project Index
+
+## Crates
+
+* `shaping`: main runtime library crate.
+* `shaping_tests`: subordinate AUnit test crate.
+* `shaping_tools`: subordinate Ada tooling crate.
+* `shaping_examples`: subordinate examples crate.
+* `shaping_benchmarks`: subordinate benchmark crate.
+* `shaping_conformance`: subordinate conformance crate.
+
+## Primary Directories
+
+* `src/`: handwritten public and private Ada runtime sources.
+* `generated/`: checked-in generated Ada runtime sources.
+* `definitions/`: project-owned `.shaping` definitions.
+* `sources/`: upstream source manifests and normalized source data.
+* `fixtures/`: test fonts and generated fixtures with provenance.
+* `docs/`: human-readable project documentation.
+* `ai/`: machine-readable project metadata.

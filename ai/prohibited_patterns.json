@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "patterns": [
+    "C API",
+    "foreign bindings",
+    "non-Ada tooling",
+    "alternate compression dependency",
+    "alternate cryptographic hashing dependency",
+    "handwritten duplicate OpenType parsers where schemas can generate them",
+    "direct public access to generated internals",
+    "itemization",
+    "bidi",
+    "fallback",
+    "layout",
+    "rendering",
+    "font discovery",
+    "plugin architecture"
+  ]
+}
