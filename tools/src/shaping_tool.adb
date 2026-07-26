@@ -263,6 +263,7 @@ procedure Shaping_Tool is
         and then Ada.Directories.Exists ("fixtures")
         and then Ada.Directories.Exists ("definitions")
         and then Ada.Directories.Exists ("docs/architecture.md")
+        and then Ada.Directories.Exists ("docs/face-font-model.md")
         and then Ada.Directories.Exists ("docs/opentype-schema.md")
         and then Ada.Directories.Exists ("docs/shaping-dsl.md")
         and then Ada.Directories.Exists ("docs/unicode-data.md")

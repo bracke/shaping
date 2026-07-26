@@ -292,6 +292,34 @@
       "implementation_packages": ["Shaping.Internal.OpenType_Manifests"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
       "v1_complete": false
+    },
+    {
+      "id": "CAP-FONT-IMMUTABLE-MODEL",
+      "description": "Immutable font values derived from validated faces with functional updates",
+      "status": "foundation",
+      "public_api": ["Shaping.Fonts"],
+      "implementation_packages": ["Shaping.Fonts"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-FONT-HEAD-METRICS",
+      "description": "Units-per-em access through the generated OpenType head codec",
+      "status": "foundation",
+      "public_api": ["Shaping.Fonts"],
+      "implementation_packages": ["Shaping.Fonts", "Shaping.Generated.OpenType_Head"],
+      "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-FONT-CUSTOM-SERVICE",
+      "description": "Caller-owned Ada font service interface for structured nominal glyph mapping",
+      "status": "foundation",
+      "public_api": ["Shaping.Fonts"],
+      "implementation_packages": ["Shaping.Fonts"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
     }
   ]
 }

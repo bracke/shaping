@@ -1,0 +1,56 @@
+# Face And Font Model
+
+Stage 5 establishes the public immutable font foundation above validated face
+data.  A `Shaping.Faces.Face` owns or retains validated font bytes and exposes
+bounded table metadata and table views.  A `Shaping.Fonts.Font` is an immutable
+value derived from one face.
+
+## Face Boundary
+
+Faces are constructed through `Shaping.Faces` and validated before public table
+metadata is exposed.  Public callers cannot construct a validated table view
+directly.  Table payload access returns bounded immutable views and all reads
+return explicit `Shaping.Results.Status` values.
+
+Owned faces retain their bytes independently of the caller input buffer.  The
+borrowed path is treated as an advanced API with explicit lifetime obligations.
+
+## Font Values
+
+`Shaping.Fonts.Create` derives an immutable font from a validated face.  The
+font stores:
+
+* the source face;
+* horizontal and vertical design-unit scales;
+* a bounded variation coordinate set;
+* an optional caller-owned Ada font service.
+
+Update operations are functional.  `With_Scale`, `With_Variations`, and
+`With_Service` return a new font value and leave the input font unchanged.
+
+## Variation Coordinates
+
+Variation coordinates are stored in a bounded `Variation_Set`.  Entries are
+keyed by an axis tag and use deterministic fixed-point integer coordinates.
+Including an existing axis replaces that coordinate.  Capacity exhaustion is
+reported through a structured status without mutating the input set.
+
+## Metrics
+
+`Units_Per_Em` reads the validated `head` table through the generated
+OpenType 1.9.1 head codec.  The public font package does not inspect raw font
+bytes directly and does not overlay Ada records on untrusted data.
+
+## Font Services
+
+The built-in mapping service is still a foundation path in this stage.  Nominal
+glyph mapping returns a `Mapping_Status` rather than using glyph zero as the
+sole missing-glyph signal.  A caller may attach a custom Ada `Font_Service`
+that must outlive the returned font.  Service dispatch returns structured
+mapping statuses and clears the output glyph on default failure paths.
+
+## Current Scope
+
+This foundation intentionally stops before cmap execution, variation-store
+resolution, metrics interpolation, and shaping-plan construction.  Those
+systems build on the immutable face and font contracts established here.

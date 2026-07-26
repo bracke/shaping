@@ -72,6 +72,13 @@
       "assumptions": [],
       "unproved_checks": [],
       "justification": "Generated head table bounds and validation target"
+    },
+    {
+      "package": "Shaping.Fonts",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Immutable font updates, generated head metrics, and status mapping target"
     }
   ]
 }

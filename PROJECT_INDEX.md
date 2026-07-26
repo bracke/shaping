@@ -49,6 +49,8 @@
 ## Security Documentation
 
 * `SECURITY.md`: reporting and supported-release policy foundation.
+* `docs/face-font-model.md`: validated face and immutable font model
+  foundation.
 * `docs/opentype-schema.md`: OpenType schema compiler foundation.
 * `docs/threat-model.md`: current threat model foundation.
 * `docs/unicode-data.md`: Unicode 17.0.0 data and generated-runtime boundary.

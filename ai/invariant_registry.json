@@ -369,6 +369,33 @@
       "proof_coverage": "planned",
       "release_gate": true,
       "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-FONT-IMMUTABLE-001",
+      "statement": "Font update operations return a new value without mutating the source font.",
+      "enforcing_package": "Shaping.Fonts",
+      "aunit_coverage": ["Font_Model_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "original font remains reusable"
+    },
+    {
+      "id": "INV-FONT-METRICS-001",
+      "statement": "Units-per-em is read from a validated head table through the generated codec.",
+      "enforcing_package": "Shaping.Fonts",
+      "aunit_coverage": ["Font_Model_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-FONT-SERVICE-001",
+      "statement": "Nominal glyph mapping reports structured status and does not use exceptions.",
+      "enforcing_package": "Shaping.Fonts",
+      "aunit_coverage": ["Font_Model_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured mapping status"
     }
   ]
 }
