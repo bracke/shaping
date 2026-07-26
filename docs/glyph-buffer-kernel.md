@@ -1,0 +1,67 @@
+# Glyph Buffer Kernel
+
+Stage 6 establishes the bounded runtime kernel that later generated script
+pipelines and OpenType lookup models will use.  Generated code must call these
+central primitives instead of manipulating glyph storage directly.
+
+## Text Decoding
+
+`Shaping.Text.Decode_UTF_8` decodes one immutable UTF-8 text view into
+caller-owned scalar storage.  It rejects malformed and overlong byte sequences,
+rejects surrogate encodings, reports capacity exhaustion explicitly, and clears
+the decoded count on failure.
+
+The decoder is deterministic and does not use platform text APIs.
+
+## Workspace Accounting
+
+`Shaping.Buffers.Shape_Workspace` records successful mutation counts and can be
+reset for reuse.  This is a foundation for later workspace-owned scratch
+storage, diagnostic storage, and allocation-free bounded shaping.
+
+## Internal Glyph Buffer
+
+`Shaping.Internal.Glyph_Buffers` owns the bounded mutation surface:
+
+* append glyphs with source provenance;
+* replace one glyph;
+* replace one glyph with many;
+* delete a range;
+* insert synthetic glyphs;
+* move a stable range;
+* merge clusters and source provenance;
+* assign feature masks;
+* adjust advances and offsets;
+* set glyph safety flags;
+* establish attachment parents.
+
+Range-changing operations preflight their bounds and capacity.  Operations that
+need several writes build a local mutation plan and publish it only after
+validation succeeds.
+
+## Lookup Kernel
+
+`Shaping.Internal.Lookup_Kernel` centralizes the first lookup executor
+primitives:
+
+* single GSUB replacement;
+* single GPOS adjustment;
+* operation-budget consumption before mutation.
+
+These primitives are intentionally small.  Later OpenType semantic lookups and
+generated script pipelines build on this executor rather than duplicating
+storage mutation behavior.
+
+## Attachments
+
+`Shaping.Internal.Attachments` establishes child-to-parent relationships and
+validates attachment chains for cycles and maximum depth.  Final coordinate
+attachment resolution is deliberately deferred until complete GPOS mark and
+cursive semantics are present, but the failure model and cycle checks are in
+place.
+
+## Current Scope
+
+This stage is a foundation kernel, not a complete shaping engine.  Full GSUB,
+full GPOS, shaping plans, script-generated feature schedules, and public shape
+results are implemented in later stages on top of these primitives.

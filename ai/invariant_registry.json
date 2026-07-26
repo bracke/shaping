@@ -396,6 +396,51 @@
       "proof_coverage": "planned",
       "release_gate": true,
       "failure_behavior": "structured mapping status"
+    },
+    {
+      "id": "INV-TEXT-UTF8-001",
+      "statement": "UTF-8 decoding rejects malformed input and clears decoded count on failure.",
+      "enforcing_package": "Shaping.Text",
+      "aunit_coverage": ["Glyph_Buffer_Kernel_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-GLYPH-BUFFER-ATOMIC-001",
+      "statement": "Range-changing glyph-buffer mutations preflight bounds and capacity before publishing.",
+      "enforcing_package": "Shaping.Internal.Glyph_Buffers",
+      "aunit_coverage": ["Glyph_Buffer_Kernel_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure with reusable buffer"
+    },
+    {
+      "id": "INV-GLYPH-PROVENANCE-001",
+      "statement": "Glyph replacement and cluster merge preserve source provenance through buffer mutations.",
+      "enforcing_package": "Shaping.Internal.Glyph_Buffers",
+      "aunit_coverage": ["Glyph_Buffer_Kernel_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-LOOKUP-BUDGET-001",
+      "statement": "Lookup primitives consume operation budget before mutating glyph storage.",
+      "enforcing_package": "Shaping.Internal.Lookup_Kernel",
+      "aunit_coverage": ["Glyph_Buffer_Kernel_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "resource-limit failure without mutation"
+    },
+    {
+      "id": "INV-ATTACHMENT-CHAIN-001",
+      "statement": "Attachment chains reject cycles and chains deeper than the configured maximum.",
+      "enforcing_package": "Shaping.Internal.Attachments",
+      "aunit_coverage": ["Glyph_Buffer_Kernel_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "resource-limit failure"
     }
   ]
 }

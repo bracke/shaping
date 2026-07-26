@@ -79,6 +79,34 @@
       "assumptions": [],
       "unproved_checks": [],
       "justification": "Immutable font updates, generated head metrics, and status mapping target"
+    },
+    {
+      "package": "Shaping.Text",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "UTF-8 decoding bounds and failure-state target"
+    },
+    {
+      "package": "Shaping.Internal.Glyph_Buffers",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Atomic glyph-buffer mutation and provenance target"
+    },
+    {
+      "package": "Shaping.Internal.Lookup_Kernel",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Lookup budget-before-mutation target"
+    },
+    {
+      "package": "Shaping.Internal.Attachments",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Attachment chain cycle and depth validation target"
     }
   ]
 }

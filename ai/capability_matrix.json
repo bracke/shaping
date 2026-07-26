@@ -320,6 +320,45 @@
       "implementation_packages": ["Shaping.Fonts"],
       "tests": ["shaping_tests"],
       "v1_complete": false
+    },
+    {
+      "id": "CAP-TEXT-UTF8-DECODE",
+      "description": "Bounded deterministic UTF-8 decoding into caller-owned scalar storage",
+      "status": "foundation",
+      "public_api": ["Shaping.Text"],
+      "implementation_packages": ["Shaping.Text"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-GLYPH-BUFFER-KERNEL",
+      "description": "Bounded atomic glyph-buffer mutation primitives with source provenance",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Internal.Glyph_Buffers", "Shaping.Buffers"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-LOOKUP-KERNEL",
+      "description": "Central GSUB single-substitution and GPOS single-adjustment executor primitives",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": [
+        "Shaping.Internal.Lookup_Kernel",
+        "Shaping.Internal.Operation_Budgets"
+      ],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-ATTACHMENT-CHAINS",
+      "description": "Bounded attachment parent setup with cycle and depth validation",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Internal.Attachments"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
     }
   ]
 }
