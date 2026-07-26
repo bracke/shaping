@@ -139,6 +139,7 @@ procedure Shaping_Tool is
         and then Ada.Directories.Exists ("ai/capability_matrix.json")
         and then Ada.Directories.Exists ("ai/invariant_registry.json")
         and then Ada.Directories.Exists ("ai/dependency_manifest.json")
+        and then Ada.Directories.Exists ("ai/dsl_schema_summary.json")
         and then Ada.Directories.Exists ("ai/platform_capability_matrix.json")
         and then Ada.Directories.Exists ("ai/prohibited_patterns.json")
         and then Ada.Directories.Exists ("ai/file_role_map.json")

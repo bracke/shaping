@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "dsl": {
+    "name": "Shaping Definition Language",
+    "short_name": "Shaping-DSL",
+    "file_extension": ".shaping",
+    "current_schema": 1
+  },
+  "lexical_contract": {
+    "case_insensitive_keywords": true,
+    "identifier_case_preserved": true,
+    "comments": "--",
+    "declaration_terminator": ";",
+    "numeric_literals": ["decimal", "based"]
+  },
+  "implemented_declarations": [
+    {
+      "name": "with",
+      "role": "explicit source-unit dependency",
+      "stable_id_required": false
+    },
+    {
+      "name": "id",
+      "role": "stable identifier declaration",
+      "stable_id_required": true
+    },
+    {
+      "name": "category",
+      "role": "typed numeric category range",
+      "stable_id_required": true
+    },
+    {
+      "name": "range",
+      "role": "typed numeric range declaration",
+      "stable_id_required": true
+    }
+  ],
+  "model_layers": [
+    "parsed model with spans and comments",
+    "semantic model with typed bounds and duplicate checks",
+    "generation model with deterministic ordering"
+  ]
+}
