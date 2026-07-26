@@ -49,6 +49,7 @@
 ## Security Documentation
 
 * `SECURITY.md`: reporting and supported-release policy foundation.
+* `docs/color-fonts.md`: CPAL and COLR v0 color inspection foundation.
 * `docs/complex-scripts.md`: complex-script support registry, pipeline, and
   category foundation.
 * `docs/face-font-model.md`: validated face and immutable font model

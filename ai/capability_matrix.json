@@ -473,6 +473,35 @@
       "implementation_packages": ["Shaping.Fonts"],
       "tests": ["shaping_tests"],
       "v1_complete": false
+    },
+    {
+      "id": "CAP-COLOR-VALUES",
+      "description": "Renderer-neutral public color and COLR layer value types",
+      "status": "foundation",
+      "public_api": ["Shaping.OpenType.Color"],
+      "implementation_packages": ["Shaping.OpenType.Color"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-OPENTYPE-CPAL-CODEC",
+      "description": "Generated OpenType 1.9.1 CPAL v0 reader and palette validator",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Generated.OpenType_CPAL"],
+      "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
+      "tests": ["shaping_tests", "shaping_tool release-check"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-OPENTYPE-COLR-V0-CODEC",
+      "description": "Generated OpenType 1.9.1 COLR v0 base glyph and layer reader",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Generated.OpenType_COLR"],
+      "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
+      "tests": ["shaping_tests", "shaping_tool release-check"],
+      "v1_complete": false
     }
   ]
 }

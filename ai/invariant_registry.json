@@ -531,6 +531,33 @@
       "proof_coverage": "planned",
       "release_gate": true,
       "failure_behavior": "original font remains reusable"
+    },
+    {
+      "id": "INV-CPAL-BOUNDS-001",
+      "statement": "CPAL parsing validates palette color record bounds before publishing colors.",
+      "enforcing_package": "Shaping.Generated.OpenType_CPAL",
+      "aunit_coverage": ["Color_Font_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "malformed-font failure with cleared output"
+    },
+    {
+      "id": "INV-COLR-V0-LAYERS-001",
+      "statement": "COLR v0 parsing validates every base glyph layer range before publishing layers.",
+      "enforcing_package": "Shaping.Generated.OpenType_COLR",
+      "aunit_coverage": ["Color_Font_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "malformed-font failure with cleared output"
+    },
+    {
+      "id": "INV-COLOR-FOREGROUND-001",
+      "statement": "COLR palette index 0xFFFF is represented as a typed foreground-color sentinel.",
+      "enforcing_package": "Shaping.OpenType.Color",
+      "aunit_coverage": ["Color_Font_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "typed sentinel"
     }
   ]
 }

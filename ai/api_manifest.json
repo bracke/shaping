@@ -25,6 +25,7 @@
     {"name": "Shaping.Containers.WOFF", "role": "WOFF namespace reservation"},
     {"name": "Shaping.Containers.WOFF2", "role": "WOFF2 namespace reservation"},
     {"name": "Shaping.OpenType", "role": "OpenType namespace reservation"},
+    {"name": "Shaping.OpenType.Color", "role": "color-font semantic values"},
     {"name": "Shaping.OpenType.Variations", "role": "variable-font axis normalization"},
     {"name": "Shaping.Subsetting", "role": "subsetting namespace reservation"}
   ],
