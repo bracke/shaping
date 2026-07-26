@@ -125,7 +125,8 @@ procedure Shaping_Tool is
         and then Ada.Directories.Exists ("ai/capability_matrix.json")
         and then Ada.Directories.Exists ("ai/invariant_registry.json")
         and then Ada.Directories.Exists ("ai/prohibited_patterns.json")
-        and then Ada.Directories.Exists ("ai/file_role_map.json");
+        and then Ada.Directories.Exists ("ai/file_role_map.json")
+        and then Ada.Directories.Exists ("generated/README.md");
    end Metadata_Check;
 
    function Selected_Command return String is
