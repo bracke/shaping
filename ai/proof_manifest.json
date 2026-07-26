@@ -107,6 +107,20 @@
       "assumptions": [],
       "unproved_checks": [],
       "justification": "Attachment chain cycle and depth validation target"
+    },
+    {
+      "package": "Shaping.Tracing",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Bounded trace event storage target"
+    },
+    {
+      "package": "Shaping.Plans",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Immutable plan identity target"
     }
   ]
 }

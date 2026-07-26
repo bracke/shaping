@@ -52,6 +52,19 @@ These primitives are intentionally small.  Later OpenType semantic lookups and
 generated script pipelines build on this executor rather than duplicating
 storage mutation behavior.
 
+## Plan Identity
+
+`Shaping.Plans` stores immutable plan identity fields for explicit direction,
+primary script, and language context.  Later plan construction will include
+normalized feature sets, variation-dependent state, compatibility rules, and
+semantic lookup schedules.
+
+## Tracing
+
+`Shaping.Tracing.Trace_Buffer` records bounded locale-neutral trace event
+families.  It has no timestamps, uses caller-owned storage, reports capacity
+failure explicitly, and is resettable for repeated shaping operations.
+
 ## Attachments
 
 `Shaping.Internal.Attachments` establishes child-to-parent relationships and
@@ -63,5 +76,6 @@ place.
 ## Current Scope
 
 This stage is a foundation kernel, not a complete shaping engine.  Full GSUB,
-full GPOS, shaping plans, script-generated feature schedules, and public shape
-results are implemented in later stages on top of these primitives.
+full GPOS, complete shaping-plan scheduling, script-generated feature
+schedules, and public shape results are implemented in later stages on top of
+these primitives.

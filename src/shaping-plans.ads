@@ -21,6 +21,21 @@ is
       Text_Direction : Direction;
       Active_Features : Features.Feature_Set) return Shaping_Plan;
 
+   --  Return the stored text direction.
+   --  @param Plan Plan to inspect.
+   --  @return Explicit text direction.
+   function Text_Direction (Plan : Shaping_Plan) return Direction;
+
+   --  Return the stored primary script.
+   --  @param Plan Plan to inspect.
+   --  @return Primary script identifier.
+   function Script (Plan : Shaping_Plan) return Scripts.Script_ID;
+
+   --  Return the stored language context.
+   --  @param Plan Plan to inspect.
+   --  @return Language identifier.
+   function Language (Plan : Shaping_Plan) return Languages.Language_ID;
+
 private
    type Shaping_Plan is record
       Text_Direction : Direction := Left_To_Right;

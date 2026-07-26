@@ -359,6 +359,24 @@
       "implementation_packages": ["Shaping.Internal.Attachments"],
       "tests": ["shaping_tests"],
       "v1_complete": false
+    },
+    {
+      "id": "CAP-TRACE-BUFFER",
+      "description": "Bounded locale-neutral trace event-family storage without timestamps",
+      "status": "foundation",
+      "public_api": ["Shaping.Tracing"],
+      "implementation_packages": ["Shaping.Tracing"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-PLAN-IDENTITY",
+      "description": "Immutable shaping-plan identity for direction, script, and language",
+      "status": "foundation",
+      "public_api": ["Shaping.Plans"],
+      "implementation_packages": ["Shaping.Plans"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
     }
   ]
 }

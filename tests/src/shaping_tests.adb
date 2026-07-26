@@ -9,6 +9,7 @@ with Shaping.Diagnostics;
 with Shaping.Errors;
 with Shaping.Faces;
 with Shaping.Faces.Fingerprints;
+with Shaping.Features;
 with Shaping.Fonts;
 with Shaping.Glyphs;
 with Shaping.Internal.Byte_Views;
@@ -35,10 +36,13 @@ with Shaping.Internal.Operation_Budgets;
 with Shaping.Internal.SFNT_Serialization;
 with Shaping.Internal.Synthetic_SFNT;
 with Shaping.Internal.Unicode_Manifests;
+with Shaping.Languages;
 with Shaping.Results;
+with Shaping.Plans;
 with Shaping.Scripts;
 with Shaping.Tags;
 with Shaping.Text;
+with Shaping.Tracing;
 with Shaping.Unicode;
 
 procedure Shaping_Tests is
@@ -54,19 +58,23 @@ procedure Shaping_Tests is
    use type Shaping.Diagnostics.Subsystem;
    use type Shaping.Errors.Error_Code;
    use type Shaping.Errors.Severity;
+   use type Shaping.Direction;
    use type Shaping.Faces.Fingerprints.SHA256_Fingerprint;
    use type Shaping.Fonts.Mapping_Status;
    use type Shaping.Glyph_ID;
    use type Shaping.Internal.Glyph_Buffers.Feature_Mask;
+   use type Shaping.Languages.Language_ID;
    use type Shaping.Internal.Definition_Lexer.Source_Position;
    use type Shaping.Internal.Definition_Lexer.Token_Kind;
    use type Shaping.Support_Level;
    use type Shaping.Operation_Count;
    use type Shaping.Position_Value;
    use type Shaping.Source_Index;
+   use type Shaping.Scripts.Script_ID;
    use type Shaping.Table_Length;
    use type Shaping.Table_Offset;
    use type Shaping.Table_Tag;
+   use type Shaping.Tracing.Trace_Event_Family;
    use type Shaping.Unicode.General_Category_Kind;
    use type Shaping.Unicode.Joining_Group_Kind;
    use type Shaping.Unicode.Joining_Type_Kind;
@@ -2027,6 +2035,54 @@ begin
       Status := Shaping.Internal.Attachments.Validate_Chains (Buffer);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Resource_Limit_Exceeded,
               "attachment cycle is rejected");
+   end;
+
+   declare
+      Trace : Shaping.Tracing.Trace_Buffer;
+      Plan : Shaping.Plans.Shaping_Plan;
+   begin
+      Shaping.Tracing.Reset (Trace);
+      Status :=
+        Shaping.Tracing.Append
+          (Buffer => Trace,
+           Family => Shaping.Tracing.Operation_Lifecycle);
+      Assert (Shaping.Results.Is_Success (Status), "trace append succeeds");
+      Status :=
+        Shaping.Tracing.Append
+          (Buffer => Trace,
+           Family => Shaping.Tracing.Buffer_Mutation);
+      Assert (Shaping.Results.Is_Success (Status), "trace mutation append succeeds");
+      Assert (Shaping.Tracing.Count (Trace) = 2, "trace count is bounded");
+      Assert (Shaping.Tracing.Family_At (Trace, 2) = Shaping.Tracing.Buffer_Mutation,
+              "trace family is retained");
+      Shaping.Tracing.Reset (Trace);
+      for Event_Index in 1 .. Shaping.Tracing.Max_Trace_Events loop
+         Status :=
+           Shaping.Tracing.Append
+             (Buffer => Trace,
+              Family => Shaping.Tracing.Lookup_Matching);
+         Assert (Shaping.Results.Is_Success (Status), "trace fills bounded storage");
+      end loop;
+      Status :=
+        Shaping.Tracing.Append
+          (Buffer => Trace,
+           Family => Shaping.Tracing.Lookup_Matching);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "trace capacity failure");
+
+      Plan :=
+        Shaping.Plans.Create
+          (Font => Font,
+           Script => Shaping.Scripts.Latin_Script,
+           Language => Shaping.Languages.Default_Language,
+           Text_Direction => Shaping.Right_To_Left,
+           Active_Features => Shaping.Features.Empty);
+      Assert (Shaping.Plans.Text_Direction (Plan) = Shaping.Right_To_Left,
+              "plan stores direction");
+      Assert (Shaping.Plans.Script (Plan) = Shaping.Scripts.Latin_Script,
+              "plan stores script");
+      Assert (Shaping.Plans.Language (Plan) = Shaping.Languages.Default_Language,
+              "plan stores language");
    end;
 
    Status :=

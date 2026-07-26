@@ -441,6 +441,24 @@
       "proof_coverage": "planned",
       "release_gate": true,
       "failure_behavior": "resource-limit failure"
+    },
+    {
+      "id": "INV-TRACE-BOUNDED-001",
+      "statement": "Trace event storage reports capacity failure instead of allocating or dropping events.",
+      "enforcing_package": "Shaping.Tracing",
+      "aunit_coverage": ["Glyph_Buffer_Kernel_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "capacity failure"
+    },
+    {
+      "id": "INV-PLAN-IDENTITY-001",
+      "statement": "Shaping plans retain the explicit caller-provided direction, script, and language.",
+      "enforcing_package": "Shaping.Plans",
+      "aunit_coverage": ["Glyph_Buffer_Kernel_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "immutable value remains inspectable"
     }
   ]
 }

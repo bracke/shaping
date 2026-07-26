@@ -15,4 +15,19 @@ package body Shaping.Plans is
          Language => Language);
    end Create;
 
+   function Text_Direction (Plan : Shaping_Plan) return Direction is
+   begin
+      return Plan.Text_Direction;
+   end Text_Direction;
+
+   function Script (Plan : Shaping_Plan) return Scripts.Script_ID is
+   begin
+      return Plan.Script;
+   end Script;
+
+   function Language (Plan : Shaping_Plan) return Languages.Language_ID is
+   begin
+      return Plan.Language;
+   end Language;
+
 end Shaping.Plans;
