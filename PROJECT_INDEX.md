@@ -33,6 +33,7 @@
 * `ai/release_gate_manifest.json`: machine-readable release gate inventory.
 * `ai/source_provenance_manifest.json`: source and generated-output provenance
   inventory.
+* `ai/standards_baseline.json`: pinned standards and schema baselines.
 * `ai/prohibited_patterns.json`: prohibited shortcut inventory.
 * `ai/file_role_map.json`: machine-readable file role groups.
 

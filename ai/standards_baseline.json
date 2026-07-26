@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "standards": {
+    "unicode": "17.0.0",
+    "opentype": "1.9.1",
+    "cldr": "48.2",
+    "harfbuzz_compatibility_reference": "14.2.1"
+  },
+  "project_schemas": {
+    "shaping_dsl": 1,
+    "semantic_model": 1,
+    "compatibility_profile": 1,
+    "diagnostic": 1,
+    "trace": 1,
+    "subset_report": 1
+  },
+  "update_policy": {
+    "moving_terms_allowed_in_release_logic": false,
+    "standards_update_requires_explicit_ada_tooling": true,
+    "digest_provider": "cryptolib",
+    "source_review_required": true
+  }
+}

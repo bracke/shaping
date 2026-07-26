@@ -212,6 +212,7 @@ procedure Shaping_Tool is
         and then Ada.Directories.Exists ("ai/proof_manifest.json")
         and then Ada.Directories.Exists ("ai/release_gate_manifest.json")
         and then Ada.Directories.Exists ("ai/source_provenance_manifest.json")
+        and then Ada.Directories.Exists ("ai/standards_baseline.json")
         and then Ada.Directories.Exists ("ai/prohibited_patterns.json")
         and then Ada.Directories.Exists ("ai/file_role_map.json")
         and then Ada.Directories.Exists ("generated/README.md");
