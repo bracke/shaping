@@ -104,7 +104,9 @@ zero characters written, and leaves the caller's output buffer unchanged.
 `Shaping.Internal.Definition_Ada_Generator` emits the first deterministic Ada
 source text from the generation model. The current emitter writes a generated
 package specification skeleton under `Shaping.Generated`, including generator
-and schema headers plus stable-ID, category, and range count constants.
+and schema headers plus stable-ID, category, and range count constants. It also
+emits typed `Interfaces.Unsigned_32` bound arrays for category and range
+declarations, including deterministic null arrays when a unit has no entries.
 
 This package is intentionally still a foundation: it does not yet emit runtime
 tables. It establishes the bounded output contract and the rule that Ada source

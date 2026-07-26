@@ -159,7 +159,7 @@
     },
     {
       "id": "CAP-DSL-ADA-GENERATOR",
-      "description": "Bounded Ada package-spec generator for Shaping-DSL unit declaration manifests",
+      "description": "Bounded Ada package-spec generator for Shaping-DSL declaration counts and bounds",
       "status": "foundation",
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Definition_Ada_Generator"],
