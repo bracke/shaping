@@ -1,4 +1,4 @@
-with Ada.Unchecked_Deallocation;
+with Shaping.Faces.Storage;
 with Shaping.Errors;
 with Shaping.Internal.Byte_Views;
 with Shaping.Internal.SFNT;
@@ -18,10 +18,6 @@ package body Shaping.Faces is
    function View (Item : Face) return Internal.Byte_Views.Byte_View;
 
    function Invalid_Status return Results.Status;
-
-   procedure Release is new Ada.Unchecked_Deallocation
-     (Object => Byte_Array,
-      Name   => Owned_Byte_Array_Access);
 
    function Has_Table_Bytes
      (Item : Face;
@@ -87,7 +83,7 @@ package body Shaping.Faces is
    procedure Finalize (Item : in out Face) is
    begin
       if Item.Owned_Data /= null then
-         Release (Item.Owned_Data);
+         Storage.Release (Item.Owned_Data);
       end if;
 
       Item.Valid := False;
@@ -525,7 +521,7 @@ package body Shaping.Faces is
       end if;
 
       Item := Empty;
-      Release (Owned);
+      Storage.Release (Owned);
       if Results.Code (Status) = Errors.Malformed_Font then
          return Status;
       end if;

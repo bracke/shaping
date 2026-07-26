@@ -137,6 +137,15 @@
       "failure_behavior": "structured failure"
     },
     {
+      "id": "INV-FACE-OWNERSHIP-002",
+      "statement": "Unchecked owned-byte deallocation is isolated in the private face storage child package.",
+      "enforcing_package": "Shaping.Faces.Storage",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured finalization"
+    },
+    {
       "id": "INV-DSL-LEXER-001",
       "statement": "The Shaping-DSL lexer preserves source spans and classifies Ada reserved words distinctly.",
       "enforcing_package": "Shaping.Internal.Definition_Lexer",

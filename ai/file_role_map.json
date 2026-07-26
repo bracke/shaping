@@ -17,7 +17,7 @@
       "id": "ROLE-PUBLIC-API",
       "description": "Stable public Ada API package specifications and bodies",
       "paths": ["src/shaping*.ads", "src/shaping*.adb"],
-      "excludes": ["src/shaping-internal*"]
+      "excludes": ["src/shaping-internal*", "src/shaping-faces-storage.*"]
     },
     {
       "id": "ROLE-INTERNAL-RUNTIME",
@@ -26,7 +26,8 @@
         "src/shaping-internal-byte_*",
         "src/shaping-internal-checked_arithmetic.*",
         "src/shaping-internal-opentype_checksums.*",
-        "src/shaping-internal-sfnt*"
+        "src/shaping-internal-sfnt*",
+        "src/shaping-faces-storage.*"
       ]
     },
     {

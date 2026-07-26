@@ -53,7 +53,8 @@ keeps cryptographic hashing out of the ownership and table-access path.
 `Shaping.Faces.From_Owned_Bytes` copies caller bytes into controlled owned
 storage, so a validated face remains independent of the input buffer.
 `From_Borrowed_Bytes` is explicit and advanced: the caller must keep the source
-bytes alive for the lifetime of the face.
+bytes alive for the lifetime of the face. Unchecked owned-byte deallocation is
+isolated in the private `Shaping.Faces.Storage` child package.
 
 Checksum calculation is available as a primitive. Raw directory validation still
 defers strict semantic `head` table enforcement to the generated table layer,
