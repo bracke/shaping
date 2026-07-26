@@ -15,6 +15,8 @@ package body Shaping.Internal.Definition_Sets is
       Source : not null Source_Text_Access;
       Name   : Source_Span) return Natural;
 
+   function Has_Duplicate_Stable_IDs (Set : Definition_Set) return Boolean;
+
    function Is_Zero (Span : Source_Span) return Boolean;
 
    function Same_Text
@@ -60,6 +62,60 @@ package body Shaping.Internal.Definition_Sets is
 
       return 0;
    end Find_Unit;
+
+   function Has_Duplicate_Stable_IDs (Set : Definition_Set) return Boolean is
+      Left_Count : Natural;
+      Right_Count : Natural;
+      Left_Target : Source_Span;
+      Left_Value : Source_Span;
+      Right_Target : Source_Span;
+      Right_Value : Source_Span;
+   begin
+      for Left_Unit in 1 .. Set.Unit_Total loop
+         Left_Count := Definition_Semantics.Stable_ID_Count (Set.Units (Left_Unit));
+
+         for Left_Index in 1 .. Left_Count loop
+            Left_Target :=
+              Definition_Semantics.Stable_ID_Target_Span
+                (Set.Units (Left_Unit), Left_Index);
+            Left_Value :=
+              Definition_Semantics.Stable_ID_Value_Span
+                (Set.Units (Left_Unit), Left_Index);
+
+            for Right_Unit in Left_Unit .. Set.Unit_Total loop
+               Right_Count :=
+                 Definition_Semantics.Stable_ID_Count (Set.Units (Right_Unit));
+
+               for Right_Index in 1 .. Right_Count loop
+                  if Right_Unit /= Left_Unit or else Right_Index > Left_Index then
+                     Right_Target :=
+                       Definition_Semantics.Stable_ID_Target_Span
+                         (Set.Units (Right_Unit), Right_Index);
+                     Right_Value :=
+                       Definition_Semantics.Stable_ID_Value_Span
+                         (Set.Units (Right_Unit), Right_Index);
+
+                     if Same_Text
+                       (Set.Sources (Left_Unit).all,
+                        Left_Target,
+                        Set.Sources (Right_Unit).all,
+                        Right_Target)
+                       or else Same_Text
+                         (Set.Sources (Left_Unit).all,
+                          Left_Value,
+                          Set.Sources (Right_Unit).all,
+                          Right_Value)
+                     then
+                        return True;
+                     end if;
+                  end if;
+               end loop;
+            end loop;
+         end loop;
+      end loop;
+
+      return False;
+   end Has_Duplicate_Stable_IDs;
 
    function Is_Zero (Span : Source_Span) return Boolean is
    begin
@@ -206,6 +262,11 @@ package body Shaping.Internal.Definition_Sets is
             end if;
          end loop;
       end loop;
+
+      if Has_Duplicate_Stable_IDs (Set) then
+         Set.Unit_Total := 0;
+         return Failure;
+      end if;
 
       for Index in 1 .. Set.Unit_Total loop
          Status := Visit (Set, States, Index);

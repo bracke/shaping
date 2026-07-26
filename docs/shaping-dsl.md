@@ -102,7 +102,8 @@ does not depend on caller array order or hash-table iteration.
 `Shaping.Internal.Definition_Sets` builds a bounded definition set from
 separate source units. It parses and validates each unit, retains the source
 reference needed for stable spans, and rejects duplicate unit names, unknown
-dependencies, and dependency cycles before later lowering or generation.
+dependencies, dependency cycles, and duplicate stable-ID targets or values
+before later lowering or generation.
 
 ## Formatter Foundation
 

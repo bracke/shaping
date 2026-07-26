@@ -165,6 +165,10 @@ procedure Shaping_Tests is
      "-- UnitA" & Character'Val (10) & "with UnitB;";
    Set_Cycle_B_Source : aliased constant String :=
      "-- UnitB" & Character'Val (10) & "with UnitA;";
+   Set_ID_A_Source : aliased constant String :=
+     "-- UnitA" & Character'Val (10) & "id One => duplicate.id;";
+   Set_ID_B_Source : aliased constant String :=
+     "-- UnitB" & Character'Val (10) & "id Two => duplicate.id;";
    Duplicate_ID_Source : aliased constant String :=
      "id One => duplicate.id; id Two => duplicate.id;";
    Duplicate_ID_Target_Source : aliased constant String :=
@@ -899,6 +903,24 @@ begin
         Definition_Set);
    Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
            "definition set rejects dependency cycles");
+   Assert
+     (Shaping.Internal.Definition_Sets.Unit_Count (Definition_Set) = 0,
+      "cycle definition set clears unit count");
+
+   Status :=
+     Shaping.Internal.Definition_Sets.Build
+       ([1 =>
+           (Source => Set_ID_A_Source'Unchecked_Access,
+            Unit_Name => (First => 4, Last => 8)),
+         2 =>
+           (Source => Set_ID_B_Source'Unchecked_Access,
+            Unit_Name => (First => 4, Last => 8))],
+        Definition_Set);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+           "definition set rejects duplicate stable-id values");
+   Assert
+     (Shaping.Internal.Definition_Sets.Unit_Count (Definition_Set) = 0,
+      "duplicate stable-id definition set clears unit count");
 
    Status :=
      Shaping.Internal.Definition_Ada_Generator.Emit_Package_Spec
