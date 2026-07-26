@@ -23,6 +23,7 @@ with Shaping.Internal.Definition_Generation;
 with Shaping.Internal.Definition_Semantics;
 with Shaping.Internal.Definition_Sets;
 with Shaping.Internal.OpenType_Checksums;
+with Shaping.Internal.OpenType_Manifests;
 with Shaping.Internal.OpenType_Schemas;
 with Shaping.Internal.SFNT_Serialization;
 with Shaping.Internal.Synthetic_SFNT;
@@ -94,6 +95,22 @@ procedure Shaping_Tests is
      "version: latest" & Character'Val (10)
      & "files:" & Character'Val (10)
      & "  - UnicodeData.txt" & Character'Val (10);
+   OpenType_Manifest_Source : aliased constant String :=
+     "version: 1.9.1" & Character'Val (10)
+     & "digest-provider: cryptolib" & Character'Val (10)
+     & "registries:" & Character'Val (10)
+     & "  - OpenType table tags" & Character'Val (10)
+     & "  - OpenType feature tags" & Character'Val (10)
+     & "initial-schema-tables:" & Character'Val (10)
+     & "  - head" & Character'Val (10)
+     & "policy:" & Character'Val (10)
+     & "  normal-build-downloads: false" & Character'Val (10)
+     & "  upstream-files-modified-in-place: false" & Character'Val (10)
+     & "  standards-update-tooling: Ada" & Character'Val (10);
+   Broken_OpenType_Manifest_Source : aliased constant String :=
+     "version: current" & Character'Val (10)
+     & "initial-schema-tables:" & Character'Val (10)
+     & "  - head" & Character'Val (10);
    Category_Source : aliased constant String := "category Alpha => 16#0627# .. 16#064A#;";
    Reversed_Category_Source : aliased constant String := "category Alpha => 3 .. 1;";
    Range_Source : aliased constant String := "range A => 1 .. 3;";
@@ -297,6 +314,7 @@ procedure Shaping_Tests is
    Head_Table : Shaping.Generated.OpenType_Head.Head_Table;
    Head_Schema : Shaping.Internal.OpenType_Schemas.Compiled_Table_Schema;
    Head_Field : Shaping.Internal.OpenType_Schemas.Field_Definition;
+   OpenType_Manifest : Shaping.Internal.OpenType_Manifests.Manifest_Info;
    Unicode_Manifest : Shaping.Internal.Unicode_Manifests.Manifest_Info;
    Migration_Report : Shaping.Internal.Definition_Migration.Migration_Report;
    Lexer : Shaping.Internal.Definition_Lexer.Lexer_State :=
@@ -430,6 +448,26 @@ begin
               "opentype schema rejects overlapping fields");
       Assert (Field_Count (Schema) = 0, "failed opentype schema clears output");
    end;
+
+   Status :=
+     Shaping.Internal.OpenType_Manifests.Validate
+       (OpenType_Manifest_Source'Unchecked_Access, OpenType_Manifest);
+   Assert (Shaping.Results.Is_Success (Status), "opentype manifest validates");
+   Assert
+     (Shaping.Internal.OpenType_Manifests.Registry_Count (OpenType_Manifest) = 2,
+      "opentype manifest registry count");
+   Assert
+     (Shaping.Internal.OpenType_Manifests.Table_Count (OpenType_Manifest) = 1,
+      "opentype manifest table count");
+   Status :=
+     Shaping.Internal.OpenType_Manifests.Validate
+       (Broken_OpenType_Manifest_Source'Unchecked_Access, OpenType_Manifest);
+   Assert
+     (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+      "opentype manifest rejects moving version");
+   Assert
+     (Shaping.Internal.OpenType_Manifests.Table_Count (OpenType_Manifest) = 0,
+      "failed opentype manifest clears output");
 
    Assert (Shaping.Unicode.Is_Valid_Scalar (16#0041#), "unicode scalar accepts A");
    Assert (not Shaping.Unicode.Is_Valid_Scalar (16#D800#), "unicode scalar rejects surrogate");

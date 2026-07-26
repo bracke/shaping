@@ -10,6 +10,7 @@ with Shaping.Internal.Definition_Formatter;
 with Shaping.Internal.Definition_Lexer;
 with Shaping.Internal.Definition_Parser;
 with Shaping.Internal.Definition_Semantics;
+with Shaping.Internal.OpenType_Manifests;
 with Shaping.Internal.Unicode_Manifests;
 with Shaping.Results;
 with Shaping.Tags;
@@ -32,6 +33,8 @@ procedure Shaping_Tool is
    function Metadata_Check return Boolean;
 
    function OpenType_Check return Boolean;
+
+   function OpenType_Manifest_File_Check (Path : String) return Boolean;
 
    function Smoke_Check return Boolean;
 
@@ -283,12 +286,54 @@ procedure Shaping_Tool is
 
    function OpenType_Check return Boolean is
    begin
-      return File_Contains ("sources/upstream/opentype-1.9.1.manifest", "version: 1.9.1")
+      return OpenType_Manifest_File_Check ("sources/upstream/opentype-1.9.1.manifest")
         and then File_Contains
           ("generated/shaping-generated-opentype_head.ads", "OpenType source version: 1.9.1.")
         and then File_Contains
           ("generated/shaping-generated-opentype_head.adb", "OpenType source version: 1.9.1.");
    end OpenType_Check;
+
+   function OpenType_Manifest_File_Check (Path : String) return Boolean is
+      File : Ada.Text_IO.File_Type;
+      Buffer : String (1 .. 2_048) := [others => Character'Val (0)];
+      Line : String (1 .. 160);
+      Line_Last : Natural;
+      Last : Natural := 0;
+   begin
+      if not Ada.Directories.Exists (Path) then
+         return False;
+      end if;
+
+      Ada.Text_IO.Open
+        (File => File,
+         Mode => Ada.Text_IO.In_File,
+         Name => Path);
+
+      while not Ada.Text_IO.End_Of_File (File) loop
+         Ada.Text_IO.Get_Line (File, Line, Line_Last);
+         if Last + Line_Last + 1 > Buffer'Last then
+            Ada.Text_IO.Close (File);
+            return False;
+         end if;
+
+         Buffer (Last + 1 .. Last + Line_Last) := Line (1 .. Line_Last);
+         Last := Last + Line_Last;
+         Last := Last + 1;
+         Buffer (Last) := Character'Val (10);
+      end loop;
+      Ada.Text_IO.Close (File);
+
+      declare
+         Source : aliased constant String := Buffer (1 .. Last);
+         Info : Shaping.Internal.OpenType_Manifests.Manifest_Info;
+         Status : constant Shaping.Results.Status :=
+           Shaping.Internal.OpenType_Manifests.Validate (Source'Unchecked_Access, Info);
+      begin
+         return Shaping.Results.Is_Success (Status)
+           and then Shaping.Internal.OpenType_Manifests.Registry_Count (Info) >= 5
+           and then Shaping.Internal.OpenType_Manifests.Table_Count (Info) >= 1;
+      end;
+   end OpenType_Manifest_File_Check;
 
    function Unicode_Check return Boolean is
    begin
