@@ -121,7 +121,13 @@ procedure Shaping_Tool is
 
    function Metadata_Check return Boolean is
    begin
-      return Ada.Directories.Exists ("ai/package_map.json")
+      return Ada.Directories.Exists ("LICENSE")
+        and then Ada.Directories.Exists ("README.md")
+        and then Ada.Directories.Exists ("PROJECT_INDEX.md")
+        and then Ada.Directories.Exists ("SECURITY.md")
+        and then Ada.Directories.Exists ("docs/architecture.md")
+        and then Ada.Directories.Exists ("docs/shaping-dsl.md")
+        and then Ada.Directories.Exists ("ai/package_map.json")
         and then Ada.Directories.Exists ("ai/capability_matrix.json")
         and then Ada.Directories.Exists ("ai/invariant_registry.json")
         and then Ada.Directories.Exists ("ai/prohibited_patterns.json")
