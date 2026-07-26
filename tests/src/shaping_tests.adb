@@ -4,6 +4,7 @@ with AUnit.Assertions;
 with Interfaces;
 with Shaping.Generated.OpenType_Head;
 with Shaping.Buffers;
+with Shaping.Complex;
 with Shaping.Containers;
 with Shaping.Diagnostics;
 with Shaping.Errors;
@@ -55,6 +56,10 @@ procedure Shaping_Tests is
    use type Shaping.Byte_Count;
    use type Shaping.Code_Point;
    use type Shaping.Cluster_ID;
+   use type Shaping.Complex.Arabic_Joining_Form;
+   use type Shaping.Complex.Hangul_Category;
+   use type Shaping.Complex.Indic_Category;
+   use type Shaping.Complex.USE_Category;
    use type Shaping.Design_Units;
    use type Shaping.Diagnostics.Diagnostic_ID;
    use type Shaping.Diagnostics.Subsystem;
@@ -75,6 +80,7 @@ procedure Shaping_Tests is
    use type Shaping.Position_Value;
    use type Shaping.Source_Index;
    use type Shaping.Scripts.Script_ID;
+   use type Shaping.Scripts.Pipeline_Kind;
    use type Shaping.Table_Length;
    use type Shaping.Table_Offset;
    use type Shaping.Table_Tag;
@@ -601,7 +607,7 @@ begin
      (Shaping.Unicode.Compose_Hangul (Hangul_Composed, 16#11A8#, Hangul_Composed),
       "unicode hangul compose lvt");
    Assert (Hangul_Composed = 16#AC01#, "unicode hangul composed lvt value");
-   Assert (Shaping.Scripts.Count = 14, "script registry count");
+   Assert (Shaping.Scripts.Count = 23, "script registry count");
    Assert
      (Shaping.Scripts.Support (Shaping.Scripts.Latin_Script) = Shaping.Generic_Support,
       "latin generic support");
@@ -609,11 +615,53 @@ begin
      (Shaping.Scripts.Support (Shaping.Scripts.Arabic_Script) = Shaping.Dedicated,
       "arabic dedicated support");
    Assert
-     (Shaping.Scripts.Support (Shaping.Scripts.Khmer_Script) = Shaping.Universal,
-      "khmer universal support");
+     (Shaping.Scripts.Support (Shaping.Scripts.Syriac_Script) = Shaping.Dedicated,
+      "syriac dedicated support");
+   Assert
+     (Shaping.Scripts.Support (Shaping.Scripts.Khmer_Script) = Shaping.Dedicated,
+      "khmer dedicated support");
    Assert
      (Shaping.Scripts.Support (Shaping.Scripts.Unknown_Script) = Shaping.Unsupported,
       "unknown script unsupported");
+   Assert
+     (Shaping.Scripts.Pipeline (Shaping.Scripts.Latin_Script) = Shaping.Scripts.Generic_OpenType,
+      "latin generic pipeline");
+   Assert
+     (Shaping.Scripts.Pipeline (Shaping.Scripts.Arabic_Script) = Shaping.Scripts.Arabic_Family,
+      "arabic pipeline");
+   Assert
+     (Shaping.Scripts.Pipeline (Shaping.Scripts.Devanagari_Script) = Shaping.Scripts.Indic,
+      "devanagari indic pipeline");
+   Assert
+     (Shaping.Scripts.Pipeline (Shaping.Scripts.Khmer_Script)
+      = Shaping.Scripts.Universal_Shaping_Engine,
+      "khmer use pipeline");
+   Assert
+     (Shaping.Scripts.Pipeline (Shaping.Scripts.Hangul_Script) = Shaping.Scripts.Hangul,
+      "hangul pipeline");
+   Assert (Shaping.Scripts.Is_Complex (Shaping.Scripts.Hangul_Script),
+           "hangul is complex");
+   Assert
+     (Shaping.Complex.Arabic_Form (16#0628#) = Shaping.Complex.Medial_Form,
+      "arabic dual joining class");
+   Assert
+     (Shaping.Complex.Arabic_Form (16#064B#) = Shaping.Complex.Transparent_Form,
+      "arabic transparent class");
+   Assert
+     (Shaping.Complex.Indic_Class (16#0915#) = Shaping.Complex.Indic_Consonant,
+      "indic consonant class");
+   Assert
+     (Shaping.Complex.Indic_Class (16#094D#) = Shaping.Complex.Indic_Virama,
+      "indic virama class");
+   Assert
+     (Shaping.Complex.USE_Class (16#200D#) = Shaping.Complex.USE_Joiner,
+      "use joiner class");
+   Assert
+     (Shaping.Complex.Hangul_Class (16#AC00#) = Shaping.Complex.Hangul_LV,
+      "hangul lv class");
+   Assert
+     (Shaping.Complex.Hangul_Class (16#AC01#) = Shaping.Complex.Hangul_LVT,
+      "hangul lvt class");
 
    declare
       File : Ada.Text_IO.File_Type;

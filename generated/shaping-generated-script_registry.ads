@@ -7,7 +7,7 @@
 package Shaping.Generated.Script_Registry
   with Pure
 is
-   Script_Count : constant Natural := 14;
+   Script_Count : constant Natural := 23;
 
    --  Return the declared support level for a generated script identifier.
    --  @param Script One-based generated script identifier.

@@ -11,12 +11,8 @@ package body Shaping.Generated.Script_Registry is
       case Script is
          when 1 | 2 | 3 =>
             return Generic_Support;
-         when 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 =>
+         when 4 .. 23 =>
             return Dedicated;
-         when 12 | 13 =>
-            return Universal;
-         when 14 =>
-            return Provisional;
          when others =>
             return Unsupported;
       end case;

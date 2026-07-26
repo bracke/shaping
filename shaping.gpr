@@ -7,8 +7,9 @@ library project Shaping is
    for Library_Name use "shaping";
    for Library_Kind use "static";
    for Library_Interface use
-     ("Shaping",
+      ("Shaping",
       "Shaping.Buffers",
+      "Shaping.Complex",
       "Shaping.Containers",
       "Shaping.Containers.WOFF",
       "Shaping.Containers.WOFF2",
