@@ -1,5 +1,6 @@
 with Ada.Command_Line;
 with Ada.Directories;
+with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Shaping.Diagnostics;
 with Shaping.Errors;
@@ -20,6 +21,12 @@ procedure Shaping_Tool is
    function Definition_File_Check (Path : String) return Boolean;
 
    function Find_Unit_Name (Source : String) return Shaping.Internal.Definition_Parser.Source_Span;
+
+   function File_Contains
+     (Path   : String;
+      Needle : String) return Boolean;
+
+   function Manifest_Check return Boolean;
 
    function Metadata_Check return Boolean;
 
@@ -173,6 +180,52 @@ procedure Shaping_Tool is
          Last => Shaping.Internal.Definition_Lexer.Source_Position (Last - 1));
    end Find_Unit_Name;
 
+   function File_Contains
+     (Path   : String;
+      Needle : String) return Boolean
+   is
+      File : Ada.Text_IO.File_Type;
+      Line : String (1 .. 240);
+      Last : Natural;
+   begin
+      if not Ada.Directories.Exists (Path) then
+         return False;
+      end if;
+
+      Ada.Text_IO.Open
+        (File => File,
+         Mode => Ada.Text_IO.In_File,
+         Name => Path);
+
+      while not Ada.Text_IO.End_Of_File (File) loop
+         Ada.Text_IO.Get_Line (File, Line, Last);
+         if Ada.Strings.Fixed.Index (Line (1 .. Last), Needle) /= 0 then
+            Ada.Text_IO.Close (File);
+            return True;
+         end if;
+      end loop;
+
+      Ada.Text_IO.Close (File);
+      return False;
+   end File_Contains;
+
+   function Manifest_Check return Boolean is
+   begin
+      return File_Contains ("alire.toml", "zlib = ""*""")
+        and then File_Contains ("alire.toml", "cryptolib = ""=0.1.0-dev""")
+        and then File_Contains ("alire.toml", "project_tools = ""=0.1.0""")
+        and then File_Contains ("alire.toml", "i18n = ""=1.1.0""")
+        and then File_Contains ("tests/alire.toml", "aunit = ""=26.0.0""")
+        and then File_Contains ("tests/alire.toml", "shaping = ""=0.1.0-dev""")
+        and then File_Contains ("tools/alire.toml", "project_tools = ""=0.1.0""")
+        and then File_Contains ("tools/alire.toml", "i18n = ""=1.1.0""")
+        and then File_Contains ("tools/alire.toml", "cryptolib = ""=0.1.0-dev""")
+        and then File_Contains ("tools/alire.toml", "shaping = ""=0.1.0-dev""")
+        and then File_Contains ("examples/alire.toml", "shaping = ""=0.1.0-dev""")
+        and then File_Contains ("benchmarks/alire.toml", "shaping = ""=0.1.0-dev""")
+        and then File_Contains ("conformance/alire.toml", "shaping = ""=0.1.0-dev""");
+   end Manifest_Check;
+
    function Smoke_Check return Boolean is
    begin
       return Shaping.Results.Is_Success (Face_Status)
@@ -193,6 +246,7 @@ procedure Shaping_Tool is
         and then Ada.Directories.Exists ("examples/alire.toml")
         and then Ada.Directories.Exists ("benchmarks/alire.toml")
         and then Ada.Directories.Exists ("conformance/alire.toml")
+        and then Manifest_Check
         and then Ada.Directories.Exists ("sources/upstream")
         and then Ada.Directories.Exists ("sources/normalized")
         and then Ada.Directories.Exists ("sources/patches")
