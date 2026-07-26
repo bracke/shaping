@@ -8,6 +8,7 @@ is
    Max_Stable_IDs : constant Positive := 128;
    Max_Ranges : constant Positive := 128;
    Max_Categories : constant Positive := 128;
+   Max_Comments : constant Positive := 256;
 
    subtype Source_Span is Definition_Lexer.Source_Span;
 
@@ -31,6 +32,19 @@ is
    --  @param Index One-based dependency index.
    --  @return Dependency source span, or a zero span when Index is invalid.
    function Dependency_Span
+     (Unit  : Parsed_Unit;
+      Index : Positive) return Source_Span;
+
+   --  Return the number of preserved comments.
+   --  @param Unit Parsed unit to inspect.
+   --  @return Preserved comment count.
+   function Comment_Count (Unit : Parsed_Unit) return Natural;
+
+   --  Return the source span for one preserved comment.
+   --  @param Unit Parsed unit to inspect.
+   --  @param Index One-based comment index.
+   --  @return Comment source span, or a zero span when Index is invalid.
+   function Comment_Span
      (Unit  : Parsed_Unit;
       Index : Positive) return Source_Span;
 
@@ -116,6 +130,8 @@ is
 private
    type Dependency_Array is array (Positive range 1 .. Max_Dependencies) of Source_Span;
 
+   type Comment_Array is array (Positive range 1 .. Max_Comments) of Source_Span;
+
    type Stable_ID_Declaration is record
       Target : Source_Span := (First => 0, Last => 0);
       Value : Source_Span := (First => 0, Last => 0);
@@ -139,6 +155,8 @@ private
    type Parsed_Unit is record
       Dependencies : Dependency_Array := [others => (First => 0, Last => 0)];
       Dependency_Total : Natural := 0;
+      Comments : Comment_Array := [others => (First => 0, Last => 0)];
+      Comment_Total : Natural := 0;
       Stable_IDs : Stable_ID_Array :=
         [others => (Target => (First => 0, Last => 0),
                     Value => (First => 0, Last => 0))];

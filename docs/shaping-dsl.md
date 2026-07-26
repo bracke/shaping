@@ -56,6 +56,7 @@ Qualified names are parsed as identifier segments separated by dots. Ada
 reserved words are rejected where a dependency or stable-ID name requires an
 identifier. Category and range declarations preserve the target identifier and
 both numeric literal spans without interpreting their values in the parser.
+Comments are preserved as source spans for documentation and migration tooling.
 Syntax errors return a structured failure and clear the parsed model so callers
 cannot observe partially accepted declarations.
 

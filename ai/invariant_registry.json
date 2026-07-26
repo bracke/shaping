@@ -155,6 +155,15 @@
       "failure_behavior": "structured failure"
     },
     {
+      "id": "INV-DSL-PARSE-COMMENTS-001",
+      "statement": "A successful Shaping-DSL parse preserves comment source spans.",
+      "enforcing_package": "Shaping.Internal.Definition_Parser",
+      "aunit_coverage": ["Definition_Parser_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
       "id": "INV-DSL-SEMANTICS-001",
       "statement": "A semantic Shaping-DSL unit rejects duplicate dependencies and stable IDs.",
       "enforcing_package": "Shaping.Internal.Definition_Semantics",

@@ -422,6 +422,20 @@ begin
 
    Status :=
      Shaping.Internal.Definition_Parser.Parse
+       (DSL_Source'Unchecked_Access, Parsed);
+   Assert (Shaping.Results.Is_Success (Status), "dsl comment source parses");
+   Assert
+     (Shaping.Internal.Definition_Parser.Comment_Count (Parsed) = 1,
+      "dsl parsed comment count");
+   Assert
+     (Shaping.Internal.Definition_Parser.Comment_Span (Parsed, 1).First = 54,
+      "dsl parsed comment span");
+   Assert
+     (Shaping.Internal.Definition_Parser.Comment_Span (Parsed, 2).First = 0,
+      "dsl invalid comment span clears");
+
+   Status :=
+     Shaping.Internal.Definition_Parser.Parse
        (Category_Source'Unchecked_Access, Parsed);
    Assert (Shaping.Results.Is_Success (Status), "dsl category parse succeeds");
    Assert (Shaping.Internal.Definition_Parser.Category_Count (Parsed) = 1,

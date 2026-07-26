@@ -14,13 +14,15 @@ package body Shaping.Internal.Definition_Parser is
    function Next_Non_Comment
      (Source : String;
       Lexer  : in out Definition_Lexer.Lexer_State;
-      Token  : out Definition_Lexer.Token) return Results.Status;
+      Token  : out Definition_Lexer.Token;
+      Unit   : in out Parsed_Unit) return Results.Status;
 
    function Parse_Qualified_Name
      (Source : String;
       Lexer  : in out Definition_Lexer.Lexer_State;
       Token  : in out Definition_Lexer.Token;
-      Span   : out Source_Span) return Results.Status;
+      Span   : out Source_Span;
+      Unit   : in out Parsed_Unit) return Results.Status;
 
    function Parse_Category
      (Source : String;
@@ -58,6 +60,8 @@ package body Shaping.Internal.Definition_Parser is
       return
         (Dependencies => [others => Zero_Span],
          Dependency_Total => 0,
+         Comments => [others => Zero_Span],
+         Comment_Total => 0,
          Stable_IDs =>
            [others => (Target => Zero_Span, Value => Zero_Span)],
          Stable_ID_Total => 0,
@@ -84,7 +88,8 @@ package body Shaping.Internal.Definition_Parser is
    function Next_Non_Comment
      (Source : String;
       Lexer  : in out Definition_Lexer.Lexer_State;
-      Token  : out Definition_Lexer.Token) return Results.Status
+      Token  : out Definition_Lexer.Token;
+      Unit   : in out Parsed_Unit) return Results.Status
    is
       Status : Results.Status;
       pragma Unreferenced (Source);
@@ -96,6 +101,13 @@ package body Shaping.Internal.Definition_Parser is
          end if;
 
          exit when Definition_Lexer.Kind (Token) /= Definition_Lexer.Comment;
+
+         if Unit.Comment_Total = Max_Comments then
+            return Results.Failure (Errors.Capacity_Exceeded);
+         end if;
+
+         Unit.Comment_Total := Unit.Comment_Total + 1;
+         Unit.Comments (Unit.Comment_Total) := Definition_Lexer.Span (Token);
       end loop;
 
       return Results.Success;
@@ -105,7 +117,8 @@ package body Shaping.Internal.Definition_Parser is
      (Source : String;
       Lexer  : in out Definition_Lexer.Lexer_State;
       Token  : in out Definition_Lexer.Token;
-      Span   : out Source_Span) return Results.Status
+      Span   : out Source_Span;
+      Unit   : in out Parsed_Unit) return Results.Status
    is
       First : Source_Span;
       Last : Source_Span;
@@ -122,14 +135,14 @@ package body Shaping.Internal.Definition_Parser is
       Last := First;
 
       loop
-         Status := Next_Non_Comment (Source, Lexer, Dot);
+         Status := Next_Non_Comment (Source, Lexer, Dot, Unit);
          if not Results.Is_Success (Status) then
             return Status;
          end if;
 
          exit when Definition_Lexer.Kind (Dot) /= Definition_Lexer.Dot;
 
-         Status := Next_Non_Comment (Source, Lexer, Token);
+         Status := Next_Non_Comment (Source, Lexer, Token, Unit);
          if not Results.Is_Success (Status) then
             return Status;
          end if;
@@ -161,7 +174,7 @@ package body Shaping.Internal.Definition_Parser is
          return Results.Failure (Errors.Capacity_Exceeded);
       end if;
 
-      Status := Next_Non_Comment (Source, Lexer, Token);
+      Status := Next_Non_Comment (Source, Lexer, Token, Unit);
       if not Results.Is_Success (Status) then
          return Status;
       end if;
@@ -171,7 +184,7 @@ package body Shaping.Internal.Definition_Parser is
       end if;
       Target := Definition_Lexer.Span (Token);
 
-      Status := Next_Non_Comment (Source, Lexer, Token);
+      Status := Next_Non_Comment (Source, Lexer, Token, Unit);
       if not Results.Is_Success (Status) then
          return Status;
       end if;
@@ -180,7 +193,7 @@ package body Shaping.Internal.Definition_Parser is
          return Failure;
       end if;
 
-      Status := Next_Non_Comment (Source, Lexer, Token);
+      Status := Next_Non_Comment (Source, Lexer, Token, Unit);
       if not Results.Is_Success (Status) then
          return Status;
       end if;
@@ -190,7 +203,7 @@ package body Shaping.Internal.Definition_Parser is
       end if;
       First_Value := Definition_Lexer.Span (Token);
 
-      Status := Next_Non_Comment (Source, Lexer, Token);
+      Status := Next_Non_Comment (Source, Lexer, Token, Unit);
       if not Results.Is_Success (Status) then
          return Status;
       end if;
@@ -199,7 +212,7 @@ package body Shaping.Internal.Definition_Parser is
          return Failure;
       end if;
 
-      Status := Next_Non_Comment (Source, Lexer, Token);
+      Status := Next_Non_Comment (Source, Lexer, Token, Unit);
       if not Results.Is_Success (Status) then
          return Status;
       end if;
@@ -209,7 +222,7 @@ package body Shaping.Internal.Definition_Parser is
       end if;
       Last_Value := Definition_Lexer.Span (Token);
 
-      Status := Next_Non_Comment (Source, Lexer, Token);
+      Status := Next_Non_Comment (Source, Lexer, Token, Unit);
       if not Results.Is_Success (Status) then
          return Status;
       end if;
@@ -240,7 +253,7 @@ package body Shaping.Internal.Definition_Parser is
          return Results.Failure (Errors.Capacity_Exceeded);
       end if;
 
-      Status := Next_Non_Comment (Source, Lexer, Token);
+      Status := Next_Non_Comment (Source, Lexer, Token, Unit);
       if not Results.Is_Success (Status) then
          return Status;
       end if;
@@ -250,7 +263,7 @@ package body Shaping.Internal.Definition_Parser is
       end if;
       Target := Definition_Lexer.Span (Token);
 
-      Status := Next_Non_Comment (Source, Lexer, Token);
+      Status := Next_Non_Comment (Source, Lexer, Token, Unit);
       if not Results.Is_Success (Status) then
          return Status;
       end if;
@@ -259,12 +272,12 @@ package body Shaping.Internal.Definition_Parser is
          return Failure;
       end if;
 
-      Status := Next_Non_Comment (Source, Lexer, Token);
+      Status := Next_Non_Comment (Source, Lexer, Token, Unit);
       if not Results.Is_Success (Status) then
          return Status;
       end if;
 
-      Status := Parse_Qualified_Name (Source, Lexer, Token, Value);
+      Status := Parse_Qualified_Name (Source, Lexer, Token, Value, Unit);
       if not Results.Is_Success (Status) then
          return Status;
       end if;
@@ -294,7 +307,7 @@ package body Shaping.Internal.Definition_Parser is
          return Results.Failure (Errors.Capacity_Exceeded);
       end if;
 
-      Status := Next_Non_Comment (Source, Lexer, Token);
+      Status := Next_Non_Comment (Source, Lexer, Token, Unit);
       if not Results.Is_Success (Status) then
          return Status;
       end if;
@@ -304,7 +317,7 @@ package body Shaping.Internal.Definition_Parser is
       end if;
       Target := Definition_Lexer.Span (Token);
 
-      Status := Next_Non_Comment (Source, Lexer, Token);
+      Status := Next_Non_Comment (Source, Lexer, Token, Unit);
       if not Results.Is_Success (Status) then
          return Status;
       end if;
@@ -313,7 +326,7 @@ package body Shaping.Internal.Definition_Parser is
          return Failure;
       end if;
 
-      Status := Next_Non_Comment (Source, Lexer, Token);
+      Status := Next_Non_Comment (Source, Lexer, Token, Unit);
       if not Results.Is_Success (Status) then
          return Status;
       end if;
@@ -323,7 +336,7 @@ package body Shaping.Internal.Definition_Parser is
       end if;
       First_Value := Definition_Lexer.Span (Token);
 
-      Status := Next_Non_Comment (Source, Lexer, Token);
+      Status := Next_Non_Comment (Source, Lexer, Token, Unit);
       if not Results.Is_Success (Status) then
          return Status;
       end if;
@@ -332,7 +345,7 @@ package body Shaping.Internal.Definition_Parser is
          return Failure;
       end if;
 
-      Status := Next_Non_Comment (Source, Lexer, Token);
+      Status := Next_Non_Comment (Source, Lexer, Token, Unit);
       if not Results.Is_Success (Status) then
          return Status;
       end if;
@@ -342,7 +355,7 @@ package body Shaping.Internal.Definition_Parser is
       end if;
       Last_Value := Definition_Lexer.Span (Token);
 
-      Status := Next_Non_Comment (Source, Lexer, Token);
+      Status := Next_Non_Comment (Source, Lexer, Token, Unit);
       if not Results.Is_Success (Status) then
          return Status;
       end if;
@@ -372,12 +385,12 @@ package body Shaping.Internal.Definition_Parser is
          return Results.Failure (Errors.Capacity_Exceeded);
       end if;
 
-      Status := Next_Non_Comment (Source, Lexer, Token);
+      Status := Next_Non_Comment (Source, Lexer, Token, Unit);
       if not Results.Is_Success (Status) then
          return Status;
       end if;
 
-      Status := Parse_Qualified_Name (Source, Lexer, Token, Dependency);
+      Status := Parse_Qualified_Name (Source, Lexer, Token, Dependency, Unit);
       if not Results.Is_Success (Status) then
          return Status;
       end if;
@@ -407,7 +420,7 @@ package body Shaping.Internal.Definition_Parser is
       Unit := Invalid_Unit;
 
       loop
-         Status := Next_Non_Comment (Source.all, Lexer, Token);
+         Status := Next_Non_Comment (Source.all, Lexer, Token, Unit);
          if not Results.Is_Success (Status) then
             Unit := Invalid_Unit;
             return Status;
@@ -460,6 +473,23 @@ package body Shaping.Internal.Definition_Parser is
 
       return Unit.Dependencies (Index);
    end Dependency_Span;
+
+   function Comment_Count (Unit : Parsed_Unit) return Natural is
+   begin
+      return Unit.Comment_Total;
+   end Comment_Count;
+
+   function Comment_Span
+     (Unit  : Parsed_Unit;
+      Index : Positive) return Source_Span
+   is
+   begin
+      if Index > Unit.Comment_Total then
+         return Zero_Span;
+      end if;
+
+      return Unit.Comments (Index);
+   end Comment_Span;
 
    function Stable_ID_Count (Unit : Parsed_Unit) return Natural is
    begin

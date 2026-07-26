@@ -123,7 +123,7 @@
     },
     {
       "id": "CAP-DSL-PARSED-MODEL",
-      "description": "Span-preserving Shaping-DSL model for dependencies, stable IDs, categories, and ranges",
+      "description": "Span-preserving Shaping-DSL model for declarations and comments",
       "status": "foundation",
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Definition_Parser"],
