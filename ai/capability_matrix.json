@@ -159,7 +159,7 @@
     },
     {
       "id": "CAP-DSL-FORMATTER",
-      "description": "Bounded formatter for parsed Shaping-DSL dependencies, stable IDs, categories, and ranges",
+      "description": "Bounded canonical formatter for parsed Shaping-DSL declarations and comments",
       "status": "foundation",
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Definition_Formatter"],

@@ -103,7 +103,8 @@ formatter. It currently formats explicit dependencies, stable-ID declarations,
 and numeric range declarations recognized by the parsed model. Keywords are
 emitted in canonical lowercase, identifier casing is preserved from the source
 spans, associations are written as ` => `, ranges use ` .. `, and each
-declaration is terminated with `;` plus LF.
+declaration is terminated with `;` plus LF. Preserved comments are emitted in
+their original source spelling after canonical declarations.
 
 The formatter parses before writing and preflights the required output length.
 When capacity is insufficient, it returns a structured capacity failure, reports

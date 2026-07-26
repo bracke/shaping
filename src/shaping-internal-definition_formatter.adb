@@ -43,6 +43,7 @@ package body Shaping.Internal.Definition_Formatter is
       Value : Source_Span;
       First_Value : Source_Span;
       Last_Value : Source_Span;
+      Comment : Source_Span;
       pragma Unreferenced (Source);
    begin
       for Index in 1 .. Definition_Parser.Dependency_Count (Parsed) loop
@@ -74,6 +75,11 @@ package body Shaping.Internal.Definition_Formatter is
            + 6 + Span_Length (Target)
            + 4 + Span_Length (First_Value)
            + 4 + Span_Length (Last_Value) + 2;
+      end loop;
+
+      for Index in 1 .. Definition_Parser.Comment_Count (Parsed) loop
+         Comment := Definition_Parser.Comment_Span (Parsed, Index);
+         Total := Total + Span_Length (Comment) + 1;
       end loop;
 
       return Total;
@@ -194,6 +200,15 @@ package body Shaping.Internal.Definition_Formatter is
             Output,
             Cursor);
          Write_Text (";" & Character'Val (10), Output, Cursor);
+      end loop;
+
+      for Index in 1 .. Definition_Parser.Comment_Count (Parsed) loop
+         Write_Span
+           (Source.all,
+            Definition_Parser.Comment_Span (Parsed, Index),
+            Output,
+            Cursor);
+         Write_Text (Character'Val (10) & "", Output, Cursor);
       end loop;
 
       Written := Needed;
