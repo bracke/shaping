@@ -59,6 +59,8 @@
 * `docs/glyph-buffer-kernel.md`: bounded glyph buffer, lookup, attachment, and
   UTF-8 decoding kernel foundation.
 * `docs/opentype-schema.md`: OpenType schema compiler foundation.
+* `docs/subsetting.md`: bounded subsetting request, output, and result
+  foundation.
 * `docs/threat-model.md`: current threat model foundation.
 * `docs/unicode-data.md`: Unicode 17.0.0 data and generated-runtime boundary.
 * `docs/variable-fonts.md`: variable axis, `fvar`, and font coordinate

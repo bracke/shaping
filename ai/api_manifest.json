@@ -27,7 +27,7 @@
     {"name": "Shaping.OpenType", "role": "OpenType namespace reservation"},
     {"name": "Shaping.OpenType.Color", "role": "color-font semantic values"},
     {"name": "Shaping.OpenType.Variations", "role": "variable-font axis normalization"},
-    {"name": "Shaping.Subsetting", "role": "subsetting namespace reservation"}
+    {"name": "Shaping.Subsetting", "role": "bounded subsetting requests and results"}
   ],
   "private_patterns": [
     "Shaping.Internal",

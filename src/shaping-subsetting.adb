@@ -1,0 +1,541 @@
+with Interfaces;
+with Shaping.Errors;
+with Shaping.Internal.Byte_Views;
+with Shaping.Internal.Byte_Writers;
+with Shaping.Internal.OpenType_Checksums;
+
+package body Shaping.Subsetting is
+   use type Interfaces.Unsigned_32;
+   use type Tags.Table_Tag;
+
+   Header_Size : constant Byte_Count := 12;
+   Record_Size : constant Byte_Count := 16;
+   Signature_TrueType : constant Interfaces.Unsigned_32 := 16#0001_0000#;
+   Tag_Head : constant Tags.Table_Tag := Tags.Table_Tag (Tags.Make ('h', 'e', 'a', 'd'));
+   Checksum_Adjustment_Target : constant Interfaces.Unsigned_32 := 16#B1B0_AFBA#;
+
+   type Table_Selection is record
+      Info : Faces.Table_Info;
+      Retained : Boolean := False;
+   end record;
+
+   type Table_Selection_Array is array (Positive range 1 .. Max_Subset_Tables) of Table_Selection;
+
+   function Packed_Tag (Tag : Tags.Table_Tag) return Interfaces.Unsigned_32;
+
+   function Contains_Glyph
+     (Request : Subset_Request;
+      Glyph   : Glyph_ID) return Boolean;
+
+   function Contains_Table
+     (Request : Subset_Request;
+      Tag     : Tags.Table_Tag) return Boolean;
+
+   function Aligned_Length (Length : Byte_Count) return Byte_Count;
+
+   function Rank_Index
+     (Tables : Table_Selection_Array;
+      Count  : Natural;
+      Rank   : Positive) return Positive;
+
+   function Table_Checksum
+     (Source : Faces.Face;
+      Info   : Faces.Table_Info;
+      Value  : out Interfaces.Unsigned_32) return Results.Status;
+
+   function Whole_Checksum
+     (Output : not null Output_Buffer_Access;
+      Length : Byte_Count;
+      Value  : out Interfaces.Unsigned_32) return Results.Status;
+
+   function Write_Table
+     (Source : Faces.Face;
+      Info   : Faces.Table_Info;
+      Writer : in out Internal.Byte_Writers.Byte_Writer) return Results.Status;
+
+   function Packed_Tag (Tag : Tags.Table_Tag) return Interfaces.Unsigned_32 is
+   begin
+      return
+        Interfaces.Unsigned_32 (Tag (1)) * 16#01_00_00_00#
+        + Interfaces.Unsigned_32 (Tag (2)) * 16#00_01_00_00#
+        + Interfaces.Unsigned_32 (Tag (3)) * 16#00_00_01_00#
+        + Interfaces.Unsigned_32 (Tag (4));
+   end Packed_Tag;
+
+   function Contains_Glyph
+     (Request : Subset_Request;
+      Glyph   : Glyph_ID) return Boolean
+   is
+   begin
+      for Index in 1 .. Request.Glyph_Count loop
+         if Request.Glyphs (Index) = Glyph then
+            return True;
+         end if;
+      end loop;
+
+      return False;
+   end Contains_Glyph;
+
+   function Contains_Table
+     (Request : Subset_Request;
+      Tag     : Tags.Table_Tag) return Boolean
+   is
+   begin
+      for Index in 1 .. Request.Table_Count loop
+         if Request.Tables (Index) = Tag then
+            return True;
+         end if;
+      end loop;
+
+      return False;
+   end Contains_Table;
+
+   function Aligned_Length (Length : Byte_Count) return Byte_Count is
+      Remainder : constant Byte_Count := Length mod 4;
+   begin
+      if Remainder = 0 then
+         return Length;
+      end if;
+
+      return Length + (4 - Remainder);
+   end Aligned_Length;
+
+   function Rank_Index
+     (Tables : Table_Selection_Array;
+      Count  : Natural;
+      Rank   : Positive) return Positive
+   is
+      Candidate : Positive := 1;
+      Candidate_Tag : Tags.Table_Tag;
+      Smaller : Natural;
+   begin
+      for Index in 1 .. Count loop
+         Candidate_Tag := Faces.Tag (Tables (Index).Info);
+         Smaller := 0;
+
+         for Other in 1 .. Count loop
+            if Packed_Tag (Faces.Tag (Tables (Other).Info)) < Packed_Tag (Candidate_Tag)
+            then
+               Smaller := Smaller + 1;
+            end if;
+         end loop;
+
+         if Smaller = Rank - 1 then
+            Candidate := Index;
+            exit;
+         end if;
+      end loop;
+
+      return Candidate;
+   end Rank_Index;
+
+   function Table_Checksum
+     (Source : Faces.Face;
+      Info   : Faces.Table_Info;
+      Value  : out Interfaces.Unsigned_32) return Results.Status
+   is
+      View : Faces.Table_View;
+      Length_Value : constant Table_Length := Faces.Length (Info);
+      Buffer : Byte_Array (1 .. Natural (Length_Value));
+      Status : Results.Status;
+      Byte_Value : Byte;
+   begin
+      Value := 0;
+      Status := Faces.Table_Data (Source, Info, View);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      for Offset in 0 .. Natural (Length_Value) - 1 loop
+         Status := Faces.Read_Byte (View, Table_Offset (Offset), Byte_Value);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
+         Buffer (Buffer'First + Offset) := Byte_Value;
+      end loop;
+
+      if Faces.Tag (Info) = Tag_Head and then Buffer'Length >= 12 then
+         Buffer (Buffer'First + 8) := 0;
+         Buffer (Buffer'First + 9) := 0;
+         Buffer (Buffer'First + 10) := 0;
+         Buffer (Buffer'First + 11) := 0;
+      end if;
+
+      return Internal.OpenType_Checksums.Table_Checksum
+        (View => Internal.Byte_Views.Borrow (Buffer'Unrestricted_Access),
+         Offset => 0,
+         Length => Byte_Count (Buffer'Length),
+         Value => Value);
+   end Table_Checksum;
+
+   function Whole_Checksum
+     (Output : not null Output_Buffer_Access;
+      Length : Byte_Count;
+      Value  : out Interfaces.Unsigned_32) return Results.Status
+   is
+   begin
+      return Internal.OpenType_Checksums.Table_Checksum
+        (View => Internal.Byte_Views.Borrow (Output.all'Unrestricted_Access),
+         Offset => 0,
+         Length => Length,
+         Value => Value);
+   end Whole_Checksum;
+
+   function Write_Table
+     (Source : Faces.Face;
+      Info   : Faces.Table_Info;
+      Writer : in out Internal.Byte_Writers.Byte_Writer) return Results.Status
+   is
+      View : Faces.Table_View;
+      Status : Results.Status;
+      Byte_Value : Byte;
+   begin
+      Status := Faces.Table_Data (Source, Info, View);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      for Offset in 0 .. Natural (Faces.Length (Info)) - 1 loop
+         Status := Faces.Read_Byte (View, Table_Offset (Offset), Byte_Value);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
+
+         Status := Internal.Byte_Writers.Write_Byte (Writer, Byte_Value);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
+      end loop;
+
+      return Results.Success;
+   end Write_Table;
+
+   function Defaults return Subset_Request is
+   begin
+      return (Glyph_Policy => Retain_Original_Glyph_IDs,
+              Table_Policy => Retain_All_Tables,
+              Glyphs => [others => 0],
+              Glyph_Count => 0,
+              Tables => [others => Tags.Table_GDEF],
+              Table_Count => 0);
+   end Defaults;
+
+   function With_Glyph_ID_Policy
+     (Request : Subset_Request;
+      Policy  : Glyph_ID_Policy) return Subset_Request
+   is
+      Updated : Subset_Request := Request;
+   begin
+      Updated.Glyph_Policy := Policy;
+      return Updated;
+   end With_Glyph_ID_Policy;
+
+   function With_Table_Retention
+     (Request : Subset_Request;
+      Policy  : Table_Retention_Policy) return Subset_Request
+   is
+      Updated : Subset_Request := Request;
+   begin
+      Updated.Table_Policy := Policy;
+      return Updated;
+   end With_Table_Retention;
+
+   function Include_Glyph
+     (Request : Subset_Request;
+      Glyph   : Glyph_ID;
+      Result  : out Subset_Request) return Results.Status
+   is
+   begin
+      Result := Request;
+      if Contains_Glyph (Request, Glyph) then
+         return Results.Success;
+      end if;
+
+      if Request.Glyph_Count = Max_Subset_Glyphs then
+         Result := Request;
+         return Results.Failure (Errors.Capacity_Exceeded);
+      end if;
+
+      Result.Glyph_Count := Request.Glyph_Count + 1;
+      Result.Glyphs (Result.Glyph_Count) := Glyph;
+      return Results.Success;
+   end Include_Glyph;
+
+   function Include_Table
+     (Request : Subset_Request;
+      Tag     : Tags.Table_Tag;
+      Result  : out Subset_Request) return Results.Status
+   is
+   begin
+      Result := Request;
+      if Contains_Table (Request, Tag) then
+         return Results.Success;
+      end if;
+
+      if Request.Table_Count = Max_Subset_Tables then
+         Result := Request;
+         return Results.Failure (Errors.Capacity_Exceeded);
+      end if;
+
+      Result.Table_Count := Request.Table_Count + 1;
+      Result.Tables (Result.Table_Count) := Tag;
+      return Results.Success;
+   end Include_Table;
+
+   procedure Reset (Workspace : in out Subset_Workspace) is
+   begin
+      Workspace := (Retained_Tables => 0, Closure_Rounds => 0);
+   end Reset;
+
+   function Subset_To_SFNT
+     (Source    : Faces.Face;
+      Request   : Subset_Request;
+      Workspace : in out Subset_Workspace;
+      Output    : not null Output_Buffer_Access;
+      Result    : out Subset_Result) return Results.Status
+   is
+      Writer : Internal.Byte_Writers.Byte_Writer :=
+        Internal.Byte_Writers.Create (Internal.Byte_Writers.Writable_Byte_Array_Access (Output));
+      Tables : Table_Selection_Array;
+      Source_Table_Count : Natural;
+      Retained_Count : Natural := 0;
+      Status : Results.Status;
+      Search_Range : Natural := 16;
+      Entry_Selector : Natural := 0;
+      Range_Shift : Natural := 0;
+      Power : Natural := 1;
+      Payload_Offset : Byte_Count;
+      Cursor : Byte_Count;
+      Stored_Checksum : Interfaces.Unsigned_32;
+      Font_Checksum : Interfaces.Unsigned_32;
+      Adjustment : Interfaces.Unsigned_32;
+      Head_Adjustment_Offset : Byte_Count := 0;
+      Has_Head_Adjustment : Boolean := False;
+      Reopened : Faces.Face;
+   begin
+      Result := (Successful => False,
+                 Written => 0,
+                 Tables => 0,
+                 Glyphs => [others => 0],
+                 Glyph_Count => 0,
+                 Policy => Request.Glyph_Policy,
+                 Face => Faces.Empty);
+      Reset (Workspace);
+
+      if not Faces.Is_Valid (Source) or else Faces.Face_Count (Source) = 0 then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Status := Faces.Table_Count (Source, 0, Source_Table_Count);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Source_Table_Count = 0 or else Source_Table_Count > Max_Subset_Tables then
+         return Results.Failure (Errors.Capacity_Exceeded);
+      end if;
+
+      for Index in 1 .. Source_Table_Count loop
+         declare
+            Info : Faces.Table_Info;
+         begin
+            Status := Faces.Table (Source, 0, Index, Info);
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            if Request.Table_Policy = Retain_All_Tables
+              or else Contains_Table (Request, Faces.Tag (Info))
+            then
+               Retained_Count := Retained_Count + 1;
+               Tables (Retained_Count) := (Info => Info, Retained => True);
+            end if;
+         end;
+      end loop;
+
+      if Retained_Count = 0 then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      while Power * 2 <= Retained_Count loop
+         Power := Power * 2;
+         Entry_Selector := Entry_Selector + 1;
+      end loop;
+
+      Search_Range := Power * 16;
+      Range_Shift := Retained_Count * 16 - Search_Range;
+      Payload_Offset := Header_Size + Byte_Count (Retained_Count) * Record_Size;
+      Cursor := Payload_Offset;
+
+      Status := Internal.Byte_Writers.Write_U32_BE (Writer, Signature_TrueType);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Internal.Byte_Writers.Write_U16_BE (Writer, Retained_Count);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Internal.Byte_Writers.Write_U16_BE (Writer, Search_Range);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Internal.Byte_Writers.Write_U16_BE (Writer, Entry_Selector);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Internal.Byte_Writers.Write_U16_BE (Writer, Range_Shift);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      for Rank in 1 .. Retained_Count loop
+         declare
+            Index : constant Positive := Rank_Index (Tables, Retained_Count, Rank);
+            Info : constant Faces.Table_Info := Tables (Index).Info;
+         begin
+            Status := Table_Checksum (Source, Info, Stored_Checksum);
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            Status :=
+              Internal.Byte_Writers.Write_U32_BE
+                (Writer, Packed_Tag (Faces.Tag (Info)));
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            Status := Internal.Byte_Writers.Write_U32_BE (Writer, Stored_Checksum);
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            Status := Internal.Byte_Writers.Write_U32_BE (Writer, Interfaces.Unsigned_32 (Cursor));
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            Status :=
+              Internal.Byte_Writers.Write_U32_BE
+                (Writer, Interfaces.Unsigned_32 (Faces.Length (Info)));
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            Cursor := Cursor + Aligned_Length (Byte_Count (Faces.Length (Info)));
+         end;
+      end loop;
+
+      for Rank in 1 .. Retained_Count loop
+         declare
+            Index : constant Positive := Rank_Index (Tables, Retained_Count, Rank);
+            Info : constant Faces.Table_Info := Tables (Index).Info;
+            Start : Byte_Count;
+         begin
+            Start := Internal.Byte_Writers.Length (Writer);
+            Status := Write_Table (Source, Info, Writer);
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            if Faces.Tag (Info) = Tag_Head and then Faces.Length (Info) >= 12 then
+               Head_Adjustment_Offset := Start + 8;
+               Has_Head_Adjustment := True;
+               Status := Internal.Byte_Writers.Write_U32_BE_At (Writer, Head_Adjustment_Offset, 0);
+               if not Results.Is_Success (Status) then
+                  return Status;
+               end if;
+            end if;
+
+            Status := Internal.Byte_Writers.Pad_To (Writer, 4);
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+         end;
+      end loop;
+
+      Result.Written := Internal.Byte_Writers.Length (Writer);
+      if Has_Head_Adjustment then
+         Status := Whole_Checksum (Output, Result.Written, Font_Checksum);
+         if not Results.Is_Success (Status) then
+            Result.Written := 0;
+            return Status;
+         end if;
+
+         Adjustment := Checksum_Adjustment_Target - Font_Checksum;
+         Status := Internal.Byte_Writers.Write_U32_BE_At (Writer, Head_Adjustment_Offset, Adjustment);
+         if not Results.Is_Success (Status) then
+            Result.Written := 0;
+            return Status;
+         end if;
+      end if;
+
+      Status := Faces.From_Borrowed_Bytes (Output.all'Unrestricted_Access, Reopened);
+      if not Results.Is_Success (Status) then
+         Result.Written := 0;
+         return Status;
+      end if;
+
+      Workspace.Retained_Tables := Retained_Count;
+      Workspace.Closure_Rounds := 1;
+      Result.Successful := True;
+      Result.Tables := Retained_Count;
+      Result.Face := Reopened;
+      Result.Policy := Request.Glyph_Policy;
+      Result.Glyph_Count := Request.Glyph_Count;
+      for Index in 1 .. Request.Glyph_Count loop
+         Result.Glyphs (Index) := Request.Glyphs (Index);
+      end loop;
+
+      return Results.Success;
+   end Subset_To_SFNT;
+
+   function Is_Success (Result : Subset_Result) return Boolean is
+   begin
+      return Result.Successful;
+   end Is_Success;
+
+   function Output_Length (Result : Subset_Result) return Byte_Count is
+   begin
+      return Result.Written;
+   end Output_Length;
+
+   function Retained_Table_Count (Result : Subset_Result) return Natural is
+   begin
+      return Result.Tables;
+   end Retained_Table_Count;
+
+   function Reopened_Face (Result : Subset_Result) return Faces.Face is
+   begin
+      return Result.Face;
+   end Reopened_Face;
+
+   function Old_To_New_Glyph
+     (Result    : Subset_Result;
+      Old_Glyph : Glyph_ID;
+      New_Glyph : out Glyph_ID) return Results.Status
+   is
+   begin
+      New_Glyph := 0;
+      if not Result.Successful then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      for Index in 1 .. Result.Glyph_Count loop
+         if Result.Glyphs (Index) = Old_Glyph then
+            if Result.Policy = Dense_Renumbering then
+               New_Glyph := Glyph_ID (Index - 1);
+            else
+               New_Glyph := Old_Glyph;
+            end if;
+            return Results.Success;
+         end if;
+      end loop;
+
+      return Results.Failure (Errors.Invalid_Argument);
+   end Old_To_New_Glyph;
+end Shaping.Subsetting;

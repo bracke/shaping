@@ -1,0 +1,32 @@
+# Subsetting
+
+Stage 12 adds the first bounded public subsetting API.
+
+`Shaping.Subsetting` exposes:
+
+* immutable subset requests;
+* explicit glyph-ID policy;
+* explicit table-retention policy;
+* requested glyph retention;
+* requested table retention;
+* reusable subset workspace accounting;
+* caller-owned SFNT output storage;
+* immutable subset results;
+* reopened output-face validation;
+* old-to-new glyph map queries.
+
+The current implementation operates on already validated `Shaping.Faces.Face`
+objects.  It retains all validated tables by default, or only explicitly
+requested tables when `Retain_Requested_Tables` is selected.  Output is
+serialized deterministically as SFNT, sorted by table tag, with table checksums
+and `head.checkSumAdjustment` handled by the same checked byte primitives used
+elsewhere in the font container layer.
+
+A successful subset result guarantees that the bytes written to caller storage
+can be reopened by `shaping`.  Capacity or validation failures leave the result
+unsuccessful and report zero output length.
+
+This stage establishes the ownership, bounded output, deterministic
+serialization, and result contracts.  Later passes will add full outline,
+layout, color, variation, and WOFF/WOFF2 reconstruction closure on top of this
+request/result boundary.

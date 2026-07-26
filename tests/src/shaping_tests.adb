@@ -49,6 +49,7 @@ with Shaping.Plans;
 with Shaping.Shape_Results;
 with Shaping.Shaping;
 with Shaping.Scripts;
+with Shaping.Subsetting;
 with Shaping.Tags;
 with Shaping.Text;
 with Shaping.Tracing;
@@ -83,6 +84,7 @@ procedure Shaping_Tests is
    use type Shaping.Internal.Definition_Lexer.Source_Position;
    use type Shaping.Internal.Definition_Lexer.Token_Kind;
    use type Shaping.Support_Level;
+   use type Shaping.Subsetting.Glyph_ID_Policy;
    use type Shaping.Operation_Count;
    use type Shaping.OpenType.Variations.Design_Coordinate;
    use type Shaping.OpenType.Variations.Normalized_Coordinate;
@@ -327,6 +329,8 @@ procedure Shaping_Tests is
    Two_Table_Data : aliased Shaping.Byte_Array := [1 .. 52 => 0];
    Duplicate_Table_Data : aliased Shaping.Byte_Array := [1 .. 52 => 0];
    Overlap_Table_Data : aliased Shaping.Byte_Array := [1 .. 52 => 0];
+   Subset_Output : aliased Shaping.Byte_Array := [1 .. 64 => 0];
+   Small_Subset_Output : aliased Shaping.Byte_Array := [1 .. 20 => 0];
    Second_Font_Data : aliased Shaping.Byte_Array := [1 .. 32 => 0];
    Collection_Data : aliased Shaping.Byte_Array := [1 .. 84 => 0];
    Duplicate_Collection_Data : aliased Shaping.Byte_Array := [1 .. 84 => 0];
@@ -398,6 +402,7 @@ procedure Shaping_Tests is
    Generated_Written : Natural;
    Count : Natural;
    Units : Natural;
+   New_Glyph : Shaping.Glyph_ID;
 begin
    declare
       Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
@@ -3011,6 +3016,73 @@ begin
    Assert (Shaping.Tags.Image (Shaping.Tags.Tag_Value (Shaping.Faces.Tag (Table_Info))) = "cmap",
            "two-table second tag");
    Assert (Shaping.Faces.Offset (Table_Info) = 48, "two-table second offset");
+
+   declare
+      Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
+      Updated_Request : Shaping.Subsetting.Subset_Request;
+      Workspace : Shaping.Subsetting.Subset_Workspace;
+      Subset_Result : Shaping.Subsetting.Subset_Result;
+      Subset_Face : Shaping.Faces.Face;
+   begin
+      Status :=
+        Shaping.Subsetting.Include_Glyph
+          (Request => Request,
+           Glyph => 42,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "subset glyph include");
+      Request := Shaping.Subsetting.With_Glyph_ID_Policy (Updated_Request,
+                                                          Shaping.Subsetting.Dense_Renumbering);
+      Request := Shaping.Subsetting.With_Table_Retention
+        (Request, Shaping.Subsetting.Retain_Requested_Tables);
+      Status :=
+        Shaping.Subsetting.Include_Table
+          (Request => Request,
+           Tag => Shaping.Tags.Table_Tag (Shaping.Tags.Make ('h', 'e', 'a', 'd')),
+           Result => Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "subset table include");
+
+      Status :=
+        Shaping.Subsetting.Subset_To_SFNT
+          (Source => Face,
+           Request => Updated_Request,
+           Workspace => Workspace,
+           Output => Subset_Output'Unchecked_Access,
+           Result => Subset_Result);
+      Assert (Shaping.Results.Is_Success (Status), "subset to sfnt succeeds");
+      Assert (Shaping.Subsetting.Is_Success (Subset_Result), "subset result successful");
+      Assert (Shaping.Subsetting.Output_Length (Subset_Result) = 32, "subset output length");
+      Assert (Shaping.Subsetting.Retained_Table_Count (Subset_Result) = 1,
+              "subset retained table count");
+      Subset_Face := Shaping.Subsetting.Reopened_Face (Subset_Result);
+      Assert (Shaping.Faces.Is_Valid (Subset_Face), "subset output reopens");
+      Assert (Shaping.Faces.First_Table_Count (Subset_Face) = 1,
+              "subset reopened table count");
+      Status := Shaping.Faces.Table (Subset_Face, 0, 1, Table_Info);
+      Assert (Shaping.Results.Is_Success (Status), "subset table metadata");
+      Assert (Shaping.Tags.Image (Shaping.Tags.Tag_Value (Shaping.Faces.Tag (Table_Info))) = "head",
+              "subset retained head tag");
+      Status := Shaping.Subsetting.Old_To_New_Glyph (Subset_Result, 42, New_Glyph);
+      Assert (Shaping.Results.Is_Success (Status), "subset glyph map succeeds");
+      Assert (New_Glyph = 0, "subset dense glyph map");
+      Status := Shaping.Subsetting.Old_To_New_Glyph (Subset_Result, 7, New_Glyph);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "subset missing glyph map fails");
+      Assert (New_Glyph = 0, "subset missing glyph clears output");
+
+      Status :=
+        Shaping.Subsetting.Subset_To_SFNT
+          (Source => Face,
+           Request => Updated_Request,
+           Workspace => Workspace,
+           Output => Small_Subset_Output'Unchecked_Access,
+           Result => Subset_Result);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "subset bounded output capacity failure");
+      Assert (not Shaping.Subsetting.Is_Success (Subset_Result),
+              "failed subset result not successful");
+      Assert (Shaping.Subsetting.Output_Length (Subset_Result) = 0,
+              "failed subset clears output length");
+   end;
 
    Status :=
      Shaping.Internal.Synthetic_SFNT.Build_Two_Tables

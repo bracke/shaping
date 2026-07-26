@@ -269,6 +269,7 @@ procedure Shaping_Tool is
         and then Ada.Directories.Exists ("docs/generic-shaping.md")
         and then Ada.Directories.Exists ("docs/glyph-buffer-kernel.md")
         and then Ada.Directories.Exists ("docs/opentype-schema.md")
+        and then Ada.Directories.Exists ("docs/subsetting.md")
         and then Ada.Directories.Exists ("docs/shaping-dsl.md")
         and then Ada.Directories.Exists ("docs/unicode-data.md")
         and then Ada.Directories.Exists ("docs/threat-model.md")

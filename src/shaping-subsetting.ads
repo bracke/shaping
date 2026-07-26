@@ -1,6 +1,137 @@
-package Shaping.Subsetting
-  with Pure
-is
+with Shaping.Faces;
+with Shaping.Results;
+with Shaping.Tags;
+
+package Shaping.Subsetting is
+   Max_Subset_Tables : constant Positive := 64;
+   Max_Subset_Glyphs : constant Positive := 256;
+
+   type Output_Buffer_Access is access all Byte_Array
+     with Storage_Size => 0;
+
    type Glyph_ID_Policy is
      (Retain_Original_Glyph_IDs, Dense_Renumbering);
+
+   type Table_Retention_Policy is
+     (Retain_All_Tables, Retain_Requested_Tables);
+
+   type Subset_Request is private;
+   type Subset_Workspace is private;
+   type Subset_Result is private;
+
+   --  Return a default subset request.
+   --  @return Request retaining original glyph IDs and all validated tables.
+   function Defaults return Subset_Request;
+
+   --  Return a request with a different glyph-ID policy.
+   --  @param Request Existing request.
+   --  @param Policy Glyph-ID policy to apply.
+   --  @return Updated request.
+   function With_Glyph_ID_Policy
+     (Request : Subset_Request;
+      Policy  : Glyph_ID_Policy) return Subset_Request;
+
+   --  Return a request with a different table-retention policy.
+   --  @param Request Existing request.
+   --  @param Policy Table-retention policy to apply.
+   --  @return Updated request.
+   function With_Table_Retention
+     (Request : Subset_Request;
+      Policy  : Table_Retention_Policy) return Subset_Request;
+
+   --  Add one glyph to a subset request.
+   --  @param Request Existing request.
+   --  @param Glyph Glyph ID to retain.
+   --  @param Result Updated request when successful.
+   --  @return Success unless request capacity is exhausted.
+   function Include_Glyph
+     (Request : Subset_Request;
+      Glyph   : Glyph_ID;
+      Result  : out Subset_Request) return Results.Status;
+
+   --  Add one table tag to a subset request.
+   --  @param Request Existing request.
+   --  @param Tag Table tag to retain.
+   --  @param Result Updated request when successful.
+   --  @return Success unless request capacity is exhausted.
+   function Include_Table
+     (Request : Subset_Request;
+      Tag     : Tags.Table_Tag;
+      Result  : out Subset_Request) return Results.Status;
+
+   --  Reset reusable subset workspace storage.
+   --  @param Workspace Workspace to reset.
+   procedure Reset (Workspace : in out Subset_Workspace);
+
+   --  Create a deterministic SFNT subset in caller-provided storage.
+   --  @param Source Validated source face.
+   --  @param Request Normalized subset request.
+   --  @param Workspace Reusable workspace for closure and accounting.
+   --  @param Output Caller-provided output bytes.
+   --  @param Result Immutable subset result when successful.
+   --  @return Success unless validation, capacity, or reopening fails.
+   function Subset_To_SFNT
+     (Source    : Faces.Face;
+      Request   : Subset_Request;
+      Workspace : in out Subset_Workspace;
+      Output    : not null Output_Buffer_Access;
+      Result    : out Subset_Result) return Results.Status;
+
+   --  Return whether a subset result is successful.
+   --  @param Result Subset result to inspect.
+   --  @return True when Result contains validated output.
+   function Is_Success (Result : Subset_Result) return Boolean;
+
+   --  Return the subset output length.
+   --  @param Result Subset result to inspect.
+   --  @return Number of output bytes written.
+   function Output_Length (Result : Subset_Result) return Byte_Count;
+
+   --  Return the number of retained table records.
+   --  @param Result Subset result to inspect.
+   --  @return Retained table count.
+   function Retained_Table_Count (Result : Subset_Result) return Natural;
+
+   --  Return the reopened subset face.
+   --  @param Result Subset result to inspect.
+   --  @return Valid reopened face on success, otherwise an invalid face.
+   function Reopened_Face (Result : Subset_Result) return Faces.Face;
+
+   --  Map an original glyph ID to its subset glyph ID.
+   --  @param Result Subset result to inspect.
+   --  @param Old_Glyph Original glyph ID.
+   --  @param New_Glyph Subset glyph ID when retained.
+   --  @return Success when Old_Glyph is retained.
+   function Old_To_New_Glyph
+     (Result    : Subset_Result;
+      Old_Glyph : Glyph_ID;
+      New_Glyph : out Glyph_ID) return Results.Status;
+
+private
+   type Glyph_Array is array (Positive range 1 .. Max_Subset_Glyphs) of Glyph_ID;
+   type Tag_Array is array (Positive range 1 .. Max_Subset_Tables) of Tags.Table_Tag;
+
+   type Subset_Request is record
+      Glyph_Policy : Glyph_ID_Policy := Retain_Original_Glyph_IDs;
+      Table_Policy : Table_Retention_Policy := Retain_All_Tables;
+      Glyphs : Glyph_Array := [others => 0];
+      Glyph_Count : Natural range 0 .. Max_Subset_Glyphs := 0;
+      Tables : Tag_Array := [others => Tags.Table_GDEF];
+      Table_Count : Natural range 0 .. Max_Subset_Tables := 0;
+   end record;
+
+   type Subset_Workspace is record
+      Retained_Tables : Natural range 0 .. Max_Subset_Tables := 0;
+      Closure_Rounds : Natural := 0;
+   end record;
+
+   type Subset_Result is record
+      Successful : Boolean := False;
+      Written : Byte_Count := 0;
+      Tables : Natural range 0 .. Max_Subset_Tables := 0;
+      Glyphs : Glyph_Array := [others => 0];
+      Glyph_Count : Natural range 0 .. Max_Subset_Glyphs := 0;
+      Policy : Glyph_ID_Policy := Retain_Original_Glyph_IDs;
+      Face : Faces.Face := Faces.Empty;
+   end record;
 end Shaping.Subsetting;

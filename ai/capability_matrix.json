@@ -131,6 +131,24 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-SUBSETTING-REQUEST",
+      "description": "Bounded public subset request, workspace, and result model",
+      "status": "foundation",
+      "public_api": ["Shaping.Subsetting"],
+      "implementation_packages": ["Shaping.Subsetting"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-SUBSETTING-SFNT-OUTPUT",
+      "description": "Deterministic bounded SFNT subset output with reopening validation",
+      "status": "foundation",
+      "public_api": ["Shaping.Subsetting"],
+      "implementation_packages": ["Shaping.Subsetting", "Shaping.Faces"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-DSL-LEXER",
       "description": "Ada-like Shaping-DSL lexical scanner with source spans and reserved-word classification",
       "status": "foundation",
