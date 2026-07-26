@@ -40,6 +40,7 @@ is
    type Position_Value is new Interfaces.Integer_32;
    type Operation_Count is new Interfaces.Unsigned_64;
    type Recursion_Depth is new Interfaces.Unsigned_16;
+   type Variation_Coordinate is new Interfaces.Integer_32;
 
    type Direction is
      (Left_To_Right, Right_To_Left, Top_To_Bottom, Bottom_To_Top);

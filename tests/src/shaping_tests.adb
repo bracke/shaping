@@ -8,6 +8,7 @@ with Shaping.Diagnostics;
 with Shaping.Errors;
 with Shaping.Faces;
 with Shaping.Faces.Fingerprints;
+with Shaping.Fonts;
 with Shaping.Internal.Byte_Views;
 with Shaping.Internal.Byte_Writers;
 with Shaping.Internal.Checked_Arithmetic;
@@ -40,11 +41,14 @@ procedure Shaping_Tests is
    use type Shaping.Byte;
    use type Shaping.Byte_Count;
    use type Shaping.Code_Point;
+   use type Shaping.Design_Units;
    use type Shaping.Diagnostics.Diagnostic_ID;
    use type Shaping.Diagnostics.Subsystem;
    use type Shaping.Errors.Error_Code;
    use type Shaping.Errors.Severity;
    use type Shaping.Faces.Fingerprints.SHA256_Fingerprint;
+   use type Shaping.Fonts.Mapping_Status;
+   use type Shaping.Glyph_ID;
    use type Shaping.Internal.Definition_Lexer.Source_Position;
    use type Shaping.Internal.Definition_Lexer.Token_Kind;
    use type Shaping.Support_Level;
@@ -272,6 +276,7 @@ procedure Shaping_Tests is
    Borrowed_Data : aliased Shaping.Byte_Array := [1 .. 32 => 0];
    View_Owned_Data : aliased Shaping.Byte_Array := [1 .. 32 => 0];
    Serialized_Data : aliased Shaping.Byte_Array := [1 .. 64 => 0];
+   Head_Font_Data : aliased Shaping.Byte_Array := [1 .. 88 => 0];
    Small_Serialized_Data : aliased Shaping.Byte_Array := [1 .. 20 => 0];
    Two_Table_Data : aliased Shaping.Byte_Array := [1 .. 52 => 0];
    Duplicate_Table_Data : aliased Shaping.Byte_Array := [1 .. 52 => 0];
@@ -307,6 +312,12 @@ procedure Shaping_Tests is
    Hangul_Composed : Shaping.Code_Point;
    Face : Shaping.Faces.Face;
    View_Face : Shaping.Faces.Face;
+   Font : Shaping.Fonts.Font;
+   Scaled_Font : Shaping.Fonts.Font;
+   Varied_Font : Shaping.Fonts.Font;
+   Variations : Shaping.Fonts.Variation_Set;
+   Updated_Variations : Shaping.Fonts.Variation_Set;
+   Glyph : Shaping.Glyph_ID;
    Table_Info : Shaping.Faces.Table_Info;
    Table_View : Shaping.Faces.Table_View;
    Table_Cursor : Shaping.Faces.Table_Iterator;
@@ -340,6 +351,7 @@ procedure Shaping_Tests is
    Text_Written : Natural;
    Generated_Written : Natural;
    Count : Natural;
+   Units : Natural;
 begin
    declare
       Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
@@ -1704,6 +1716,50 @@ begin
    Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
            "serialized sfnt bounded capacity failure");
    Assert (Written = 0, "failed serialization clears written count");
+
+   declare
+      Head_Table_Source : constant Shaping.Internal.SFNT_Serialization.Table_Source_Array :=
+        [1 => (Tag => 16#6865_6164#,
+               Payload => Head_Table_Data'Unchecked_Access)];
+   begin
+      Status :=
+        Shaping.Internal.SFNT_Serialization.Serialize_Face
+          (Output => Head_Font_Data'Unchecked_Access,
+           Tables => Head_Table_Source,
+           Written => Written);
+      Assert (Shaping.Results.Is_Success (Status), "font model sfnt builds");
+      Status := Shaping.Faces.From_Owned_Bytes (Head_Font_Data'Unchecked_Access, Face);
+      Assert (Shaping.Results.Is_Success (Status), "font model face validates");
+      Font := Shaping.Fonts.Create (Face);
+      Assert (Shaping.Fonts.Is_Valid (Font), "font model is valid");
+      Assert (Shaping.Faces.Is_Valid (Shaping.Fonts.Source_Face (Font)),
+              "font source face is retained");
+      Status := Shaping.Fonts.Units_Per_Em (Font, Units);
+      Assert (Shaping.Results.Is_Success (Status), "font unitsPerEm reads");
+      Assert (Units = 1_000, "font unitsPerEm value");
+      Scaled_Font := Shaping.Fonts.With_Scale (Font, 2_048, 2_048);
+      Assert (Shaping.Fonts.X_Scale (Font) = 0, "font scale update is functional");
+      Assert (Shaping.Fonts.X_Scale (Scaled_Font) = 2_048, "font x scale updates");
+      Assert (Shaping.Fonts.Y_Scale (Scaled_Font) = 2_048, "font y scale updates");
+      Variations := Shaping.Fonts.Empty_Variations;
+      Status :=
+        Shaping.Fonts.Include
+          (Item => Variations,
+           Tag => Shaping.Tags.Axis_Tag (Shaping.Tags.Make ('w', 'g', 'h', 't')),
+           Coordinate => 16#0001_0000#,
+           Result => Updated_Variations);
+      Assert (Shaping.Results.Is_Success (Status), "font variation include");
+      Assert (Shaping.Fonts.Variation_Count (Updated_Variations) = 1,
+              "font variation count");
+      Varied_Font := Shaping.Fonts.With_Variations (Scaled_Font, Updated_Variations);
+      Assert (Shaping.Fonts.Variation_Count (Varied_Font) = 1,
+              "font stores variations");
+      Assert
+        (Shaping.Fonts.Map_Nominal_Glyph (Varied_Font, 16#0041#, Glyph)
+         = Shaping.Fonts.Unsupported_Mapping,
+         "font nominal mapping status is structured");
+      Assert (Glyph = 0, "unsupported nominal mapping clears glyph");
+   end;
 
    Status :=
      Shaping.Internal.Synthetic_SFNT.Build_Single_Table

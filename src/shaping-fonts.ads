@@ -1,7 +1,19 @@
 with Shaping.Faces;
+with Shaping.Results;
+with Shaping.Tags;
 
 package Shaping.Fonts
 is
+   Max_Variation_Coordinates : constant Positive := 16;
+
+   type Mapping_Status is
+     (Mapped,
+      Missing_Glyph,
+      Font_Invalid,
+      Unsupported_Mapping);
+
+   type Variation_Set is private;
+
    type Font is private;
 
    --  Build a default immutable font from a validated face.
@@ -9,10 +21,106 @@ is
    --  @return Font value.
    function Create (Source : Faces.Face) return Font;
 
+   --  Return whether a font has a valid face and effective configuration.
+   --  @param Item Font to inspect.
+   --  @return True when the font is valid.
+   function Is_Valid (Item : Font) return Boolean;
+
+   --  Return the validated face used by a font.
+   --  @param Item Font to inspect.
+   --  @return Source face.
+   function Source_Face (Item : Font) return Faces.Face;
+
+   --  Return a font with updated x and y scale values.
+   --  @param Item Font to copy.
+   --  @param X_Scale New x scale.
+   --  @param Y_Scale New y scale.
+   --  @return Updated immutable font value.
+   function With_Scale
+     (Item    : Font;
+      X_Scale : Design_Units;
+      Y_Scale : Design_Units) return Font;
+
+   --  Return the x scale.
+   --  @param Item Font to inspect.
+   --  @return X scale.
+   function X_Scale (Item : Font) return Design_Units;
+
+   --  Return the y scale.
+   --  @param Item Font to inspect.
+   --  @return Y scale.
+   function Y_Scale (Item : Font) return Design_Units;
+
+   --  Return an empty variation-coordinate set.
+   --  @return Empty variation set.
+   function Empty_Variations return Variation_Set;
+
+   --  Add or replace one variation coordinate.
+   --  @param Item Variation set to update.
+   --  @param Tag Axis tag.
+   --  @param Coordinate Normalized fixed-point coordinate.
+   --  @param Result Updated variation set.
+   --  @return Success unless capacity is exceeded.
+   function Include
+     (Item       : Variation_Set;
+      Tag        : Tags.Axis_Tag;
+      Coordinate : Variation_Coordinate;
+      Result     : out Variation_Set) return Results.Status;
+
+   --  Return the number of variation coordinates.
+   --  @param Item Variation set to inspect.
+   --  @return Coordinate count.
+   function Variation_Count (Item : Variation_Set) return Natural;
+
+   --  Return a font with updated variation coordinates.
+   --  @param Item Font to copy.
+   --  @param Variations New variation coordinate set.
+   --  @return Updated immutable font value.
+   function With_Variations
+     (Item       : Font;
+      Variations : Variation_Set) return Font;
+
+   --  Return the number of stored variation coordinates.
+   --  @param Item Font to inspect.
+   --  @return Coordinate count.
+   function Variation_Count (Item : Font) return Natural;
+
+   --  Read unitsPerEm from the validated head table.
+   --  @param Item Font to inspect.
+   --  @param Units Units per em when successful.
+   --  @return Success when the head table exists and validates.
+   function Units_Per_Em
+     (Item  : Font;
+      Units : out Natural) return Results.Status;
+
+   --  Map one Unicode scalar to a nominal glyph ID.
+   --  @param Item Font to inspect.
+   --  @param Value Unicode scalar value.
+   --  @param Glyph Nominal glyph ID when mapped.
+   --  @return Structured mapping status.
+   function Map_Nominal_Glyph
+     (Item  : Font;
+      Value : Code_Point;
+      Glyph : out Glyph_ID) return Mapping_Status;
+
 private
+   type Variation_Entry is record
+      Tag : Tags.Axis_Tag := [others => 0];
+      Coordinate : Variation_Coordinate := 0;
+   end record;
+
+   type Variation_Entry_Array is array (Positive range 1 .. Max_Variation_Coordinates)
+     of Variation_Entry;
+
+   type Variation_Set is record
+      Entries : Variation_Entry_Array := [others => <>];
+      Total : Natural := 0;
+   end record;
+
    type Font is record
       Source_Face : Faces.Face;
       X_Scale : Design_Units := 0;
       Y_Scale : Design_Units := 0;
+      Variations : Variation_Set;
    end record;
 end Shaping.Fonts;
