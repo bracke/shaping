@@ -116,6 +116,10 @@ procedure Shaping_Tests is
    Head_Table_Data : aliased Shaping.Byte_Array := [1 .. 54 => 0];
    Broken_Head_Table_Data : aliased Shaping.Byte_Array := [1 .. 54 => 0];
    Small_Head_Table_Data : aliased Shaping.Byte_Array := [1 .. 12 => 0];
+   WOFF_Data : aliased Shaping.Byte_Array := [1 .. 68 => 0];
+   Broken_WOFF_Data : aliased Shaping.Byte_Array := [1 .. 68 => 0];
+   WOFF2_Data : aliased Shaping.Byte_Array := [1 .. 54 => 0];
+   Broken_WOFF2_Data : aliased Shaping.Byte_Array := [1 .. 54 => 0];
    Serialized_Tables : constant Shaping.Internal.SFNT_Serialization.Table_Source_Array :=
      [1 =>
         (Tag => 16#6865_6164#,
@@ -2756,6 +2760,136 @@ begin
    Status := Shaping.Faces.Table_Count (Face, 0, Count);
    Assert (Shaping.Results.Is_Success (Status), "public table count succeeds");
    Assert (Count = 1, "public table count");
+
+   declare
+      Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
+        Shaping.Internal.Byte_Writers.Create (WOFF_Data'Unchecked_Access);
+   begin
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#774F_4646#);
+      Assert (Shaping.Results.Is_Success (Status), "woff signature");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#0001_0000#);
+      Assert (Shaping.Results.Is_Success (Status), "woff flavor");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 68);
+      Assert (Shaping.Results.Is_Success (Status), "woff length");
+      Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+      Assert (Shaping.Results.Is_Success (Status), "woff table count");
+      Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "woff reserved");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 32);
+      Assert (Shaping.Results.Is_Success (Status), "woff total sfnt size");
+      Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "woff major version");
+      Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "woff minor version");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "woff meta offset");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "woff meta length");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "woff meta original length");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "woff private offset");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "woff private length");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#6865_6164#);
+      Assert (Shaping.Results.Is_Success (Status), "woff table tag");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 64);
+      Assert (Shaping.Results.Is_Success (Status), "woff table offset");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 4);
+      Assert (Shaping.Results.Is_Success (Status), "woff compressed length");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 4);
+      Assert (Shaping.Results.Is_Success (Status), "woff original length");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#1234_5678#);
+      Assert (Shaping.Results.Is_Success (Status), "woff checksum");
+      Status := Shaping.Internal.Byte_Writers.Write_Bytes (Writer, Payload);
+      Assert (Shaping.Results.Is_Success (Status), "woff payload");
+      Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 68, "woff fixture length");
+   end;
+
+   Status := Shaping.Faces.From_Owned_Bytes (WOFF_Data'Unchecked_Access, Face);
+   Assert (Shaping.Results.Is_Success (Status), "woff face validation succeeds");
+   Assert (Shaping.Faces.Container (Face) = Shaping.Containers.WOFF_Format,
+           "woff container format");
+   Assert (Shaping.Faces.Face_Count (Face) = 1, "woff face count");
+   Status := Shaping.Faces.Table_Count (Face, 0, Count);
+   Assert (Shaping.Results.Is_Success (Status), "woff table count query");
+   Assert (Count = 1, "woff table count value");
+   Status := Shaping.Faces.Table (Face, 0, 1, Table_Info);
+   Assert (Shaping.Results.Is_Success (Status), "woff table metadata");
+   Assert (Shaping.Faces.Offset (Table_Info) = 64, "woff table offset");
+   Status := Shaping.Faces.Table_Data (Face, Table_Info, Table_View);
+   Assert (Shaping.Results.Is_Success (Status), "woff table view");
+   Status := Shaping.Faces.Read_U32_BE (Table_View, 0, U32_Value);
+   Assert (Shaping.Results.Is_Success (Status), "woff uncompressed payload read");
+   Assert (U32_Value = 16#1234_5678#, "woff payload value");
+   Broken_WOFF_Data := WOFF_Data;
+   Broken_WOFF_Data (55) := 16#05#;
+   Status := Shaping.Faces.From_Owned_Bytes (Broken_WOFF_Data'Unchecked_Access, Face);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+           "woff comp length larger than original fails");
+   Assert (not Shaping.Faces.Is_Valid (Face), "failed woff output is invalid");
+
+   declare
+      Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
+        Shaping.Internal.Byte_Writers.Create (WOFF2_Data'Unchecked_Access);
+   begin
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#774F_4632#);
+      Assert (Shaping.Results.Is_Success (Status), "woff2 signature");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#0001_0000#);
+      Assert (Shaping.Results.Is_Success (Status), "woff2 flavor");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 54);
+      Assert (Shaping.Results.Is_Success (Status), "woff2 length");
+      Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+      Assert (Shaping.Results.Is_Success (Status), "woff2 table count");
+      Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "woff2 reserved");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 32);
+      Assert (Shaping.Results.Is_Success (Status), "woff2 total sfnt size");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 4);
+      Assert (Shaping.Results.Is_Success (Status), "woff2 compressed size");
+      Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "woff2 major version");
+      Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "woff2 minor version");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "woff2 meta offset");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "woff2 meta length");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "woff2 meta original length");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "woff2 private offset");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "woff2 private length");
+      Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 1);
+      Assert (Shaping.Results.Is_Success (Status), "woff2 head tag flag");
+      Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 4);
+      Assert (Shaping.Results.Is_Success (Status), "woff2 orig length");
+      Status := Shaping.Internal.Byte_Writers.Write_Bytes (Writer, Payload);
+      Assert (Shaping.Results.Is_Success (Status), "woff2 compressed payload");
+      Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 54, "woff2 fixture length");
+   end;
+
+   Status := Shaping.Faces.From_Owned_Bytes (WOFF2_Data'Unchecked_Access, Face);
+   Assert (Shaping.Results.Is_Success (Status), "woff2 face validation succeeds");
+   Assert (Shaping.Faces.Container (Face) = Shaping.Containers.WOFF2_Format,
+           "woff2 container format");
+   Status := Shaping.Faces.Table_Count (Face, 0, Count);
+   Assert (Shaping.Results.Is_Success (Status), "woff2 table count query");
+   Assert (Count = 1, "woff2 table count value");
+   Status := Shaping.Faces.Table (Face, 0, 1, Table_Info);
+   Assert (Shaping.Results.Is_Success (Status), "woff2 table metadata");
+   Assert (Shaping.Tags.Image (Shaping.Tags.Tag_Value (Shaping.Faces.Tag (Table_Info))) = "head",
+           "woff2 known tag expands");
+   Assert (Shaping.Faces.Length (Table_Info) = 4, "woff2 original table length");
+   Broken_WOFF2_Data := WOFF2_Data;
+   Broken_WOFF2_Data (50) := 0;
+   Status := Shaping.Faces.From_Owned_Bytes (Broken_WOFF2_Data'Unchecked_Access, Face);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+           "woff2 zero original length fails");
+   Assert (not Shaping.Faces.Is_Valid (Face), "failed woff2 output is invalid");
+   Status := Shaping.Faces.From_Owned_Bytes (Font_Data'Unchecked_Access, Face);
+   Assert (Shaping.Results.Is_Success (Status), "sfnt face restored after woff tests");
 
    Status := Shaping.Faces.Table (Face, 0, 1, Table_Info);
    Assert (Shaping.Results.Is_Success (Status), "table metadata by index");

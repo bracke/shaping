@@ -67,6 +67,13 @@
       "justification": "OpenType schema overlap and traversal-policy target"
     },
     {
+      "package": "Shaping.Internal.SFNT",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "SFNT, TTC, WOFF, and WOFF2 directory validation target"
+    },
+    {
       "package": "Shaping.Internal.OpenType_Manifests",
       "proof_level": "flow",
       "assumptions": [],

@@ -273,6 +273,7 @@ procedure Shaping_Tool is
         and then Ada.Directories.Exists ("docs/unicode-data.md")
         and then Ada.Directories.Exists ("docs/threat-model.md")
         and then Ada.Directories.Exists ("docs/variable-fonts.md")
+        and then Ada.Directories.Exists ("docs/woff-woff2.md")
         and then Ada.Directories.Exists ("ai/api_manifest.json")
         and then Ada.Directories.Exists ("ai/package_map.json")
         and then Ada.Directories.Exists ("ai/contract_summary.json")

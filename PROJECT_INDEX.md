@@ -63,3 +63,4 @@
 * `docs/unicode-data.md`: Unicode 17.0.0 data and generated-runtime boundary.
 * `docs/variable-fonts.md`: variable axis, `fvar`, and font coordinate
   foundation.
+* `docs/woff-woff2.md`: WOFF and WOFF2 container validation foundation.

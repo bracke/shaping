@@ -8,12 +8,17 @@ package body Shaping.Internal.SFNT is
    SFNT_Header_Size : constant Shaping.Byte_Count := 12;
    Table_Record_Size : constant Shaping.Byte_Count := 16;
    Collection_Header_Size : constant Shaping.Byte_Count := 12;
+   WOFF_Header_Size : constant Shaping.Byte_Count := 44;
+   WOFF_Record_Size : constant Shaping.Byte_Count := 20;
+   WOFF2_Header_Size : constant Shaping.Byte_Count := 48;
 
    Signature_TrueType : constant Interfaces.Unsigned_32 := 16#0001_0000#;
    Signature_OTTO : constant Interfaces.Unsigned_32 := 16#4F54_544F#;
    Signature_True : constant Interfaces.Unsigned_32 := 16#7472_7565#;
    Signature_Typ1 : constant Interfaces.Unsigned_32 := 16#7479_7031#;
    Signature_TTCF : constant Interfaces.Unsigned_32 := 16#7474_6366#;
+   Signature_WOFF : constant Interfaces.Unsigned_32 := 16#774F_4646#;
+   Signature_WOFF2 : constant Interfaces.Unsigned_32 := 16#774F_4632#;
    Tag_Head : constant Interfaces.Unsigned_32 := 16#6865_6164#;
 
    function Failure return Results.Status;
@@ -76,6 +81,49 @@ package body Shaping.Internal.SFNT is
       Format            : out Containers.Container_Format;
       Face_Count        : out Natural;
       First_Table_Count : out Natural) return Results.Status;
+
+   function Validate_WOFF
+     (View              : Byte_Views.Byte_View;
+      Face_Count        : out Natural;
+      First_Table_Count : out Natural) return Results.Status;
+
+   function Validate_WOFF2
+     (View              : Byte_Views.Byte_View;
+      Face_Count        : out Natural;
+      First_Table_Count : out Natural) return Results.Status;
+
+   function WOFF_Record_Offset
+     (Index : Natural;
+      Value : out Shaping.Byte_Count) return Boolean;
+
+   function WOFF_Table_Record
+     (View  : Byte_Views.Byte_View;
+      Index : Positive;
+      Info  : out Table_Directory_Record) return Results.Status;
+
+   function WOFF2_Directory_Start
+     (View  : Byte_Views.Byte_View;
+      Start : out Shaping.Byte_Count;
+      Count : out Natural) return Results.Status;
+
+   function WOFF2_Table_Record
+     (View  : Byte_Views.Byte_View;
+      Index : Positive;
+      Info  : out Table_Directory_Record) return Results.Status;
+
+   function WOFF2_Directory_End
+     (View  : Byte_Views.Byte_View;
+      Value : out Shaping.Byte_Count) return Results.Status;
+
+   function Read_Base_128
+     (View   : Byte_Views.Byte_View;
+      Offset : in out Shaping.Byte_Count;
+      Limit  : Shaping.Byte_Count;
+      Value  : out Interfaces.Unsigned_32) return Results.Status;
+
+   function WOFF2_Known_Tag
+     (Index : Natural;
+      Tag   : out Interfaces.Unsigned_32) return Boolean;
 
    function Failure return Results.Status is
    begin
@@ -485,6 +533,596 @@ package body Shaping.Internal.SFNT is
       return Results.Success;
    end Validate_Collection;
 
+   function WOFF_Record_Offset
+     (Index : Natural;
+      Value : out Shaping.Byte_Count) return Boolean
+   is
+      Wide : constant Interfaces.Unsigned_64 :=
+        Interfaces.Unsigned_64 (WOFF_Header_Size)
+        + Interfaces.Unsigned_64 (Index) * Interfaces.Unsigned_64 (WOFF_Record_Size);
+   begin
+      if Wide > Interfaces.Unsigned_64 (Shaping.Byte_Count'Last) then
+         Value := 0;
+         return False;
+      end if;
+
+      Value := Shaping.Byte_Count (Wide);
+      return True;
+   end WOFF_Record_Offset;
+
+   function WOFF_Table_Record
+     (View  : Byte_Views.Byte_View;
+      Index : Positive;
+      Info  : out Table_Directory_Record) return Results.Status
+   is
+      Count : Natural;
+      Record_Offset : Shaping.Byte_Count;
+      Comp_Length : Interfaces.Unsigned_32;
+      Orig_Length : Interfaces.Unsigned_32;
+      Raw_Offset : Interfaces.Unsigned_32;
+      Status : Results.Status;
+   begin
+      Info := (Tag => 0, Checksum => 0, Offset => 0, Length => 0);
+      Status := Read_U16 (View, 12, Count);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Index > Count or else not WOFF_Record_Offset (Index - 1, Record_Offset) then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Status := Read_U32 (View, Record_Offset, Info.Tag);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Read_U32 (View, Record_Offset + 4, Raw_Offset);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Read_U32 (View, Record_Offset + 8, Comp_Length);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Read_U32 (View, Record_Offset + 12, Orig_Length);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Read_U32 (View, Record_Offset + 16, Info.Checksum);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Comp_Length > Orig_Length then
+         return Failure;
+      end if;
+
+      Info.Offset := Shaping.Byte_Count (Raw_Offset);
+      Info.Length := Shaping.Byte_Count (Comp_Length);
+      if not Byte_Views.Has_Bytes (View, Info.Offset, Info.Length) then
+         return Failure;
+      end if;
+
+      return Results.Success;
+   end WOFF_Table_Record;
+
+   function Validate_WOFF
+     (View              : Byte_Views.Byte_View;
+      Face_Count        : out Natural;
+      First_Table_Count : out Natural) return Results.Status
+   is
+      Signature : Interfaces.Unsigned_32;
+      Flavor : Interfaces.Unsigned_32;
+      Declared_Length : Interfaces.Unsigned_32;
+      Total_SFNT_Size : Interfaces.Unsigned_32;
+      Table_Count_Value : Natural;
+      Directory_End : Shaping.Byte_Count;
+      Meta_Offset : Interfaces.Unsigned_32;
+      Meta_Length : Interfaces.Unsigned_32;
+      Meta_Orig_Length : Interfaces.Unsigned_32;
+      Private_Offset : Interfaces.Unsigned_32;
+      Private_Length : Interfaces.Unsigned_32;
+      Status : Results.Status;
+   begin
+      Face_Count := 0;
+      First_Table_Count := 0;
+      if not Byte_Views.Has_Bytes (View, 0, WOFF_Header_Size) then
+         return Failure;
+      end if;
+
+      Status := Read_U32 (View, 0, Signature);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Read_U32 (View, 4, Flavor);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Read_U32 (View, 8, Declared_Length);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Read_U16 (View, 12, Table_Count_Value);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Read_U32 (View, 16, Total_SFNT_Size);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Read_U32 (View, 24, Meta_Offset);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Read_U32 (View, 28, Meta_Length);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Read_U32 (View, 32, Meta_Orig_Length);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Read_U32 (View, 36, Private_Offset);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Read_U32 (View, 40, Private_Length);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Signature /= Signature_WOFF
+        or else Flavor not in Signature_TrueType | Signature_OTTO | Signature_True | Signature_Typ1
+        or else Declared_Length /= Interfaces.Unsigned_32 (Byte_Views.Length (View))
+        or else Table_Count_Value = 0
+        or else Total_SFNT_Size < Interfaces.Unsigned_32 (SFNT_Header_Size)
+        or else Meta_Length > Meta_Orig_Length
+      then
+         return Failure;
+      end if;
+
+      if not Add
+        (WOFF_Header_Size,
+         Shaping.Byte_Count (Table_Count_Value) * WOFF_Record_Size,
+         Directory_End)
+        or else not Byte_Views.Has_Bytes (View, 0, Directory_End)
+      then
+         return Failure;
+      end if;
+
+      if Meta_Length /= 0
+        and then not Byte_Views.Has_Bytes
+          (View, Shaping.Byte_Count (Meta_Offset), Shaping.Byte_Count (Meta_Length))
+      then
+         return Failure;
+      end if;
+
+      if Private_Length /= 0
+        and then not Byte_Views.Has_Bytes
+          (View, Shaping.Byte_Count (Private_Offset), Shaping.Byte_Count (Private_Length))
+      then
+         return Failure;
+      end if;
+
+      for Left in 1 .. Table_Count_Value loop
+         declare
+            Left_Info : Table_Directory_Record;
+            Right_Info : Table_Directory_Record;
+         begin
+            Status := WOFF_Table_Record (View, Left, Left_Info);
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            for Right in Left + 1 .. Table_Count_Value loop
+               Status := WOFF_Table_Record (View, Right, Right_Info);
+               if not Results.Is_Success (Status) then
+                  return Status;
+               end if;
+
+               if Left_Info.Tag = Right_Info.Tag
+                 or else Ranges_Overlap
+                   (Left_Info.Offset, Left_Info.Length, Right_Info.Offset, Right_Info.Length)
+               then
+                  return Failure;
+               end if;
+            end loop;
+         end;
+      end loop;
+
+      Face_Count := 1;
+      First_Table_Count := Table_Count_Value;
+      return Results.Success;
+   end Validate_WOFF;
+
+   function WOFF2_Known_Tag
+     (Index : Natural;
+      Tag   : out Interfaces.Unsigned_32) return Boolean
+   is
+      Tags : constant array (Natural range 0 .. 62) of Interfaces.Unsigned_32 :=
+        [16#636D_6170#, 16#6865_6164#, 16#6868_6561#, 16#686D_7478#,
+         16#6D61_7870#, 16#6E61_6D65#, 16#4F53_2F32#, 16#706F_7374#,
+         16#6376_7420#, 16#6670_676D#, 16#676C_7966#, 16#6C6F_6361#,
+         16#7072_6570#, 16#4346_4620#, 16#564F_5247#, 16#4542_4454#,
+         16#4542_4C43#, 16#6761_7370#, 16#6864_6D78#, 16#6B65_726E#,
+         16#4C54_5348#, 16#5043_4C54#, 16#5644_4D58#, 16#7668_6561#,
+         16#766D_7478#, 16#4241_5345#, 16#4744_4546#, 16#4750_4F53#,
+         16#4753_5542#, 16#4542_5343#, 16#4A53_5446#, 16#4D41_5448#,
+         16#4342_4454#, 16#4342_4C43#, 16#434F_4C52#, 16#4350_414C#,
+         16#5356_4720#, 16#7362_6978#, 16#6163_6E74#, 16#6176_6172#,
+         16#6264_6174#, 16#626C_6F63#, 16#6273_6C6E#, 16#6376_6172#,
+         16#6664_7363#, 16#6665_6174#, 16#666D_7478#, 16#6676_6172#,
+         16#676C_6F63#, 16#6776_6172#, 16#6861_6C74#, 16#6A75_7374#,
+         16#6C63_6172#, 16#6D6F_7274#, 16#6D6F_7278#, 16#6F70_6264#,
+         16#7072_6F70#, 16#7472_616B#, 16#5A61_7066#, 16#5369_6C66#,
+         16#476C_6174#, 16#476C_6F63#, 16#4665_6174#];
+   begin
+      if Index not in Tags'Range then
+         Tag := 0;
+         return False;
+      end if;
+
+      Tag := Tags (Index);
+      return True;
+   end WOFF2_Known_Tag;
+
+   function Read_Base_128
+     (View   : Byte_Views.Byte_View;
+      Offset : in out Shaping.Byte_Count;
+      Limit  : Shaping.Byte_Count;
+      Value  : out Interfaces.Unsigned_32) return Results.Status
+   is
+      Byte_Value : Shaping.Byte;
+      Result : Interfaces.Unsigned_32 := 0;
+      Status : Results.Status;
+   begin
+      Value := 0;
+      for Index in 1 .. 5 loop
+         if Offset >= Limit then
+            return Failure;
+         end if;
+
+         Status := Byte_Views.Read_Byte (View, Offset, Byte_Value);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
+         Offset := Offset + 1;
+
+         if Index = 1 and then Byte_Value = 16#80# then
+            return Failure;
+         end if;
+
+         if Result > 16#01FF_FFFF# then
+            return Failure;
+         end if;
+
+         Result := Result * 128 + Interfaces.Unsigned_32 (Byte_Value mod 16#80#);
+         if Byte_Value < 16#80# then
+            Value := Result;
+            return Results.Success;
+         end if;
+      end loop;
+
+      return Failure;
+   end Read_Base_128;
+
+   function WOFF2_Directory_Start
+     (View  : Byte_Views.Byte_View;
+      Start : out Shaping.Byte_Count;
+      Count : out Natural) return Results.Status
+   is
+      Raw_Count : Natural;
+      Status : Results.Status;
+   begin
+      Start := WOFF2_Header_Size;
+      Count := 0;
+      if not Byte_Views.Has_Bytes (View, 0, WOFF2_Header_Size) then
+         return Failure;
+      end if;
+
+      Status := Read_U16 (View, 12, Raw_Count);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Count := Raw_Count;
+      return Results.Success;
+   end WOFF2_Directory_Start;
+
+   function WOFF2_Table_Record
+     (View  : Byte_Views.Byte_View;
+      Index : Positive;
+      Info  : out Table_Directory_Record) return Results.Status
+   is
+      Directory_Offset : Shaping.Byte_Count;
+      Directory_Limit : Shaping.Byte_Count;
+      Count : Natural;
+      Flags : Shaping.Byte;
+      Tag_Index : Natural;
+      Transform_Version : Natural;
+      Raw_Value : Interfaces.Unsigned_32;
+      Prior_Orig_Total : Interfaces.Unsigned_32 := 0;
+      Status : Results.Status;
+   begin
+      Info := (Tag => 0, Checksum => 0, Offset => 0, Length => 0);
+      Status := WOFF2_Directory_Start (View, Directory_Offset, Count);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Index > Count then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Directory_Limit := Byte_Views.Length (View);
+      for Current in 1 .. Index loop
+         Status := Byte_Views.Read_Byte (View, Directory_Offset, Flags);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
+         Directory_Offset := Directory_Offset + 1;
+
+         Tag_Index := Natural (Flags) mod 64;
+         Transform_Version := Natural (Flags) / 64;
+         if Tag_Index = 63 then
+            Status := Read_U32 (View, Directory_Offset, Info.Tag);
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+            Directory_Offset := Directory_Offset + 4;
+         elsif not WOFF2_Known_Tag (Tag_Index, Info.Tag) then
+            return Failure;
+         end if;
+
+         Status := Read_Base_128 (View, Directory_Offset, Directory_Limit, Raw_Value);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
+
+         if Raw_Value = 0 then
+            return Failure;
+         end if;
+         Info.Length := Shaping.Byte_Count (Raw_Value);
+
+         if Transform_Version /= 0 then
+            Status := Read_Base_128 (View, Directory_Offset, Directory_Limit, Raw_Value);
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            if Raw_Value = 0 then
+               return Failure;
+            end if;
+         end if;
+
+         if Current < Index then
+            Prior_Orig_Total := Prior_Orig_Total + Interfaces.Unsigned_32 (Info.Length);
+         end if;
+      end loop;
+
+      Info.Offset := 0;
+      Info.Checksum := 0;
+      return Results.Success;
+   end WOFF2_Table_Record;
+
+   function WOFF2_Directory_End
+     (View  : Byte_Views.Byte_View;
+      Value : out Shaping.Byte_Count) return Results.Status
+   is
+      Directory_Offset : Shaping.Byte_Count;
+      Directory_Limit : Shaping.Byte_Count;
+      Count : Natural;
+      Flags : Shaping.Byte;
+      Tag_Index : Natural;
+      Transform_Version : Natural;
+      Raw_Value : Interfaces.Unsigned_32;
+      Status : Results.Status;
+   begin
+      Value := 0;
+      Status := WOFF2_Directory_Start (View, Directory_Offset, Count);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Directory_Limit := Byte_Views.Length (View);
+      for Index in 1 .. Count loop
+         Status := Byte_Views.Read_Byte (View, Directory_Offset, Flags);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
+         Directory_Offset := Directory_Offset + 1;
+
+         Tag_Index := Natural (Flags) mod 64;
+         Transform_Version := Natural (Flags) / 64;
+         if Tag_Index = 63 then
+            if not Byte_Views.Has_Bytes (View, Directory_Offset, 4) then
+               return Failure;
+            end if;
+            Directory_Offset := Directory_Offset + 4;
+         elsif Tag_Index > 62 then
+            return Failure;
+         end if;
+
+         Status := Read_Base_128 (View, Directory_Offset, Directory_Limit, Raw_Value);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
+
+         if Raw_Value = 0 then
+            return Failure;
+         end if;
+
+         if Transform_Version /= 0 then
+            Status := Read_Base_128 (View, Directory_Offset, Directory_Limit, Raw_Value);
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            if Raw_Value = 0 then
+               return Failure;
+            end if;
+         end if;
+      end loop;
+
+      Value := Directory_Offset;
+      return Results.Success;
+   end WOFF2_Directory_End;
+
+   function Validate_WOFF2
+     (View              : Byte_Views.Byte_View;
+      Face_Count        : out Natural;
+      First_Table_Count : out Natural) return Results.Status
+   is
+      Signature : Interfaces.Unsigned_32;
+      Flavor : Interfaces.Unsigned_32;
+      Declared_Length : Interfaces.Unsigned_32;
+      Total_SFNT_Size : Interfaces.Unsigned_32;
+      Total_Compressed_Size : Interfaces.Unsigned_32;
+      Meta_Offset : Interfaces.Unsigned_32;
+      Meta_Length : Interfaces.Unsigned_32;
+      Meta_Orig_Length : Interfaces.Unsigned_32;
+      Private_Offset : Interfaces.Unsigned_32;
+      Private_Length : Interfaces.Unsigned_32;
+      Count : Natural;
+      Directory_Offset : Shaping.Byte_Count;
+      Info : Table_Directory_Record;
+      Other : Table_Directory_Record;
+      Status : Results.Status;
+   begin
+      Face_Count := 0;
+      First_Table_Count := 0;
+      if not Byte_Views.Has_Bytes (View, 0, WOFF2_Header_Size) then
+         return Failure;
+      end if;
+
+      Status := Read_U32 (View, 0, Signature);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Read_U32 (View, 4, Flavor);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Read_U32 (View, 8, Declared_Length);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Read_U32 (View, 16, Total_SFNT_Size);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Read_U32 (View, 20, Total_Compressed_Size);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Read_U32 (View, 28, Meta_Offset);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Read_U32 (View, 32, Meta_Length);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Read_U32 (View, 36, Meta_Orig_Length);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Read_U32 (View, 40, Private_Offset);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Read_U32 (View, 44, Private_Length);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Signature /= Signature_WOFF2
+        or else Flavor not in Signature_TrueType | Signature_OTTO | Signature_True | Signature_Typ1
+        or else Declared_Length /= Interfaces.Unsigned_32 (Byte_Views.Length (View))
+        or else Total_SFNT_Size < Interfaces.Unsigned_32 (SFNT_Header_Size)
+        or else Total_Compressed_Size = 0
+        or else Meta_Length > Meta_Orig_Length
+      then
+         return Failure;
+      end if;
+
+      Status := WOFF2_Directory_Start (View, Directory_Offset, Count);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := WOFF2_Directory_End (View, Directory_Offset);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Count = 0 then
+         return Failure;
+      end if;
+
+      for Left in 1 .. Count loop
+         Status := WOFF2_Table_Record (View, Left, Info);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
+
+         for Right in Left + 1 .. Count loop
+            Status := WOFF2_Table_Record (View, Right, Other);
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            if Info.Tag = Other.Tag then
+               return Failure;
+            end if;
+         end loop;
+      end loop;
+
+      if not Byte_Views.Has_Bytes (View, Directory_Offset, Shaping.Byte_Count (Total_Compressed_Size)) then
+         return Failure;
+      end if;
+
+      if Meta_Length /= 0
+        and then not Byte_Views.Has_Bytes
+          (View, Shaping.Byte_Count (Meta_Offset), Shaping.Byte_Count (Meta_Length))
+      then
+         return Failure;
+      end if;
+
+      if Private_Length /= 0
+        and then not Byte_Views.Has_Bytes
+          (View, Shaping.Byte_Count (Private_Offset), Shaping.Byte_Count (Private_Length))
+      then
+         return Failure;
+      end if;
+
+      Face_Count := 1;
+      First_Table_Count := Count;
+      return Results.Success;
+   end Validate_WOFF2;
+
    function Validate_Container
      (View              : Byte_Views.Byte_View;
       Format            : out Containers.Container_Format;
@@ -505,6 +1143,12 @@ package body Shaping.Internal.SFNT is
 
       if Signature = Signature_TTCF then
          return Validate_Collection (View, Format, Face_Count, First_Table_Count);
+      elsif Signature = Signature_WOFF then
+         Format := Containers.WOFF_Format;
+         return Validate_WOFF (View, Face_Count, First_Table_Count);
+      elsif Signature = Signature_WOFF2 then
+         Format := Containers.WOFF2_Format;
+         return Validate_WOFF2 (View, Face_Count, First_Table_Count);
       end if;
 
       Status := Validate_Face (View, 0, First_Table_Count);
@@ -522,9 +1166,23 @@ package body Shaping.Internal.SFNT is
       Count : out Natural) return Results.Status
    is
       Offset : Shaping.Byte_Count;
+      Signature : Interfaces.Unsigned_32;
       Status : Results.Status;
    begin
       Count := 0;
+      Status := Read_U32 (View, 0, Signature);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Signature in Signature_WOFF | Signature_WOFF2 then
+         if Face /= 0 then
+            return Results.Failure (Errors.Invalid_Argument);
+         end if;
+
+         return Read_U16 (View, 12, Count);
+      end if;
+
       Status := Face_Offset (View, Face, Offset);
       if not Results.Is_Success (Status) then
          return Status;
@@ -542,9 +1200,29 @@ package body Shaping.Internal.SFNT is
       Count : Natural;
       Face_Start : Shaping.Byte_Count;
       Record_Start : Shaping.Byte_Count;
+      Signature : Interfaces.Unsigned_32;
       Status : Results.Status;
    begin
       Info := (Tag => 0, Checksum => 0, Offset => 0, Length => 0);
+
+      Status := Read_U32 (View, 0, Signature);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Signature = Signature_WOFF then
+         if Face /= 0 then
+            return Results.Failure (Errors.Invalid_Argument);
+         end if;
+
+         return WOFF_Table_Record (View, Index, Info);
+      elsif Signature = Signature_WOFF2 then
+         if Face /= 0 then
+            return Results.Failure (Errors.Invalid_Argument);
+         end if;
+
+         return WOFF2_Table_Record (View, Index, Info);
+      end if;
 
       Status := Face_Offset (View, Face, Face_Start);
       if not Results.Is_Success (Status) then

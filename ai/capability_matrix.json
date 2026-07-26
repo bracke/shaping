@@ -68,6 +68,24 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-WOFF-CONTAINER",
+      "description": "WOFF header and table directory validation through the face path",
+      "status": "foundation",
+      "public_api": ["Shaping.Faces", "Shaping.Containers.WOFF"],
+      "implementation_packages": ["Shaping.Internal.SFNT", "Shaping.Containers.WOFF"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-WOFF2-CONTAINER",
+      "description": "WOFF2 header, Base128 directory, and known-tag validation through the face path",
+      "status": "foundation",
+      "public_api": ["Shaping.Faces", "Shaping.Containers.WOFF2"],
+      "implementation_packages": ["Shaping.Internal.SFNT", "Shaping.Containers.WOFF2"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-FACE-TABLE-METADATA",
       "description": "Validated face table metadata queries by index and tag",
       "status": "foundation",

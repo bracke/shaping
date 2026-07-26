@@ -65,6 +65,24 @@
       "failure_behavior": "structured failure"
     },
     {
+      "id": "INV-WOFF-DIRECTORY-001",
+      "statement": "WOFF validation checks length, table ranges, duplicate tags, and overlap before publication.",
+      "enforcing_package": "Shaping.Internal.SFNT",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "malformed-font failure with invalid face output"
+    },
+    {
+      "id": "INV-WOFF2-DIRECTORY-001",
+      "statement": "WOFF2 validation checks Base128 entries, duplicate tags, and stream bounds before publication.",
+      "enforcing_package": "Shaping.Internal.SFNT",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "malformed-font failure with invalid face output"
+    },
+    {
       "id": "INV-SFNT-CHECKSUM-ADJUSTMENT-001",
       "statement": "Serialized head tables with a checkSumAdjustment field make the whole-font checksum canonical.",
       "enforcing_package": "Shaping.Internal.SFNT_Serialization",

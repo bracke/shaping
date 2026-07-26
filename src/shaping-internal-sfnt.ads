@@ -13,7 +13,7 @@ is
       Length : Shaping.Byte_Count := 0;
    end record;
 
-   --  Inspect an SFNT, TTC, or OTC container enough to validate directories.
+   --  Inspect an SFNT, TTC, OTC, WOFF, or WOFF2 container enough to validate directories.
    --  @param View Font bytes.
    --  @param Format Detected container format when successful.
    --  @param Face_Count Number of faces in the container when successful.
