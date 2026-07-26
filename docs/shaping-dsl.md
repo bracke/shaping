@@ -73,6 +73,13 @@ infers dependencies from the filesystem. This keeps the eventual definition
 loader responsible for choosing source units and keeps the semantic layer
 focused on deterministic validation.
 
+## Diagnostic Foundation
+
+`Shaping.Internal.Definition_Diagnostics` defines the first stable diagnostic
+IDs for Shaping-DSL tooling. It maps result statuses into locale-neutral
+`Shaping.Diagnostics.Diagnostic` records in the `Definitions` subsystem. Message
+wording remains outside the core and will be localized by presentation tools.
+
 ## Generation Model Foundation
 
 `Shaping.Internal.Definition_Generation` lowers validated semantic units into a

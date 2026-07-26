@@ -1,12 +1,14 @@
 with AUnit.Assertions;
 with Interfaces;
 with Shaping.Containers;
+with Shaping.Diagnostics;
 with Shaping.Errors;
 with Shaping.Faces;
 with Shaping.Faces.Fingerprints;
 with Shaping.Internal.Byte_Views;
 with Shaping.Internal.Checked_Arithmetic;
 with Shaping.Internal.Definition_Ada_Generator;
+with Shaping.Internal.Definition_Diagnostics;
 with Shaping.Internal.Definition_Formatter;
 with Shaping.Internal.Definition_Generated_Verifier;
 with Shaping.Internal.Definition_Lexer;
@@ -26,7 +28,10 @@ procedure Shaping_Tests is
    use type Shaping.Containers.Container_Format;
    use type Shaping.Byte;
    use type Shaping.Byte_Count;
+   use type Shaping.Diagnostics.Diagnostic_ID;
+   use type Shaping.Diagnostics.Subsystem;
    use type Shaping.Errors.Error_Code;
+   use type Shaping.Errors.Severity;
    use type Shaping.Faces.Fingerprints.SHA256_Fingerprint;
    use type Shaping.Internal.Definition_Lexer.Source_Position;
    use type Shaping.Internal.Definition_Lexer.Token_Kind;
@@ -201,6 +206,7 @@ procedure Shaping_Tests is
    Table_Info : Shaping.Faces.Table_Info;
    Table_View : Shaping.Faces.Table_View;
    Table_Cursor : Shaping.Faces.Table_Iterator;
+   Diagnostic : Shaping.Diagnostics.Diagnostic;
    Lexer : Shaping.Internal.Definition_Lexer.Lexer_State :=
      Shaping.Internal.Definition_Lexer.Create (DSL_Source'Unchecked_Access);
    Token : Shaping.Internal.Definition_Lexer.Token;
@@ -262,6 +268,31 @@ begin
    Assert (not Shaping.Tags.Try_Parse ("GPOSx", Tag), "long tag fails");
    Assert (Shaping.Tags.Image (Tag) = [1 .. 4 => Character'Val (0)],
            "failed tag parse clears output");
+
+   Diagnostic :=
+     Shaping.Internal.Definition_Diagnostics.From_Status
+       (Shaping.Internal.Definition_Diagnostics.Syntax_Error,
+        Shaping.Results.Failure (Shaping.Errors.Invalid_Text));
+   Assert
+     (Shaping.Diagnostics.ID (Diagnostic)
+      = Shaping.Internal.Definition_Diagnostics.Syntax_Error,
+      "definition diagnostic stable ID");
+   Assert
+     (Shaping.Diagnostics.Area (Diagnostic) = Shaping.Diagnostics.Definitions,
+      "definition diagnostic subsystem");
+   Assert
+     (Shaping.Diagnostics.Level (Diagnostic) = Shaping.Errors.Error,
+      "definition diagnostic failure severity");
+   Assert
+     (Shaping.Diagnostics.Code (Diagnostic) = Shaping.Errors.Invalid_Text,
+      "definition diagnostic status code");
+   Diagnostic :=
+     Shaping.Internal.Definition_Diagnostics.From_Status
+       (Shaping.Internal.Definition_Diagnostics.Generation_Error,
+        Shaping.Results.Success);
+   Assert
+     (Shaping.Diagnostics.Level (Diagnostic) = Shaping.Errors.Information,
+      "definition diagnostic success severity");
 
    Assert
      (Shaping.Internal.Definition_Lexer.Is_Reserved_Word ("TyPe"),

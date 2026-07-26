@@ -140,6 +140,15 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-DSL-DIAGNOSTICS",
+      "description": "Stable Shaping-DSL diagnostic IDs mapped to locale-neutral diagnostics",
+      "status": "foundation",
+      "public_api": ["Shaping.Diagnostics"],
+      "implementation_packages": ["Shaping.Internal.Definition_Diagnostics"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-DSL-GENERATION-MODEL",
       "description": "Deterministic Shaping-DSL lowering with stable IDs, targets, and typed bounds",
       "status": "foundation",

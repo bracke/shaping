@@ -173,6 +173,15 @@
       "failure_behavior": "structured failure"
     },
     {
+      "id": "INV-DSL-DIAGNOSTICS-001",
+      "statement": "Shaping-DSL diagnostics use stable IDs and locale-neutral records.",
+      "enforcing_package": "Shaping.Internal.Definition_Diagnostics",
+      "aunit_coverage": ["Definition_Diagnostic_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured diagnostic"
+    },
+    {
       "id": "INV-DSL-RANGES-001",
       "statement": "Validated Shaping-DSL numeric ranges reject duplicates and invalid bounds.",
       "enforcing_package": "Shaping.Internal.Definition_Semantics",
