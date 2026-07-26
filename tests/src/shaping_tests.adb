@@ -24,7 +24,9 @@ with Shaping.Internal.OpenType_Checksums;
 with Shaping.Internal.SFNT_Serialization;
 with Shaping.Internal.Synthetic_SFNT;
 with Shaping.Results;
+with Shaping.Scripts;
 with Shaping.Tags;
+with Shaping.Unicode;
 
 procedure Shaping_Tests is
    use AUnit.Assertions;
@@ -39,8 +41,14 @@ procedure Shaping_Tests is
    use type Shaping.Faces.Fingerprints.SHA256_Fingerprint;
    use type Shaping.Internal.Definition_Lexer.Source_Position;
    use type Shaping.Internal.Definition_Lexer.Token_Kind;
+   use type Shaping.Support_Level;
    use type Shaping.Table_Length;
    use type Shaping.Table_Offset;
+   use type Shaping.Unicode.General_Category_Kind;
+   use type Shaping.Unicode.Joining_Group_Kind;
+   use type Shaping.Unicode.Joining_Type_Kind;
+   use type Shaping.Unicode.Script_Property;
+   use type Shaping.Unicode.Vertical_Orientation_Kind;
 
    Payload : constant Shaping.Byte_Array :=
      [1 => 16#12#, 2 => 16#34#, 3 => 16#56#, 4 => 16#78#];
@@ -283,6 +291,64 @@ procedure Shaping_Tests is
    Generated_Written : Natural;
    Count : Natural;
 begin
+   Assert (Shaping.Unicode.Is_Valid_Scalar (16#0041#), "unicode scalar accepts A");
+   Assert (not Shaping.Unicode.Is_Valid_Scalar (16#D800#), "unicode scalar rejects surrogate");
+   Assert
+     (Shaping.Unicode.Category_Of (16#0041#) = Shaping.Unicode.Uppercase_Letter,
+      "unicode uppercase category");
+   Assert
+     (Shaping.Unicode.Category_Of (16#0301#) = Shaping.Unicode.Nonspacing_Mark,
+      "unicode mark category");
+   Assert
+     (Shaping.Unicode.Canonical_Combining_Class (16#0301#) = 230,
+      "unicode combining class acute");
+   Assert
+     (Shaping.Unicode.Canonical_Combining_Class (16#094D#) = 9,
+      "unicode combining class virama");
+   Assert
+     (Shaping.Unicode.Script_Of (16#0041#) = Shaping.Unicode.Latin,
+      "unicode latin script");
+   Assert
+     (Shaping.Unicode.Script_Of (16#0627#) = Shaping.Unicode.Arabic,
+      "unicode arabic script");
+   Assert
+     (Shaping.Unicode.Script_Of (16#0301#) = Shaping.Unicode.Inherited,
+      "unicode inherited mark script");
+   Assert
+     (Shaping.Unicode.Joining_Type_Of (16#0628#) = Shaping.Unicode.Dual_Joining,
+      "unicode beh joining type");
+   Assert
+     (Shaping.Unicode.Joining_Group_Of (16#0628#) = Shaping.Unicode.Beh_Group,
+      "unicode beh joining group");
+   Assert
+     (Shaping.Unicode.Vertical_Orientation_Of (16#AC00#) = Shaping.Unicode.Upright,
+      "unicode hangul vertical orientation");
+   Assert
+     (Shaping.Unicode.Vertical_Orientation_Of (16#0041#) = Shaping.Unicode.Rotated,
+      "unicode latin vertical orientation");
+   Assert
+     (Shaping.Unicode.Is_Default_Ignorable (16#200D#),
+      "unicode default ignorable zwj");
+   Assert
+     (Shaping.Unicode.Is_Variation_Selector (16#FE0F#),
+      "unicode variation selector");
+   Assert
+     (Shaping.Unicode.Is_Noncharacter (16#10FFFF#),
+      "unicode noncharacter");
+   Assert (Shaping.Scripts.Count = 14, "script registry count");
+   Assert
+     (Shaping.Scripts.Support (Shaping.Scripts.Latin_Script) = Shaping.Generic_Support,
+      "latin generic support");
+   Assert
+     (Shaping.Scripts.Support (Shaping.Scripts.Arabic_Script) = Shaping.Dedicated,
+      "arabic dedicated support");
+   Assert
+     (Shaping.Scripts.Support (Shaping.Scripts.Khmer_Script) = Shaping.Universal,
+      "khmer universal support");
+   Assert
+     (Shaping.Scripts.Support (Shaping.Scripts.Unknown_Script) = Shaping.Unsupported,
+      "unknown script unsupported");
+
    declare
       File : Ada.Text_IO.File_Type;
       Buffer : String (1 .. 512) := [others => Character'Val (0)];
