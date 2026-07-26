@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "proof_tool": "GNATprove",
+  "release_gate": true,
+  "targets": [
+    {
+      "package": "Shaping.Internal.Byte_Views",
+      "proof_level": "planned",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Initial byte bounds kernel target"
+    },
+    {
+      "package": "Shaping.Internal.Checked_Arithmetic",
+      "proof_level": "planned",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Initial checked arithmetic kernel target"
+    },
+    {
+      "package": "Shaping.Internal.Definition_Lexer",
+      "proof_level": "planned",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Initial generated-tooling lexer target"
+    },
+    {
+      "package": "Shaping.Internal.Definition_Sets",
+      "proof_level": "planned",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Initial definition dependency graph target"
+    }
+  ]
+}
