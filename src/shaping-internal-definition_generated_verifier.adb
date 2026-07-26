@@ -8,6 +8,10 @@ package body Shaping.Internal.Definition_Generated_Verifier is
    Package_Is : constant String := " is";
    Stable_Count_Start : constant String :=
      "   Stable_ID_Count : constant Natural := ";
+   Category_Count_Start : constant String :=
+     "   Category_Count : constant Natural := ";
+   Range_Count_Start : constant String :=
+     "   Range_Count : constant Natural := ";
    End_Start : constant String := "end ";
 
    function Failure return Results.Status;
@@ -93,6 +97,10 @@ package body Shaping.Internal.Definition_Generated_Verifier is
       Package_Line_End : Natural;
       Stable_Line_Start : Natural;
       Stable_Line_End : Natural;
+      Category_Line_Start : Natural;
+      Category_Line_End : Natural;
+      Range_Line_Start : Natural;
+      Range_Line_End : Natural;
       End_Line_Start : Natural;
       End_Line_End : Natural;
       Package_Name_First : Natural;
@@ -148,7 +156,31 @@ package body Shaping.Internal.Definition_Generated_Verifier is
          return Failure;
       end if;
 
-      End_Line_Start := Stable_Line_End + 1;
+      Category_Line_Start := Stable_Line_End + 1;
+      Category_Line_End := Find_Line_End (Text, Category_Line_Start);
+      if not Starts_With
+        (Text, Category_Line_Start, Category_Line_End, Category_Count_Start)
+      then
+         return Failure;
+      end if;
+
+      if Category_Line_End = 0 or else Text (Category_Line_End - 1) /= ';' then
+         return Failure;
+      end if;
+
+      Range_Line_Start := Category_Line_End + 1;
+      Range_Line_End := Find_Line_End (Text, Range_Line_Start);
+      if not Starts_With
+        (Text, Range_Line_Start, Range_Line_End, Range_Count_Start)
+      then
+         return Failure;
+      end if;
+
+      if Range_Line_End = 0 or else Text (Range_Line_End - 1) /= ';' then
+         return Failure;
+      end if;
+
+      End_Line_Start := Range_Line_End + 1;
       End_Line_End := Find_Line_End (Text, End_Line_Start);
       if not Starts_With (Text, End_Line_Start, End_Line_End, End_Start) then
          return Failure;

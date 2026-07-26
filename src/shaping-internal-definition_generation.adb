@@ -67,7 +67,10 @@ package body Shaping.Internal.Definition_Generation is
    function Invalid_Model return Generation_Model is
    begin
       return
-        (Units => [others => (Name => Zero_Span, Stable_ID_Total => 0)],
+        (Units => [others => (Name => Zero_Span,
+                              Stable_ID_Total => 0,
+                              Category_Total => 0,
+                              Range_Total => 0)],
          Unit_Total => 0);
    end Invalid_Model;
 
@@ -189,7 +192,9 @@ package body Shaping.Internal.Definition_Generation is
       Model.Unit_Total := Model.Unit_Total + 1;
       Model.Units (Model.Unit_Total) :=
         (Name => Definition_Semantics.Unit_Name_Span (Units (Index)),
-         Stable_ID_Total => Definition_Semantics.Stable_ID_Count (Units (Index)));
+         Stable_ID_Total => Definition_Semantics.Stable_ID_Count (Units (Index)),
+         Category_Total => Definition_Semantics.Category_Count (Units (Index)),
+         Range_Total => Definition_Semantics.Range_Count (Units (Index)));
       return Results.Success;
    end Visit;
 
@@ -269,5 +274,29 @@ package body Shaping.Internal.Definition_Generation is
 
       return Model.Units (Index).Stable_ID_Total;
    end Stable_ID_Count;
+
+   function Category_Count
+     (Model : Generation_Model;
+      Index : Positive) return Natural
+   is
+   begin
+      if Index > Model.Unit_Total then
+         return 0;
+      end if;
+
+      return Model.Units (Index).Category_Total;
+   end Category_Count;
+
+   function Range_Count
+     (Model : Generation_Model;
+      Index : Positive) return Natural
+   is
+   begin
+      if Index > Model.Unit_Total then
+         return 0;
+      end if;
+
+      return Model.Units (Index).Range_Total;
+   end Range_Count;
 
 end Shaping.Internal.Definition_Generation;

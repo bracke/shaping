@@ -42,10 +42,28 @@ is
      (Model : Generation_Model;
       Index : Positive) return Natural;
 
+   --  Return the number of categories in a generated unit.
+   --  @param Model Generation model to inspect.
+   --  @param Index One-based generation-order index.
+   --  @return Category count, or zero when Index is invalid.
+   function Category_Count
+     (Model : Generation_Model;
+      Index : Positive) return Natural;
+
+   --  Return the number of numeric ranges in a generated unit.
+   --  @param Model Generation model to inspect.
+   --  @param Index One-based generation-order index.
+   --  @return Numeric range count, or zero when Index is invalid.
+   function Range_Count
+     (Model : Generation_Model;
+      Index : Positive) return Natural;
+
 private
    type Unit_Plan is record
       Name : Source_Span := (First => 0, Last => 0);
       Stable_ID_Total : Natural := 0;
+      Category_Total : Natural := 0;
+      Range_Total : Natural := 0;
    end record;
 
    type Unit_Plan_Array is array (Positive range 1 .. Max_Generated_Units)
@@ -53,7 +71,10 @@ private
 
    type Generation_Model is record
       Units : Unit_Plan_Array :=
-        [others => (Name => (First => 0, Last => 0), Stable_ID_Total => 0)];
+        [others => (Name => (First => 0, Last => 0),
+                    Stable_ID_Total => 0,
+                    Category_Total => 0,
+                    Range_Total => 0)];
       Unit_Total : Natural := 0;
    end record;
 end Shaping.Internal.Definition_Generation;

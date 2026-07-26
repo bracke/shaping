@@ -14,13 +14,19 @@ package body Shaping.Internal.Definition_Ada_Generator is
    Package_Is : constant String := " is";
    Stable_Count_Start : constant String :=
      "   Stable_ID_Count : constant Natural := ";
+   Category_Count_Start : constant String :=
+     "   Category_Count : constant Natural := ";
+   Range_Count_Start : constant String :=
+     "   Range_Count : constant Natural := ";
    End_Start : constant String := "end ";
 
    function Decimal_Length (Value : Natural) return Natural;
 
    function Required_Length
-     (Unit_Name       : Source_Span;
-      Stable_ID_Count : Natural) return Natural;
+     (Unit_Name      : Source_Span;
+      Stable_Count   : Natural;
+      Category_Count : Natural;
+      Range_Count    : Natural) return Natural;
 
    function Span_Length (Span : Source_Span) return Natural;
 
@@ -53,8 +59,10 @@ package body Shaping.Internal.Definition_Ada_Generator is
    end Decimal_Length;
 
    function Required_Length
-     (Unit_Name       : Source_Span;
-      Stable_ID_Count : Natural) return Natural
+     (Unit_Name      : Source_Span;
+      Stable_Count   : Natural;
+      Category_Count : Natural;
+      Range_Count    : Natural) return Natural
    is
       Name_Length : constant Natural := Span_Length (Unit_Name);
       Full_Name_Length : constant Natural := Package_Prefix'Length + Name_Length;
@@ -62,7 +70,9 @@ package body Shaping.Internal.Definition_Ada_Generator is
       return Generated_Header'Length + 1
         + Schema_Header'Length + 1
         + Package_Start'Length + Full_Name_Length + Package_Is'Length + 1
-        + Stable_Count_Start'Length + Decimal_Length (Stable_ID_Count) + 2
+        + Stable_Count_Start'Length + Decimal_Length (Stable_Count) + 2
+        + Category_Count_Start'Length + Decimal_Length (Category_Count) + 2
+        + Range_Count_Start'Length + Decimal_Length (Range_Count) + 2
         + End_Start'Length + Full_Name_Length + 2;
    end Required_Length;
 
@@ -124,6 +134,10 @@ package body Shaping.Internal.Definition_Ada_Generator is
         Definition_Generation.Unit_Name_Span (Model, Unit_Index);
       Stable_ID_Total : constant Natural :=
         Definition_Generation.Stable_ID_Count (Model, Unit_Index);
+      Category_Total : constant Natural :=
+        Definition_Generation.Category_Count (Model, Unit_Index);
+      Range_Total : constant Natural :=
+        Definition_Generation.Range_Count (Model, Unit_Index);
       Needed : Natural;
       Cursor : Natural := Output'First;
    begin
@@ -137,7 +151,12 @@ package body Shaping.Internal.Definition_Ada_Generator is
          return Results.Failure (Errors.Invalid_Argument);
       end if;
 
-      Needed := Required_Length (Unit_Name, Stable_ID_Total);
+      Needed :=
+        Required_Length
+          (Unit_Name,
+           Stable_ID_Total,
+           Category_Total,
+           Range_Total);
       if Output'Length < Needed then
          return Results.Failure (Errors.Capacity_Exceeded);
       end if;
@@ -149,6 +168,12 @@ package body Shaping.Internal.Definition_Ada_Generator is
       Write_Text (Package_Is & Character'Val (10), Output, Cursor);
       Write_Text (Stable_Count_Start, Output, Cursor);
       Write_Natural (Stable_ID_Total, Output, Cursor);
+      Write_Text (";" & Character'Val (10), Output, Cursor);
+      Write_Text (Category_Count_Start, Output, Cursor);
+      Write_Natural (Category_Total, Output, Cursor);
+      Write_Text (";" & Character'Val (10), Output, Cursor);
+      Write_Text (Range_Count_Start, Output, Cursor);
+      Write_Natural (Range_Total, Output, Cursor);
       Write_Text (";" & Character'Val (10), Output, Cursor);
       Write_Text (End_Start & Package_Prefix, Output, Cursor);
       Write_Span (Source.all, Unit_Name, Output, Cursor);

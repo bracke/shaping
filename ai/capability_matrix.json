@@ -141,7 +141,7 @@
     },
     {
       "id": "CAP-DSL-GENERATION-MODEL",
-      "description": "Deterministic Shaping-DSL generation model lowering with topological unit order",
+      "description": "Deterministic Shaping-DSL lowering with ordered unit declaration counts",
       "status": "foundation",
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Definition_Generation"],
@@ -159,7 +159,7 @@
     },
     {
       "id": "CAP-DSL-ADA-GENERATOR",
-      "description": "Bounded Ada package-spec generator for Shaping-DSL generation-model unit plans",
+      "description": "Bounded Ada package-spec generator for Shaping-DSL unit declaration manifests",
       "status": "foundation",
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Definition_Ada_Generator"],
@@ -168,7 +168,7 @@
     },
     {
       "id": "CAP-DSL-GENERATED-VERIFIER",
-      "description": "Generated Ada skeleton verifier for Shaping-DSL generator output",
+      "description": "Generated Ada manifest skeleton verifier for Shaping-DSL generator output",
       "status": "foundation",
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Definition_Generated_Verifier"],

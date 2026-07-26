@@ -76,7 +76,8 @@ focused on deterministic validation.
 
 `Shaping.Internal.Definition_Generation` lowers validated semantic units into a
 bounded generation model. The current model stores deterministic unit plans:
-unit name spans and stable-ID counts in dependency-before-dependent order.
+unit name spans plus stable-ID, category, and range counts in
+dependency-before-dependent order.
 
 Lowering revalidates the semantic dependency graph before emitting any plan
 entries. If validation fails, the generation model is cleared. Units with no
@@ -101,7 +102,7 @@ zero characters written, and leaves the caller's output buffer unchanged.
 `Shaping.Internal.Definition_Ada_Generator` emits the first deterministic Ada
 source text from the generation model. The current emitter writes a generated
 package specification skeleton under `Shaping.Generated`, including generator
-and schema headers plus a stable-ID count constant.
+and schema headers plus stable-ID, category, and range count constants.
 
 This package is intentionally still a foundation: it does not yet emit runtime
 tables. It establishes the bounded output contract and the rule that Ada source
