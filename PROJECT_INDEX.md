@@ -41,3 +41,8 @@
   checked-in schema 1 definition fixture, required crate manifests,
   source-data directories, documentation and metadata files, and the
   generated-source directory contract.
+
+## Security Documentation
+
+* `SECURITY.md`: reporting and supported-release policy foundation.
+* `docs/threat-model.md`: current threat model foundation.
