@@ -31,5 +31,5 @@
 
 * `tools/bin/shaping_tool`: runs the default smoke check.
 * `tools/bin/shaping_tool smoke`: runs the explicit smoke check.
-* `tools/bin/shaping_tool release-check`: validates public smoke behavior and
-  the checked-in schema 1 definition fixture.
+* `tools/bin/shaping_tool release-check`: validates public smoke behavior, the
+  checked-in schema 1 definition fixture, and required AI metadata files.

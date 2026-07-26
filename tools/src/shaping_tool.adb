@@ -16,6 +16,8 @@ procedure Shaping_Tool is
 
    function Definition_Check return Boolean;
 
+   function Metadata_Check return Boolean;
+
    function Smoke_Check return Boolean;
 
    function Selected_Command return String;
@@ -117,6 +119,15 @@ procedure Shaping_Tool is
         and then Shaping.Faces.First_Table_Count (Face) = 1;
    end Smoke_Check;
 
+   function Metadata_Check return Boolean is
+   begin
+      return Ada.Directories.Exists ("ai/package_map.json")
+        and then Ada.Directories.Exists ("ai/capability_matrix.json")
+        and then Ada.Directories.Exists ("ai/invariant_registry.json")
+        and then Ada.Directories.Exists ("ai/prohibited_patterns.json")
+        and then Ada.Directories.Exists ("ai/file_role_map.json");
+   end Metadata_Check;
+
    function Selected_Command return String is
    begin
       if Ada.Command_Line.Argument_Count = 0 then
@@ -144,7 +155,10 @@ begin
          else Ada.Command_Line.Failure);
    elsif Selected_Command = "release-check" then
       Ada.Command_Line.Set_Exit_Status
-        (if Status and then Smoke_Check and then Definition_Check
+        (if Status
+           and then Smoke_Check
+           and then Definition_Check
+           and then Metadata_Check
          then Ada.Command_Line.Success
          else Ada.Command_Line.Failure);
    else
