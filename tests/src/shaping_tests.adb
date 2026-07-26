@@ -441,6 +441,17 @@ begin
    Assert
      (Shaping.Internal.Definition_Parser.Dependency_Span (Parsed, 2).First = 0,
       "dsl invalid dependency span clears");
+   Status :=
+     Shaping.Internal.Definition_Semantics.Validate_Unit
+       (Source => Parser_Source'Unchecked_Access,
+        Unit_Name => (First => 100, Last => 104),
+        Parsed => Parsed,
+        Semantic => Semantic);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+           "semantic validation rejects out-of-source unit name");
+   Assert
+     (Shaping.Internal.Definition_Semantics.Stable_ID_Count (Semantic) = 0,
+      "failed source span semantic unit clears stable IDs");
 
    Status :=
      Shaping.Internal.Definition_Parser.Parse

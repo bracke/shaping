@@ -21,6 +21,10 @@ package body Shaping.Internal.Definition_Semantics is
 
    function Is_Zero (Span : Source_Span) return Boolean;
 
+   function Span_In_Source
+     (Source : String;
+      Span   : Source_Span) return Boolean;
+
    function Same_Text
      (Source : String;
       Left   : Source_Span;
@@ -80,6 +84,19 @@ package body Shaping.Internal.Definition_Semantics is
    begin
       return Span.First = 0 or else Span.Last = 0;
    end Is_Zero;
+
+   function Span_In_Source
+     (Source : String;
+      Span   : Source_Span) return Boolean
+   is
+   begin
+      if Is_Zero (Span) or else Span.Last < Span.First then
+         return False;
+      end if;
+
+      return Natural (Span.First) >= Source'First
+        and then Natural (Span.Last) <= Source'Last;
+   end Span_In_Source;
 
    function Same_Text
      (Source : String;
@@ -162,13 +179,13 @@ package body Shaping.Internal.Definition_Semantics is
    begin
       Semantic := Invalid_Unit;
 
-      if Is_Zero (Unit_Name) then
+      if not Span_In_Source (Source.all, Unit_Name) then
          return Failure;
       end if;
 
       for Index in 1 .. Definition_Parser.Dependency_Count (Parsed) loop
          Dependency := Definition_Parser.Dependency_Span (Parsed, Index);
-         if Is_Zero (Dependency) then
+         if not Span_In_Source (Source.all, Dependency) then
             return Failure;
          end if;
 
@@ -186,7 +203,9 @@ package body Shaping.Internal.Definition_Semantics is
       for Index in 1 .. Definition_Parser.Stable_ID_Count (Parsed) loop
          Stable_ID_Target := Definition_Parser.Stable_ID_Target_Span (Parsed, Index);
          Stable_ID := Definition_Parser.Stable_ID_Value_Span (Parsed, Index);
-         if Is_Zero (Stable_ID_Target) or else Is_Zero (Stable_ID) then
+         if not Span_In_Source (Source.all, Stable_ID_Target)
+           or else not Span_In_Source (Source.all, Stable_ID)
+         then
             return Failure;
          end if;
 
@@ -207,7 +226,7 @@ package body Shaping.Internal.Definition_Semantics is
 
       for Index in 1 .. Definition_Parser.Category_Count (Parsed) loop
          Category_Target := Definition_Parser.Category_Target_Span (Parsed, Index);
-         if Is_Zero (Category_Target) then
+         if not Span_In_Source (Source.all, Category_Target) then
             return Failure;
          end if;
 
@@ -222,6 +241,13 @@ package body Shaping.Internal.Definition_Semantics is
 
          First_Span := Definition_Parser.Category_First_Span (Parsed, Index);
          Last_Span := Definition_Parser.Category_Last_Span (Parsed, Index);
+         if not Span_In_Source (Source.all, First_Span)
+           or else not Span_In_Source (Source.all, Last_Span)
+         then
+            Semantic := Invalid_Unit;
+            return Failure;
+         end if;
+
          Status :=
            Definition_Numbers.Parse_U32
              (Source.all
@@ -256,7 +282,7 @@ package body Shaping.Internal.Definition_Semantics is
 
       for Index in 1 .. Definition_Parser.Range_Count (Parsed) loop
          Range_Target := Definition_Parser.Range_Target_Span (Parsed, Index);
-         if Is_Zero (Range_Target) then
+         if not Span_In_Source (Source.all, Range_Target) then
             return Failure;
          end if;
 
@@ -269,6 +295,13 @@ package body Shaping.Internal.Definition_Semantics is
 
          First_Span := Definition_Parser.Range_First_Span (Parsed, Index);
          Last_Span := Definition_Parser.Range_Last_Span (Parsed, Index);
+         if not Span_In_Source (Source.all, First_Span)
+           or else not Span_In_Source (Source.all, Last_Span)
+         then
+            Semantic := Invalid_Unit;
+            return Failure;
+         end if;
+
          Status :=
            Definition_Numbers.Parse_U32
              (Source.all

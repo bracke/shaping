@@ -67,7 +67,8 @@ semantic units. The current semantic pass rejects duplicate dependency text,
 duplicate stable-ID target names, duplicate stable-ID values, duplicate range
 target names, invalid zero spans, malformed or overflowing range bounds,
 reversed range bounds, unknown dependencies, duplicate unit names, and
-dependency cycles.
+dependency cycles. Caller-supplied unit-name spans and parsed declaration spans
+must be inside the source text that backs the semantic unit.
 
 The semantic graph validator works from explicit semantic-unit inputs and never
 infers dependencies from the filesystem. This keeps the eventual definition
