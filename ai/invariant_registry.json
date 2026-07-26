@@ -218,6 +218,15 @@
       "failure_behavior": "structured failure"
     },
     {
+      "id": "INV-DSL-DEFINITION-SET-001",
+      "statement": "Definition-set validation rejects duplicate units, unknown dependencies, and cycles.",
+      "enforcing_package": "Shaping.Internal.Definition_Sets",
+      "aunit_coverage": ["Definition_Set_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
       "id": "INV-DSL-GENERATION-001",
       "statement": "Shaping-DSL generation lowering emits deterministic dependency-before-dependent unit order.",
       "enforcing_package": "Shaping.Internal.Definition_Generation",

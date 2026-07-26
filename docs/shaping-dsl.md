@@ -97,6 +97,13 @@ entries. If validation fails, the generation model is cleared. Units with no
 dependency relationship are ordered by case-insensitive source text so output
 does not depend on caller array order or hash-table iteration.
 
+## Definition Set Foundation
+
+`Shaping.Internal.Definition_Sets` builds a bounded definition set from
+separate source units. It parses and validates each unit, retains the source
+reference needed for stable spans, and rejects duplicate unit names, unknown
+dependencies, and dependency cycles before later lowering or generation.
+
 ## Formatter Foundation
 
 `Shaping.Internal.Definition_Formatter` provides the first bounded canonical

@@ -19,6 +19,7 @@ with Shaping.Internal.Definition_Numbers;
 with Shaping.Internal.Definition_Parser;
 with Shaping.Internal.Definition_Generation;
 with Shaping.Internal.Definition_Semantics;
+with Shaping.Internal.Definition_Sets;
 with Shaping.Internal.OpenType_Checksums;
 with Shaping.Internal.SFNT_Serialization;
 with Shaping.Internal.Synthetic_SFNT;
@@ -155,6 +156,15 @@ procedure Shaping_Tests is
      "-- UnitB" & Character'Val (10) & "with UnitA;";
    Semantic_Cycle_Source : aliased constant String :=
      "-- UnitA" & Character'Val (10) & "with UnitA;";
+   Set_Unit_A_Source : aliased constant String := "-- UnitA";
+   Set_Unit_B_Source : aliased constant String :=
+     "-- UnitB" & Character'Val (10) & "with UnitA;";
+   Set_Unknown_Source : aliased constant String :=
+     "-- UnitC" & Character'Val (10) & "with UnitZ;";
+   Set_Cycle_A_Source : aliased constant String :=
+     "-- UnitA" & Character'Val (10) & "with UnitB;";
+   Set_Cycle_B_Source : aliased constant String :=
+     "-- UnitB" & Character'Val (10) & "with UnitA;";
    Duplicate_ID_Source : aliased constant String :=
      "id One => duplicate.id; id Two => duplicate.id;";
    Duplicate_ID_Target_Source : aliased constant String :=
@@ -247,6 +257,7 @@ procedure Shaping_Tests is
    Unit_B : Shaping.Internal.Definition_Semantics.Semantic_Unit;
    Unit_C : Shaping.Internal.Definition_Semantics.Semantic_Unit;
    Semantic_Units : Shaping.Internal.Definition_Semantics.Semantic_Unit_Array (1 .. 2);
+   Definition_Set : Shaping.Internal.Definition_Sets.Definition_Set;
    Generation : Shaping.Internal.Definition_Generation.Generation_Model;
    Dependency_Span : Shaping.Internal.Definition_Parser.Source_Span;
    Stable_Target_Span : Shaping.Internal.Definition_Parser.Source_Span;
@@ -822,6 +833,71 @@ begin
    Assert
      (Shaping.Internal.Definition_Generation.Range_Count (Generation, 3) = 0,
       "generation invalid range count clears");
+
+   Status :=
+     Shaping.Internal.Definition_Sets.Build
+       ([1 =>
+           (Source => Set_Unit_A_Source'Unchecked_Access,
+            Unit_Name => (First => 4, Last => 8)),
+         2 =>
+           (Source => Set_Unit_B_Source'Unchecked_Access,
+            Unit_Name => (First => 4, Last => 8))],
+        Definition_Set);
+   Assert (Shaping.Results.Is_Success (Status), "definition set builds");
+   Assert
+     (Shaping.Internal.Definition_Sets.Unit_Count (Definition_Set) = 2,
+      "definition set unit count");
+   Assert
+     (Shaping.Internal.Definition_Semantics.Dependency_Count
+        (Shaping.Internal.Definition_Sets.Unit (Definition_Set, 2)) = 1,
+      "definition set preserves dependencies");
+   Assert
+     (Shaping.Internal.Definition_Semantics.Unit_Name_Span
+        (Shaping.Internal.Definition_Sets.Unit (Definition_Set, 3)).First = 0,
+      "definition set invalid unit accessor clears");
+
+   Status :=
+     Shaping.Internal.Definition_Sets.Build
+       ([1 =>
+           (Source => Set_Unit_A_Source'Unchecked_Access,
+            Unit_Name => (First => 4, Last => 8)),
+         2 =>
+           (Source => Set_Unknown_Source'Unchecked_Access,
+            Unit_Name => (First => 4, Last => 8))],
+        Definition_Set);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+           "definition set rejects unknown dependency");
+   Assert
+     (Shaping.Internal.Definition_Sets.Unit_Count (Definition_Set) = 0,
+      "failed definition set clears unit count");
+
+   Status :=
+     Shaping.Internal.Definition_Sets.Build
+       ([1 =>
+           (Source => Set_Unit_A_Source'Unchecked_Access,
+            Unit_Name => (First => 4, Last => 8)),
+         2 =>
+           (Source => Set_Unit_A_Source'Unchecked_Access,
+            Unit_Name => (First => 4, Last => 8))],
+        Definition_Set);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+           "definition set rejects duplicate unit names");
+   Assert
+     (Shaping.Internal.Definition_Sets.Unit_Count (Definition_Set) = 0,
+      "duplicate definition set clears unit count");
+
+   Status :=
+     Shaping.Internal.Definition_Sets.Build
+       ([1 =>
+           (Source => Set_Cycle_A_Source'Unchecked_Access,
+            Unit_Name => (First => 4, Last => 8)),
+         2 =>
+           (Source => Set_Cycle_B_Source'Unchecked_Access,
+            Unit_Name => (First => 4, Last => 8))],
+        Definition_Set);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+           "definition set rejects dependency cycles");
+
    Status :=
      Shaping.Internal.Definition_Ada_Generator.Emit_Package_Spec
        (Semantic_Graph_Source'Unchecked_Access,

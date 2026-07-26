@@ -28,6 +28,10 @@ is
       Parsed    : Definition_Parser.Parsed_Unit;
       Semantic  : out Semantic_Unit) return Results.Status;
 
+   --  Return an empty invalid semantic unit for failed bounded accessors.
+   --  @return Empty semantic unit.
+   function Empty_Unit return Semantic_Unit;
+
    --  Validate that semantic unit dependencies form a closed acyclic graph.
    --  @param Source Source text backing all semantic spans.
    --  @param Units Semantic units to validate.

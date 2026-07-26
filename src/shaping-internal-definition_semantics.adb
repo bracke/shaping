@@ -375,6 +375,11 @@ package body Shaping.Internal.Definition_Semantics is
       return Results.Success;
    end Validate_Dependency_Graph;
 
+   function Empty_Unit return Semantic_Unit is
+   begin
+      return Invalid_Unit;
+   end Empty_Unit;
+
    function Unit_Name_Span (Unit : Semantic_Unit) return Source_Span is
    begin
       return Unit.Name;

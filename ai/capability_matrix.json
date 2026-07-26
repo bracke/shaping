@@ -140,6 +140,15 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-DSL-DEFINITION-SET",
+      "description": "Bounded Shaping-DSL definition-set validation across separate source units",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Internal.Definition_Sets"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-DSL-DIAGNOSTICS",
       "description": "Stable Shaping-DSL diagnostic IDs mapped to locale-neutral diagnostics",
       "status": "foundation",
