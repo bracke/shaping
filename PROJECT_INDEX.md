@@ -38,5 +38,5 @@
 * `tools/bin/shaping_tool smoke`: runs the explicit smoke check.
 * `tools/bin/shaping_tool release-check`: validates public smoke behavior, the
   checked-in schema 1 definition fixture, required crate manifests,
-  documentation and metadata files, and the generated-source directory
-  contract.
+  source-data directories, documentation and metadata files, and the
+  generated-source directory contract.
