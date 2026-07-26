@@ -56,6 +56,16 @@ package body Shaping.Internal.Definition_Formatter is
          Total := Total + 3 + Span_Length (Target) + 4 + Span_Length (Value) + 2;
       end loop;
 
+      for Index in 1 .. Definition_Parser.Category_Count (Parsed) loop
+         Target := Definition_Parser.Category_Target_Span (Parsed, Index);
+         First_Value := Definition_Parser.Category_First_Span (Parsed, Index);
+         Last_Value := Definition_Parser.Category_Last_Span (Parsed, Index);
+         Total := Total
+           + 9 + Span_Length (Target)
+           + 4 + Span_Length (First_Value)
+           + 4 + Span_Length (Last_Value) + 2;
+      end loop;
+
       for Index in 1 .. Definition_Parser.Range_Count (Parsed) loop
          Target := Definition_Parser.Range_Target_Span (Parsed, Index);
          First_Value := Definition_Parser.Range_First_Span (Parsed, Index);
@@ -137,6 +147,28 @@ package body Shaping.Internal.Definition_Formatter is
          Write_Span
            (Source.all,
             Definition_Parser.Stable_ID_Value_Span (Parsed, Index),
+            Output,
+            Cursor);
+         Write_Text (";" & Character'Val (10), Output, Cursor);
+      end loop;
+
+      for Index in 1 .. Definition_Parser.Category_Count (Parsed) loop
+         Write_Text ("category ", Output, Cursor);
+         Write_Span
+           (Source.all,
+            Definition_Parser.Category_Target_Span (Parsed, Index),
+            Output,
+            Cursor);
+         Write_Text (" => ", Output, Cursor);
+         Write_Span
+           (Source.all,
+            Definition_Parser.Category_First_Span (Parsed, Index),
+            Output,
+            Cursor);
+         Write_Text (" .. ", Output, Cursor);
+         Write_Span
+           (Source.all,
+            Definition_Parser.Category_Last_Span (Parsed, Index),
             Output,
             Cursor);
          Write_Text (";" & Character'Val (10), Output, Cursor);

@@ -66,7 +66,12 @@ package body Shaping.Internal.Definition_Semantics is
            [others => (Target => Zero_Span,
                        First_Value => 0,
                        Last_Value => 0)],
-         Range_Total => 0);
+         Range_Total => 0,
+         Categories =>
+           [others => (Target => Zero_Span,
+                       First_Value => 0,
+                       Last_Value => 0)],
+         Category_Total => 0);
    end Invalid_Unit;
 
    function Is_Zero (Span : Source_Span) return Boolean is
@@ -142,9 +147,12 @@ package body Shaping.Internal.Definition_Semantics is
    is
       Dependency : Source_Span;
       Stable_ID : Source_Span;
+      Category_Target : Source_Span;
       Range_Target : Source_Span;
       First_Span : Source_Span;
       Last_Span : Source_Span;
+      Category_First : Interfaces.Unsigned_32;
+      Category_Last : Interfaces.Unsigned_32;
       Range_First : Interfaces.Unsigned_32;
       Range_Last : Interfaces.Unsigned_32;
       Status : Results.Status;
@@ -187,6 +195,55 @@ package body Shaping.Internal.Definition_Semantics is
 
          Semantic.Stable_ID_Total := Semantic.Stable_ID_Total + 1;
          Semantic.Stable_IDs (Semantic.Stable_ID_Total) := Stable_ID;
+      end loop;
+
+      for Index in 1 .. Definition_Parser.Category_Count (Parsed) loop
+         Category_Target := Definition_Parser.Category_Target_Span (Parsed, Index);
+         if Is_Zero (Category_Target) then
+            return Failure;
+         end if;
+
+         for Previous in 1 .. Semantic.Category_Total loop
+            if Same_Text
+              (Source.all, Semantic.Categories (Previous).Target, Category_Target)
+            then
+               Semantic := Invalid_Unit;
+               return Failure;
+            end if;
+         end loop;
+
+         First_Span := Definition_Parser.Category_First_Span (Parsed, Index);
+         Last_Span := Definition_Parser.Category_Last_Span (Parsed, Index);
+         Status :=
+           Definition_Numbers.Parse_U32
+             (Source.all
+                (Natural (First_Span.First) .. Natural (First_Span.Last)),
+              Category_First);
+         if not Results.Is_Success (Status) then
+            Semantic := Invalid_Unit;
+            return Status;
+         end if;
+
+         Status :=
+           Definition_Numbers.Parse_U32
+             (Source.all
+                (Natural (Last_Span.First) .. Natural (Last_Span.Last)),
+              Category_Last);
+         if not Results.Is_Success (Status) then
+            Semantic := Invalid_Unit;
+            return Status;
+         end if;
+
+         if Category_First > Category_Last then
+            Semantic := Invalid_Unit;
+            return Failure;
+         end if;
+
+         Semantic.Category_Total := Semantic.Category_Total + 1;
+         Semantic.Categories (Semantic.Category_Total) :=
+           (Target => Category_Target,
+            First_Value => Category_First,
+            Last_Value => Category_Last);
       end loop;
 
       for Index in 1 .. Definition_Parser.Range_Count (Parsed) loop
@@ -303,6 +360,35 @@ package body Shaping.Internal.Definition_Semantics is
    begin
       return Unit.Stable_ID_Total;
    end Stable_ID_Count;
+
+   function Category_Count (Unit : Semantic_Unit) return Natural is
+   begin
+      return Unit.Category_Total;
+   end Category_Count;
+
+   function Category_First_Value
+     (Unit  : Semantic_Unit;
+      Index : Positive) return Interfaces.Unsigned_32
+   is
+   begin
+      if Index > Unit.Category_Total then
+         return 0;
+      end if;
+
+      return Unit.Categories (Index).First_Value;
+   end Category_First_Value;
+
+   function Category_Last_Value
+     (Unit  : Semantic_Unit;
+      Index : Positive) return Interfaces.Unsigned_32
+   is
+   begin
+      if Index > Unit.Category_Total then
+         return 0;
+      end if;
+
+      return Unit.Categories (Index).Last_Value;
+   end Category_Last_Value;
 
    function Range_Count (Unit : Semantic_Unit) return Natural is
    begin

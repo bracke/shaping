@@ -48,15 +48,16 @@ declarations using this initial syntax:
 ```ada
 with Unicode.Arabic;
 id Joining => unicode.arabic.joining;
+category Joining_Letters => 16#0627# .. 16#064A#;
 range Arabic_Letters => 16#0627# .. 16#064A#;
 ```
 
 Qualified names are parsed as identifier segments separated by dots. Ada
 reserved words are rejected where a dependency or stable-ID name requires an
-identifier. Range declarations preserve the target identifier and both numeric
-literal spans without interpreting their values in the parser. Syntax errors
-return a structured failure and clear the parsed model so callers cannot observe
-partially accepted declarations.
+identifier. Category and range declarations preserve the target identifier and
+both numeric literal spans without interpreting their values in the parser.
+Syntax errors return a structured failure and clear the parsed model so callers
+cannot observe partially accepted declarations.
 
 ## Semantic Model Foundation
 

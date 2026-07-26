@@ -56,6 +56,27 @@ is
    --  @return Stable-ID count.
    function Stable_ID_Count (Unit : Semantic_Unit) return Natural;
 
+   --  Return the number of validated categories.
+   --  @param Unit Semantic unit to inspect.
+   --  @return Category count.
+   function Category_Count (Unit : Semantic_Unit) return Natural;
+
+   --  Return the first value for one validated category.
+   --  @param Unit Semantic unit to inspect.
+   --  @param Index One-based category index.
+   --  @return First value, or zero when Index is invalid.
+   function Category_First_Value
+     (Unit  : Semantic_Unit;
+      Index : Positive) return Interfaces.Unsigned_32;
+
+   --  Return the last value for one validated category.
+   --  @param Unit Semantic unit to inspect.
+   --  @param Index One-based category index.
+   --  @return Last value, or zero when Index is invalid.
+   function Category_Last_Value
+     (Unit  : Semantic_Unit;
+      Index : Positive) return Interfaces.Unsigned_32;
+
    --  Return the number of validated numeric ranges.
    --  @param Unit Semantic unit to inspect.
    --  @return Numeric range count.
@@ -93,6 +114,9 @@ private
    type Range_Array is array (Positive range 1 .. Definition_Parser.Max_Ranges)
      of Semantic_Range;
 
+   type Category_Array is array
+     (Positive range 1 .. Definition_Parser.Max_Categories) of Semantic_Range;
+
    type Semantic_Unit is record
       Name : Source_Span := (First => 0, Last => 0);
       Dependencies : Dependency_Array := [others => (First => 0, Last => 0)];
@@ -104,5 +128,10 @@ private
                     First_Value => 0,
                     Last_Value => 0)];
       Range_Total : Natural := 0;
+      Categories : Category_Array :=
+        [others => (Target => (First => 0, Last => 0),
+                    First_Value => 0,
+                    Last_Value => 0)];
+      Category_Total : Natural := 0;
    end record;
 end Shaping.Internal.Definition_Semantics;

@@ -7,6 +7,7 @@ is
    Max_Dependencies : constant Positive := 32;
    Max_Stable_IDs : constant Positive := 128;
    Max_Ranges : constant Positive := 128;
+   Max_Categories : constant Positive := 128;
 
    subtype Source_Span is Definition_Lexer.Source_Span;
 
@@ -51,6 +52,35 @@ is
    --  @param Index One-based stable-ID declaration index.
    --  @return Stable identifier source span, or a zero span when Index is invalid.
    function Stable_ID_Value_Span
+     (Unit  : Parsed_Unit;
+      Index : Positive) return Source_Span;
+
+   --  Return the number of parsed category declarations.
+   --  @param Unit Parsed unit to inspect.
+   --  @return Category declaration count.
+   function Category_Count (Unit : Parsed_Unit) return Natural;
+
+   --  Return the source span for one category declaration target.
+   --  @param Unit Parsed unit to inspect.
+   --  @param Index One-based category declaration index.
+   --  @return Target source span, or a zero span when Index is invalid.
+   function Category_Target_Span
+     (Unit  : Parsed_Unit;
+      Index : Positive) return Source_Span;
+
+   --  Return the first numeric literal span for one category declaration.
+   --  @param Unit Parsed unit to inspect.
+   --  @param Index One-based category declaration index.
+   --  @return First numeric literal span, or a zero span when Index is invalid.
+   function Category_First_Span
+     (Unit  : Parsed_Unit;
+      Index : Positive) return Source_Span;
+
+   --  Return the last numeric literal span for one category declaration.
+   --  @param Unit Parsed unit to inspect.
+   --  @param Index One-based category declaration index.
+   --  @return Last numeric literal span, or a zero span when Index is invalid.
+   function Category_Last_Span
      (Unit  : Parsed_Unit;
       Index : Positive) return Source_Span;
 
@@ -103,6 +133,9 @@ private
    type Range_Array is array (Positive range 1 .. Max_Ranges)
      of Range_Declaration;
 
+   type Category_Array is array (Positive range 1 .. Max_Categories)
+     of Range_Declaration;
+
    type Parsed_Unit is record
       Dependencies : Dependency_Array := [others => (First => 0, Last => 0)];
       Dependency_Total : Natural := 0;
@@ -115,5 +148,10 @@ private
                     First_Value => (First => 0, Last => 0),
                     Last_Value => (First => 0, Last => 0))];
       Range_Total : Natural := 0;
+      Categories : Category_Array :=
+        [others => (Target => (First => 0, Last => 0),
+                    First_Value => (First => 0, Last => 0),
+                    Last_Value => (First => 0, Last => 0))];
+      Category_Total : Natural := 0;
    end record;
 end Shaping.Internal.Definition_Parser;

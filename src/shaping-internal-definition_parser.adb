@@ -22,6 +22,12 @@ package body Shaping.Internal.Definition_Parser is
       Token  : in out Definition_Lexer.Token;
       Span   : out Source_Span) return Results.Status;
 
+   function Parse_Category
+     (Source : String;
+      Lexer  : in out Definition_Lexer.Lexer_State;
+      Token  : in out Definition_Lexer.Token;
+      Unit   : in out Parsed_Unit) return Results.Status;
+
    function Parse_Stable_ID
      (Source : String;
       Lexer  : in out Definition_Lexer.Lexer_State;
@@ -59,7 +65,12 @@ package body Shaping.Internal.Definition_Parser is
            [others => (Target => Zero_Span,
                        First_Value => Zero_Span,
                        Last_Value => Zero_Span)],
-         Range_Total => 0);
+         Range_Total => 0,
+         Categories =>
+           [others => (Target => Zero_Span,
+                       First_Value => Zero_Span,
+                       Last_Value => Zero_Span)],
+         Category_Total => 0);
    end Invalid_Unit;
 
    function Join
@@ -134,6 +145,86 @@ package body Shaping.Internal.Definition_Parser is
       Span := Join (First, Last);
       return Results.Success;
    end Parse_Qualified_Name;
+
+   function Parse_Category
+     (Source : String;
+      Lexer  : in out Definition_Lexer.Lexer_State;
+      Token  : in out Definition_Lexer.Token;
+      Unit   : in out Parsed_Unit) return Results.Status
+   is
+      Target : Source_Span;
+      First_Value : Source_Span;
+      Last_Value : Source_Span;
+      Status : Results.Status;
+   begin
+      if Unit.Category_Total = Max_Categories then
+         return Results.Failure (Errors.Capacity_Exceeded);
+      end if;
+
+      Status := Next_Non_Comment (Source, Lexer, Token);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Definition_Lexer.Kind (Token) /= Definition_Lexer.Identifier then
+         return Failure;
+      end if;
+      Target := Definition_Lexer.Span (Token);
+
+      Status := Next_Non_Comment (Source, Lexer, Token);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Definition_Lexer.Kind (Token) /= Definition_Lexer.Association then
+         return Failure;
+      end if;
+
+      Status := Next_Non_Comment (Source, Lexer, Token);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Definition_Lexer.Kind (Token) /= Definition_Lexer.Numeric_Literal then
+         return Failure;
+      end if;
+      First_Value := Definition_Lexer.Span (Token);
+
+      Status := Next_Non_Comment (Source, Lexer, Token);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Definition_Lexer.Kind (Token) /= Definition_Lexer.Range_Delimiter then
+         return Failure;
+      end if;
+
+      Status := Next_Non_Comment (Source, Lexer, Token);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Definition_Lexer.Kind (Token) /= Definition_Lexer.Numeric_Literal then
+         return Failure;
+      end if;
+      Last_Value := Definition_Lexer.Span (Token);
+
+      Status := Next_Non_Comment (Source, Lexer, Token);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Definition_Lexer.Kind (Token) /= Definition_Lexer.Semicolon then
+         return Failure;
+      end if;
+
+      Unit.Category_Total := Unit.Category_Total + 1;
+      Unit.Categories (Unit.Category_Total) :=
+        (Target => Target,
+         First_Value => First_Value,
+         Last_Value => Last_Value);
+      return Results.Success;
+   end Parse_Category;
 
    function Parse_Stable_ID
      (Source : String;
@@ -332,6 +423,10 @@ package body Shaping.Internal.Definition_Parser is
            and then Definition_Lexer.Text_Equals (Source.all, Token, "id")
          then
             Status := Parse_Stable_ID (Source.all, Lexer, Token, Unit);
+         elsif Definition_Lexer.Kind (Token) = Definition_Lexer.Identifier
+           and then Definition_Lexer.Text_Equals (Source.all, Token, "category")
+         then
+            Status := Parse_Category (Source.all, Lexer, Token, Unit);
          elsif Definition_Lexer.Kind (Token) = Definition_Lexer.Reserved_Word
            and then Definition_Lexer.Text_Equals (Source.all, Token, "range")
          then
@@ -394,6 +489,47 @@ package body Shaping.Internal.Definition_Parser is
 
       return Unit.Stable_IDs (Index).Value;
    end Stable_ID_Value_Span;
+
+   function Category_Count (Unit : Parsed_Unit) return Natural is
+   begin
+      return Unit.Category_Total;
+   end Category_Count;
+
+   function Category_Target_Span
+     (Unit  : Parsed_Unit;
+      Index : Positive) return Source_Span
+   is
+   begin
+      if Index > Unit.Category_Total then
+         return Zero_Span;
+      end if;
+
+      return Unit.Categories (Index).Target;
+   end Category_Target_Span;
+
+   function Category_First_Span
+     (Unit  : Parsed_Unit;
+      Index : Positive) return Source_Span
+   is
+   begin
+      if Index > Unit.Category_Total then
+         return Zero_Span;
+      end if;
+
+      return Unit.Categories (Index).First_Value;
+   end Category_First_Span;
+
+   function Category_Last_Span
+     (Unit  : Parsed_Unit;
+      Index : Positive) return Source_Span
+   is
+   begin
+      if Index > Unit.Category_Total then
+         return Zero_Span;
+      end if;
+
+      return Unit.Categories (Index).Last_Value;
+   end Category_Last_Span;
 
    function Range_Count (Unit : Parsed_Unit) return Natural is
    begin

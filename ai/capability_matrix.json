@@ -123,7 +123,7 @@
     },
     {
       "id": "CAP-DSL-PARSED-MODEL",
-      "description": "Span-preserving parsed Shaping-DSL model for dependencies, stable IDs, and numeric ranges",
+      "description": "Span-preserving Shaping-DSL model for dependencies, stable IDs, categories, and ranges",
       "status": "foundation",
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Definition_Parser"],
@@ -132,7 +132,7 @@
     },
     {
       "id": "CAP-DSL-SEMANTIC-MODEL",
-      "description": "Validated Shaping-DSL semantic units with duplicate, range, and dependency-graph checks",
+      "description": "Validated Shaping-DSL units with duplicate, category, range, and dependency checks",
       "status": "foundation",
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Definition_Semantics"],
@@ -150,7 +150,7 @@
     },
     {
       "id": "CAP-DSL-FORMATTER",
-      "description": "Bounded canonical formatter for parsed Shaping-DSL dependencies, stable IDs, and ranges",
+      "description": "Bounded formatter for parsed Shaping-DSL dependencies, stable IDs, categories, and ranges",
       "status": "foundation",
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Definition_Formatter"],
