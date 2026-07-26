@@ -366,6 +366,18 @@ package body Shaping.Internal.Definition_Semantics is
       return Unit.Category_Total;
    end Category_Count;
 
+   function Category_Target_Span
+     (Unit  : Semantic_Unit;
+      Index : Positive) return Source_Span
+   is
+   begin
+      if Index > Unit.Category_Total then
+         return Zero_Span;
+      end if;
+
+      return Unit.Categories (Index).Target;
+   end Category_Target_Span;
+
    function Category_First_Value
      (Unit  : Semantic_Unit;
       Index : Positive) return Interfaces.Unsigned_32
@@ -394,6 +406,18 @@ package body Shaping.Internal.Definition_Semantics is
    begin
       return Unit.Range_Total;
    end Range_Count;
+
+   function Range_Target_Span
+     (Unit  : Semantic_Unit;
+      Index : Positive) return Source_Span
+   is
+   begin
+      if Index > Unit.Range_Total then
+         return Zero_Span;
+      end if;
+
+      return Unit.Ranges (Index).Target;
+   end Range_Target_Span;
 
    function Range_First_Value
      (Unit  : Semantic_Unit;

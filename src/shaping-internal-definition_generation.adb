@@ -72,9 +72,13 @@ package body Shaping.Internal.Definition_Generation is
                               Category_Total => 0,
                               Range_Total => 0,
                               Categories =>
-                                [others => (First_Value => 0, Last_Value => 0)],
+                                [others => (Target => Zero_Span,
+                                            First_Value => 0,
+                                            Last_Value => 0)],
                               Ranges =>
-                                [others => (First_Value => 0, Last_Value => 0)])],
+                                [others => (Target => Zero_Span,
+                                            First_Value => 0,
+                                            Last_Value => 0)])],
          Unit_Total => 0);
    end Invalid_Model;
 
@@ -201,12 +205,18 @@ package body Shaping.Internal.Definition_Generation is
          Stable_ID_Total => Definition_Semantics.Stable_ID_Count (Units (Index)),
          Category_Total => Definition_Semantics.Category_Count (Units (Index)),
          Range_Total => Definition_Semantics.Range_Count (Units (Index)),
-         Categories => [others => (First_Value => 0, Last_Value => 0)],
-         Ranges => [others => (First_Value => 0, Last_Value => 0)]);
+         Categories => [others => (Target => Zero_Span,
+                                   First_Value => 0,
+                                   Last_Value => 0)],
+         Ranges => [others => (Target => Zero_Span,
+                               First_Value => 0,
+                               Last_Value => 0)]);
 
       for Category_Index in 1 .. Model.Units (Plan_Index).Category_Total loop
          Model.Units (Plan_Index).Categories (Category_Index) :=
-           (First_Value =>
+           (Target =>
+              Definition_Semantics.Category_Target_Span (Units (Index), Category_Index),
+            First_Value =>
               Definition_Semantics.Category_First_Value (Units (Index), Category_Index),
             Last_Value =>
               Definition_Semantics.Category_Last_Value (Units (Index), Category_Index));
@@ -214,7 +224,9 @@ package body Shaping.Internal.Definition_Generation is
 
       for Range_Index in 1 .. Model.Units (Plan_Index).Range_Total loop
          Model.Units (Plan_Index).Ranges (Range_Index) :=
-           (First_Value =>
+           (Target =>
+              Definition_Semantics.Range_Target_Span (Units (Index), Range_Index),
+            First_Value =>
               Definition_Semantics.Range_First_Value (Units (Index), Range_Index),
             Last_Value =>
               Definition_Semantics.Range_Last_Value (Units (Index), Range_Index));
@@ -312,6 +324,21 @@ package body Shaping.Internal.Definition_Generation is
       return Model.Units (Index).Category_Total;
    end Category_Count;
 
+   function Category_Target_Span
+     (Model          : Generation_Model;
+      Unit_Index     : Positive;
+      Category_Index : Positive) return Source_Span
+   is
+   begin
+      if Unit_Index > Model.Unit_Total
+        or else Category_Index > Model.Units (Unit_Index).Category_Total
+      then
+         return Zero_Span;
+      end if;
+
+      return Model.Units (Unit_Index).Categories (Category_Index).Target;
+   end Category_Target_Span;
+
    function Category_First_Value
      (Model          : Generation_Model;
       Unit_Index     : Positive;
@@ -353,6 +380,21 @@ package body Shaping.Internal.Definition_Generation is
 
       return Model.Units (Index).Range_Total;
    end Range_Count;
+
+   function Range_Target_Span
+     (Model       : Generation_Model;
+      Unit_Index  : Positive;
+      Range_Index : Positive) return Source_Span
+   is
+   begin
+      if Unit_Index > Model.Unit_Total
+        or else Range_Index > Model.Units (Unit_Index).Range_Total
+      then
+         return Zero_Span;
+      end if;
+
+      return Model.Units (Unit_Index).Ranges (Range_Index).Target;
+   end Range_Target_Span;
 
    function Range_First_Value
      (Model       : Generation_Model;

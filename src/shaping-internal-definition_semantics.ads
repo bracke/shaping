@@ -63,6 +63,14 @@ is
    --  @return Category count.
    function Category_Count (Unit : Semantic_Unit) return Natural;
 
+   --  Return the source span for one validated category target.
+   --  @param Unit Semantic unit to inspect.
+   --  @param Index One-based category index.
+   --  @return Target span, or zero span when Index is invalid.
+   function Category_Target_Span
+     (Unit  : Semantic_Unit;
+      Index : Positive) return Source_Span;
+
    --  Return the first value for one validated category.
    --  @param Unit Semantic unit to inspect.
    --  @param Index One-based category index.
@@ -83,6 +91,14 @@ is
    --  @param Unit Semantic unit to inspect.
    --  @return Numeric range count.
    function Range_Count (Unit : Semantic_Unit) return Natural;
+
+   --  Return the source span for one validated numeric range target.
+   --  @param Unit Semantic unit to inspect.
+   --  @param Index One-based range index.
+   --  @return Target span, or zero span when Index is invalid.
+   function Range_Target_Span
+     (Unit  : Semantic_Unit;
+      Index : Positive) return Source_Span;
 
    --  Return the first value for one validated numeric range.
    --  @param Unit Semantic unit to inspect.

@@ -624,6 +624,10 @@ begin
       = 1,
       "generation category first value");
    Assert
+     (Shaping.Internal.Definition_Generation.Category_Target_Span (Generation, 1, 1).First
+      = 39,
+      "generation category target span");
+   Assert
      (Shaping.Internal.Definition_Generation.Category_Last_Value (Generation, 1, 1)
       = 2,
       "generation category last value");
@@ -635,6 +639,10 @@ begin
      (Shaping.Internal.Definition_Generation.Range_First_Value (Generation, 1, 1)
       = 3,
       "generation range first value");
+   Assert
+     (Shaping.Internal.Definition_Generation.Range_Target_Span (Generation, 1, 1).First
+      = 62,
+      "generation range target span");
    Assert
      (Shaping.Internal.Definition_Generation.Range_Last_Value (Generation, 1, 1)
       = 4,
