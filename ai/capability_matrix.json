@@ -210,6 +210,15 @@
       "implementation_packages": ["Shaping.Internal.Definition_Numbers"],
       "tests": ["shaping_tests"],
       "v1_complete": false
+    },
+    {
+      "id": "CAP-DSL-SCHEMAS",
+      "description": "Canonical Shaping-DSL schema constants for migration and generation tooling",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Internal.Definition_Schemas"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
     }
   ]
 }

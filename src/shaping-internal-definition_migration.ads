@@ -1,9 +1,10 @@
+with Shaping.Internal.Definition_Schemas;
 with Shaping.Results;
 
 package Shaping.Internal.Definition_Migration
   with Pure
 is
-   Current_Schema : constant Positive := 1;
+   Current_Schema : constant Positive := Definition_Schemas.Current_Schema;
 
    type Migration_Report is private;
 

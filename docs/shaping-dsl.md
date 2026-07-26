@@ -7,6 +7,10 @@ Stage 0 reserves the definition area and schema metadata. The lexer, parser,
 semantic model, formatter, migration tooling, and generator are introduced in
 Stage 2.
 
+`Shaping.Internal.Definition_Schemas` owns the canonical Shaping-DSL schema
+version constants used by migration, generated Ada emission, and generated Ada
+verification.
+
 ## Lexer Foundation
 
 The Stage 2 lexer is implemented in Ada as
