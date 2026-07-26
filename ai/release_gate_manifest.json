@@ -6,9 +6,9 @@
     "status": "foundation",
     "current_checks": [
       "public smoke face validation",
-      "schema 1 Shaping-DSL fixture parsing",
-      "schema 1 Shaping-DSL fixture semantic validation",
-      "schema 1 Shaping-DSL fixture canonical formatting",
+      "all checked-in Shaping-DSL definitions parse",
+      "all checked-in Shaping-DSL definitions semantically validate",
+      "all checked-in Shaping-DSL definitions canonical-format",
       "root and subordinate crate manifests present",
       "source-data directory skeleton present",
       "documentation files present",
