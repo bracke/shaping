@@ -219,6 +219,50 @@
       "implementation_packages": ["Shaping.Internal.Definition_Schemas"],
       "tests": ["shaping_tests"],
       "v1_complete": false
+    },
+    {
+      "id": "CAP-UNICODE-PROPERTIES",
+      "description": "Generated Unicode 17.0.0 property lookups for shaping-relevant scalar properties",
+      "status": "foundation",
+      "public_api": ["Shaping.Unicode"],
+      "implementation_packages": [
+        "Shaping.Generated.Unicode_Data",
+        "Shaping.Unicode"
+      ],
+      "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
+      "tests": ["shaping_tests", "shaping_tool release-check"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-UNICODE-NORMALIZATION",
+      "description": "Canonical combining-class ordering and algorithmic Hangul normalization primitives",
+      "status": "foundation",
+      "public_api": ["Shaping.Unicode"],
+      "implementation_packages": ["Shaping.Unicode"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-UNICODE-SCRIPT-REGISTRY",
+      "description": "Generated Unicode script support registry with explicit support classifications",
+      "status": "foundation",
+      "public_api": ["Shaping.Scripts"],
+      "implementation_packages": [
+        "Shaping.Generated.Script_Registry",
+        "Shaping.Scripts"
+      ],
+      "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
+      "tests": ["shaping_tests", "shaping_tool release-check"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-UNICODE-MANIFESTS",
+      "description": "Ada validation of pinned Unicode source manifests",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Internal.Unicode_Manifests"],
+      "tests": ["shaping_tests", "shaping_tool release-check"],
+      "v1_complete": false
     }
   ]
 }

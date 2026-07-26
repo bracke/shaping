@@ -297,6 +297,51 @@
       "proof_coverage": "planned",
       "release_gate": true,
       "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-UNICODE-SCALAR-001",
+      "statement": "Unicode scalar validation rejects surrogate code points and values above U+10FFFF.",
+      "enforcing_package": "Shaping.Unicode",
+      "aunit_coverage": ["Unicode_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "boolean false"
+    },
+    {
+      "id": "INV-UNICODE-GENERATED-001",
+      "statement": "Generated Unicode property files are pinned to Unicode 17.0.0.",
+      "enforcing_package": "Shaping.Generated.Unicode_Data",
+      "aunit_coverage": ["Unicode_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "release gate failure"
+    },
+    {
+      "id": "INV-UNICODE-NORMALIZATION-001",
+      "statement": "Canonical reordering never moves a nonstarter before a starter with combining class zero.",
+      "enforcing_package": "Shaping.Unicode",
+      "aunit_coverage": ["Unicode_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "deterministic in-place ordering"
+    },
+    {
+      "id": "INV-UNICODE-HANGUL-001",
+      "statement": "Hangul decomposition and composition use the Unicode algorithmic constants.",
+      "enforcing_package": "Shaping.Unicode",
+      "aunit_coverage": ["Unicode_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "boolean false for non-composable pairs"
+    },
+    {
+      "id": "INV-UNICODE-MANIFEST-001",
+      "statement": "Unicode source manifests must pin version 17.0.0 and cryptolib digest policy.",
+      "enforcing_package": "Shaping.Internal.Unicode_Manifests",
+      "aunit_coverage": ["Unicode_Manifest_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
     }
   ]
 }
