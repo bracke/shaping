@@ -39,6 +39,14 @@ package body Shaping.Internal.Definition_Ada_Generator is
      "   Category_Bounds : constant Bound_Array := ";
    Range_Bounds_Start : constant String :=
      "   Range_Bounds : constant Bound_Array := ";
+   Category_Text_Start : constant String :=
+     "   Category_Target_Text : constant String := ";
+   Category_Targets_Start : constant String :=
+     "   Category_Targets : constant Text_Span_Array := ";
+   Range_Text_Start : constant String :=
+     "   Range_Target_Text : constant String := ";
+   Range_Targets_Start : constant String :=
+     "   Range_Targets : constant Text_Span_Array := ";
    Null_Bounds : constant String :=
      "(1 .. 0 => (First_Value => 0, Last_Value => 0))";
    Stable_Text_Start : constant String :=
@@ -64,10 +72,20 @@ package body Shaping.Internal.Definition_Ada_Generator is
      (Model      : Definition_Generation.Generation_Model;
       Unit_Index : Positive) return Natural;
 
+   function Target_Text_Length
+     (Model       : Definition_Generation.Generation_Model;
+      Unit_Index  : Positive;
+      Is_Category : Boolean) return Natural;
+
    function Stable_Span_Aggregate_Length
      (Model      : Definition_Generation.Generation_Model;
       Unit_Index : Positive;
       Is_Target  : Boolean) return Natural;
+
+   function Target_Span_Aggregate_Length
+     (Model       : Definition_Generation.Generation_Model;
+      Unit_Index  : Positive;
+      Is_Category : Boolean) return Natural;
 
    function Required_Length
      (Unit_Name      : Source_Span;
@@ -104,12 +122,27 @@ package body Shaping.Internal.Definition_Ada_Generator is
       Output     : in out String;
       Cursor     : in out Natural);
 
+   procedure Write_Target_Text
+     (Source      : String;
+      Model       : Definition_Generation.Generation_Model;
+      Unit_Index  : Positive;
+      Is_Category : Boolean;
+      Output      : in out String;
+      Cursor      : in out Natural);
+
    procedure Write_Stable_Span_Aggregate
      (Model      : Definition_Generation.Generation_Model;
       Unit_Index : Positive;
       Is_Target  : Boolean;
       Output     : in out String;
       Cursor     : in out Natural);
+
+   procedure Write_Target_Span_Aggregate
+     (Model       : Definition_Generation.Generation_Model;
+      Unit_Index  : Positive;
+      Is_Category : Boolean;
+      Output      : in out String;
+      Cursor      : in out Natural);
 
    procedure Write_Span
      (Source : String;
@@ -215,6 +248,34 @@ package body Shaping.Internal.Definition_Ada_Generator is
       return Total;
    end Stable_ID_Text_Length;
 
+   function Target_Text_Length
+     (Model       : Definition_Generation.Generation_Model;
+      Unit_Index  : Positive;
+      Is_Category : Boolean) return Natural
+   is
+      Count : Natural;
+      Total : Natural := 0;
+      Span : Source_Span;
+   begin
+      if Is_Category then
+         Count := Definition_Generation.Category_Count (Model, Unit_Index);
+      else
+         Count := Definition_Generation.Range_Count (Model, Unit_Index);
+      end if;
+
+      for Index in 1 .. Count loop
+         if Is_Category then
+            Span := Definition_Generation.Category_Target_Span (Model, Unit_Index, Index);
+         else
+            Span := Definition_Generation.Range_Target_Span (Model, Unit_Index, Index);
+         end if;
+
+         Total := Total + Span_Length (Span);
+      end loop;
+
+      return Total;
+   end Target_Text_Length;
+
    function Stable_Span_Aggregate_Length
      (Model      : Definition_Generation.Generation_Model;
       Unit_Index : Positive;
@@ -279,6 +340,58 @@ package body Shaping.Internal.Definition_Ada_Generator is
       return Total;
    end Stable_Span_Aggregate_Length;
 
+   function Target_Span_Aggregate_Length
+     (Model       : Definition_Generation.Generation_Model;
+      Unit_Index  : Positive;
+      Is_Category : Boolean) return Natural
+   is
+      Count : Natural;
+      Text_Cursor : Natural := 1;
+      First_Value : Natural;
+      Last_Value : Natural;
+      Total : Natural := 2;
+      Span : Source_Span;
+      First_Prefix : constant String := " => (First => ";
+      Last_Prefix : constant String := ", Last => ";
+      Suffix : constant String := ")";
+   begin
+      if Is_Category then
+         Count := Definition_Generation.Category_Count (Model, Unit_Index);
+      else
+         Count := Definition_Generation.Range_Count (Model, Unit_Index);
+      end if;
+
+      if Count = 0 then
+         return Null_Text_Spans'Length;
+      end if;
+
+      for Index in 1 .. Count loop
+         if Is_Category then
+            Span := Definition_Generation.Category_Target_Span (Model, Unit_Index, Index);
+         else
+            Span := Definition_Generation.Range_Target_Span (Model, Unit_Index, Index);
+         end if;
+
+         First_Value := Text_Cursor;
+         Last_Value := Text_Cursor + Span_Length (Span) - 1;
+
+         if Index > 1 then
+            Total := Total + 2;
+         end if;
+
+         Total := Total
+           + Decimal_Length (Index)
+           + First_Prefix'Length
+           + Decimal_Length (First_Value)
+           + Last_Prefix'Length
+           + Decimal_Length (Last_Value)
+           + Suffix'Length;
+         Text_Cursor := Text_Cursor + Span_Length (Span);
+      end loop;
+
+      return Total;
+   end Target_Span_Aggregate_Length;
+
    function Required_Length
      (Unit_Name      : Source_Span;
       Stable_Count   : Natural;
@@ -311,6 +424,14 @@ package body Shaping.Internal.Definition_Ada_Generator is
         + Bound_Aggregate_Length (Model, Unit_Index, True) + 2
         + Range_Bounds_Start'Length
         + Bound_Aggregate_Length (Model, Unit_Index, False) + 2
+        + Category_Text_Start'Length
+        + Target_Text_Length (Model, Unit_Index, True) + 4
+        + Category_Targets_Start'Length
+        + Target_Span_Aggregate_Length (Model, Unit_Index, True) + 2
+        + Range_Text_Start'Length
+        + Target_Text_Length (Model, Unit_Index, False) + 4
+        + Range_Targets_Start'Length
+        + Target_Span_Aggregate_Length (Model, Unit_Index, False) + 2
         + Stable_Text_Start'Length
         + Stable_ID_Text_Length (Model, Unit_Index) + 4
         + Stable_Targets_Start'Length
@@ -418,6 +539,36 @@ package body Shaping.Internal.Definition_Ada_Generator is
       Write_Text ("""", Output, Cursor);
    end Write_Stable_ID_Text;
 
+   procedure Write_Target_Text
+     (Source      : String;
+      Model       : Definition_Generation.Generation_Model;
+      Unit_Index  : Positive;
+      Is_Category : Boolean;
+      Output      : in out String;
+      Cursor      : in out Natural)
+   is
+      Count : Natural;
+      Span : Source_Span;
+   begin
+      if Is_Category then
+         Count := Definition_Generation.Category_Count (Model, Unit_Index);
+      else
+         Count := Definition_Generation.Range_Count (Model, Unit_Index);
+      end if;
+
+      Write_Text ("""", Output, Cursor);
+      for Index in 1 .. Count loop
+         if Is_Category then
+            Span := Definition_Generation.Category_Target_Span (Model, Unit_Index, Index);
+         else
+            Span := Definition_Generation.Range_Target_Span (Model, Unit_Index, Index);
+         end if;
+
+         Write_Span (Source, Span, Output, Cursor);
+      end loop;
+      Write_Text ("""", Output, Cursor);
+   end Write_Target_Text;
+
    procedure Write_Stable_Span_Aggregate
      (Model      : Definition_Generation.Generation_Model;
       Unit_Index : Positive;
@@ -479,6 +630,56 @@ package body Shaping.Internal.Definition_Ada_Generator is
       end loop;
       Write_Text ("]", Output, Cursor);
    end Write_Stable_Span_Aggregate;
+
+   procedure Write_Target_Span_Aggregate
+     (Model       : Definition_Generation.Generation_Model;
+      Unit_Index  : Positive;
+      Is_Category : Boolean;
+      Output      : in out String;
+      Cursor      : in out Natural)
+   is
+      Count : Natural;
+      Text_Cursor : Natural := 1;
+      First_Value : Natural;
+      Last_Value : Natural;
+      Span : Source_Span;
+   begin
+      if Is_Category then
+         Count := Definition_Generation.Category_Count (Model, Unit_Index);
+      else
+         Count := Definition_Generation.Range_Count (Model, Unit_Index);
+      end if;
+
+      if Count = 0 then
+         Write_Text (Null_Text_Spans, Output, Cursor);
+         return;
+      end if;
+
+      Write_Text ("[", Output, Cursor);
+      for Index in 1 .. Count loop
+         if Index > 1 then
+            Write_Text (", ", Output, Cursor);
+         end if;
+
+         if Is_Category then
+            Span := Definition_Generation.Category_Target_Span (Model, Unit_Index, Index);
+         else
+            Span := Definition_Generation.Range_Target_Span (Model, Unit_Index, Index);
+         end if;
+
+         First_Value := Text_Cursor;
+         Last_Value := Text_Cursor + Span_Length (Span) - 1;
+         Write_Natural (Index, Output, Cursor);
+         Write_Text (" => (First => ", Output, Cursor);
+         Write_Natural (First_Value, Output, Cursor);
+         Write_Text (", Last => ", Output, Cursor);
+         Write_Natural (Last_Value, Output, Cursor);
+         Write_Text (")", Output, Cursor);
+         Text_Cursor := Text_Cursor + Span_Length (Span);
+      end loop;
+      Write_Text ("]", Output, Cursor);
+   end Write_Target_Span_Aggregate;
+
 
    procedure Write_Span
      (Source : String;
@@ -577,6 +778,18 @@ package body Shaping.Internal.Definition_Ada_Generator is
       Write_Text (Range_Bounds_Start, Output, Cursor);
       Write_Bound_Aggregate
         (Model, Unit_Index, Range_Total, False, Output, Cursor);
+      Write_Text (";" & Character'Val (10), Output, Cursor);
+      Write_Text (Category_Text_Start, Output, Cursor);
+      Write_Target_Text (Source.all, Model, Unit_Index, True, Output, Cursor);
+      Write_Text (";" & Character'Val (10), Output, Cursor);
+      Write_Text (Category_Targets_Start, Output, Cursor);
+      Write_Target_Span_Aggregate (Model, Unit_Index, True, Output, Cursor);
+      Write_Text (";" & Character'Val (10), Output, Cursor);
+      Write_Text (Range_Text_Start, Output, Cursor);
+      Write_Target_Text (Source.all, Model, Unit_Index, False, Output, Cursor);
+      Write_Text (";" & Character'Val (10), Output, Cursor);
+      Write_Text (Range_Targets_Start, Output, Cursor);
+      Write_Target_Span_Aggregate (Model, Unit_Index, False, Output, Cursor);
       Write_Text (";" & Character'Val (10), Output, Cursor);
       Write_Text (Stable_Text_Start, Output, Cursor);
       Write_Stable_ID_Text (Source.all, Model, Unit_Index, Output, Cursor);

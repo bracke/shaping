@@ -99,6 +99,12 @@ procedure Shaping_Tests is
      & "(1 .. 0 => (First_Value => 0, Last_Value => 0));" & Character'Val (10)
      & "   Range_Bounds : constant Bound_Array := "
      & "(1 .. 0 => (First_Value => 0, Last_Value => 0));" & Character'Val (10)
+     & "   Category_Target_Text : constant String := """";" & Character'Val (10)
+     & "   Category_Targets : constant Text_Span_Array := "
+     & "(1 .. 0 => (First => 0, Last => 0));" & Character'Val (10)
+     & "   Range_Target_Text : constant String := """";" & Character'Val (10)
+     & "   Range_Targets : constant Text_Span_Array := "
+     & "(1 .. 0 => (First => 0, Last => 0));" & Character'Val (10)
      & "   Stable_ID_Text : constant String := """";" & Character'Val (10)
      & "   Stable_ID_Targets : constant Text_Span_Array := "
      & "(1 .. 0 => (First => 0, Last => 0));" & Character'Val (10)
@@ -128,6 +134,12 @@ procedure Shaping_Tests is
      & "(1 .. 0 => (First_Value => 0, Last_Value => 0));" & Character'Val (10)
      & "   Range_Bounds : constant Bound_Array := "
      & "(1 .. 0 => (First_Value => 0, Last_Value => 0));" & Character'Val (10)
+     & "   Category_Target_Text : constant String := """";" & Character'Val (10)
+     & "   Category_Targets : constant Text_Span_Array := "
+     & "(1 .. 0 => (First => 0, Last => 0));" & Character'Val (10)
+     & "   Range_Target_Text : constant String := """";" & Character'Val (10)
+     & "   Range_Targets : constant Text_Span_Array := "
+     & "(1 .. 0 => (First => 0, Last => 0));" & Character'Val (10)
      & "   Stable_ID_Text : constant String := """";" & Character'Val (10)
      & "   Stable_ID_Targets : constant Text_Span_Array := "
      & "(1 .. 0 => (First => 0, Last => 0));" & Character'Val (10)
@@ -171,6 +183,12 @@ procedure Shaping_Tests is
      & "[1 => (First_Value => 1, Last_Value => 2)];" & Character'Val (10)
      & "   Range_Bounds : constant Bound_Array := "
      & "[1 => (First_Value => 3, Last_Value => 4)];" & Character'Val (10)
+     & "   Category_Target_Text : constant String := ""Alpha"";" & Character'Val (10)
+     & "   Category_Targets : constant Text_Span_Array := "
+     & "[1 => (First => 1, Last => 5)];" & Character'Val (10)
+     & "   Range_Target_Text : constant String := ""Window"";" & Character'Val (10)
+     & "   Range_Targets : constant Text_Span_Array := "
+     & "[1 => (First => 1, Last => 6)];" & Character'Val (10)
      & "   Stable_ID_Text : constant String := ""Oneunit.one"";" & Character'Val (10)
      & "   Stable_ID_Targets : constant Text_Span_Array := "
      & "[1 => (First => 1, Last => 3)];" & Character'Val (10)
@@ -192,7 +210,7 @@ procedure Shaping_Tests is
    Broken_Font_Data : aliased Shaping.Byte_Array := [1 .. 32 => 0];
    Formatted_Output : String (1 .. 140) := [others => 'X'];
    Small_Formatted_Output : String (1 .. 10) := [others => 'X'];
-   Generated_Output : String (1 .. 1_400) := [others => 'Y'];
+   Generated_Output : String (1 .. 1_800) := [others => 'Y'];
    Small_Generated_Output : String (1 .. 20) := [others => 'Y'];
    Data : aliased constant Shaping.Byte_Array :=
      [1 => 16#00#, 2 => 16#01#, 3 => 16#02#, 4 => 16#03#];

@@ -31,6 +31,14 @@ package body Shaping.Internal.Definition_Generated_Verifier is
      "   Category_Bounds : constant Bound_Array := ";
    Range_Bounds_Start : constant String :=
      "   Range_Bounds : constant Bound_Array := ";
+   Category_Text_Start : constant String :=
+     "   Category_Target_Text : constant String := ";
+   Category_Targets_Start : constant String :=
+     "   Category_Targets : constant Text_Span_Array := ";
+   Range_Text_Start : constant String :=
+     "   Range_Target_Text : constant String := ";
+   Range_Targets_Start : constant String :=
+     "   Range_Targets : constant Text_Span_Array := ";
    Stable_Text_Start : constant String :=
      "   Stable_ID_Text : constant String := ";
    Stable_Targets_Start : constant String :=
@@ -152,6 +160,14 @@ package body Shaping.Internal.Definition_Generated_Verifier is
       Category_Bounds_Line_End : Natural;
       Range_Bounds_Line_Start : Natural;
       Range_Bounds_Line_End : Natural;
+      Category_Text_Line_Start : Natural;
+      Category_Text_Line_End : Natural;
+      Category_Targets_Line_Start : Natural;
+      Category_Targets_Line_End : Natural;
+      Range_Text_Line_Start : Natural;
+      Range_Text_Line_End : Natural;
+      Range_Targets_Line_Start : Natural;
+      Range_Targets_Line_End : Natural;
       Stable_Text_Line_Start : Natural;
       Stable_Text_Line_End : Natural;
       Stable_Targets_Line_Start : Natural;
@@ -344,7 +360,66 @@ package body Shaping.Internal.Definition_Generated_Verifier is
          return Failure;
       end if;
 
-      Stable_Text_Line_Start := Range_Bounds_Line_End + 1;
+      Category_Text_Line_Start := Range_Bounds_Line_End + 1;
+      Category_Text_Line_End := Find_Line_End (Text, Category_Text_Line_Start);
+      if not Starts_With
+        (Text, Category_Text_Line_Start, Category_Text_Line_End, Category_Text_Start)
+      then
+         return Failure;
+      end if;
+
+      if Category_Text_Line_End = 0
+        or else Text (Category_Text_Line_End - 1) /= ';'
+      then
+         return Failure;
+      end if;
+
+      Category_Targets_Line_Start := Category_Text_Line_End + 1;
+      Category_Targets_Line_End := Find_Line_End (Text, Category_Targets_Line_Start);
+      if not Starts_With
+        (Text,
+         Category_Targets_Line_Start,
+         Category_Targets_Line_End,
+         Category_Targets_Start)
+      then
+         return Failure;
+      end if;
+
+      if Category_Targets_Line_End = 0
+        or else Text (Category_Targets_Line_End - 1) /= ';'
+      then
+         return Failure;
+      end if;
+
+      Range_Text_Line_Start := Category_Targets_Line_End + 1;
+      Range_Text_Line_End := Find_Line_End (Text, Range_Text_Line_Start);
+      if not Starts_With
+        (Text, Range_Text_Line_Start, Range_Text_Line_End, Range_Text_Start)
+      then
+         return Failure;
+      end if;
+
+      if Range_Text_Line_End = 0
+        or else Text (Range_Text_Line_End - 1) /= ';'
+      then
+         return Failure;
+      end if;
+
+      Range_Targets_Line_Start := Range_Text_Line_End + 1;
+      Range_Targets_Line_End := Find_Line_End (Text, Range_Targets_Line_Start);
+      if not Starts_With
+        (Text, Range_Targets_Line_Start, Range_Targets_Line_End, Range_Targets_Start)
+      then
+         return Failure;
+      end if;
+
+      if Range_Targets_Line_End = 0
+        or else Text (Range_Targets_Line_End - 1) /= ';'
+      then
+         return Failure;
+      end if;
+
+      Stable_Text_Line_Start := Range_Targets_Line_End + 1;
       Stable_Text_Line_End := Find_Line_End (Text, Stable_Text_Line_Start);
       if not Starts_With
         (Text, Stable_Text_Line_Start, Stable_Text_Line_End, Stable_Text_Start)
