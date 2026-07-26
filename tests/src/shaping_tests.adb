@@ -701,6 +701,98 @@ begin
          "dsl comment capacity failure clears parsed unit");
    end;
 
+   declare
+      Fragment : constant String := "with A;" & Character'Val (10);
+      Source : aliased String :=
+        [1 .. (Shaping.Internal.Definition_Parser.Max_Dependencies + 1)
+              * Fragment'Length => Character'Val (0)];
+      Cursor : Natural := Source'First;
+   begin
+      for Dependency_Index in 1 .. Shaping.Internal.Definition_Parser.Max_Dependencies + 1 loop
+         pragma Unreferenced (Dependency_Index);
+         Source (Cursor .. Cursor + Fragment'Length - 1) := Fragment;
+         Cursor := Cursor + Fragment'Length;
+      end loop;
+
+      Status :=
+        Shaping.Internal.Definition_Parser.Parse
+          (Source'Unchecked_Access, Parsed);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "dsl parser rejects too many dependencies");
+      Assert
+        (Shaping.Internal.Definition_Parser.Dependency_Count (Parsed) = 0,
+         "dsl dependency capacity failure clears parsed unit");
+   end;
+
+   declare
+      Fragment : constant String := "id A => a;" & Character'Val (10);
+      Source : aliased String :=
+        [1 .. (Shaping.Internal.Definition_Parser.Max_Stable_IDs + 1)
+              * Fragment'Length => Character'Val (0)];
+      Cursor : Natural := Source'First;
+   begin
+      for Stable_ID_Index in 1 .. Shaping.Internal.Definition_Parser.Max_Stable_IDs + 1 loop
+         pragma Unreferenced (Stable_ID_Index);
+         Source (Cursor .. Cursor + Fragment'Length - 1) := Fragment;
+         Cursor := Cursor + Fragment'Length;
+      end loop;
+
+      Status :=
+        Shaping.Internal.Definition_Parser.Parse
+          (Source'Unchecked_Access, Parsed);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "dsl parser rejects too many stable IDs");
+      Assert
+        (Shaping.Internal.Definition_Parser.Stable_ID_Count (Parsed) = 0,
+         "dsl stable-id capacity failure clears parsed unit");
+   end;
+
+   declare
+      Fragment : constant String := "category A => 1 .. 1;" & Character'Val (10);
+      Source : aliased String :=
+        [1 .. (Shaping.Internal.Definition_Parser.Max_Categories + 1)
+              * Fragment'Length => Character'Val (0)];
+      Cursor : Natural := Source'First;
+   begin
+      for Category_Index in 1 .. Shaping.Internal.Definition_Parser.Max_Categories + 1 loop
+         pragma Unreferenced (Category_Index);
+         Source (Cursor .. Cursor + Fragment'Length - 1) := Fragment;
+         Cursor := Cursor + Fragment'Length;
+      end loop;
+
+      Status :=
+        Shaping.Internal.Definition_Parser.Parse
+          (Source'Unchecked_Access, Parsed);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "dsl parser rejects too many categories");
+      Assert
+        (Shaping.Internal.Definition_Parser.Category_Count (Parsed) = 0,
+         "dsl category capacity failure clears parsed unit");
+   end;
+
+   declare
+      Fragment : constant String := "range A => 1 .. 1;" & Character'Val (10);
+      Source : aliased String :=
+        [1 .. (Shaping.Internal.Definition_Parser.Max_Ranges + 1)
+              * Fragment'Length => Character'Val (0)];
+      Cursor : Natural := Source'First;
+   begin
+      for Range_Index in 1 .. Shaping.Internal.Definition_Parser.Max_Ranges + 1 loop
+         pragma Unreferenced (Range_Index);
+         Source (Cursor .. Cursor + Fragment'Length - 1) := Fragment;
+         Cursor := Cursor + Fragment'Length;
+      end loop;
+
+      Status :=
+        Shaping.Internal.Definition_Parser.Parse
+          (Source'Unchecked_Access, Parsed);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "dsl parser rejects too many ranges");
+      Assert
+        (Shaping.Internal.Definition_Parser.Range_Count (Parsed) = 0,
+         "dsl range capacity failure clears parsed unit");
+   end;
+
    Status :=
      Shaping.Internal.Definition_Formatter.Format
        (Formatter_Source'Unchecked_Access, Formatted_Output, Text_Written);
