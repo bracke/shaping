@@ -26,3 +26,9 @@
 * `ai/invariant_registry.json`: stable invariant records.
 * `ai/prohibited_patterns.json`: prohibited shortcut inventory.
 * `ai/file_role_map.json`: machine-readable file role groups.
+
+## Tool Commands
+
+* `tools/bin/shaping_tool`: runs the default smoke check.
+* `tools/bin/shaping_tool smoke`: runs the explicit smoke check.
+* `tools/bin/shaping_tool release-check`: runs the current release-check skeleton.
