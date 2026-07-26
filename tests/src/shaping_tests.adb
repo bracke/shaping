@@ -3,6 +3,8 @@ with Ada.Text_IO;
 with AUnit.Assertions;
 with Interfaces;
 with Shaping.Generated.OpenType_Fvar;
+with Shaping.Generated.OpenType_COLR;
+with Shaping.Generated.OpenType_CPAL;
 with Shaping.Generated.OpenType_Head;
 with Shaping.Buffers;
 with Shaping.Complex;
@@ -40,6 +42,7 @@ with Shaping.Internal.Synthetic_SFNT;
 with Shaping.Internal.Unicode_Manifests;
 with Shaping.Languages;
 with Shaping.OpenType.Variations;
+with Shaping.OpenType.Color;
 with Shaping.Results;
 with Shaping.Plans;
 with Shaping.Shape_Results;
@@ -82,6 +85,7 @@ procedure Shaping_Tests is
    use type Shaping.Operation_Count;
    use type Shaping.OpenType.Variations.Design_Coordinate;
    use type Shaping.OpenType.Variations.Normalized_Coordinate;
+   use type Shaping.OpenType.Color.Palette_Color;
    use type Shaping.Position_Value;
    use type Shaping.Source_Index;
    use type Shaping.Scripts.Script_ID;
@@ -573,6 +577,139 @@ begin
               "generated fvar rejects invalid axis");
       Assert (Shaping.Generated.OpenType_Fvar.Axis_Count (Fvar_Table) = 0,
               "failed generated fvar clears output");
+   end;
+
+   declare
+      CPAL_Data : aliased Shaping.Byte_Array := [1 .. 24 => 0];
+      Broken_CPAL_Data : aliased Shaping.Byte_Array := [1 .. 24 => 0];
+      CPAL_Table : Shaping.Generated.OpenType_CPAL.CPAL_Table;
+      Color : Shaping.OpenType.Color.Palette_Color;
+      COLR_Data : aliased Shaping.Byte_Array := [1 .. 28 => 0];
+      Broken_COLR_Data : aliased Shaping.Byte_Array := [1 .. 28 => 0];
+      COLR_Table : Shaping.Generated.OpenType_COLR.COLR_Table;
+      Layer : Shaping.OpenType.Color.COLR_V0_Layer;
+   begin
+      declare
+         Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
+           Shaping.Internal.Byte_Writers.Create (CPAL_Data'Unchecked_Access);
+      begin
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "cpal version");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 2);
+         Assert (Shaping.Results.Is_Success (Status), "cpal entries");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "cpal palettes");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 2);
+         Assert (Shaping.Results.Is_Success (Status), "cpal color records");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16);
+         Assert (Shaping.Results.Is_Success (Status), "cpal color offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "cpal first index");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "cpal padding");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 16#30#);
+         Assert (Shaping.Results.Is_Success (Status), "cpal blue");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 16#20#);
+         Assert (Shaping.Results.Is_Success (Status), "cpal green");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 16#10#);
+         Assert (Shaping.Results.Is_Success (Status), "cpal red");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 16#40#);
+         Assert (Shaping.Results.Is_Success (Status), "cpal alpha");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 16#33#);
+         Assert (Shaping.Results.Is_Success (Status), "cpal blue second");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 16#22#);
+         Assert (Shaping.Results.Is_Success (Status), "cpal green second");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 16#11#);
+         Assert (Shaping.Results.Is_Success (Status), "cpal red second");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 16#44#);
+         Assert (Shaping.Results.Is_Success (Status), "cpal alpha second");
+         Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 24, "cpal fixture length");
+      end;
+
+      Status :=
+        Shaping.Generated.OpenType_CPAL.Read
+          (View => Shaping.Internal.Byte_Views.Borrow (CPAL_Data'Unchecked_Access),
+           Table => CPAL_Table);
+      Assert (Shaping.Results.Is_Success (Status), "generated cpal reads");
+      Assert (Shaping.Generated.OpenType_CPAL.Palette_Count (CPAL_Table) = 1,
+              "generated cpal palette count");
+      Assert (Shaping.Generated.OpenType_CPAL.Entry_Count (CPAL_Table) = 2,
+              "generated cpal entry count");
+      Color := Shaping.Generated.OpenType_CPAL.Color (CPAL_Table, 1, 1);
+      Assert (Color = (Red => 16#10#, Green => 16#20#, Blue => 16#30#, Alpha => 16#40#),
+              "generated cpal bgra conversion");
+      Broken_CPAL_Data := CPAL_Data;
+      Broken_CPAL_Data (1) := 16#00#;
+      Broken_CPAL_Data (2) := 16#01#;
+      Status :=
+        Shaping.Generated.OpenType_CPAL.Read
+          (View => Shaping.Internal.Byte_Views.Borrow (Broken_CPAL_Data'Unchecked_Access),
+           Table => CPAL_Table);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+              "generated cpal rejects unsupported version");
+      Assert (Shaping.Generated.OpenType_CPAL.Palette_Count (CPAL_Table) = 0,
+              "failed generated cpal clears table");
+
+      declare
+         Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
+           Shaping.Internal.Byte_Writers.Create (COLR_Data'Unchecked_Access);
+      begin
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr version");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr base count");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 14);
+         Assert (Shaping.Results.Is_Success (Status), "colr base offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 20);
+         Assert (Shaping.Results.Is_Success (Status), "colr layer offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 2);
+         Assert (Shaping.Results.Is_Success (Status), "colr layer count");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 10);
+         Assert (Shaping.Results.Is_Success (Status), "colr base glyph");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr first layer");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 2);
+         Assert (Shaping.Results.Is_Success (Status), "colr base layer count");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 20);
+         Assert (Shaping.Results.Is_Success (Status), "colr layer glyph");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr layer palette");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 21);
+         Assert (Shaping.Results.Is_Success (Status), "colr foreground glyph");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16#FFFF#);
+         Assert (Shaping.Results.Is_Success (Status), "colr foreground sentinel");
+         Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 28, "colr fixture length");
+      end;
+
+      Status :=
+        Shaping.Generated.OpenType_COLR.Read
+          (View => Shaping.Internal.Byte_Views.Borrow (COLR_Data'Unchecked_Access),
+           Table => COLR_Table);
+      Assert (Shaping.Results.Is_Success (Status), "generated colr reads");
+      Assert (Shaping.Generated.OpenType_COLR.Base_Glyph_Count (COLR_Table) = 1,
+              "generated colr base count");
+      Assert (Shaping.Generated.OpenType_COLR.Layer_Count (COLR_Table) = 2,
+              "generated colr layer count");
+      Assert (Shaping.Generated.OpenType_COLR.Base_Glyph (COLR_Table, 1) = 10,
+              "generated colr base glyph");
+      Assert (Shaping.Generated.OpenType_COLR.First_Layer (COLR_Table, 1) = 1,
+              "generated colr first layer");
+      Assert (Shaping.Generated.OpenType_COLR.Layers_For_Base (COLR_Table, 1) = 2,
+              "generated colr base layers");
+      Layer := Shaping.Generated.OpenType_COLR.Layer (COLR_Table, 2);
+      Assert (Layer.Glyph = 21, "generated colr layer glyph");
+      Assert (Shaping.OpenType.Color.Is_Foreground (Layer.Palette),
+              "generated colr foreground sentinel");
+      Broken_COLR_Data := COLR_Data;
+      Broken_COLR_Data (20) := 16#03#;
+      Status :=
+        Shaping.Generated.OpenType_COLR.Read
+          (View => Shaping.Internal.Byte_Views.Borrow (Broken_COLR_Data'Unchecked_Access),
+           Table => COLR_Table);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+              "generated colr rejects bad layer range");
+      Assert (Shaping.Generated.OpenType_COLR.Base_Glyph_Count (COLR_Table) = 0,
+              "failed generated colr clears table");
    end;
 
    declare
