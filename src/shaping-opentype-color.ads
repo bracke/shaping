@@ -1,3 +1,5 @@
+with Interfaces;
+
 package Shaping.OpenType.Color
   with Pure
 is
@@ -16,6 +18,36 @@ is
    type COLR_V0_Layer is record
       Glyph : Glyph_ID := 0;
       Palette : Palette_Index := Foreground_Palette_Entry;
+   end record;
+
+   type Paint_Kind is
+     (Paint_None,
+      Paint_Layers,
+      Paint_Solid,
+      Paint_Glyph,
+      Paint_Color_Glyph);
+
+   type Paint_Node is record
+      Kind : Paint_Kind := Paint_None;
+      Glyph : Glyph_ID := 0;
+      Palette : Palette_Index := Foreground_Palette_Entry;
+      Child : Paint_Node_Index := 0;
+      First_Layer : Natural := 0;
+      Layer_Count : Natural := 0;
+      Alpha : Interfaces.Unsigned_16 := 0;
+   end record;
+
+   type SVG_Document_Range is record
+      First_Glyph : Glyph_ID := 0;
+      Last_Glyph : Glyph_ID := 0;
+      Offset : Table_Offset := 0;
+      Length : Table_Length := 0;
+   end record;
+
+   type Bitmap_Strike is record
+      Pixels_Per_Em_X : Natural := 0;
+      Pixels_Per_Em_Y : Natural := 0;
+      Glyph_Count : Natural := 0;
    end record;
 
    --  Return whether a palette index denotes application foreground color.

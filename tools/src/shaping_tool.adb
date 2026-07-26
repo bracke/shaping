@@ -308,7 +308,11 @@ procedure Shaping_Tool is
         and then File_Contains
           ("generated/shaping-generated-opentype_colr.ads", "OpenType source version: 1.9.1.")
         and then File_Contains
-          ("generated/shaping-generated-opentype_colr.adb", "OpenType source version: 1.9.1.");
+          ("generated/shaping-generated-opentype_colr.adb", "OpenType source version: 1.9.1.")
+        and then File_Contains
+          ("generated/shaping-generated-opentype_svg.ads", "OpenType source version: 1.9.1.")
+        and then File_Contains
+          ("generated/shaping-generated-opentype_svg.adb", "OpenType source version: 1.9.1.");
    end OpenType_Check;
 
    function OpenType_Manifest_File_Check (Path : String) return Boolean is

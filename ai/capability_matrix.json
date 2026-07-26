@@ -476,7 +476,7 @@
     },
     {
       "id": "CAP-COLOR-VALUES",
-      "description": "Renderer-neutral public color and COLR layer value types",
+      "description": "Renderer-neutral public color, paint, SVG, and bitmap metadata value types",
       "status": "foundation",
       "public_api": ["Shaping.OpenType.Color"],
       "implementation_packages": ["Shaping.OpenType.Color"],
@@ -499,6 +499,26 @@
       "status": "foundation",
       "public_api": [],
       "implementation_packages": ["Shaping.Generated.OpenType_COLR"],
+      "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
+      "tests": ["shaping_tests", "shaping_tool release-check"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-OPENTYPE-COLR-V1-PAINTS",
+      "description": "Generated OpenType 1.9.1 COLR v1 bounded paint graph reader",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Generated.OpenType_COLR"],
+      "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
+      "tests": ["shaping_tests", "shaping_tool release-check"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-OPENTYPE-SVG-CODEC",
+      "description": "Generated OpenType 1.9.1 SVG document index reader",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Generated.OpenType_SVG"],
       "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
       "v1_complete": false

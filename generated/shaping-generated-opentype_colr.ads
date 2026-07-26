@@ -13,10 +13,11 @@ package Shaping.Generated.OpenType_COLR
 is
    Max_Base_Glyphs : constant Positive := 128;
    Max_Layers : constant Positive := 256;
+   Max_Paints : constant Positive := 256;
 
    type COLR_Table is private;
 
-   --  Read and validate an OpenType COLR version 0 table foundation model.
+   --  Read and validate an OpenType COLR version 0 or version 1 table model.
    --  @param View Table bytes.
    --  @param Table Parsed table model returned on success.
    --  @return Success unless the table is malformed or unsupported.
@@ -28,6 +29,11 @@ is
    --  @param Table Parsed COLR table.
    --  @return Base glyph record count.
    function Base_Glyph_Count (Table : COLR_Table) return Natural;
+
+   --  Return the parsed COLR table version.
+   --  @param Table Parsed COLR table.
+   --  @return COLR version.
+   function Version (Table : COLR_Table) return Natural;
 
    --  Return the number of layer records.
    --  @param Table Parsed COLR table.
@@ -66,20 +72,56 @@ is
      (Table : COLR_Table;
       Index : Positive) return Shaping.OpenType.Color.COLR_V0_Layer;
 
+   --  Return the number of parsed COLR v1 paint nodes.
+   --  @param Table Parsed COLR table.
+   --  @return Paint node count.
+   function Paint_Count (Table : COLR_Table) return Natural;
+
+   --  Return the top paint node for a base glyph.
+   --  @param Table Parsed COLR table.
+   --  @param Index One-based base glyph index.
+   --  @return Paint node index, or zero when out of range.
+   function Base_Paint
+     (Table : COLR_Table;
+      Index : Positive) return Paint_Node_Index;
+
+   --  Return one layer paint node reference.
+   --  @param Table Parsed COLR table.
+   --  @param Index One-based layer index.
+   --  @return Paint node index, or zero when out of range.
+   function Layer_Paint
+     (Table : COLR_Table;
+      Index : Positive) return Paint_Node_Index;
+
+   --  Return one COLR v1 paint node.
+   --  @param Table Parsed COLR table.
+   --  @param Index One-based paint node index.
+   --  @return Paint node, or Paint_None when out of range.
+   function Paint
+     (Table : COLR_Table;
+      Index : Positive) return Shaping.OpenType.Color.Paint_Node;
+
 private
    type Base_Record is record
       Glyph : Glyph_ID := 0;
       First : Natural := 0;
       Count : Natural := 0;
+      Paint : Paint_Node_Index := 0;
    end record;
 
    type Base_Array is array (Positive range 1 .. Max_Base_Glyphs) of Base_Record;
    type Layer_Array is array (Positive range 1 .. Max_Layers) of Shaping.OpenType.Color.COLR_V0_Layer;
+   type Paint_Index_Array is array (Positive range 1 .. Max_Layers) of Paint_Node_Index;
+   type Paint_Array is array (Positive range 1 .. Max_Paints) of Shaping.OpenType.Color.Paint_Node;
 
    type COLR_Table is record
+      Table_Version : Natural range 0 .. 1 := 0;
       Bases : Natural range 0 .. Max_Base_Glyphs := 0;
       Layers : Natural range 0 .. Max_Layers := 0;
+      Paints : Natural range 0 .. Max_Paints := 0;
       Base_Records : Base_Array := [others => <>];
       Layer_Records : Layer_Array := [others => <>];
+      Layer_Paints : Paint_Index_Array := [others => 0];
+      Paint_Records : Paint_Array := [others => <>];
    end record;
 end Shaping.Generated.OpenType_COLR;

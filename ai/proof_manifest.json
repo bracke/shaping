@@ -9,6 +9,13 @@
     "flow_checks": 159,
     "flow_checks_proved": 159
   },
+  "tests_project_flow_pass": {
+    "command": "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0",
+    "status": "passed",
+    "analyzed_units": 116,
+    "flow_checks": 159,
+    "flow_checks_proved": 159
+  },
   "targets": [
     {
       "package": "Shaping.Internal.Byte_Views",
@@ -197,7 +204,14 @@
       "proof_level": "flow",
       "assumptions": [],
       "unproved_checks": [],
-      "justification": "Generated COLR v0 layer bounds target"
+      "justification": "Generated COLR v0 layer and v1 paint graph bounds target"
+    },
+    {
+      "package": "Shaping.Generated.OpenType_SVG",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Generated SVG document range bounds target"
     }
   ]
 }

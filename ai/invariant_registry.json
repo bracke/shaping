@@ -558,6 +558,24 @@
       "proof_coverage": "planned",
       "release_gate": true,
       "failure_behavior": "typed sentinel"
+    },
+    {
+      "id": "INV-COLR-V1-PAINT-001",
+      "statement": "COLR v1 paint traversal is bounded by node count, layer count, and recursion depth.",
+      "enforcing_package": "Shaping.Generated.OpenType_COLR",
+      "aunit_coverage": ["Color_Font_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "malformed-font failure with cleared output"
+    },
+    {
+      "id": "INV-SVG-RANGE-001",
+      "statement": "SVG document records validate glyph order and payload byte bounds before publication.",
+      "enforcing_package": "Shaping.Generated.OpenType_SVG",
+      "aunit_coverage": ["Color_Font_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "malformed-font failure with cleared output"
     }
   ]
 }

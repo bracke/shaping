@@ -1,8 +1,8 @@
 # Color Fonts
 
-Stage 10 establishes the first color-font inspection foundation.  Shaping still
+Stage 10 establishes the color-font inspection foundation.  Shaping still
 returns ordinary glyph IDs and positioning.  Color data is exposed separately
-through validated semantic table models.
+through validated semantic table models and renderer-neutral value records.
 
 ## CPAL
 
@@ -18,27 +18,45 @@ data through checked byte views.  It validates:
 CPAL color records are exposed as renderer-neutral RGBA values even though the
 font table stores bytes in BGRA order.
 
-## COLR Version 0
+## COLR
 
 `Shaping.Generated.OpenType_COLR` reads OpenType COLR version 0 base glyph and
-layer records.  It validates:
+layer records and a bounded COLR version 1 paint graph foundation.  It
+validates:
 
 * version;
 * base glyph count;
 * layer count;
 * base and layer array bounds;
-* each base glyph's layer range.
+* each base glyph's layer range;
+* COLR v1 base glyph lists;
+* COLR v1 layer lists;
+* COLR v1 paint node bounds;
+* COLR v1 paint traversal depth.
 
 Layer records expose glyph IDs and palette indices.  Palette index `16#FFFF#`
 is converted to the public foreground-color sentinel.
 
+COLR v1 paint nodes are exposed as immutable semantic values.  The current
+generated reader supports solid paints, layer paints, glyph paints, and nested
+color glyph references without exposing raw paint offsets.
+
+## SVG
+
+`Shaping.Generated.OpenType_SVG` reads the OpenType SVG document index.  It
+validates the table version, document record count, glyph ranges, and payload
+byte ranges.  SVG payload bytes remain opaque renderer-owned data; the library
+does not parse XML, CSS, scripts, URLs, entities, or pixels.
+
+## Bitmap Color
+
+`Shaping.OpenType.Color` defines renderer-neutral bitmap strike metadata for
+CBDT/CBLC and sbix inspection APIs.  Bitmap payload decoding remains outside
+the shaping core; future generated table readers will expose immutable payload
+byte ranges through the same validated boundary.
+
 ## Public Color Values
 
-`Shaping.OpenType.Color` defines renderer-neutral color records and COLR v0
-layer records.  It does not expose raw table offsets.
-
-## Current Scope
-
-This stage does not yet implement COLR version 1 paint graphs, CPAL metadata,
-bitmap color tables, SVG document ranges, color variation data, or color
-subsetting.  Those build on this validated color table boundary.
+`Shaping.OpenType.Color` defines renderer-neutral palette colors, COLR v0
+layer records, COLR v1 paint nodes, SVG document ranges, and bitmap strike
+metadata.  It does not expose raw table offsets.

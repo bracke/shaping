@@ -6,6 +6,7 @@ with Shaping.Generated.OpenType_Fvar;
 with Shaping.Generated.OpenType_COLR;
 with Shaping.Generated.OpenType_CPAL;
 with Shaping.Generated.OpenType_Head;
+with Shaping.Generated.OpenType_SVG;
 with Shaping.Buffers;
 with Shaping.Complex;
 with Shaping.Containers;
@@ -85,6 +86,7 @@ procedure Shaping_Tests is
    use type Shaping.Operation_Count;
    use type Shaping.OpenType.Variations.Design_Coordinate;
    use type Shaping.OpenType.Variations.Normalized_Coordinate;
+   use type Shaping.OpenType.Color.Paint_Kind;
    use type Shaping.OpenType.Color.Palette_Color;
    use type Shaping.Position_Value;
    use type Shaping.Source_Index;
@@ -586,8 +588,15 @@ begin
       Color : Shaping.OpenType.Color.Palette_Color;
       COLR_Data : aliased Shaping.Byte_Array := [1 .. 28 => 0];
       Broken_COLR_Data : aliased Shaping.Byte_Array := [1 .. 28 => 0];
+      COLR_V1_Data : aliased Shaping.Byte_Array := [1 .. 64 => 0];
+      Broken_COLR_V1_Data : aliased Shaping.Byte_Array := [1 .. 64 => 0];
       COLR_Table : Shaping.Generated.OpenType_COLR.COLR_Table;
       Layer : Shaping.OpenType.Color.COLR_V0_Layer;
+      Paint_Node : Shaping.OpenType.Color.Paint_Node;
+      SVG_Data : aliased Shaping.Byte_Array := [1 .. 32 => 0];
+      Broken_SVG_Data : aliased Shaping.Byte_Array := [1 .. 32 => 0];
+      SVG_Table : Shaping.Generated.OpenType_SVG.SVG_Table;
+      SVG_Range : Shaping.OpenType.Color.SVG_Document_Range;
    begin
       declare
          Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
@@ -710,6 +719,139 @@ begin
               "generated colr rejects bad layer range");
       Assert (Shaping.Generated.OpenType_COLR.Base_Glyph_Count (COLR_Table) = 0,
               "failed generated colr clears table");
+
+      declare
+         Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
+           Shaping.Internal.Byte_Writers.Create (COLR_V1_Data'Unchecked_Access);
+      begin
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 version");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 v0 base count");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 v0 base offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 v0 layer offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 v0 layer count");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 34);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 base list offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 44);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 layer list offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 clip offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 var map offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 var store offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 base paint count");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 30);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 base glyph");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 23);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 base paint offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 layer count");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 8);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 layer paint offset");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 2);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 solid format");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 3);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 solid palette");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16#4000#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 solid alpha");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 layers format");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 layers count");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 first layer");
+         Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 63, "colr v1 fixture length");
+      end;
+
+      Status :=
+        Shaping.Generated.OpenType_COLR.Read
+          (View => Shaping.Internal.Byte_Views.Borrow (COLR_V1_Data'Unchecked_Access),
+           Table => COLR_Table);
+      Assert (Shaping.Results.Is_Success (Status), "generated colr v1 reads");
+      Assert (Shaping.Generated.OpenType_COLR.Version (COLR_Table) = 1,
+              "generated colr v1 version");
+      Assert (Shaping.Generated.OpenType_COLR.Base_Glyph (COLR_Table, 1) = 30,
+              "generated colr v1 base glyph");
+      Assert (Shaping.Generated.OpenType_COLR.Paint_Count (COLR_Table) = 2,
+              "generated colr v1 paint count");
+      Paint_Node :=
+        Shaping.Generated.OpenType_COLR.Paint
+          (COLR_Table, Positive (Shaping.Generated.OpenType_COLR.Layer_Paint (COLR_Table, 1)));
+      Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_Solid,
+              "generated colr v1 solid paint");
+      Paint_Node :=
+        Shaping.Generated.OpenType_COLR.Paint
+          (COLR_Table, Positive (Shaping.Generated.OpenType_COLR.Base_Paint (COLR_Table, 1)));
+      Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_Layers,
+              "generated colr v1 layers paint");
+
+      Broken_COLR_V1_Data := COLR_V1_Data;
+      Broken_COLR_V1_Data (63) := 2;
+      Status :=
+        Shaping.Generated.OpenType_COLR.Read
+          (View => Shaping.Internal.Byte_Views.Borrow (Broken_COLR_V1_Data'Unchecked_Access),
+           Table => COLR_Table);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+              "generated colr v1 rejects bad layer range");
+
+      declare
+         Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
+           Shaping.Internal.Byte_Writers.Create (SVG_Data'Unchecked_Access);
+      begin
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "svg version");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 10);
+         Assert (Shaping.Results.Is_Success (Status), "svg index offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "svg reserved");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "svg document count");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 40);
+         Assert (Shaping.Results.Is_Success (Status), "svg first glyph");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 42);
+         Assert (Shaping.Results.Is_Success (Status), "svg last glyph");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 14);
+         Assert (Shaping.Results.Is_Success (Status), "svg document offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 4);
+         Assert (Shaping.Results.Is_Success (Status), "svg document length");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 16#3C#);
+         Assert (Shaping.Results.Is_Success (Status), "svg payload first");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 16#73#);
+         Assert (Shaping.Results.Is_Success (Status), "svg payload second");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 16#76#);
+         Assert (Shaping.Results.Is_Success (Status), "svg payload third");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 16#67#);
+         Assert (Shaping.Results.Is_Success (Status), "svg payload fourth");
+         Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 28, "svg fixture length");
+      end;
+
+      Status :=
+        Shaping.Generated.OpenType_SVG.Read
+          (View => Shaping.Internal.Byte_Views.Borrow (SVG_Data'Unchecked_Access),
+           Table => SVG_Table);
+      Assert (Shaping.Results.Is_Success (Status), "generated svg reads");
+      Assert (Shaping.Generated.OpenType_SVG.Document_Count (SVG_Table) = 1,
+              "generated svg document count");
+      SVG_Range := Shaping.Generated.OpenType_SVG.Document (SVG_Table, 1);
+      Assert (SVG_Range.First_Glyph = 40 and then SVG_Range.Last_Glyph = 42,
+              "generated svg glyph range");
+      Assert (SVG_Range.Offset = 24 and then SVG_Range.Length = 4,
+              "generated svg document byte range");
+
+      Broken_SVG_Data := SVG_Data;
+      Broken_SVG_Data (16) := 1;
+      Status :=
+        Shaping.Generated.OpenType_SVG.Read
+          (View => Shaping.Internal.Byte_Views.Borrow (Broken_SVG_Data'Unchecked_Access),
+           Table => SVG_Table);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+              "generated svg rejects reversed glyph range");
    end;
 
    declare
