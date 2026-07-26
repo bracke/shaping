@@ -5,7 +5,7 @@
   "current_project_flow_pass": {
     "command": "gnatprove -P shaping.gpr --mode=flow --level=0",
     "status": "passed",
-    "analyzed_units": 73,
+    "analyzed_units": 75,
     "flow_checks": 159,
     "flow_checks_proved": 159
   },
