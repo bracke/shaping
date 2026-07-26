@@ -34,6 +34,7 @@ procedure Shaping_Tests is
    use type Shaping.Containers.Container_Format;
    use type Shaping.Byte;
    use type Shaping.Byte_Count;
+   use type Shaping.Code_Point;
    use type Shaping.Diagnostics.Diagnostic_ID;
    use type Shaping.Diagnostics.Subsystem;
    use type Shaping.Errors.Error_Code;
@@ -260,6 +261,11 @@ procedure Shaping_Tests is
    Sum : Interfaces.Unsigned_32;
    Product : Interfaces.Unsigned_32;
    Tag : Shaping.Tags.Tag_Value;
+   Hangul_First : Shaping.Code_Point;
+   Hangul_Second : Shaping.Code_Point;
+   Hangul_Third : Shaping.Code_Point;
+   Hangul_Length : Natural;
+   Hangul_Composed : Shaping.Code_Point;
    Face : Shaping.Faces.Face;
    View_Face : Shaping.Faces.Face;
    Table_Info : Shaping.Faces.Table_Info;
@@ -306,6 +312,21 @@ begin
      (Shaping.Unicode.Canonical_Combining_Class (16#094D#) = 9,
       "unicode combining class virama");
    Assert
+     (Shaping.Unicode.Is_Normalization_Starter (16#0041#),
+      "unicode starter base");
+   Assert
+     (not Shaping.Unicode.Is_Normalization_Starter (16#0301#),
+      "unicode nonstarter mark");
+   declare
+      Sequence : Shaping.Code_Point_Array :=
+        [1 => 16#0041#, 2 => 16#0301#, 3 => 16#0323#];
+   begin
+      Shaping.Unicode.Reorder_Canonical (Sequence);
+      Assert (Sequence (1) = 16#0041#, "unicode reorder keeps starter");
+      Assert (Sequence (2) = 16#0323#, "unicode reorder lower class first");
+      Assert (Sequence (3) = 16#0301#, "unicode reorder higher class last");
+   end;
+   Assert
      (Shaping.Unicode.Script_Of (16#0041#) = Shaping.Unicode.Latin,
       "unicode latin script");
    Assert
@@ -335,6 +356,27 @@ begin
    Assert
      (Shaping.Unicode.Is_Noncharacter (16#10FFFF#),
       "unicode noncharacter");
+   Assert
+     (Shaping.Unicode.Is_Hangul_Syllable (16#AC00#),
+      "unicode hangul syllable");
+   Shaping.Unicode.Decompose_Hangul
+     (Value => 16#AC01#,
+      First => Hangul_First,
+      Second => Hangul_Second,
+      Third => Hangul_Third,
+      Length => Hangul_Length);
+   Assert (Hangul_Length = 3, "unicode hangul decomposition length");
+   Assert (Hangul_First = 16#1100#, "unicode hangul decomposition leading");
+   Assert (Hangul_Second = 16#1161#, "unicode hangul decomposition vowel");
+   Assert (Hangul_Third = 16#11A8#, "unicode hangul decomposition trailing");
+   Assert
+     (Shaping.Unicode.Compose_Hangul (16#1100#, 16#1161#, Hangul_Composed),
+      "unicode hangul compose lv");
+   Assert (Hangul_Composed = 16#AC00#, "unicode hangul composed lv value");
+   Assert
+     (Shaping.Unicode.Compose_Hangul (Hangul_Composed, 16#11A8#, Hangul_Composed),
+      "unicode hangul compose lvt");
+   Assert (Hangul_Composed = 16#AC01#, "unicode hangul composed lvt value");
    Assert (Shaping.Scripts.Count = 14, "script registry count");
    Assert
      (Shaping.Scripts.Support (Shaping.Scripts.Latin_Script) = Shaping.Generic_Support,
@@ -1491,6 +1533,7 @@ begin
    Status := Shaping.Faces.Table_Data (View_Face, Table_Info, Table_View);
    Assert (Shaping.Results.Is_Success (Status), "retained table view creation");
    View_Face := Shaping.Faces.Empty;
+   Assert (not Shaping.Faces.Is_Valid (View_Face), "table-view source face cleared");
    View_Owned_Data (31) := 16#00#;
    Status := Shaping.Faces.Read_Byte (Table_View, 2, Byte_Value);
    Assert (Shaping.Results.Is_Success (Status), "retained table view read succeeds");

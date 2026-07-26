@@ -19,6 +19,8 @@ is
        Code_Point <= 16#10_FFFF#
        and then not (Code_Point in 16#D800# .. 16#DFFF#);
 
+   type Code_Point_Array is array (Positive range <>) of Code_Point;
+
    type Glyph_ID is new Interfaces.Unsigned_32;
    type Face_Index is new Interfaces.Unsigned_32;
    type Cluster_ID is new Interfaces.Unsigned_64;

@@ -3,6 +3,16 @@ with Shaping.Generated.Unicode_Data;
 package body Shaping.Unicode is
    use type Interfaces.Unsigned_32;
 
+   S_Base : constant Interfaces.Unsigned_32 := 16#AC00#;
+   L_Base : constant Interfaces.Unsigned_32 := 16#1100#;
+   V_Base : constant Interfaces.Unsigned_32 := 16#1161#;
+   T_Base : constant Interfaces.Unsigned_32 := 16#11A7#;
+   L_Count : constant Interfaces.Unsigned_32 := 19;
+   V_Count : constant Interfaces.Unsigned_32 := 21;
+   T_Count : constant Interfaces.Unsigned_32 := 28;
+   N_Count : constant Interfaces.Unsigned_32 := V_Count * T_Count;
+   S_Count : constant Interfaces.Unsigned_32 := L_Count * N_Count;
+
    function Is_Valid_Scalar (Value : Interfaces.Unsigned_32) return Boolean is
    begin
       return Value <= 16#10_FFFF#
@@ -53,5 +63,117 @@ package body Shaping.Unicode is
    begin
       return Shaping.Generated.Unicode_Data.Is_Noncharacter (Value);
    end Is_Noncharacter;
+
+   function Is_Normalization_Starter (Value : Code_Point) return Boolean is
+   begin
+      return Canonical_Combining_Class (Value) = 0;
+   end Is_Normalization_Starter;
+
+   procedure Reorder_Canonical (Text : in out Code_Point_Array) is
+      Index : Positive;
+      Previous_Class : Natural;
+      Current_Class : Natural;
+      Item : Code_Point;
+   begin
+      if Text'Length < 2 then
+         return;
+      end if;
+
+      for Pass in 1 .. Text'Length loop
+         pragma Unreferenced (Pass);
+         Index := Text'First + 1;
+         while Index <= Text'Last loop
+            Previous_Class := Canonical_Combining_Class (Text (Index - 1));
+            Current_Class := Canonical_Combining_Class (Text (Index));
+
+            if Current_Class /= 0
+              and then Previous_Class > Current_Class
+            then
+               Item := Text (Index - 1);
+               Text (Index - 1) := Text (Index);
+               Text (Index) := Item;
+            end if;
+
+            Index := Index + 1;
+         end loop;
+      end loop;
+   end Reorder_Canonical;
+
+   function Is_Hangul_Syllable (Value : Code_Point) return Boolean is
+      Scalar : constant Interfaces.Unsigned_32 := Interfaces.Unsigned_32 (Value);
+   begin
+      return Scalar in S_Base .. S_Base + S_Count - 1;
+   end Is_Hangul_Syllable;
+
+   procedure Decompose_Hangul
+     (Value  : Code_Point;
+      First  : out Code_Point;
+      Second : out Code_Point;
+      Third  : out Code_Point;
+      Length : out Natural)
+   is
+      Scalar : constant Interfaces.Unsigned_32 := Interfaces.Unsigned_32 (Value);
+      S_Index : Interfaces.Unsigned_32;
+      L_Index : Interfaces.Unsigned_32;
+      V_Index : Interfaces.Unsigned_32;
+      T_Index : Interfaces.Unsigned_32;
+   begin
+      First := Value;
+      Second := 0;
+      Third := 0;
+      Length := 1;
+
+      if not Is_Hangul_Syllable (Value) then
+         return;
+      end if;
+
+      S_Index := Scalar - S_Base;
+      L_Index := S_Index / N_Count;
+      V_Index := (S_Index mod N_Count) / T_Count;
+      T_Index := S_Index mod T_Count;
+
+      First := Code_Point (L_Base + L_Index);
+      Second := Code_Point (V_Base + V_Index);
+      if T_Index = 0 then
+         Length := 2;
+      else
+         Third := Code_Point (T_Base + T_Index);
+         Length := 3;
+      end if;
+   end Decompose_Hangul;
+
+   function Compose_Hangul
+     (First    : Code_Point;
+      Second   : Code_Point;
+      Composed : out Code_Point) return Boolean
+   is
+      Left : constant Interfaces.Unsigned_32 := Interfaces.Unsigned_32 (First);
+      Right : constant Interfaces.Unsigned_32 := Interfaces.Unsigned_32 (Second);
+      L_Index : Interfaces.Unsigned_32;
+      V_Index : Interfaces.Unsigned_32;
+      S_Index : Interfaces.Unsigned_32;
+      T_Index : Interfaces.Unsigned_32;
+   begin
+      Composed := 0;
+
+      if Left in L_Base .. L_Base + L_Count - 1
+        and then Right in V_Base .. V_Base + V_Count - 1
+      then
+         L_Index := Left - L_Base;
+         V_Index := Right - V_Base;
+         Composed := Code_Point (S_Base + (L_Index * V_Count + V_Index) * T_Count);
+         return True;
+      elsif Left in S_Base .. S_Base + S_Count - 1
+        and then (Left - S_Base) mod T_Count = 0
+        and then Right in T_Base + 1 .. T_Base + T_Count - 1
+      then
+         S_Index := Left - S_Base;
+         T_Index := Right - T_Base;
+         Composed := Code_Point (S_Base + S_Index + T_Index);
+         return True;
+      end if;
+
+      return False;
+   end Compose_Hangul;
 
 end Shaping.Unicode;

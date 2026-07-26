@@ -102,4 +102,41 @@ is
    --  @param Value Unicode scalar value.
    --  @return True for noncharacters.
    function Is_Noncharacter (Value : Code_Point) return Boolean;
+
+   --  Return True when a scalar starts a canonical combining sequence.
+   --  @param Value Unicode scalar value.
+   --  @return True when the canonical combining class is zero.
+   function Is_Normalization_Starter (Value : Code_Point) return Boolean;
+
+   --  Reorder combining marks into canonical combining-class order in place.
+   --  @param Text Caller-owned scalar buffer to reorder.
+   procedure Reorder_Canonical (Text : in out Code_Point_Array);
+
+   --  Return True when a scalar is a precomposed Hangul syllable.
+   --  @param Value Unicode scalar value.
+   --  @return True for Hangul syllables in U+AC00..U+D7A3.
+   function Is_Hangul_Syllable (Value : Code_Point) return Boolean;
+
+   --  Decompose one precomposed Hangul syllable algorithmically.
+   --  @param Value Unicode scalar value.
+   --  @param First First decomposed scalar, or Value when not Hangul.
+   --  @param Second Second decomposed scalar, or NUL when not present.
+   --  @param Third Third decomposed scalar, or NUL when not present.
+   --  @param Length Number of decomposed scalars.
+   procedure Decompose_Hangul
+     (Value  : Code_Point;
+      First  : out Code_Point;
+      Second : out Code_Point;
+      Third  : out Code_Point;
+      Length : out Natural);
+
+   --  Compose one algorithmic Hangul sequence.
+   --  @param First Leading Jamo or LV syllable.
+   --  @param Second Vowel Jamo or trailing Jamo.
+   --  @param Composed Composed Hangul syllable returned on success.
+   --  @return True when First and Second compose.
+   function Compose_Hangul
+     (First    : Code_Point;
+      Second   : Code_Point;
+      Composed : out Code_Point) return Boolean;
 end Shaping.Unicode;
