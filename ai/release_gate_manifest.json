@@ -11,6 +11,8 @@
       "all checked-in Shaping-DSL definitions canonical-format",
       "Unicode 17.0.0 source manifest present",
       "generated Unicode property files version-pinned",
+      "OpenType 1.9.1 source manifest present",
+      "generated OpenType head codec version-pinned",
       "root and subordinate crate manifests present",
       "source-data directory skeleton present",
       "documentation files present",

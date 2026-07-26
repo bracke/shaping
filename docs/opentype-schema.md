@@ -1,0 +1,20 @@
+# OpenType Schema Compiler
+
+The OpenType schema compiler phase is pinned to OpenType 1.9.1. The checked
+source manifest is `sources/upstream/opentype-1.9.1.manifest`; normal builds do
+not download source data or run generators.
+
+The current foundation introduces a bounded compiled schema model in
+`Shaping.Internal.OpenType_Schemas`. Generated schema fields carry stable IDs,
+typed field kinds, byte offsets, sizes, required flags, offset ownership, cycle
+behavior, and traversal bounds. Validation rejects empty schemas, zero stable
+IDs, zero sizes, overlapping fields, and invalid offset traversal policy.
+
+The first generated table codec is `Shaping.Generated.OpenType_Head`. It reads
+the OpenType `head` table through `Shaping.Internal.Byte_Views`, validates table
+length, version, magic number, `unitsPerEm`, and `indexToLocFormat`, and exposes
+a semantic table object instead of raw offsets.
+
+This foundation establishes the generated-code boundary for later table schemas:
+OpenType table readers and validators are generated from checked schemas and
+operate on bounded byte views, never by overlaying Ada records onto font bytes.

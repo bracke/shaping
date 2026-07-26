@@ -21,6 +21,13 @@
       "digest_status": "pending Ada release-tool cryptolib validation"
     },
     {
+      "id": "PROV-OPENTYPE-191",
+      "path": "sources/upstream/opentype-1.9.1.manifest",
+      "role": "OpenType 1.9.1 source inventory and registry policy",
+      "license": "Microsoft OpenType specification terms",
+      "digest_status": "pending Ada release-tool cryptolib validation"
+    },
+    {
       "id": "SRC-NORMALIZED",
       "path": "sources/normalized",
       "role": "deterministic normalized data emitted by Ada importers",
@@ -60,6 +67,12 @@
       "id": "PROV-GEN-SCRIPT-REGISTRY",
       "path": "generated/shaping-generated-script_registry.ads",
       "role": "Generated Unicode 17.0.0 script support registry",
+      "digest_status": "pending deterministic regeneration gate"
+    },
+    {
+      "id": "PROV-GEN-OPENTYPE-HEAD",
+      "path": "generated/shaping-generated-opentype_head.ads",
+      "role": "Generated OpenType 1.9.1 head table codec",
       "digest_status": "pending deterministic regeneration gate"
     }
   ]

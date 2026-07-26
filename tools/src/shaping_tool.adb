@@ -31,6 +31,8 @@ procedure Shaping_Tool is
 
    function Metadata_Check return Boolean;
 
+   function OpenType_Check return Boolean;
+
    function Smoke_Check return Boolean;
 
    function Selected_Command return String;
@@ -258,6 +260,7 @@ procedure Shaping_Tool is
         and then Ada.Directories.Exists ("fixtures")
         and then Ada.Directories.Exists ("definitions")
         and then Ada.Directories.Exists ("docs/architecture.md")
+        and then Ada.Directories.Exists ("docs/opentype-schema.md")
         and then Ada.Directories.Exists ("docs/shaping-dsl.md")
         and then Ada.Directories.Exists ("docs/unicode-data.md")
         and then Ada.Directories.Exists ("docs/threat-model.md")
@@ -277,6 +280,15 @@ procedure Shaping_Tool is
         and then Ada.Directories.Exists ("ai/file_role_map.json")
         and then Ada.Directories.Exists ("generated/README.md");
    end Metadata_Check;
+
+   function OpenType_Check return Boolean is
+   begin
+      return File_Contains ("sources/upstream/opentype-1.9.1.manifest", "version: 1.9.1")
+        and then File_Contains
+          ("generated/shaping-generated-opentype_head.ads", "OpenType source version: 1.9.1.")
+        and then File_Contains
+          ("generated/shaping-generated-opentype_head.adb", "OpenType source version: 1.9.1.");
+   end OpenType_Check;
 
    function Unicode_Check return Boolean is
    begin
@@ -362,6 +374,7 @@ begin
         (if Status
            and then Smoke_Check
            and then Definition_Check
+           and then OpenType_Check
            and then Unicode_Check
            and then Metadata_Check
          then Ada.Command_Line.Success
