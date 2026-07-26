@@ -25,6 +25,7 @@
 * `ai/capability_matrix.json`: current capability status records.
 * `ai/invariant_registry.json`: stable invariant records.
 * `ai/dependency_manifest.json`: dependency policy and crate dependency roles.
+* `ai/platform_capability_matrix.json`: supported-platform capability matrix.
 * `ai/prohibited_patterns.json`: prohibited shortcut inventory.
 * `ai/file_role_map.json`: machine-readable file role groups.
 

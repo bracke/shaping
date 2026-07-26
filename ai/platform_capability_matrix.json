@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "platforms": [
+    {
+      "id": "linux",
+      "support_level": "V1 target",
+      "portable_core_required": true,
+      "platform_text_engine_dependency": false,
+      "font_discovery_in_scope": false,
+      "rendering_in_scope": false,
+      "current_status": "foundation builds in local Alire environment"
+    },
+    {
+      "id": "macos",
+      "support_level": "V1 target",
+      "portable_core_required": true,
+      "platform_text_engine_dependency": false,
+      "font_discovery_in_scope": false,
+      "rendering_in_scope": false,
+      "current_status": "cross-platform verification planned"
+    },
+    {
+      "id": "windows",
+      "support_level": "V1 target",
+      "portable_core_required": true,
+      "platform_text_engine_dependency": false,
+      "font_discovery_in_scope": false,
+      "rendering_in_scope": false,
+      "current_status": "cross-platform verification planned"
+    }
+  ]
+}
