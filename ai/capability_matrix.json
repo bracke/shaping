@@ -167,6 +167,15 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-DSL-MIGRATION",
+      "description": "Explicit Shaping-DSL schema migration entry point with structured reports",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Internal.Definition_Migration"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-DSL-ADA-GENERATOR",
       "description": "Bounded Ada generator for Shaping-DSL stable-ID text and declaration bounds",
       "status": "foundation",

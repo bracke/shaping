@@ -227,6 +227,15 @@
       "failure_behavior": "structured failure"
     },
     {
+      "id": "INV-DSL-MIGRATION-001",
+      "statement": "Shaping-DSL migration rejects unsupported schemas and reports explicit versions.",
+      "enforcing_package": "Shaping.Internal.Definition_Migration",
+      "aunit_coverage": ["Definition_Migration_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
       "id": "INV-DSL-ADA-GENERATOR-001",
       "statement": "Generated Ada source emission preflights output capacity before writing text.",
       "enforcing_package": "Shaping.Internal.Definition_Ada_Generator",

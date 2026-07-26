@@ -12,6 +12,7 @@ with Shaping.Internal.Definition_Diagnostics;
 with Shaping.Internal.Definition_Formatter;
 with Shaping.Internal.Definition_Generated_Verifier;
 with Shaping.Internal.Definition_Lexer;
+with Shaping.Internal.Definition_Migration;
 with Shaping.Internal.Definition_Numbers;
 with Shaping.Internal.Definition_Parser;
 with Shaping.Internal.Definition_Generation;
@@ -207,6 +208,7 @@ procedure Shaping_Tests is
    Table_View : Shaping.Faces.Table_View;
    Table_Cursor : Shaping.Faces.Table_Iterator;
    Diagnostic : Shaping.Diagnostics.Diagnostic;
+   Migration_Report : Shaping.Internal.Definition_Migration.Migration_Report;
    Lexer : Shaping.Internal.Definition_Lexer.Lexer_State :=
      Shaping.Internal.Definition_Lexer.Create (DSL_Source'Unchecked_Access);
    Token : Shaping.Internal.Definition_Lexer.Token;
@@ -528,6 +530,39 @@ begin
      (Formatted_Output (Formatted_Output'First .. Formatted_Output'First + Text_Written - 1)
       = Expected_Formatted,
       "dsl formatter canonical output");
+
+   Status :=
+     Shaping.Internal.Definition_Migration.Migrate_To_Current
+       (Formatter_Source'Unchecked_Access,
+        1,
+        Formatted_Output,
+        Text_Written,
+        Migration_Report);
+   Assert (Shaping.Results.Is_Success (Status), "dsl migration succeeds");
+   Assert (Text_Written = Expected_Formatted'Length, "dsl migration length");
+   Assert
+     (Formatted_Output (Formatted_Output'First .. Formatted_Output'First + Text_Written - 1)
+      = Expected_Formatted,
+      "dsl migration canonical output");
+   Assert
+     (Shaping.Internal.Definition_Migration.Source_Schema (Migration_Report) = 1,
+      "dsl migration source schema");
+   Assert
+     (Shaping.Internal.Definition_Migration.Target_Schema (Migration_Report) = 1,
+      "dsl migration target schema");
+   Assert
+     (not Shaping.Internal.Definition_Migration.Schema_Changed (Migration_Report),
+      "dsl migration schema unchanged");
+   Status :=
+     Shaping.Internal.Definition_Migration.Migrate_To_Current
+       (Formatter_Source'Unchecked_Access,
+        2,
+        Formatted_Output,
+        Text_Written,
+        Migration_Report);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Unsupported_Format,
+           "dsl migration rejects unsupported schema");
+   Assert (Text_Written = 0, "failed migration clears written count");
 
    Status :=
      Shaping.Internal.Definition_Formatter.Format

@@ -108,6 +108,14 @@ The formatter parses before writing and preflights the required output length.
 When capacity is insufficient, it returns a structured capacity failure, reports
 zero characters written, and leaves the caller's output buffer unchanged.
 
+## Migration Foundation
+
+`Shaping.Internal.Definition_Migration` provides explicit schema migration
+entry points. Schema 1 migration is a deterministic no-op schema migration that
+parses and emits canonical text through the formatter, returns a structured
+report, and rejects unsupported source schema versions instead of silently
+reinterpreting input.
+
 ## Ada Generator Foundation
 
 `Shaping.Internal.Definition_Ada_Generator` emits the first deterministic Ada
