@@ -3,37 +3,44 @@
   "dependency_policy": {
     "build_system": "Alire",
     "project_logic_language": "Ada",
-    "normal_build_runs_generators": false
+    "normal_build_runs_generators": false,
+    "known_ada_crate_constraints_are_exact": true,
+    "external_system_package_constraints_may_be_environment_specific": true
   },
   "main_crate": {
     "name": "shaping",
     "dependencies": [
-      {"name": "cryptolib", "purpose": "cryptographic hashes and fingerprints"},
-      {"name": "zlib", "purpose": "compression and decompression"},
-      {"name": "project_tools", "purpose": "Ada project and release tooling"},
-      {"name": "i18n", "purpose": "localized tool and demonstration output"}
+      {"name": "cryptolib", "version": "0.1.0-dev", "purpose": "cryptographic hashes and fingerprints"},
+      {"name": "zlib", "version": "external", "purpose": "compression and decompression"},
+      {"name": "project_tools", "version": "0.1.0", "purpose": "Ada project and release tooling"},
+      {"name": "i18n", "version": "1.1.0", "purpose": "localized tool and demonstration output"}
     ]
   },
   "subordinate_crates": [
     {
       "name": "shaping_tests",
-      "dependencies": ["aunit", "cryptolib", "shaping"]
+      "dependencies": ["aunit 26.0.0", "cryptolib 0.1.0-dev", "shaping 0.1.0-dev"]
     },
     {
       "name": "shaping_tools",
-      "dependencies": ["project_tools", "i18n", "cryptolib", "shaping"]
+      "dependencies": [
+        "project_tools 0.1.0",
+        "i18n 1.1.0",
+        "cryptolib 0.1.0-dev",
+        "shaping 0.1.0-dev"
+      ]
     },
     {
       "name": "shaping_examples",
-      "dependencies": ["shaping"]
+      "dependencies": ["shaping 0.1.0-dev"]
     },
     {
       "name": "shaping_benchmarks",
-      "dependencies": ["shaping"]
+      "dependencies": ["shaping 0.1.0-dev"]
     },
     {
       "name": "shaping_conformance",
-      "dependencies": ["shaping"]
+      "dependencies": ["shaping 0.1.0-dev"]
     }
   ],
   "prohibited_dependencies": [

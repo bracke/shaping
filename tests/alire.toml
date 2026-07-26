@@ -6,8 +6,8 @@ licenses = "MIT"
 project-files = ["shaping_tests.gpr"]
 
 [[depends-on]]
-aunit = "*"
-shaping = "*"
+aunit = "=26.0.0"
+shaping = "=0.1.0-dev"
 
 [[pins]]
 shaping = { path = ".." }

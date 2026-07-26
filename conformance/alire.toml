@@ -6,7 +6,7 @@ licenses = "MIT"
 project-files = ["shaping_conformance.gpr"]
 
 [[depends-on]]
-shaping = "*"
+shaping = "=0.1.0-dev"
 
 [[pins]]
 shaping = { path = ".." }

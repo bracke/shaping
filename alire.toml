@@ -13,9 +13,9 @@ maintainers-logins = ["bracke"]
 
 [[depends-on]]
 zlib = "*"
-cryptolib = "*"
-project_tools = "*"
-i18n = "*"
+cryptolib = "=0.1.0-dev"
+project_tools = "=0.1.0"
+i18n = "=1.1.0"
 
 [[pins]]
 cryptolib = { path = "../cryptolib" }

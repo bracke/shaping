@@ -6,10 +6,10 @@ licenses = "MIT"
 project-files = ["shaping_tools.gpr"]
 
 [[depends-on]]
-project_tools = "*"
-i18n = "*"
-cryptolib = "*"
-shaping = "*"
+project_tools = "=0.1.0"
+i18n = "=1.1.0"
+cryptolib = "=0.1.0-dev"
+shaping = "=0.1.0-dev"
 
 [[pins]]
 shaping = { path = ".." }
