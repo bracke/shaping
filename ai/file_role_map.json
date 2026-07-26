@@ -85,7 +85,7 @@
     },
     {
       "id": "ROLE-AI-METADATA",
-      "description": "Machine-readable package, capability, invariant, file-role, and prohibition metadata",
+      "description": "Machine-readable package, capability, invariant, dependency, file-role, and prohibition metadata",
       "paths": ["ai/*.json"]
     }
   ]

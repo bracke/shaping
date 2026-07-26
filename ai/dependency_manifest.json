@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "dependency_policy": {
+    "build_system": "Alire",
+    "project_logic_language": "Ada",
+    "normal_build_runs_generators": false
+  },
+  "main_crate": {
+    "name": "shaping",
+    "dependencies": [
+      {"name": "cryptolib", "purpose": "cryptographic hashes and fingerprints"},
+      {"name": "zlib", "purpose": "compression and decompression"},
+      {"name": "project_tools", "purpose": "Ada project and release tooling"},
+      {"name": "i18n", "purpose": "localized tool and demonstration output"}
+    ]
+  },
+  "subordinate_crates": [
+    {
+      "name": "shaping_tests",
+      "dependencies": ["aunit", "cryptolib", "shaping"]
+    },
+    {
+      "name": "shaping_tools",
+      "dependencies": ["project_tools", "i18n", "cryptolib", "shaping"]
+    },
+    {
+      "name": "shaping_examples",
+      "dependencies": ["shaping"]
+    },
+    {
+      "name": "shaping_benchmarks",
+      "dependencies": ["shaping"]
+    },
+    {
+      "name": "shaping_conformance",
+      "dependencies": ["shaping"]
+    }
+  ],
+  "prohibited_dependencies": [
+    "HarfBuzz runtime dependency",
+    "FreeType",
+    "Core Text",
+    "DirectWrite",
+    "Uniscribe",
+    "Fontconfig",
+    "non-Ada generator tooling",
+    "alternate compression library",
+    "alternate cryptographic hash library"
+  ]
+}
