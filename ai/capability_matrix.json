@@ -141,7 +141,7 @@
     },
     {
       "id": "CAP-DSL-GENERATION-MODEL",
-      "description": "Deterministic Shaping-DSL lowering with ordered unit declaration counts",
+      "description": "Deterministic Shaping-DSL lowering with ordered units and typed range bounds",
       "status": "foundation",
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Definition_Generation"],

@@ -6,6 +6,8 @@ package Shaping.Internal.Definition_Semantics
   with Pure
 is
    Max_Units : constant Positive := 32;
+   Max_Categories : constant Positive := Definition_Parser.Max_Categories;
+   Max_Ranges : constant Positive := Definition_Parser.Max_Ranges;
 
    subtype Source_Span is Definition_Parser.Source_Span;
 

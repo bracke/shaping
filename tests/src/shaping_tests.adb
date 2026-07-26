@@ -589,6 +589,30 @@ begin
    Assert
      (Shaping.Internal.Definition_Generation.Range_Count (Generation, 1) = 1,
       "generation count ranges");
+   Assert
+     (Shaping.Internal.Definition_Generation.Category_First_Value (Generation, 1, 1)
+      = 1,
+      "generation category first value");
+   Assert
+     (Shaping.Internal.Definition_Generation.Category_Last_Value (Generation, 1, 1)
+      = 2,
+      "generation category last value");
+   Assert
+     (Shaping.Internal.Definition_Generation.Category_Last_Value (Generation, 1, 2)
+      = 0,
+      "generation invalid category value clears");
+   Assert
+     (Shaping.Internal.Definition_Generation.Range_First_Value (Generation, 1, 1)
+      = 3,
+      "generation range first value");
+   Assert
+     (Shaping.Internal.Definition_Generation.Range_Last_Value (Generation, 1, 1)
+      = 4,
+      "generation range last value");
+   Assert
+     (Shaping.Internal.Definition_Generation.Range_Last_Value (Generation, 2, 1)
+      = 0,
+      "generation invalid range value clears");
    Status :=
      Shaping.Internal.Definition_Ada_Generator.Emit_Package_Spec
        (Generation_Counts_Source'Unchecked_Access,

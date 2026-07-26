@@ -77,7 +77,9 @@ focused on deterministic validation.
 `Shaping.Internal.Definition_Generation` lowers validated semantic units into a
 bounded generation model. The current model stores deterministic unit plans:
 unit name spans plus stable-ID, category, and range counts in
-dependency-before-dependent order.
+dependency-before-dependent order. Category and range declarations are carried
+as checked unsigned bounds so later generated tables can be emitted from typed
+generation data rather than reparsing source text.
 
 Lowering revalidates the semantic dependency graph before emitting any plan
 entries. If validation fails, the generation model is cleared. Units with no

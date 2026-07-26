@@ -1,3 +1,4 @@
+with Interfaces;
 with Shaping.Internal.Definition_Semantics;
 with Shaping.Results;
 
@@ -6,6 +7,10 @@ package Shaping.Internal.Definition_Generation
 is
    Max_Generated_Units : constant Positive :=
      Definition_Semantics.Max_Units;
+   Max_Generated_Categories : constant Positive :=
+     Definition_Semantics.Max_Categories;
+   Max_Generated_Ranges : constant Positive :=
+     Definition_Semantics.Max_Ranges;
 
    subtype Source_Span is Definition_Semantics.Source_Span;
 
@@ -50,6 +55,26 @@ is
      (Model : Generation_Model;
       Index : Positive) return Natural;
 
+   --  Return the first value for one generated category range.
+   --  @param Model Generation model to inspect.
+   --  @param Unit_Index One-based generation-order unit index.
+   --  @param Category_Index One-based category index in the selected unit.
+   --  @return First value, or zero when an index is invalid.
+   function Category_First_Value
+     (Model          : Generation_Model;
+      Unit_Index     : Positive;
+      Category_Index : Positive) return Interfaces.Unsigned_32;
+
+   --  Return the last value for one generated category range.
+   --  @param Model Generation model to inspect.
+   --  @param Unit_Index One-based generation-order unit index.
+   --  @param Category_Index One-based category index in the selected unit.
+   --  @return Last value, or zero when an index is invalid.
+   function Category_Last_Value
+     (Model          : Generation_Model;
+      Unit_Index     : Positive;
+      Category_Index : Positive) return Interfaces.Unsigned_32;
+
    --  Return the number of numeric ranges in a generated unit.
    --  @param Model Generation model to inspect.
    --  @param Index One-based generation-order index.
@@ -58,12 +83,45 @@ is
      (Model : Generation_Model;
       Index : Positive) return Natural;
 
+   --  Return the first value for one generated numeric range.
+   --  @param Model Generation model to inspect.
+   --  @param Unit_Index One-based generation-order unit index.
+   --  @param Range_Index One-based range index in the selected unit.
+   --  @return First value, or zero when an index is invalid.
+   function Range_First_Value
+     (Model       : Generation_Model;
+      Unit_Index  : Positive;
+      Range_Index : Positive) return Interfaces.Unsigned_32;
+
+   --  Return the last value for one generated numeric range.
+   --  @param Model Generation model to inspect.
+   --  @param Unit_Index One-based generation-order unit index.
+   --  @param Range_Index One-based range index in the selected unit.
+   --  @return Last value, or zero when an index is invalid.
+   function Range_Last_Value
+     (Model       : Generation_Model;
+      Unit_Index  : Positive;
+      Range_Index : Positive) return Interfaces.Unsigned_32;
+
 private
+   type Generated_Range is record
+      First_Value : Interfaces.Unsigned_32 := 0;
+      Last_Value : Interfaces.Unsigned_32 := 0;
+   end record;
+
+   type Category_Range_Array is array
+     (Positive range 1 .. Max_Generated_Categories) of Generated_Range;
+
+   type Range_Array is array
+     (Positive range 1 .. Max_Generated_Ranges) of Generated_Range;
+
    type Unit_Plan is record
       Name : Source_Span := (First => 0, Last => 0);
       Stable_ID_Total : Natural := 0;
       Category_Total : Natural := 0;
       Range_Total : Natural := 0;
+      Categories : Category_Range_Array := [others => (First_Value => 0, Last_Value => 0)];
+      Ranges : Range_Array := [others => (First_Value => 0, Last_Value => 0)];
    end record;
 
    type Unit_Plan_Array is array (Positive range 1 .. Max_Generated_Units)
@@ -74,7 +132,9 @@ private
         [others => (Name => (First => 0, Last => 0),
                     Stable_ID_Total => 0,
                     Category_Total => 0,
-                    Range_Total => 0)];
+                    Range_Total => 0,
+                    Categories => [others => (First_Value => 0, Last_Value => 0)],
+                    Ranges => [others => (First_Value => 0, Last_Value => 0)])];
       Unit_Total : Natural := 0;
    end record;
 end Shaping.Internal.Definition_Generation;

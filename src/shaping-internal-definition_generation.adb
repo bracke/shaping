@@ -70,7 +70,11 @@ package body Shaping.Internal.Definition_Generation is
         (Units => [others => (Name => Zero_Span,
                               Stable_ID_Total => 0,
                               Category_Total => 0,
-                              Range_Total => 0)],
+                              Range_Total => 0,
+                              Categories =>
+                                [others => (First_Value => 0, Last_Value => 0)],
+                              Ranges =>
+                                [others => (First_Value => 0, Last_Value => 0)])],
          Unit_Total => 0);
    end Invalid_Model;
 
@@ -147,6 +151,7 @@ package body Shaping.Internal.Definition_Generation is
       Dependency_Index : Natural;
       Dependency_Span : Source_Span;
       Next_Dependency : Natural;
+      Plan_Index : Positive;
       Status : Results.Status;
    begin
       if States (Index) = Visiting then
@@ -190,11 +195,31 @@ package body Shaping.Internal.Definition_Generation is
 
       States (Index) := Visited;
       Model.Unit_Total := Model.Unit_Total + 1;
-      Model.Units (Model.Unit_Total) :=
+      Plan_Index := Model.Unit_Total;
+      Model.Units (Plan_Index) :=
         (Name => Definition_Semantics.Unit_Name_Span (Units (Index)),
          Stable_ID_Total => Definition_Semantics.Stable_ID_Count (Units (Index)),
          Category_Total => Definition_Semantics.Category_Count (Units (Index)),
-         Range_Total => Definition_Semantics.Range_Count (Units (Index)));
+         Range_Total => Definition_Semantics.Range_Count (Units (Index)),
+         Categories => [others => (First_Value => 0, Last_Value => 0)],
+         Ranges => [others => (First_Value => 0, Last_Value => 0)]);
+
+      for Category_Index in 1 .. Model.Units (Plan_Index).Category_Total loop
+         Model.Units (Plan_Index).Categories (Category_Index) :=
+           (First_Value =>
+              Definition_Semantics.Category_First_Value (Units (Index), Category_Index),
+            Last_Value =>
+              Definition_Semantics.Category_Last_Value (Units (Index), Category_Index));
+      end loop;
+
+      for Range_Index in 1 .. Model.Units (Plan_Index).Range_Total loop
+         Model.Units (Plan_Index).Ranges (Range_Index) :=
+           (First_Value =>
+              Definition_Semantics.Range_First_Value (Units (Index), Range_Index),
+            Last_Value =>
+              Definition_Semantics.Range_Last_Value (Units (Index), Range_Index));
+      end loop;
+
       return Results.Success;
    end Visit;
 
@@ -287,6 +312,36 @@ package body Shaping.Internal.Definition_Generation is
       return Model.Units (Index).Category_Total;
    end Category_Count;
 
+   function Category_First_Value
+     (Model          : Generation_Model;
+      Unit_Index     : Positive;
+      Category_Index : Positive) return Interfaces.Unsigned_32
+   is
+   begin
+      if Unit_Index > Model.Unit_Total
+        or else Category_Index > Model.Units (Unit_Index).Category_Total
+      then
+         return 0;
+      end if;
+
+      return Model.Units (Unit_Index).Categories (Category_Index).First_Value;
+   end Category_First_Value;
+
+   function Category_Last_Value
+     (Model          : Generation_Model;
+      Unit_Index     : Positive;
+      Category_Index : Positive) return Interfaces.Unsigned_32
+   is
+   begin
+      if Unit_Index > Model.Unit_Total
+        or else Category_Index > Model.Units (Unit_Index).Category_Total
+      then
+         return 0;
+      end if;
+
+      return Model.Units (Unit_Index).Categories (Category_Index).Last_Value;
+   end Category_Last_Value;
+
    function Range_Count
      (Model : Generation_Model;
       Index : Positive) return Natural
@@ -298,5 +353,35 @@ package body Shaping.Internal.Definition_Generation is
 
       return Model.Units (Index).Range_Total;
    end Range_Count;
+
+   function Range_First_Value
+     (Model       : Generation_Model;
+      Unit_Index  : Positive;
+      Range_Index : Positive) return Interfaces.Unsigned_32
+   is
+   begin
+      if Unit_Index > Model.Unit_Total
+        or else Range_Index > Model.Units (Unit_Index).Range_Total
+      then
+         return 0;
+      end if;
+
+      return Model.Units (Unit_Index).Ranges (Range_Index).First_Value;
+   end Range_First_Value;
+
+   function Range_Last_Value
+     (Model       : Generation_Model;
+      Unit_Index  : Positive;
+      Range_Index : Positive) return Interfaces.Unsigned_32
+   is
+   begin
+      if Unit_Index > Model.Unit_Total
+        or else Range_Index > Model.Units (Unit_Index).Range_Total
+      then
+         return 0;
+      end if;
+
+      return Model.Units (Unit_Index).Ranges (Range_Index).Last_Value;
+   end Range_Last_Value;
 
 end Shaping.Internal.Definition_Generation;
