@@ -14,7 +14,8 @@ package body Shaping.Fonts is
         (Source_Face => Source,
          X_Scale => 0,
          Y_Scale => 0,
-         Variations => Empty_Variations);
+         Variations => Empty_Variations,
+         Service => null);
    end Create;
 
    function Is_Valid (Item : Font) return Boolean is
@@ -37,7 +38,8 @@ package body Shaping.Fonts is
         (Source_Face => Item.Source_Face,
          X_Scale => X_Scale,
          Y_Scale => Y_Scale,
-         Variations => Item.Variations);
+         Variations => Item.Variations,
+         Service => Item.Service);
    end With_Scale;
 
    function X_Scale (Item : Font) return Design_Units is
@@ -95,8 +97,27 @@ package body Shaping.Fonts is
         (Source_Face => Item.Source_Face,
          X_Scale => Item.X_Scale,
          Y_Scale => Item.Y_Scale,
-         Variations => Variations);
+         Variations => Variations,
+         Service => Item.Service);
    end With_Variations;
+
+   function With_Service
+     (Item    : Font;
+      Service : Font_Service_Access) return Font
+   is
+   begin
+      return
+        (Source_Face => Item.Source_Face,
+         X_Scale => Item.X_Scale,
+         Y_Scale => Item.Y_Scale,
+         Variations => Item.Variations,
+         Service => Service);
+   end With_Service;
+
+   function Has_Custom_Service (Item : Font) return Boolean is
+   begin
+      return Item.Service /= null;
+   end Has_Custom_Service;
 
    function Variation_Count (Item : Font) return Natural is
    begin
@@ -159,12 +180,15 @@ package body Shaping.Fonts is
       Value : Code_Point;
       Glyph : out Glyph_ID) return Mapping_Status
    is
-      pragma Unreferenced (Value);
    begin
       Glyph := 0;
 
       if not Is_Valid (Item) then
          return Font_Invalid;
+      end if;
+
+      if Item.Service /= null then
+         return Nominal_Glyph (Item.Service.all, Value, Glyph);
       end if;
 
       return Unsupported_Mapping;

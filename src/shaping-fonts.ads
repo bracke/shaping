@@ -12,6 +12,21 @@ is
       Font_Invalid,
       Unsupported_Mapping);
 
+   type Font_Service is limited interface;
+
+   type Font_Service_Access is access all Font_Service'Class
+     with Storage_Size => 0;
+
+   --  Map one Unicode scalar through a custom font service.
+   --  @param Service Font service implementation.
+   --  @param Value Unicode scalar value.
+   --  @param Glyph Nominal glyph ID when mapped.
+   --  @return Structured mapping status.
+   function Nominal_Glyph
+     (Service : Font_Service;
+      Value   : Code_Point;
+      Glyph   : out Glyph_ID) return Mapping_Status is abstract;
+
    type Variation_Set is private;
 
    type Font is private;
@@ -80,6 +95,19 @@ is
      (Item       : Font;
       Variations : Variation_Set) return Font;
 
+   --  Return a font with a caller-owned custom font service.
+   --  @param Item Font to copy.
+   --  @param Service Caller-owned service that must outlive the returned font.
+   --  @return Updated immutable font value.
+   function With_Service
+     (Item    : Font;
+      Service : Font_Service_Access) return Font;
+
+   --  Return whether a font has a custom service.
+   --  @param Item Font to inspect.
+   --  @return True when a custom service is attached.
+   function Has_Custom_Service (Item : Font) return Boolean;
+
    --  Return the number of stored variation coordinates.
    --  @param Item Font to inspect.
    --  @return Coordinate count.
@@ -122,5 +150,6 @@ private
       X_Scale : Design_Units := 0;
       Y_Scale : Design_Units := 0;
       Variations : Variation_Set;
+      Service : Font_Service_Access := null;
    end record;
 end Shaping.Fonts;

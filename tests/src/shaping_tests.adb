@@ -1759,6 +1759,47 @@ begin
          = Shaping.Fonts.Unsupported_Mapping,
          "font nominal mapping status is structured");
       Assert (Glyph = 0, "unsupported nominal mapping clears glyph");
+      declare
+         type Fixed_Service is limited new Shaping.Fonts.Font_Service with null record;
+
+         overriding
+         function Nominal_Glyph
+           (Service : Fixed_Service;
+            Value   : Shaping.Code_Point;
+            Glyph   : out Shaping.Glyph_ID) return Shaping.Fonts.Mapping_Status;
+
+         overriding
+         function Nominal_Glyph
+           (Service : Fixed_Service;
+            Value   : Shaping.Code_Point;
+            Glyph   : out Shaping.Glyph_ID) return Shaping.Fonts.Mapping_Status
+         is
+            pragma Unreferenced (Service);
+         begin
+            if Value = 16#0041# then
+               Glyph := 37;
+               return Shaping.Fonts.Mapped;
+            end if;
+            Glyph := 0;
+            return Shaping.Fonts.Missing_Glyph;
+         end Nominal_Glyph;
+
+         Service : aliased Fixed_Service;
+         Service_Font : Shaping.Fonts.Font;
+      begin
+         Service_Font := Shaping.Fonts.With_Service (Font, Service'Unchecked_Access);
+         Assert (Shaping.Fonts.Has_Custom_Service (Service_Font), "font stores custom service");
+         Assert
+           (Shaping.Fonts.Map_Nominal_Glyph (Service_Font, 16#0041#, Glyph)
+            = Shaping.Fonts.Mapped,
+            "font delegates nominal mapping");
+         Assert (Glyph = 37, "font delegated glyph value");
+         Assert
+           (Shaping.Fonts.Map_Nominal_Glyph (Service_Font, 16#0042#, Glyph)
+            = Shaping.Fonts.Missing_Glyph,
+            "font delegates missing glyph status");
+         Assert (Glyph = 0, "font delegated missing glyph clears glyph");
+      end;
    end;
 
    Status :=
