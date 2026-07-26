@@ -7,6 +7,8 @@ package Shaping.Internal.Definition_Generation
 is
    Max_Generated_Units : constant Positive :=
      Definition_Semantics.Max_Units;
+   Max_Generated_Stable_IDs : constant Positive :=
+     Definition_Semantics.Max_Stable_IDs;
    Max_Generated_Categories : constant Positive :=
      Definition_Semantics.Max_Categories;
    Max_Generated_Ranges : constant Positive :=
@@ -46,6 +48,26 @@ is
    function Stable_ID_Count
      (Model : Generation_Model;
       Index : Positive) return Natural;
+
+   --  Return the source span for one generated stable-ID target.
+   --  @param Model Generation model to inspect.
+   --  @param Unit_Index One-based generation-order unit index.
+   --  @param Stable_ID_Index One-based stable-ID index in the selected unit.
+   --  @return Target span, or zero span when an index is invalid.
+   function Stable_ID_Target_Span
+     (Model           : Generation_Model;
+      Unit_Index      : Positive;
+      Stable_ID_Index : Positive) return Source_Span;
+
+   --  Return the source span for one generated stable-ID value.
+   --  @param Model Generation model to inspect.
+   --  @param Unit_Index One-based generation-order unit index.
+   --  @param Stable_ID_Index One-based stable-ID index in the selected unit.
+   --  @return Value span, or zero span when an index is invalid.
+   function Stable_ID_Value_Span
+     (Model           : Generation_Model;
+      Unit_Index      : Positive;
+      Stable_ID_Index : Positive) return Source_Span;
 
    --  Return the number of categories in a generated unit.
    --  @param Model Generation model to inspect.
@@ -124,6 +146,14 @@ is
       Range_Index : Positive) return Interfaces.Unsigned_32;
 
 private
+   type Generated_Stable_ID is record
+      Target : Source_Span := (First => 0, Last => 0);
+      Value : Source_Span := (First => 0, Last => 0);
+   end record;
+
+   type Stable_ID_Array is array
+     (Positive range 1 .. Max_Generated_Stable_IDs) of Generated_Stable_ID;
+
    type Generated_Range is record
       Target : Source_Span := (First => 0, Last => 0);
       First_Value : Interfaces.Unsigned_32 := 0;
@@ -141,6 +171,9 @@ private
       Stable_ID_Total : Natural := 0;
       Category_Total : Natural := 0;
       Range_Total : Natural := 0;
+      Stable_IDs : Stable_ID_Array :=
+        [others => (Target => (First => 0, Last => 0),
+                    Value => (First => 0, Last => 0))];
       Categories : Category_Range_Array :=
         [others => (Target => (First => 0, Last => 0),
                     First_Value => 0,
@@ -160,6 +193,9 @@ private
                     Stable_ID_Total => 0,
                     Category_Total => 0,
                     Range_Total => 0,
+                    Stable_IDs =>
+                      [others => (Target => (First => 0, Last => 0),
+                                  Value => (First => 0, Last => 0))],
                     Categories =>
                       [others => (Target => (First => 0, Last => 0),
                                   First_Value => 0,

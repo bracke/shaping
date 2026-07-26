@@ -6,6 +6,7 @@ package Shaping.Internal.Definition_Semantics
   with Pure
 is
    Max_Units : constant Positive := 32;
+   Max_Stable_IDs : constant Positive := Definition_Parser.Max_Stable_IDs;
    Max_Categories : constant Positive := Definition_Parser.Max_Categories;
    Max_Ranges : constant Positive := Definition_Parser.Max_Ranges;
 
@@ -57,6 +58,22 @@ is
    --  @param Unit Semantic unit to inspect.
    --  @return Stable-ID count.
    function Stable_ID_Count (Unit : Semantic_Unit) return Natural;
+
+   --  Return the source span for one validated stable-ID target.
+   --  @param Unit Semantic unit to inspect.
+   --  @param Index One-based stable-ID index.
+   --  @return Target span, or zero span when Index is invalid.
+   function Stable_ID_Target_Span
+     (Unit  : Semantic_Unit;
+      Index : Positive) return Source_Span;
+
+   --  Return the source span for one validated stable-ID value.
+   --  @param Unit Semantic unit to inspect.
+   --  @param Index One-based stable-ID index.
+   --  @return Value span, or zero span when Index is invalid.
+   function Stable_ID_Value_Span
+     (Unit  : Semantic_Unit;
+      Index : Positive) return Source_Span;
 
    --  Return the number of validated categories.
    --  @param Unit Semantic unit to inspect.
@@ -120,8 +137,13 @@ private
    type Dependency_Array is array
      (Positive range 1 .. Definition_Parser.Max_Dependencies) of Source_Span;
 
+   type Semantic_Stable_ID is record
+      Target : Source_Span := (First => 0, Last => 0);
+      Value : Source_Span := (First => 0, Last => 0);
+   end record;
+
    type Stable_ID_Array is array
-     (Positive range 1 .. Definition_Parser.Max_Stable_IDs) of Source_Span;
+     (Positive range 1 .. Definition_Parser.Max_Stable_IDs) of Semantic_Stable_ID;
 
    type Semantic_Range is record
       Target : Source_Span := (First => 0, Last => 0);
@@ -139,7 +161,9 @@ private
       Name : Source_Span := (First => 0, Last => 0);
       Dependencies : Dependency_Array := [others => (First => 0, Last => 0)];
       Dependency_Total : Natural := 0;
-      Stable_IDs : Stable_ID_Array := [others => (First => 0, Last => 0)];
+      Stable_IDs : Stable_ID_Array :=
+        [others => (Target => (First => 0, Last => 0),
+                    Value => (First => 0, Last => 0))];
       Stable_ID_Total : Natural := 0;
       Ranges : Range_Array :=
         [others => (Target => (First => 0, Last => 0),

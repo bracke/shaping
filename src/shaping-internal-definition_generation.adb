@@ -71,6 +71,9 @@ package body Shaping.Internal.Definition_Generation is
                               Stable_ID_Total => 0,
                               Category_Total => 0,
                               Range_Total => 0,
+                              Stable_IDs =>
+                                [others => (Target => Zero_Span,
+                                            Value => Zero_Span)],
                               Categories =>
                                 [others => (Target => Zero_Span,
                                             First_Value => 0,
@@ -205,12 +208,24 @@ package body Shaping.Internal.Definition_Generation is
          Stable_ID_Total => Definition_Semantics.Stable_ID_Count (Units (Index)),
          Category_Total => Definition_Semantics.Category_Count (Units (Index)),
          Range_Total => Definition_Semantics.Range_Count (Units (Index)),
+         Stable_IDs => [others => (Target => Zero_Span,
+                                   Value => Zero_Span)],
          Categories => [others => (Target => Zero_Span,
                                    First_Value => 0,
                                    Last_Value => 0)],
          Ranges => [others => (Target => Zero_Span,
                                First_Value => 0,
                                Last_Value => 0)]);
+
+      for Stable_ID_Index in 1 .. Model.Units (Plan_Index).Stable_ID_Total loop
+         Model.Units (Plan_Index).Stable_IDs (Stable_ID_Index) :=
+           (Target =>
+              Definition_Semantics.Stable_ID_Target_Span
+                (Units (Index), Stable_ID_Index),
+            Value =>
+              Definition_Semantics.Stable_ID_Value_Span
+                (Units (Index), Stable_ID_Index));
+      end loop;
 
       for Category_Index in 1 .. Model.Units (Plan_Index).Category_Total loop
          Model.Units (Plan_Index).Categories (Category_Index) :=
@@ -311,6 +326,36 @@ package body Shaping.Internal.Definition_Generation is
 
       return Model.Units (Index).Stable_ID_Total;
    end Stable_ID_Count;
+
+   function Stable_ID_Target_Span
+     (Model           : Generation_Model;
+      Unit_Index      : Positive;
+      Stable_ID_Index : Positive) return Source_Span
+   is
+   begin
+      if Unit_Index > Model.Unit_Total
+        or else Stable_ID_Index > Model.Units (Unit_Index).Stable_ID_Total
+      then
+         return Zero_Span;
+      end if;
+
+      return Model.Units (Unit_Index).Stable_IDs (Stable_ID_Index).Target;
+   end Stable_ID_Target_Span;
+
+   function Stable_ID_Value_Span
+     (Model           : Generation_Model;
+      Unit_Index      : Positive;
+      Stable_ID_Index : Positive) return Source_Span
+   is
+   begin
+      if Unit_Index > Model.Unit_Total
+        or else Stable_ID_Index > Model.Units (Unit_Index).Stable_ID_Total
+      then
+         return Zero_Span;
+      end if;
+
+      return Model.Units (Unit_Index).Stable_IDs (Stable_ID_Index).Value;
+   end Stable_ID_Value_Span;
 
    function Category_Count
      (Model : Generation_Model;

@@ -111,6 +111,8 @@ procedure Shaping_Tests is
      "-- UnitA" & Character'Val (10) & "with UnitA;";
    Duplicate_ID_Source : aliased constant String :=
      "id One => duplicate.id; id Two => duplicate.id;";
+   Duplicate_ID_Target_Source : aliased constant String :=
+     "id One => unit.one; id One => unit.two;";
    Generation_Counts_Source : aliased constant String :=
      "-- UnitC" & Character'Val (10)
      & "id One => unit.one; category Alpha => 1 .. 2; range Window => 3 .. 4;";
@@ -614,6 +616,18 @@ begin
      (Shaping.Internal.Definition_Generation.Stable_ID_Count (Generation, 1) = 1,
       "generation count stable IDs");
    Assert
+     (Shaping.Internal.Definition_Generation.Stable_ID_Target_Span (Generation, 1, 1).First
+      = 13,
+      "generation stable-id target span");
+   Assert
+     (Shaping.Internal.Definition_Generation.Stable_ID_Value_Span (Generation, 1, 1).First
+      = 20,
+      "generation stable-id value span");
+   Assert
+     (Shaping.Internal.Definition_Generation.Stable_ID_Value_Span (Generation, 1, 2).First
+      = 0,
+      "generation invalid stable-id span clears");
+   Assert
      (Shaping.Internal.Definition_Generation.Category_Count (Generation, 1) = 1,
       "generation count categories");
    Assert
@@ -707,6 +721,21 @@ begin
    Assert
      (Shaping.Internal.Definition_Semantics.Stable_ID_Count (Semantic) = 0,
       "failed semantic unit clears stable IDs");
+   Status :=
+     Shaping.Internal.Definition_Parser.Parse
+       (Duplicate_ID_Target_Source'Unchecked_Access, Parsed);
+   Assert (Shaping.Results.Is_Success (Status), "duplicate-id-target parse succeeds");
+   Status :=
+     Shaping.Internal.Definition_Semantics.Validate_Unit
+       (Source => Duplicate_ID_Target_Source'Unchecked_Access,
+        Unit_Name => (First => 1, Last => 3),
+        Parsed => Parsed,
+        Semantic => Semantic);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+           "semantic validation rejects duplicate stable-ID targets");
+   Assert
+     (Shaping.Internal.Definition_Semantics.Stable_ID_Count (Semantic) = 0,
+      "failed stable-ID target semantic unit clears stable IDs");
 
    Status :=
      Shaping.Internal.Synthetic_SFNT.Build_Single_Table

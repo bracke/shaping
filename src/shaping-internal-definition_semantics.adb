@@ -60,7 +60,9 @@ package body Shaping.Internal.Definition_Semantics is
         (Name => Zero_Span,
          Dependencies => [others => Zero_Span],
          Dependency_Total => 0,
-         Stable_IDs => [others => Zero_Span],
+         Stable_IDs =>
+           [others => (Target => Zero_Span,
+                       Value => Zero_Span)],
          Stable_ID_Total => 0,
          Ranges =>
            [others => (Target => Zero_Span,
@@ -146,6 +148,7 @@ package body Shaping.Internal.Definition_Semantics is
       Semantic  : out Semantic_Unit) return Results.Status
    is
       Dependency : Source_Span;
+      Stable_ID_Target : Source_Span;
       Stable_ID : Source_Span;
       Category_Target : Source_Span;
       Range_Target : Source_Span;
@@ -181,20 +184,25 @@ package body Shaping.Internal.Definition_Semantics is
       end loop;
 
       for Index in 1 .. Definition_Parser.Stable_ID_Count (Parsed) loop
+         Stable_ID_Target := Definition_Parser.Stable_ID_Target_Span (Parsed, Index);
          Stable_ID := Definition_Parser.Stable_ID_Value_Span (Parsed, Index);
-         if Is_Zero (Stable_ID) then
+         if Is_Zero (Stable_ID_Target) or else Is_Zero (Stable_ID) then
             return Failure;
          end if;
 
          for Previous in 1 .. Semantic.Stable_ID_Total loop
-            if Same_Text (Source.all, Semantic.Stable_IDs (Previous), Stable_ID) then
+            if Same_Text (Source.all, Semantic.Stable_IDs (Previous).Target, Stable_ID_Target)
+              or else Same_Text (Source.all, Semantic.Stable_IDs (Previous).Value, Stable_ID)
+            then
                Semantic := Invalid_Unit;
                return Failure;
             end if;
          end loop;
 
          Semantic.Stable_ID_Total := Semantic.Stable_ID_Total + 1;
-         Semantic.Stable_IDs (Semantic.Stable_ID_Total) := Stable_ID;
+         Semantic.Stable_IDs (Semantic.Stable_ID_Total) :=
+           (Target => Stable_ID_Target,
+            Value => Stable_ID);
       end loop;
 
       for Index in 1 .. Definition_Parser.Category_Count (Parsed) loop
@@ -360,6 +368,30 @@ package body Shaping.Internal.Definition_Semantics is
    begin
       return Unit.Stable_ID_Total;
    end Stable_ID_Count;
+
+   function Stable_ID_Target_Span
+     (Unit  : Semantic_Unit;
+      Index : Positive) return Source_Span
+   is
+   begin
+      if Index > Unit.Stable_ID_Total then
+         return Zero_Span;
+      end if;
+
+      return Unit.Stable_IDs (Index).Target;
+   end Stable_ID_Target_Span;
+
+   function Stable_ID_Value_Span
+     (Unit  : Semantic_Unit;
+      Index : Positive) return Source_Span
+   is
+   begin
+      if Index > Unit.Stable_ID_Total then
+         return Zero_Span;
+      end if;
+
+      return Unit.Stable_IDs (Index).Value;
+   end Stable_ID_Value_Span;
 
    function Category_Count (Unit : Semantic_Unit) return Natural is
    begin

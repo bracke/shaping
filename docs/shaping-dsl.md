@@ -63,9 +63,10 @@ cannot observe partially accepted declarations.
 
 `Shaping.Internal.Definition_Semantics` validates parsed units into bounded
 semantic units. The current semantic pass rejects duplicate dependency text,
-duplicate stable-ID values, duplicate range target names, invalid zero spans,
-malformed or overflowing range bounds, reversed range bounds, unknown
-dependencies, duplicate unit names, and dependency cycles.
+duplicate stable-ID target names, duplicate stable-ID values, duplicate range
+target names, invalid zero spans, malformed or overflowing range bounds,
+reversed range bounds, unknown dependencies, duplicate unit names, and
+dependency cycles.
 
 The semantic graph validator works from explicit semantic-unit inputs and never
 infers dependencies from the filesystem. This keeps the eventual definition
@@ -77,10 +78,10 @@ focused on deterministic validation.
 `Shaping.Internal.Definition_Generation` lowers validated semantic units into a
 bounded generation model. The current model stores deterministic unit plans:
 unit name spans plus stable-ID, category, and range counts in
-dependency-before-dependent order. Category and range declarations are carried
-as target spans plus checked unsigned bounds so later generated tables and
-documentation can be emitted from typed generation data rather than reparsing
-source text.
+dependency-before-dependent order. Stable-ID declarations are carried as target
+and value spans. Category and range declarations are carried as target spans
+plus checked unsigned bounds so later generated tables and documentation can be
+emitted from typed generation data rather than reparsing source text.
 
 Lowering revalidates the semantic dependency graph before emitting any plan
 entries. If validation fails, the generation model is cleared. Units with no

@@ -156,7 +156,7 @@
     },
     {
       "id": "INV-DSL-SEMANTICS-001",
-      "statement": "A semantic Shaping-DSL unit rejects duplicate dependency and stable-ID text.",
+      "statement": "A semantic Shaping-DSL unit rejects duplicate dependencies and stable IDs.",
       "enforcing_package": "Shaping.Internal.Definition_Semantics",
       "aunit_coverage": ["Definition_Semantics_Tests"],
       "proof_coverage": "planned",

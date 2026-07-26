@@ -141,7 +141,7 @@
     },
     {
       "id": "CAP-DSL-GENERATION-MODEL",
-      "description": "Deterministic Shaping-DSL lowering with declaration targets and typed bounds",
+      "description": "Deterministic Shaping-DSL lowering with stable IDs, targets, and typed bounds",
       "status": "foundation",
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Definition_Generation"],
