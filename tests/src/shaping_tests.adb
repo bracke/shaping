@@ -983,6 +983,24 @@ begin
      (Shaping.Internal.Definition_Sets.Unit_Count (Definition_Set) = 0,
       "duplicate range definition set clears unit count");
 
+   declare
+      Oversized_Set_Input : Shaping.Internal.Definition_Sets.Source_Unit_Input_Array
+        (1 .. Shaping.Internal.Definition_Sets.Max_Units + 1);
+   begin
+      Oversized_Set_Input :=
+        [others =>
+           (Source => Set_Unit_A_Source'Unchecked_Access,
+            Unit_Name => (First => 4, Last => 8))];
+      Status :=
+        Shaping.Internal.Definition_Sets.Build
+          (Oversized_Set_Input, Definition_Set);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "definition set rejects too many units");
+      Assert
+        (Shaping.Internal.Definition_Sets.Unit_Count (Definition_Set) = 0,
+         "oversized definition set clears unit count");
+   end;
+
    Status :=
      Shaping.Internal.Definition_Ada_Generator.Emit_Package_Spec
        (Semantic_Graph_Source'Unchecked_Access,
