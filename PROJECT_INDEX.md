@@ -21,6 +21,7 @@
 
 ## AI Metadata
 
+* `ai/api_manifest.json`: public API manifest.
 * `ai/package_map.json`: public package namespace inventory.
 * `ai/contract_summary.json`: public contract and current foundation summary.
 * `ai/capability_matrix.json`: current capability status records.

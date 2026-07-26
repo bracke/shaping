@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "crate": "shaping",
+  "root_package": "Shaping",
+  "api_language": "Ada",
+  "foreign_abi": false,
+  "public_packages": [
+    {"name": "Shaping", "role": "root types and version baselines"},
+    {"name": "Shaping.Errors", "role": "error codes and severity helpers"},
+    {"name": "Shaping.Results", "role": "explicit status results"},
+    {"name": "Shaping.Tags", "role": "strong OpenType tag values"},
+    {"name": "Shaping.Diagnostics", "role": "locale-neutral diagnostics"},
+    {"name": "Shaping.Faces", "role": "validated immutable face foundation"},
+    {"name": "Shaping.Faces.Fingerprints", "role": "cryptolib-backed face fingerprints"},
+    {"name": "Shaping.Fonts", "role": "immutable font foundation"},
+    {"name": "Shaping.Plans", "role": "immutable shaping plan identity foundation"},
+    {"name": "Shaping.Text", "role": "text view foundation"},
+    {"name": "Shaping.Containers", "role": "container format classification"},
+    {"name": "Shaping.Containers.WOFF", "role": "WOFF namespace reservation"},
+    {"name": "Shaping.Containers.WOFF2", "role": "WOFF2 namespace reservation"},
+    {"name": "Shaping.OpenType", "role": "OpenType namespace reservation"},
+    {"name": "Shaping.Subsetting", "role": "subsetting namespace reservation"}
+  ],
+  "private_patterns": [
+    "Shaping.Internal",
+    "Shaping.Generated"
+  ]
+}
