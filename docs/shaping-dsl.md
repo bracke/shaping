@@ -119,6 +119,13 @@ parses and emits canonical text through the formatter, returns a structured
 report, and rejects unsupported source schema versions instead of silently
 reinterpreting input.
 
+## Definition Fixtures
+
+`definitions/schema1_foundation.shaping` is the first checked-in project-owned
+definition fixture. It exercises explicit dependencies, stable IDs, categories,
+ranges, and preserved comments under schema 1, and the AUnit suite parses and
+semantically validates it directly from disk.
+
 ## Ada Generator Foundation
 
 `Shaping.Internal.Definition_Ada_Generator` emits the first deterministic Ada

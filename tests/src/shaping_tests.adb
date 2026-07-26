@@ -1,3 +1,5 @@
+with Ada.Text_IO;
+
 with AUnit.Assertions;
 with Interfaces;
 with Shaping.Containers;
@@ -254,6 +256,60 @@ procedure Shaping_Tests is
    Generated_Written : Natural;
    Count : Natural;
 begin
+   declare
+      File : Ada.Text_IO.File_Type;
+      Buffer : String (1 .. 512) := [others => Character'Val (0)];
+      Line : String (1 .. 160);
+      Line_Last : Natural;
+      Last : Natural := 0;
+   begin
+      Ada.Text_IO.Open
+        (File => File,
+         Mode => Ada.Text_IO.In_File,
+         Name => "definitions/schema1_foundation.shaping");
+
+      while not Ada.Text_IO.End_Of_File (File) loop
+         Ada.Text_IO.Get_Line (File, Line, Line_Last);
+         Assert (Last + Line_Last + 1 <= Buffer'Last, "seed definition buffer capacity");
+         Buffer (Last + 1 .. Last + Line_Last) := Line (1 .. Line_Last);
+         Last := Last + Line_Last;
+         Last := Last + 1;
+         Buffer (Last) := Character'Val (10);
+      end loop;
+      Ada.Text_IO.Close (File);
+
+      declare
+         Seed_Source : aliased constant String := Buffer (1 .. Last);
+      begin
+         Status :=
+           Shaping.Internal.Definition_Parser.Parse
+             (Seed_Source'Unchecked_Access, Parsed);
+         Assert (Shaping.Results.Is_Success (Status), "seed definition parses");
+         Assert
+           (Shaping.Internal.Definition_Parser.Dependency_Count (Parsed) = 1,
+            "seed dependency count");
+         Assert
+           (Shaping.Internal.Definition_Parser.Stable_ID_Count (Parsed) = 1,
+            "seed stable-id count");
+         Assert
+           (Shaping.Internal.Definition_Parser.Category_Count (Parsed) = 1,
+            "seed category count");
+         Assert
+           (Shaping.Internal.Definition_Parser.Range_Count (Parsed) = 1,
+            "seed range count");
+         Assert
+           (Shaping.Internal.Definition_Parser.Comment_Count (Parsed) = 2,
+            "seed comment count");
+         Status :=
+           Shaping.Internal.Definition_Semantics.Validate_Unit
+             (Source => Seed_Source'Unchecked_Access,
+              Unit_Name => (First => 4, Last => 8),
+              Parsed => Parsed,
+              Semantic => Semantic);
+         Assert (Shaping.Results.Is_Success (Status), "seed semantic validation");
+      end;
+   end;
+
    Assert (Shaping.Internal.Byte_Views.Length (View) = 4, "byte view length");
 
    Status := Shaping.Internal.Byte_Views.Read_Byte (View, 2, Byte_Value);

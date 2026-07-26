@@ -158,7 +158,7 @@
       "id": "INV-DSL-PARSE-COMMENTS-001",
       "statement": "A successful Shaping-DSL parse preserves comment source spans.",
       "enforcing_package": "Shaping.Internal.Definition_Parser",
-      "aunit_coverage": ["Definition_Parser_Tests"],
+      "aunit_coverage": ["Definition_Parser_Tests", "Schema1_Fixture_Tests"],
       "proof_coverage": "planned",
       "release_gate": true,
       "failure_behavior": "structured failure"

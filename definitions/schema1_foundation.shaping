@@ -1,0 +1,6 @@
+-- UnitA
+with Unicode.Arabic;
+id Joining => unicode.arabic.joining;
+category Arabic_Letters => 16#0627# .. 16#064A#;
+range Joining_Window => 16#0627# .. 16#064A#;
+-- Schema 1 foundation fixture.
