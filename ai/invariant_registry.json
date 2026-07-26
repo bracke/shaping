@@ -459,6 +459,33 @@
       "proof_coverage": "planned",
       "release_gate": true,
       "failure_behavior": "immutable value remains inspectable"
+    },
+    {
+      "id": "INV-FEATURE-PARSE-001",
+      "statement": "Feature parsing accepts only strict whole-run feature string forms.",
+      "enforcing_package": "Shaping.Features",
+      "aunit_coverage": ["Generic_Shaping_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "invalid-argument failure"
+    },
+    {
+      "id": "INV-SHAPE-NO-PARTIAL-001",
+      "statement": "Failed public shape results expose zero glyphs and bounded calls clear output count.",
+      "enforcing_package": "Shaping.Shaping",
+      "aunit_coverage": ["Generic_Shaping_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure with no public partial output"
+    },
+    {
+      "id": "INV-SHAPE-CLUSTER-001",
+      "statement": "Generic shaping preserves one source cluster for each decoded scalar in order.",
+      "enforcing_package": "Shaping.Shaping",
+      "aunit_coverage": ["Generic_Shaping_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
     }
   ]
 }

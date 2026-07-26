@@ -1,0 +1,62 @@
+# Generic Shaping
+
+Stage 7 introduces the first public shaping operation.  It is a generic
+OpenType-independent foundation for non-complex script runs and for later
+script-generated pipelines.
+
+## Segment Contract
+
+The caller supplies one resolved run with explicit segment properties:
+
+* direction;
+* primary script;
+* language context;
+* optional resolved bidi level.
+
+The library does not perform bidi analysis, script itemization, fallback, line
+breaking, layout, or rendering.
+
+## Feature Sets
+
+`Shaping.Features` stores bounded feature entries and parses strict feature
+strings in these forms:
+
+* `+tag`;
+* `-tag`;
+* `tag=n`, where `n` is one decimal digit.
+
+Later entries replace earlier entries for the same whole-run feature tag in
+this foundation.  Range-specific feature splitting is deferred until lookup
+scheduling needs it.
+
+## Shape Results
+
+`Shaping.Shape_Results.Shape_Result` is immutable.  Failed results expose no
+usable glyph sequence.  Successful results retain:
+
+* glyph IDs and positioning values;
+* source clusters;
+* effective segment properties;
+* effective feature set.
+
+## Generic Pipeline
+
+`Shaping.Shaping.Shape_Bounded` decodes UTF-8, consumes an operation budget per
+input scalar, maps each scalar through the immutable font service, and writes
+caller-owned glyph output storage.  Missing mappings are nonfatal and emit
+glyph ID zero with the source cluster preserved.
+
+`Shaping.Shaping.Shape` uses owned result storage and returns an immutable
+result value.
+
+## Failure Model
+
+Bounded shaping clears the output count on failure and does not publish partial
+public output.  Capacity exhaustion, invalid text, invalid fonts, and operation
+budget exhaustion are all reported through `Shaping.Results.Status`.
+
+## Current Scope
+
+This is not yet full GSUB/GPOS shaping.  It establishes the public shape call,
+result semantics, feature parsing, UTF-8 integration, cluster preservation, and
+bounded execution needed by later script and OpenType execution stages.

@@ -51,6 +51,8 @@
 * `SECURITY.md`: reporting and supported-release policy foundation.
 * `docs/face-font-model.md`: validated face and immutable font model
   foundation.
+* `docs/generic-shaping.md`: public generic shaping API and bounded result
+  foundation.
 * `docs/glyph-buffer-kernel.md`: bounded glyph buffer, lookup, attachment, and
   UTF-8 decoding kernel foundation.
 * `docs/opentype-schema.md`: OpenType schema compiler foundation.

@@ -121,6 +121,27 @@
       "assumptions": [],
       "unproved_checks": [],
       "justification": "Immutable plan identity target"
+    },
+    {
+      "package": "Shaping.Features",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Feature parsing and bounded feature-set target"
+    },
+    {
+      "package": "Shaping.Shape_Results",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Immutable shape result and no-partial-output target"
+    },
+    {
+      "package": "Shaping.Shaping",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Generic shaping bounded execution and cluster propagation target"
     }
   ]
 }

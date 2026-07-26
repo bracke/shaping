@@ -377,6 +377,39 @@
       "implementation_packages": ["Shaping.Plans"],
       "tests": ["shaping_tests"],
       "v1_complete": false
+    },
+    {
+      "id": "CAP-FEATURE-PARSING",
+      "description": "Bounded whole-run feature storage and strict feature-string parsing",
+      "status": "foundation",
+      "public_api": ["Shaping.Features"],
+      "implementation_packages": ["Shaping.Features"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-SHAPE-RESULTS",
+      "description": "Immutable shape results with no public partial glyph sequence on failure",
+      "status": "foundation",
+      "public_api": ["Shaping.Shape_Results"],
+      "implementation_packages": ["Shaping.Shape_Results"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-GENERIC-SHAPING",
+      "description": "Public generic shaping call with bounded execution and source-cluster preservation",
+      "status": "foundation",
+      "public_api": ["Shaping.Shaping"],
+      "implementation_packages": [
+        "Shaping.Shaping",
+        "Shaping.Text",
+        "Shaping.Fonts",
+        "Shaping.Internal.Glyph_Buffers",
+        "Shaping.Internal.Operation_Budgets"
+      ],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
     }
   ]
 }
