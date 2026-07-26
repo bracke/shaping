@@ -10,6 +10,7 @@ with Shaping.Internal.Definition_Formatter;
 with Shaping.Internal.Definition_Lexer;
 with Shaping.Internal.Definition_Parser;
 with Shaping.Internal.Definition_Semantics;
+with Shaping.Internal.Unicode_Manifests;
 with Shaping.Results;
 with Shaping.Tags;
 
@@ -35,6 +36,8 @@ procedure Shaping_Tool is
    function Selected_Command return String;
 
    function Unicode_Check return Boolean;
+
+   function Unicode_Manifest_File_Check (Path : String) return Boolean;
 
    Font_Data : aliased constant Shaping.Byte_Array :=
      [1  => 16#00#, 2  => 16#01#, 3  => 16#00#, 4  => 16#00#,
@@ -277,7 +280,7 @@ procedure Shaping_Tool is
 
    function Unicode_Check return Boolean is
    begin
-      return File_Contains ("sources/upstream/unicode-17.0.0.manifest", "version: 17.0.0")
+      return Unicode_Manifest_File_Check ("sources/upstream/unicode-17.0.0.manifest")
         and then File_Contains
           ("generated/shaping-generated-unicode_data.ads", "Unicode source version: 17.0.0.")
         and then File_Contains
@@ -287,6 +290,47 @@ procedure Shaping_Tool is
         and then File_Contains
           ("generated/shaping-generated-script_registry.adb", "Unicode source version: 17.0.0.");
    end Unicode_Check;
+
+   function Unicode_Manifest_File_Check (Path : String) return Boolean is
+      File : Ada.Text_IO.File_Type;
+      Buffer : String (1 .. 2_048) := [others => Character'Val (0)];
+      Line : String (1 .. 160);
+      Line_Last : Natural;
+      Last : Natural := 0;
+   begin
+      if not Ada.Directories.Exists (Path) then
+         return False;
+      end if;
+
+      Ada.Text_IO.Open
+        (File => File,
+         Mode => Ada.Text_IO.In_File,
+         Name => Path);
+
+      while not Ada.Text_IO.End_Of_File (File) loop
+         Ada.Text_IO.Get_Line (File, Line, Line_Last);
+         if Last + Line_Last + 1 > Buffer'Last then
+            Ada.Text_IO.Close (File);
+            return False;
+         end if;
+
+         Buffer (Last + 1 .. Last + Line_Last) := Line (1 .. Line_Last);
+         Last := Last + Line_Last;
+         Last := Last + 1;
+         Buffer (Last) := Character'Val (10);
+      end loop;
+      Ada.Text_IO.Close (File);
+
+      declare
+         Source : aliased constant String := Buffer (1 .. Last);
+         Info : Shaping.Internal.Unicode_Manifests.Manifest_Info;
+         Status : constant Shaping.Results.Status :=
+           Shaping.Internal.Unicode_Manifests.Validate (Source'Unchecked_Access, Info);
+      begin
+         return Shaping.Results.Is_Success (Status)
+           and then Shaping.Internal.Unicode_Manifests.File_Count (Info) >= 16;
+      end;
+   end Unicode_Manifest_File_Check;
 
    function Selected_Command return String is
    begin

@@ -23,6 +23,7 @@ with Shaping.Internal.Definition_Sets;
 with Shaping.Internal.OpenType_Checksums;
 with Shaping.Internal.SFNT_Serialization;
 with Shaping.Internal.Synthetic_SFNT;
+with Shaping.Internal.Unicode_Manifests;
 with Shaping.Results;
 with Shaping.Scripts;
 with Shaping.Tags;
@@ -72,6 +73,20 @@ procedure Shaping_Tests is
      "with Arabic; category Alpha => 16#0627# .. 16#064A#; -- note";
    Parser_Source : aliased constant String :=
      "with Unicode.Arabic; id Joining => unicode.arabic.joining;";
+   Unicode_Manifest_Source : aliased constant String :=
+     "version: 17.0.0" & Character'Val (10)
+     & "digest-provider: cryptolib" & Character'Val (10)
+     & "files:" & Character'Val (10)
+     & "  - UnicodeData.txt" & Character'Val (10)
+     & "  - Scripts.txt" & Character'Val (10)
+     & "policy:" & Character'Val (10)
+     & "  normal-build-downloads: false" & Character'Val (10)
+     & "  upstream-files-modified-in-place: false" & Character'Val (10)
+     & "  standards-update-tooling: Ada" & Character'Val (10);
+   Broken_Unicode_Manifest_Source : aliased constant String :=
+     "version: latest" & Character'Val (10)
+     & "files:" & Character'Val (10)
+     & "  - UnicodeData.txt" & Character'Val (10);
    Category_Source : aliased constant String := "category Alpha => 16#0627# .. 16#064A#;";
    Reversed_Category_Source : aliased constant String := "category Alpha => 3 .. 1;";
    Range_Source : aliased constant String := "range A => 1 .. 3;";
@@ -272,6 +287,7 @@ procedure Shaping_Tests is
    Table_View : Shaping.Faces.Table_View;
    Table_Cursor : Shaping.Faces.Table_Iterator;
    Diagnostic : Shaping.Diagnostics.Diagnostic;
+   Unicode_Manifest : Shaping.Internal.Unicode_Manifests.Manifest_Info;
    Migration_Report : Shaping.Internal.Definition_Migration.Migration_Report;
    Lexer : Shaping.Internal.Definition_Lexer.Lexer_State :=
      Shaping.Internal.Definition_Lexer.Create (DSL_Source'Unchecked_Access);
@@ -356,6 +372,22 @@ begin
    Assert
      (Shaping.Unicode.Is_Noncharacter (16#10FFFF#),
       "unicode noncharacter");
+   Status :=
+     Shaping.Internal.Unicode_Manifests.Validate
+       (Unicode_Manifest_Source'Unchecked_Access, Unicode_Manifest);
+   Assert (Shaping.Results.Is_Success (Status), "unicode manifest validates");
+   Assert
+     (Shaping.Internal.Unicode_Manifests.File_Count (Unicode_Manifest) = 2,
+      "unicode manifest file count");
+   Status :=
+     Shaping.Internal.Unicode_Manifests.Validate
+       (Broken_Unicode_Manifest_Source'Unchecked_Access, Unicode_Manifest);
+   Assert
+     (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+      "unicode manifest rejects moving version");
+   Assert
+     (Shaping.Internal.Unicode_Manifests.File_Count (Unicode_Manifest) = 0,
+      "failed unicode manifest clears output");
    Assert
      (Shaping.Unicode.Is_Hangul_Syllable (16#AC00#),
       "unicode hangul syllable");
