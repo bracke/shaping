@@ -2,12 +2,14 @@ with Ada.Text_IO;
 
 with AUnit.Assertions;
 with Interfaces;
+with Shaping.Generated.OpenType_Head;
 with Shaping.Containers;
 with Shaping.Diagnostics;
 with Shaping.Errors;
 with Shaping.Faces;
 with Shaping.Faces.Fingerprints;
 with Shaping.Internal.Byte_Views;
+with Shaping.Internal.Byte_Writers;
 with Shaping.Internal.Checked_Arithmetic;
 with Shaping.Internal.Definition_Ada_Generator;
 with Shaping.Internal.Definition_Diagnostics;
@@ -21,6 +23,7 @@ with Shaping.Internal.Definition_Generation;
 with Shaping.Internal.Definition_Semantics;
 with Shaping.Internal.Definition_Sets;
 with Shaping.Internal.OpenType_Checksums;
+with Shaping.Internal.OpenType_Schemas;
 with Shaping.Internal.SFNT_Serialization;
 with Shaping.Internal.Synthetic_SFNT;
 with Shaping.Internal.Unicode_Manifests;
@@ -46,6 +49,7 @@ procedure Shaping_Tests is
    use type Shaping.Support_Level;
    use type Shaping.Table_Length;
    use type Shaping.Table_Offset;
+   use type Shaping.Table_Tag;
    use type Shaping.Unicode.General_Category_Kind;
    use type Shaping.Unicode.Joining_Group_Kind;
    use type Shaping.Unicode.Joining_Type_Kind;
@@ -62,6 +66,9 @@ procedure Shaping_Tests is
       9 => 16#00#, 10 => 16#00#, 11 => 16#00#, 12 => 16#00#];
    Cmap_Payload : aliased constant Shaping.Byte_Array :=
      [1 => 16#00#, 2 => 16#00#, 3 => 16#00#];
+   Head_Table_Data : aliased Shaping.Byte_Array := [1 .. 54 => 0];
+   Broken_Head_Table_Data : aliased Shaping.Byte_Array := [1 .. 54 => 0];
+   Small_Head_Table_Data : aliased Shaping.Byte_Array := [1 .. 12 => 0];
    Serialized_Tables : constant Shaping.Internal.SFNT_Serialization.Table_Source_Array :=
      [1 =>
         (Tag => 16#6865_6164#,
@@ -287,6 +294,9 @@ procedure Shaping_Tests is
    Table_View : Shaping.Faces.Table_View;
    Table_Cursor : Shaping.Faces.Table_Iterator;
    Diagnostic : Shaping.Diagnostics.Diagnostic;
+   Head_Table : Shaping.Generated.OpenType_Head.Head_Table;
+   Head_Schema : Shaping.Internal.OpenType_Schemas.Compiled_Table_Schema;
+   Head_Field : Shaping.Internal.OpenType_Schemas.Field_Definition;
    Unicode_Manifest : Shaping.Internal.Unicode_Manifests.Manifest_Info;
    Migration_Report : Shaping.Internal.Definition_Migration.Migration_Report;
    Lexer : Shaping.Internal.Definition_Lexer.Lexer_State :=
@@ -313,6 +323,114 @@ procedure Shaping_Tests is
    Generated_Written : Natural;
    Count : Natural;
 begin
+   declare
+      Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
+        Shaping.Internal.Byte_Writers.Create (Head_Table_Data'Unchecked_Access);
+   begin
+      Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+      Assert (Shaping.Results.Is_Success (Status), "head fixture major version");
+      Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "head fixture minor version");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#0001_0000#);
+      Assert (Shaping.Results.Is_Success (Status), "head fixture font revision");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "head fixture check adjustment");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#5F0F_3CF5#);
+      Assert (Shaping.Results.Is_Success (Status), "head fixture magic");
+      Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "head fixture flags");
+      Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1_000);
+      Assert (Shaping.Results.Is_Success (Status), "head fixture units per em");
+      for Padding_Index in 1 .. 30 loop
+         pragma Unreferenced (Padding_Index);
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "head fixture padding");
+      end loop;
+      Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+      Assert (Shaping.Results.Is_Success (Status), "head fixture loca format");
+      Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "head fixture glyph data format");
+      Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 54, "head fixture length");
+   end;
+   Broken_Head_Table_Data := Head_Table_Data;
+   Broken_Head_Table_Data (13) := 16#00#;
+
+   declare
+      Head_View : constant Shaping.Internal.Byte_Views.Byte_View :=
+        Shaping.Internal.Byte_Views.Borrow (Head_Table_Data'Unchecked_Access);
+      Broken_Head_View : constant Shaping.Internal.Byte_Views.Byte_View :=
+        Shaping.Internal.Byte_Views.Borrow (Broken_Head_Table_Data'Unchecked_Access);
+      Small_Head_View : constant Shaping.Internal.Byte_Views.Byte_View :=
+        Shaping.Internal.Byte_Views.Borrow (Small_Head_Table_Data'Unchecked_Access);
+   begin
+      Status := Shaping.Generated.OpenType_Head.Schema (Head_Schema);
+      Assert (Shaping.Results.Is_Success (Status), "head generated schema validates");
+      Assert
+        (Shaping.Internal.OpenType_Schemas.Tag (Head_Schema) = 16#6865_6164#,
+         "head schema tag");
+      Assert
+        (Shaping.Internal.OpenType_Schemas.Field_Count (Head_Schema) = 5,
+         "head schema field count");
+      Assert
+        (Shaping.Internal.OpenType_Schemas.Minimum_Length (Head_Schema) = 54,
+         "head schema minimum length");
+      Head_Field := Shaping.Internal.OpenType_Schemas.Field (Head_Schema, 1);
+      Assert (Head_Field.Stable_ID = 1, "head schema stable field id");
+      Assert (Head_Field.Offset = 0, "head schema version offset");
+      Head_Field := Shaping.Internal.OpenType_Schemas.Field (Head_Schema, 99);
+      Assert (Head_Field.Stable_ID = 0, "head schema invalid field clears");
+
+      Status := Shaping.Generated.OpenType_Head.Read (Head_View, Head_Table);
+      Assert (Shaping.Results.Is_Success (Status), "generated head table reads");
+      Assert (Shaping.Generated.OpenType_Head.Major_Version (Head_Table) = 1,
+              "generated head major version");
+      Assert (Shaping.Generated.OpenType_Head.Minor_Version (Head_Table) = 0,
+              "generated head minor version");
+      Assert (Shaping.Generated.OpenType_Head.Units_Per_Em (Head_Table) = 1_000,
+              "generated head units per em");
+      Assert (Shaping.Generated.OpenType_Head.Index_To_Loc_Format (Head_Table) = 1,
+              "generated head loca format");
+      Assert (Shaping.Generated.OpenType_Head.Magic_Number (Head_Table) = 16#5F0F_3CF5#,
+              "generated head magic");
+      Status := Shaping.Generated.OpenType_Head.Read (Broken_Head_View, Head_Table);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "generated head rejects bad magic");
+      Assert (Shaping.Generated.OpenType_Head.Major_Version (Head_Table) = 0,
+              "failed generated head clears table");
+      Status := Shaping.Generated.OpenType_Head.Read (Small_Head_View, Head_Table);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "generated head rejects short table");
+      Assert (Shaping.Generated.OpenType_Head.Magic_Number (Head_Table) = 0,
+              "short generated head clears table");
+   end;
+
+   declare
+      use Shaping.Internal.OpenType_Schemas;
+      Schema : Compiled_Table_Schema;
+      Fields : constant Field_Definition_Array :=
+        [1 => (Stable_ID => 1,
+               Kind => UInt16_Field,
+               Offset => 0,
+               Size => 2,
+               Required => True,
+               Ownership => No_Offset,
+               Cycle_Behavior => No_Cycles,
+               Traversal_Bound => 0),
+         2 => (Stable_ID => 2,
+               Kind => UInt16_Field,
+               Offset => 1,
+               Size => 2,
+               Required => True,
+               Ownership => No_Offset,
+               Cycle_Behavior => No_Cycles,
+               Traversal_Bound => 0)];
+   begin
+      Status := Build (16#7465_7374#, Fields, Schema);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "opentype schema rejects overlapping fields");
+      Assert (Field_Count (Schema) = 0, "failed opentype schema clears output");
+   end;
+
    Assert (Shaping.Unicode.Is_Valid_Scalar (16#0041#), "unicode scalar accepts A");
    Assert (not Shaping.Unicode.Is_Valid_Scalar (16#D800#), "unicode scalar rejects surrogate");
    Assert

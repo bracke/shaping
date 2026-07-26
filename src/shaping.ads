@@ -29,6 +29,7 @@ is
    type Font_Offset is new Interfaces.Unsigned_32;
    type Table_Offset is new Interfaces.Unsigned_32;
    type Table_Length is new Interfaces.Unsigned_32;
+   type Table_Tag is new Interfaces.Unsigned_32;
    type Lookup_Index is new Interfaces.Unsigned_16;
    type Feature_Index is new Interfaces.Unsigned_16;
    type Axis_Index is new Interfaces.Unsigned_16;
