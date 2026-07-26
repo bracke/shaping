@@ -342,6 +342,33 @@
       "proof_coverage": "planned",
       "release_gate": true,
       "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-OPENTYPE-SCHEMA-001",
+      "statement": "Compiled OpenType schemas reject overlapping fields and invalid traversal policy.",
+      "enforcing_package": "Shaping.Internal.OpenType_Schemas",
+      "aunit_coverage": ["OpenType_Schema_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-OPENTYPE-HEAD-001",
+      "statement": "Generated head table validation checks length, version, magic, unitsPerEm, and loca format.",
+      "enforcing_package": "Shaping.Generated.OpenType_Head",
+      "aunit_coverage": ["OpenType_Head_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
+      "id": "INV-OPENTYPE-MANIFEST-001",
+      "statement": "OpenType source manifests must pin version 1.9.1 and cryptolib digest policy.",
+      "enforcing_package": "Shaping.Internal.OpenType_Manifests",
+      "aunit_coverage": ["OpenType_Manifest_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
     }
   ]
 }

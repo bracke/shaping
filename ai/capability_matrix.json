@@ -263,6 +263,35 @@
       "implementation_packages": ["Shaping.Internal.Unicode_Manifests"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
       "v1_complete": false
+    },
+    {
+      "id": "CAP-OPENTYPE-SCHEMA-MODEL",
+      "description": "Bounded compiled OpenType schema model with field ownership and traversal policy",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Internal.OpenType_Schemas"],
+      "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-OPENTYPE-HEAD-CODEC",
+      "description": "Generated OpenType 1.9.1 head table reader and validator",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Generated.OpenType_Head"],
+      "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
+      "tests": ["shaping_tests", "shaping_tool release-check"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-OPENTYPE-MANIFESTS",
+      "description": "Ada validation of pinned OpenType source manifests",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Internal.OpenType_Manifests"],
+      "tests": ["shaping_tests", "shaping_tool release-check"],
+      "v1_complete": false
     }
   ]
 }
