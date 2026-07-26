@@ -15,6 +15,10 @@ package body Shaping.Internal.Definition_Sets is
       Source : not null Source_Text_Access;
       Name   : Source_Span) return Natural;
 
+   function Has_Duplicate_Category_Targets (Set : Definition_Set) return Boolean;
+
+   function Has_Duplicate_Range_Targets (Set : Definition_Set) return Boolean;
+
    function Has_Duplicate_Stable_IDs (Set : Definition_Set) return Boolean;
 
    function Is_Zero (Span : Source_Span) return Boolean;
@@ -62,6 +66,87 @@ package body Shaping.Internal.Definition_Sets is
 
       return 0;
    end Find_Unit;
+
+   function Has_Duplicate_Category_Targets (Set : Definition_Set) return Boolean is
+      Left_Count : Natural;
+      Right_Count : Natural;
+      Left_Target : Source_Span;
+      Right_Target : Source_Span;
+   begin
+      for Left_Unit in 1 .. Set.Unit_Total loop
+         Left_Count := Definition_Semantics.Category_Count (Set.Units (Left_Unit));
+
+         for Left_Index in 1 .. Left_Count loop
+            Left_Target :=
+              Definition_Semantics.Category_Target_Span
+                (Set.Units (Left_Unit), Left_Index);
+
+            for Right_Unit in Left_Unit .. Set.Unit_Total loop
+               Right_Count :=
+                 Definition_Semantics.Category_Count (Set.Units (Right_Unit));
+
+               for Right_Index in 1 .. Right_Count loop
+                  if Right_Unit /= Left_Unit or else Right_Index > Left_Index then
+                     Right_Target :=
+                       Definition_Semantics.Category_Target_Span
+                         (Set.Units (Right_Unit), Right_Index);
+
+                     if Same_Text
+                       (Set.Sources (Left_Unit).all,
+                        Left_Target,
+                        Set.Sources (Right_Unit).all,
+                        Right_Target)
+                     then
+                        return True;
+                     end if;
+                  end if;
+               end loop;
+            end loop;
+         end loop;
+      end loop;
+
+      return False;
+   end Has_Duplicate_Category_Targets;
+
+   function Has_Duplicate_Range_Targets (Set : Definition_Set) return Boolean is
+      Left_Count : Natural;
+      Right_Count : Natural;
+      Left_Target : Source_Span;
+      Right_Target : Source_Span;
+   begin
+      for Left_Unit in 1 .. Set.Unit_Total loop
+         Left_Count := Definition_Semantics.Range_Count (Set.Units (Left_Unit));
+
+         for Left_Index in 1 .. Left_Count loop
+            Left_Target :=
+              Definition_Semantics.Range_Target_Span
+                (Set.Units (Left_Unit), Left_Index);
+
+            for Right_Unit in Left_Unit .. Set.Unit_Total loop
+               Right_Count := Definition_Semantics.Range_Count (Set.Units (Right_Unit));
+
+               for Right_Index in 1 .. Right_Count loop
+                  if Right_Unit /= Left_Unit or else Right_Index > Left_Index then
+                     Right_Target :=
+                       Definition_Semantics.Range_Target_Span
+                         (Set.Units (Right_Unit), Right_Index);
+
+                     if Same_Text
+                       (Set.Sources (Left_Unit).all,
+                        Left_Target,
+                        Set.Sources (Right_Unit).all,
+                        Right_Target)
+                     then
+                        return True;
+                     end if;
+                  end if;
+               end loop;
+            end loop;
+         end loop;
+      end loop;
+
+      return False;
+   end Has_Duplicate_Range_Targets;
 
    function Has_Duplicate_Stable_IDs (Set : Definition_Set) return Boolean is
       Left_Count : Natural;
@@ -264,6 +349,13 @@ package body Shaping.Internal.Definition_Sets is
       end loop;
 
       if Has_Duplicate_Stable_IDs (Set) then
+         Set.Unit_Total := 0;
+         return Failure;
+      end if;
+
+      if Has_Duplicate_Category_Targets (Set)
+        or else Has_Duplicate_Range_Targets (Set)
+      then
          Set.Unit_Total := 0;
          return Failure;
       end if;

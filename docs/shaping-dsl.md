@@ -103,7 +103,8 @@ does not depend on caller array order or hash-table iteration.
 separate source units. It parses and validates each unit, retains the source
 reference needed for stable spans, and rejects duplicate unit names, unknown
 dependencies, dependency cycles, and duplicate stable-ID targets or values
-before later lowering or generation.
+before later lowering or generation. It also rejects duplicate category and
+range targets across separate source units.
 
 ## Formatter Foundation
 

@@ -169,6 +169,14 @@ procedure Shaping_Tests is
      "-- UnitA" & Character'Val (10) & "id One => duplicate.id;";
    Set_ID_B_Source : aliased constant String :=
      "-- UnitB" & Character'Val (10) & "id Two => duplicate.id;";
+   Set_Category_A_Source : aliased constant String :=
+     "-- UnitA" & Character'Val (10) & "category Repeated => 1 .. 2;";
+   Set_Category_B_Source : aliased constant String :=
+     "-- UnitB" & Character'Val (10) & "category Repeated => 3 .. 4;";
+   Set_Range_A_Source : aliased constant String :=
+     "-- UnitA" & Character'Val (10) & "range Repeated => 1 .. 2;";
+   Set_Range_B_Source : aliased constant String :=
+     "-- UnitB" & Character'Val (10) & "range Repeated => 3 .. 4;";
    Duplicate_ID_Source : aliased constant String :=
      "id One => duplicate.id; id Two => duplicate.id;";
    Duplicate_ID_Target_Source : aliased constant String :=
@@ -921,6 +929,36 @@ begin
    Assert
      (Shaping.Internal.Definition_Sets.Unit_Count (Definition_Set) = 0,
       "duplicate stable-id definition set clears unit count");
+
+   Status :=
+     Shaping.Internal.Definition_Sets.Build
+       ([1 =>
+           (Source => Set_Category_A_Source'Unchecked_Access,
+            Unit_Name => (First => 4, Last => 8)),
+         2 =>
+           (Source => Set_Category_B_Source'Unchecked_Access,
+            Unit_Name => (First => 4, Last => 8))],
+        Definition_Set);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+           "definition set rejects duplicate category targets");
+   Assert
+     (Shaping.Internal.Definition_Sets.Unit_Count (Definition_Set) = 0,
+      "duplicate category definition set clears unit count");
+
+   Status :=
+     Shaping.Internal.Definition_Sets.Build
+       ([1 =>
+           (Source => Set_Range_A_Source'Unchecked_Access,
+            Unit_Name => (First => 4, Last => 8)),
+         2 =>
+           (Source => Set_Range_B_Source'Unchecked_Access,
+            Unit_Name => (First => 4, Last => 8))],
+        Definition_Set);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+           "definition set rejects duplicate range targets");
+   Assert
+     (Shaping.Internal.Definition_Sets.Unit_Count (Definition_Set) = 0,
+      "duplicate range definition set clears unit count");
 
    Status :=
      Shaping.Internal.Definition_Ada_Generator.Emit_Package_Spec

@@ -228,7 +228,7 @@
     },
     {
       "id": "INV-DSL-DEFINITION-SET-001",
-      "statement": "Definition-set validation rejects duplicate units, stable IDs, unknown dependencies, and cycles.",
+      "statement": "Definition-set validation rejects duplicate units, declarations, unknown dependencies, and cycles.",
       "enforcing_package": "Shaping.Internal.Definition_Sets",
       "aunit_coverage": ["Definition_Set_Tests"],
       "proof_coverage": "planned",
