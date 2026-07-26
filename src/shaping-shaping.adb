@@ -1,0 +1,168 @@
+with Shaping.Errors;
+with Shaping.Glyphs;
+with Shaping.Internal.Glyph_Buffers;
+with Shaping.Internal.Operation_Budgets;
+
+package body Shaping.Shaping is
+   use type Fonts.Mapping_Status;
+
+   Max_Input_Scalars : constant Positive := 256;
+
+   function Defaults return Shape_Options is
+   begin
+      return (Cluster_Mode => Buffers.Monotone_Graphemes, Maximum_Operations => 4_096);
+   end Defaults;
+
+   function With_Cluster_Level
+     (Options : Shape_Options;
+      Level   : Buffers.Cluster_Level) return Shape_Options
+   is
+   begin
+      return
+        (Cluster_Mode => Level,
+         Maximum_Operations => Options.Maximum_Operations);
+   end With_Cluster_Level;
+
+   function With_Operation_Limit
+     (Options            : Shape_Options;
+      Maximum_Operations : Operation_Count) return Shape_Options
+   is
+   begin
+      return
+        (Cluster_Mode => Options.Cluster_Mode,
+         Maximum_Operations => Maximum_Operations);
+   end With_Operation_Limit;
+
+   function Shape
+     (Font       : Fonts.Font;
+      Input_Text : Text.Text_View;
+      Properties : Shape_Results.Segment_Properties;
+      Active_Features : Features.Feature_Set;
+      Options    : Shape_Options := Defaults) return Shape_Results.Shape_Result
+   is
+      Glyphs : Shape_Results.Glyph_Array (1 .. Shape_Results.Max_Result_Glyphs);
+      Workspace : Buffers.Shape_Workspace;
+      Count : Natural;
+      Status : Results.Status;
+      Result : Shape_Results.Shape_Result;
+   begin
+      Status :=
+        Shape_Bounded
+          (Font => Font,
+           Input_Text => Input_Text,
+           Properties => Properties,
+           Active_Features => Active_Features,
+           Options => Options,
+           Workspace => Workspace,
+           Output => Glyphs,
+           Count => Count);
+      if not Results.Is_Success (Status) then
+         return Shape_Results.Failed (Results.Code (Status));
+      end if;
+
+      Status :=
+        Shape_Results.From_Glyphs
+          (Properties => Properties,
+           Features => Active_Features,
+           Glyphs => Glyphs,
+           Count => Count,
+           Result => Result);
+      if not Results.Is_Success (Status) then
+         return Shape_Results.Failed (Results.Code (Status));
+      end if;
+
+      return Result;
+   end Shape;
+
+   function Shape_Bounded
+     (Font       : Fonts.Font;
+      Input_Text : Text.Text_View;
+      Properties : Shape_Results.Segment_Properties;
+      Active_Features : Features.Feature_Set;
+      Options    : Shape_Options;
+      Workspace  : in out Buffers.Shape_Workspace;
+      Output     : in out Shape_Results.Glyph_Array;
+      Count      : out Natural) return Results.Status
+   is
+      pragma Unreferenced (Properties, Active_Features);
+
+      Scalars : Code_Point_Array (1 .. Max_Input_Scalars);
+      Scalar_Count : Natural;
+      Glyph_Buffer : Internal.Glyph_Buffers.Glyph_Buffer;
+      Budget : Internal.Operation_Budgets.Operation_Budget :=
+        Internal.Operation_Budgets.Create (Options.Maximum_Operations);
+      Status : Results.Status;
+      Glyph_ID_Value : Glyph_ID;
+      Positioned : Glyphs.Positioned_Glyph;
+   begin
+      Count := 0;
+      Buffers.Reset (Workspace);
+
+      if Output'Length = 0 then
+         return Results.Failure (Errors.Capacity_Exceeded);
+      end if;
+
+      Status := Text.Decode_UTF_8 (Input_Text, Scalars, Scalar_Count);
+      if not Results.Is_Success (Status) then
+         Count := 0;
+         return Status;
+      end if;
+
+      if Scalar_Count > Output'Length then
+         Count := 0;
+         return Results.Failure (Errors.Capacity_Exceeded);
+      end if;
+
+      Internal.Glyph_Buffers.Clear (Glyph_Buffer);
+      for Index in 1 .. Scalar_Count loop
+         Status := Internal.Operation_Budgets.Consume (Budget);
+         if not Results.Is_Success (Status) then
+            Count := 0;
+            return Status;
+         end if;
+
+         declare
+            Mapping : constant Fonts.Mapping_Status :=
+              Fonts.Map_Nominal_Glyph (Font, Scalars (Index), Glyph_ID_Value);
+         begin
+            if Mapping = Fonts.Font_Invalid then
+               Count := 0;
+               return Results.Failure (Errors.Invalid_Argument);
+            elsif Mapping = Fonts.Mapped then
+               null;
+            else
+               Glyph_ID_Value := 0;
+            end if;
+         end;
+
+         Positioned :=
+           (ID => Glyph_ID_Value,
+            Cluster => Cluster_ID (Index - 1),
+            X_Advance => 0,
+            Y_Advance => 0,
+            X_Offset => 0,
+            Y_Offset => 0,
+            Flags => <>);
+         Status :=
+           Internal.Glyph_Buffers.Append
+             (Buffer => Glyph_Buffer,
+              Glyph => Positioned,
+              First_Source => Source_Index (Index),
+              Last_Source => Source_Index (Index),
+              Workspace => Workspace);
+         if not Results.Is_Success (Status) then
+            Count := 0;
+            return Status;
+         end if;
+      end loop;
+
+      for Index in 1 .. Internal.Glyph_Buffers.Length (Glyph_Buffer) loop
+         Output (Output'First + Index - 1) :=
+           Internal.Glyph_Buffers.Glyph_At
+             (Glyph_Buffer, Internal.Glyph_Buffers.Glyph_Index (Index));
+      end loop;
+
+      Count := Internal.Glyph_Buffers.Length (Glyph_Buffer);
+      return Results.Success;
+   end Shape_Bounded;
+end Shaping.Shaping;

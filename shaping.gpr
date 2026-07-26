@@ -30,6 +30,8 @@ library project Shaping is
       "Shaping.Results",
       "Shaping.Scripts",
       "Shaping.Serialization",
+      "Shaping.Shape_Results",
+      "Shaping.Shaping",
       "Shaping.Subsetting",
       "Shaping.Tags",
       "Shaping.Text",

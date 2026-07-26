@@ -39,6 +39,8 @@ with Shaping.Internal.Unicode_Manifests;
 with Shaping.Languages;
 with Shaping.Results;
 with Shaping.Plans;
+with Shaping.Shape_Results;
+with Shaping.Shaping;
 with Shaping.Scripts;
 with Shaping.Tags;
 with Shaping.Text;
@@ -61,6 +63,8 @@ procedure Shaping_Tests is
    use type Shaping.Direction;
    use type Shaping.Faces.Fingerprints.SHA256_Fingerprint;
    use type Shaping.Fonts.Mapping_Status;
+   use type Shaping.Features.Feature_Value;
+   use type Shaping.Tags.Feature_Tag;
    use type Shaping.Glyph_ID;
    use type Shaping.Internal.Glyph_Buffers.Feature_Mask;
    use type Shaping.Languages.Language_ID;
@@ -1820,6 +1824,167 @@ begin
             "font delegates missing glyph status");
          Assert (Glyph = 0, "font delegated missing glyph clears glyph");
       end;
+   end;
+
+   declare
+      type Generic_Service is limited new Shaping.Fonts.Font_Service with null record;
+
+      overriding
+      function Nominal_Glyph
+        (Service : Generic_Service;
+         Value   : Shaping.Code_Point;
+         Glyph   : out Shaping.Glyph_ID) return Shaping.Fonts.Mapping_Status;
+
+      overriding
+      function Nominal_Glyph
+        (Service : Generic_Service;
+         Value   : Shaping.Code_Point;
+         Glyph   : out Shaping.Glyph_ID) return Shaping.Fonts.Mapping_Status
+      is
+         pragma Unreferenced (Service);
+      begin
+         if Value = 16#0041# then
+            Glyph := 37;
+            return Shaping.Fonts.Mapped;
+         elsif Value = 16#0042# then
+            Glyph := 38;
+            return Shaping.Fonts.Mapped;
+         end if;
+
+         Glyph := 0;
+         return Shaping.Fonts.Missing_Glyph;
+      end Nominal_Glyph;
+
+      Service : aliased Generic_Service;
+      Service_Font : Shaping.Fonts.Font;
+      Feature_Tag : Shaping.Tags.Feature_Tag;
+      Feature_Value : Shaping.Features.Feature_Value;
+      Feature_Set : Shaping.Features.Feature_Set;
+      Updated_Features : Shaping.Features.Feature_Set;
+      Text_Data : aliased constant Shaping.Byte_Array := [1 => 16#41#, 2 => 16#42#];
+      Invalid_Text_Data : aliased constant Shaping.Byte_Array := [1 => 16#C0#, 2 => 16#AF#];
+      Text_View : constant Shaping.Text.Text_View :=
+        Shaping.Text.From_UTF_8 (Text_Data'Unchecked_Access);
+      Invalid_Text_View : constant Shaping.Text.Text_View :=
+        Shaping.Text.From_UTF_8 (Invalid_Text_Data'Unchecked_Access);
+      Properties : constant Shaping.Shape_Results.Segment_Properties :=
+        (Text_Direction => Shaping.Left_To_Right,
+         Script => Shaping.Scripts.Latin_Script,
+         Language => Shaping.Languages.Default_Language,
+         Bidi_Level => 0);
+      Options : Shaping.Shaping.Shape_Options;
+      Shape_Result : Shaping.Shape_Results.Shape_Result;
+      Output : Shaping.Shape_Results.Glyph_Array (1 .. 2);
+      Small_Output : Shaping.Shape_Results.Glyph_Array (1 .. 1);
+      Workspace : Shaping.Buffers.Shape_Workspace;
+      Output_Count : Natural;
+   begin
+      Status := Shaping.Features.Parse ("+liga", Feature_Tag, Feature_Value);
+      Assert (Shaping.Results.Is_Success (Status), "feature plus parse");
+      Assert (Feature_Tag = Shaping.Tags.Feature_Liga, "feature plus tag");
+      Assert (Feature_Value = 1, "feature plus value");
+      Status := Shaping.Features.Parse ("liga=0", Feature_Tag, Feature_Value);
+      Assert (Shaping.Results.Is_Success (Status), "feature assignment parse");
+      Assert (Feature_Value = 0, "feature assignment value");
+      Status := Shaping.Features.Parse ("liga=true", Feature_Tag, Feature_Value);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "feature parser rejects malformed value");
+      Feature_Set := Shaping.Features.Empty;
+      Status :=
+        Shaping.Features.Include
+          (Set => Feature_Set,
+           Tag => Shaping.Tags.Feature_Liga,
+           Value => 1,
+           Result => Updated_Features);
+      Assert (Shaping.Results.Is_Success (Status), "feature include succeeds");
+      Assert (Shaping.Features.Count (Updated_Features) = 1, "feature count");
+      Assert (Shaping.Features.Tag_At (Updated_Features, 1) = Shaping.Tags.Feature_Liga,
+              "feature tag retained");
+      Assert (Shaping.Features.Value_At (Updated_Features, 1) = 1,
+              "feature value retained");
+
+      Service_Font := Shaping.Fonts.With_Service (Font, Service'Unchecked_Access);
+      Options := Shaping.Shaping.Defaults;
+      Status :=
+        Shaping.Shaping.Shape_Bounded
+          (Font => Service_Font,
+           Input_Text => Text_View,
+           Properties => Properties,
+           Active_Features => Updated_Features,
+           Options => Options,
+           Workspace => Workspace,
+           Output => Output,
+           Count => Output_Count);
+      Assert (Shaping.Results.Is_Success (Status), "bounded generic shaping succeeds");
+      Assert (Output_Count = 2, "bounded generic shaping count");
+      Assert (Output (1).ID = 37, "bounded generic first glyph");
+      Assert (Output (2).ID = 38, "bounded generic second glyph");
+      Assert (Output (1).Cluster = 0, "bounded generic first cluster");
+      Assert (Output (2).Cluster = 1, "bounded generic second cluster");
+      Assert (Shaping.Buffers.Mutation_Count (Workspace) = 2,
+              "bounded generic mutation count");
+
+      Shape_Result :=
+        Shaping.Shaping.Shape
+          (Font => Service_Font,
+           Input_Text => Text_View,
+           Properties => Properties,
+           Active_Features => Updated_Features,
+           Options => Options);
+      Assert (Shaping.Shape_Results.Is_Success (Shape_Result), "owned generic shaping succeeds");
+      Assert (Shaping.Shape_Results.Glyph_Count (Shape_Result) = 2,
+              "owned generic shaping count");
+      Assert (Shaping.Shape_Results.Glyph_At (Shape_Result, 1).ID = 37,
+              "owned generic glyph value");
+      Assert
+        (Shaping.Features.Count (Shaping.Shape_Results.Feature_Set (Shape_Result)) = 1,
+         "owned generic result retains features");
+      Assert
+        (Shaping.Shape_Results.Properties (Shape_Result).Script = Shaping.Scripts.Latin_Script,
+         "owned generic result retains script");
+
+      Status :=
+        Shaping.Shaping.Shape_Bounded
+          (Font => Service_Font,
+           Input_Text => Text_View,
+           Properties => Properties,
+           Active_Features => Updated_Features,
+           Options => Options,
+           Workspace => Workspace,
+           Output => Small_Output,
+           Count => Output_Count);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "bounded generic shaping capacity failure");
+      Assert (Output_Count = 0, "bounded generic capacity clears count");
+
+      Status :=
+        Shaping.Shaping.Shape_Bounded
+          (Font => Service_Font,
+           Input_Text => Invalid_Text_View,
+           Properties => Properties,
+           Active_Features => Updated_Features,
+           Options => Options,
+           Workspace => Workspace,
+           Output => Output,
+           Count => Output_Count);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "bounded generic shaping rejects invalid text");
+      Assert (Output_Count = 0, "invalid text clears shaped count");
+
+      Options := Shaping.Shaping.With_Operation_Limit (Shaping.Shaping.Defaults, 1);
+      Status :=
+        Shaping.Shaping.Shape_Bounded
+          (Font => Service_Font,
+           Input_Text => Text_View,
+           Properties => Properties,
+           Active_Features => Updated_Features,
+           Options => Options,
+           Workspace => Workspace,
+           Output => Output,
+           Count => Output_Count);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Resource_Limit_Exceeded,
+              "bounded generic shaping honors operation limit");
+      Assert (Output_Count = 0, "operation failure clears shaped count");
    end;
 
    declare

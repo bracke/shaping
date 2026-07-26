@@ -1,0 +1,71 @@
+with Shaping.Buffers;
+with Shaping.Features;
+with Shaping.Fonts;
+with Shaping.Results;
+with Shaping.Shape_Results;
+with Shaping.Text;
+
+package Shaping.Shaping
+is
+   type Shape_Options is private;
+
+   --  Return default shaping options.
+   --  @return Default options.
+   function Defaults return Shape_Options;
+
+   --  Return options with a different cluster level.
+   --  @param Options Options to copy.
+   --  @param Level Cluster level.
+   --  @return Updated options.
+   function With_Cluster_Level
+     (Options : Shape_Options;
+      Level   : Buffers.Cluster_Level) return Shape_Options;
+
+   --  Return options with a different operation budget.
+   --  @param Options Options to copy.
+   --  @param Maximum_Operations Maximum operation count.
+   --  @return Updated options.
+   function With_Operation_Limit
+     (Options            : Shape_Options;
+      Maximum_Operations : Operation_Count) return Shape_Options;
+
+   --  Shape one resolved text run using owned result storage.
+   --  @param Font Immutable font configuration.
+   --  @param Input_Text Text view to shape.
+   --  @param Properties Explicit segment properties.
+   --  @param Active_Features Explicit feature set.
+   --  @param Options Shaping options.
+   --  @return Immutable shape result.
+   function Shape
+     (Font       : Fonts.Font;
+      Input_Text : Text.Text_View;
+      Properties : Shape_Results.Segment_Properties;
+      Active_Features : Features.Feature_Set;
+      Options    : Shape_Options := Defaults) return Shape_Results.Shape_Result;
+
+   --  Shape one resolved text run into caller-owned glyph storage.
+   --  @param Font Immutable font configuration.
+   --  @param Input_Text Text view to shape.
+   --  @param Properties Explicit segment properties.
+   --  @param Active_Features Explicit feature set.
+   --  @param Options Shaping options.
+   --  @param Workspace Caller-owned workspace.
+   --  @param Output Caller-owned glyph output storage.
+   --  @param Count Number of glyphs written on success.
+   --  @return Success or structured failure.
+   function Shape_Bounded
+     (Font       : Fonts.Font;
+      Input_Text : Text.Text_View;
+      Properties : Shape_Results.Segment_Properties;
+      Active_Features : Features.Feature_Set;
+      Options    : Shape_Options;
+      Workspace  : in out Buffers.Shape_Workspace;
+      Output     : in out Shape_Results.Glyph_Array;
+      Count      : out Natural) return Results.Status;
+
+private
+   type Shape_Options is record
+      Cluster_Mode : Buffers.Cluster_Level := Buffers.Monotone_Graphemes;
+      Maximum_Operations : Operation_Count := 4_096;
+   end record;
+end Shaping.Shaping;

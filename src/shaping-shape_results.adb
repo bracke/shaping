@@ -1,0 +1,89 @@
+package body Shaping.Shape_Results is
+   function Empty
+     (Properties : Segment_Properties;
+      Features   : Shaping.Features.Feature_Set) return Shape_Result
+   is
+   begin
+      return
+        (Result_Status => Results.Success,
+         Effective_Properties => Properties,
+         Effective_Features => Features,
+         Total => 0,
+         Stored_Glyphs => [others => <>]);
+   end Empty;
+
+   function Failed (Code : Errors.Error_Code) return Shape_Result is
+   begin
+      return
+        (Result_Status => Results.Failure (Code),
+         Effective_Properties => <>,
+         Effective_Features => Shaping.Features.Empty,
+         Total => 0,
+         Stored_Glyphs => [others => <>]);
+   end Failed;
+
+   function Status (Result : Shape_Result) return Results.Status is
+   begin
+      return Result.Result_Status;
+   end Status;
+
+   function Is_Success (Result : Shape_Result) return Boolean is
+   begin
+      return Results.Is_Success (Result.Result_Status);
+   end Is_Success;
+
+   function Glyph_Count (Result : Shape_Result) return Natural is
+   begin
+      if not Is_Success (Result) then
+         return 0;
+      end if;
+
+      return Result.Total;
+   end Glyph_Count;
+
+   function Glyph_At
+     (Result : Shape_Result;
+      Index  : Positive) return Glyphs.Positioned_Glyph
+   is
+   begin
+      if not Is_Success (Result) or else Index > Result.Total then
+         return (others => <>);
+      end if;
+
+      return Result.Stored_Glyphs (Index);
+   end Glyph_At;
+
+   function Properties (Result : Shape_Result) return Segment_Properties is
+   begin
+      return Result.Effective_Properties;
+   end Properties;
+
+   function Feature_Set (Result : Shape_Result) return Shaping.Features.Feature_Set is
+   begin
+      return Result.Effective_Features;
+   end Feature_Set;
+
+   function From_Glyphs
+     (Properties : Segment_Properties;
+      Features   : Shaping.Features.Feature_Set;
+      Glyphs     : Glyph_Array;
+      Count      : Natural;
+      Result     : out Shape_Result) return Results.Status
+   is
+   begin
+      Result := Failed (Errors.Internal_Error);
+
+      if Count > Glyphs'Length or else Count > Max_Result_Glyphs then
+         Result := Failed (Errors.Capacity_Exceeded);
+         return Results.Failure (Errors.Capacity_Exceeded);
+      end if;
+
+      Result := Empty (Properties, Features);
+      Result.Total := Count;
+      for Index in 1 .. Count loop
+         Result.Stored_Glyphs (Index) := Glyphs (Glyphs'First + Index - 1);
+      end loop;
+
+      return Results.Success;
+   end From_Glyphs;
+end Shaping.Shape_Results;

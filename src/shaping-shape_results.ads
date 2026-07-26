@@ -1,0 +1,94 @@
+with Shaping.Errors;
+with Shaping.Features;
+with Shaping.Glyphs;
+with Shaping.Languages;
+with Shaping.Results;
+with Shaping.Scripts;
+
+package Shaping.Shape_Results
+  with Pure
+is
+   Max_Result_Glyphs : constant Positive := 256;
+
+   type Glyph_Array is array (Positive range <>) of Glyphs.Positioned_Glyph;
+
+   type Segment_Properties is record
+      Text_Direction : Direction := Left_To_Right;
+      Script : Scripts.Script_ID := Scripts.Unknown_Script;
+      Language : Languages.Language_ID := Languages.Default_Language;
+      Bidi_Level : Natural := 0;
+   end record;
+
+   type Shape_Result is private;
+
+   --  Construct an empty successful shape result.
+   --  @param Properties Effective segment properties.
+   --  @param Features Effective feature set.
+   --  @return Empty successful result.
+   function Empty
+     (Properties : Segment_Properties;
+      Features   : Shaping.Features.Feature_Set) return Shape_Result;
+
+   --  Construct a failed shape result with no usable glyph sequence.
+   --  @param Code Error code to store.
+   --  @return Failed result.
+   function Failed (Code : Errors.Error_Code) return Shape_Result;
+
+   --  Return the result status.
+   --  @param Result Result to inspect.
+   --  @return Explicit status value.
+   function Status (Result : Shape_Result) return Results.Status;
+
+   --  Return whether a result succeeded.
+   --  @param Result Result to inspect.
+   --  @return True when successful.
+   function Is_Success (Result : Shape_Result) return Boolean;
+
+   --  Return the glyph count.
+   --  @param Result Result to inspect.
+   --  @return Glyph count, zero for failed results.
+   function Glyph_Count (Result : Shape_Result) return Natural;
+
+   --  Return one positioned glyph.
+   --  @param Result Result to inspect.
+   --  @param Index One-based glyph index.
+   --  @return Glyph at Index, or the default glyph when out of range.
+   function Glyph_At
+     (Result : Shape_Result;
+      Index  : Positive) return Glyphs.Positioned_Glyph;
+
+   --  Return effective segment properties.
+   --  @param Result Result to inspect.
+   --  @return Effective segment properties.
+   function Properties (Result : Shape_Result) return Segment_Properties;
+
+   --  Return effective feature set.
+   --  @param Result Result to inspect.
+   --  @return Effective feature set.
+   function Feature_Set (Result : Shape_Result) return Shaping.Features.Feature_Set;
+
+   --  Build a successful result from caller-provided glyph storage.
+   --  @param Properties Effective segment properties.
+   --  @param Features Effective feature set.
+   --  @param Glyphs Glyph storage to copy.
+   --  @param Count Number of valid glyphs in Glyphs.
+   --  @param Result Output result.
+   --  @return Success or capacity failure.
+   function From_Glyphs
+     (Properties : Segment_Properties;
+      Features   : Shaping.Features.Feature_Set;
+      Glyphs     : Glyph_Array;
+      Count      : Natural;
+      Result     : out Shape_Result) return Results.Status;
+
+private
+   type Stored_Glyph_Array is array (Positive range 1 .. Max_Result_Glyphs) of Glyphs.Positioned_Glyph;
+
+   type Shape_Result is record
+      Result_Status : Results.Status := Results.Success;
+      Effective_Properties : Segment_Properties;
+      Effective_Features : Shaping.Features.Feature_Set := Shaping.Features.Empty;
+      Total : Natural range 0 .. Max_Result_Glyphs := 0;
+      Stored_Glyphs : Stored_Glyph_Array := [others => <>];
+   end record;
+end Shaping.Shape_Results;
