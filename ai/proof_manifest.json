@@ -5,7 +5,7 @@
   "current_project_flow_pass": {
     "command": "gnatprove -P shaping.gpr --mode=flow --level=0",
     "status": "passed",
-    "analyzed_units": 64,
+    "analyzed_units": 67,
     "flow_checks": 159,
     "flow_checks_proved": 159
   },
@@ -37,6 +37,20 @@
       "assumptions": [],
       "unproved_checks": [],
       "justification": "Initial definition dependency graph target"
+    },
+    {
+      "package": "Shaping.Unicode",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Unicode scalar, normalization, and Hangul primitive target"
+    },
+    {
+      "package": "Shaping.Internal.Unicode_Manifests",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Unicode source manifest validation target"
     }
   ]
 }
