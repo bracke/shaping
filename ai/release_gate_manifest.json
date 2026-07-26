@@ -9,6 +9,8 @@
       "all checked-in Shaping-DSL definitions parse",
       "all checked-in Shaping-DSL definitions semantically validate",
       "all checked-in Shaping-DSL definitions canonical-format",
+      "Unicode 17.0.0 source manifest present",
+      "generated Unicode property files version-pinned",
       "root and subordinate crate manifests present",
       "source-data directory skeleton present",
       "documentation files present",

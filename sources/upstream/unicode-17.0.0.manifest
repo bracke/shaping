@@ -1,0 +1,27 @@
+name: Unicode Character Database
+version: 17.0.0
+license: Unicode-3.0
+source: https://www.unicode.org/Public/17.0.0/ucd/
+digest-provider: cryptolib
+digest-status: pending Ada release-tool cryptolib validation
+files:
+  - UnicodeData.txt
+  - DerivedCoreProperties.txt
+  - Scripts.txt
+  - ScriptExtensions.txt
+  - PropertyAliases.txt
+  - PropertyValueAliases.txt
+  - DerivedNormalizationProps.txt
+  - CompositionExclusions.txt
+  - ArabicShaping.txt
+  - IndicSyllabicCategory.txt
+  - IndicPositionalCategory.txt
+  - VerticalOrientation.txt
+  - StandardizedVariants.txt
+  - emoji/emoji-data.txt
+  - emoji/emoji-sequences.txt
+  - emoji/emoji-zwj-sequences.txt
+policy:
+  normal-build-downloads: false
+  upstream-files-modified-in-place: false
+  standards-update-tooling: Ada

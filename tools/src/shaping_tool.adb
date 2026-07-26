@@ -34,6 +34,8 @@ procedure Shaping_Tool is
 
    function Selected_Command return String;
 
+   function Unicode_Check return Boolean;
+
    Font_Data : aliased constant Shaping.Byte_Array :=
      [1  => 16#00#, 2  => 16#01#, 3  => 16#00#, 4  => 16#00#,
       5  => 16#00#, 6  => 16#01#, 7  => 16#00#, 8  => 16#00#,
@@ -254,6 +256,7 @@ procedure Shaping_Tool is
         and then Ada.Directories.Exists ("definitions")
         and then Ada.Directories.Exists ("docs/architecture.md")
         and then Ada.Directories.Exists ("docs/shaping-dsl.md")
+        and then Ada.Directories.Exists ("docs/unicode-data.md")
         and then Ada.Directories.Exists ("docs/threat-model.md")
         and then Ada.Directories.Exists ("ai/api_manifest.json")
         and then Ada.Directories.Exists ("ai/package_map.json")
@@ -271,6 +274,19 @@ procedure Shaping_Tool is
         and then Ada.Directories.Exists ("ai/file_role_map.json")
         and then Ada.Directories.Exists ("generated/README.md");
    end Metadata_Check;
+
+   function Unicode_Check return Boolean is
+   begin
+      return File_Contains ("sources/upstream/unicode-17.0.0.manifest", "version: 17.0.0")
+        and then File_Contains
+          ("generated/shaping-generated-unicode_data.ads", "Unicode source version: 17.0.0.")
+        and then File_Contains
+          ("generated/shaping-generated-unicode_data.adb", "Unicode source version: 17.0.0.")
+        and then File_Contains
+          ("generated/shaping-generated-script_registry.ads", "Unicode source version: 17.0.0.")
+        and then File_Contains
+          ("generated/shaping-generated-script_registry.adb", "Unicode source version: 17.0.0.");
+   end Unicode_Check;
 
    function Selected_Command return String is
    begin
@@ -302,6 +318,7 @@ begin
         (if Status
            and then Smoke_Check
            and then Definition_Check
+           and then Unicode_Check
            and then Metadata_Check
          then Ada.Command_Line.Success
          else Ada.Command_Line.Failure);

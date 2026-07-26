@@ -50,3 +50,4 @@
 
 * `SECURITY.md`: reporting and supported-release policy foundation.
 * `docs/threat-model.md`: current threat model foundation.
+* `docs/unicode-data.md`: Unicode 17.0.0 data and generated-runtime boundary.

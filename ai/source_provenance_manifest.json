@@ -14,6 +14,13 @@
       "digest_status": "pending Ada release-tool cryptolib validation"
     },
     {
+      "id": "PROV-UNICODE-17",
+      "path": "sources/upstream/unicode-17.0.0.manifest",
+      "role": "Unicode 17.0.0 source inventory and acquisition policy",
+      "license": "Unicode-3.0",
+      "digest_status": "pending Ada release-tool cryptolib validation"
+    },
+    {
       "id": "SRC-NORMALIZED",
       "path": "sources/normalized",
       "role": "deterministic normalized data emitted by Ada importers",
@@ -41,6 +48,18 @@
       "id": "PROV-GEN-BOUNDARY",
       "path": "generated/README.md",
       "role": "generated-source boundary contract",
+      "digest_status": "pending deterministic regeneration gate"
+    },
+    {
+      "id": "PROV-GEN-UNICODE-DATA",
+      "path": "generated/shaping-generated-unicode_data.ads",
+      "role": "Generated Unicode 17.0.0 property API for runtime lookup",
+      "digest_status": "pending deterministic regeneration gate"
+    },
+    {
+      "id": "PROV-GEN-SCRIPT-REGISTRY",
+      "path": "generated/shaping-generated-script_registry.ads",
+      "role": "Generated Unicode 17.0.0 script support registry",
       "digest_status": "pending deterministic regeneration gate"
     }
   ]
