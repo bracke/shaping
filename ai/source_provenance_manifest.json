@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "policy": {
+    "code_license": "MIT",
+    "cryptographic_hash_provider": "cryptolib",
+    "normal_build_downloads_sources": false,
+    "upstream_sources_modified_in_place": false
+  },
+  "source_areas": [
+    {
+      "id": "SRC-UPSTREAM",
+      "path": "sources/upstream",
+      "role": "pinned upstream source files exactly as acquired",
+      "digest_status": "pending Ada release-tool cryptolib validation"
+    },
+    {
+      "id": "SRC-NORMALIZED",
+      "path": "sources/normalized",
+      "role": "deterministic normalized data emitted by Ada importers",
+      "digest_status": "pending Ada release-tool cryptolib validation"
+    },
+    {
+      "id": "SRC-PATCHES",
+      "path": "sources/patches",
+      "role": "project-owned source patches and review records",
+      "digest_status": "pending Ada release-tool cryptolib validation"
+    }
+  ],
+  "project_definitions": [
+    {
+      "id": "PROV-DEF-SCHEMA1-FOUNDATION",
+      "path": "definitions/schema1_foundation.shaping",
+      "format": "Shaping-DSL schema 1",
+      "license": "MIT",
+      "origin": "project-owned foundation fixture",
+      "digest_status": "pending Ada release-tool cryptolib validation"
+    }
+  ],
+  "generated_outputs": [
+    {
+      "id": "PROV-GEN-BOUNDARY",
+      "path": "generated/README.md",
+      "role": "generated-source boundary contract",
+      "digest_status": "pending deterministic regeneration gate"
+    }
+  ]
+}

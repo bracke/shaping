@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "release_gate": {
+    "id": "REL-GATE-V1",
+    "implemented_tool": "tools/bin/shaping_tool release-check",
+    "status": "foundation",
+    "current_checks": [
+      "public smoke face validation",
+      "schema 1 Shaping-DSL fixture parsing",
+      "schema 1 Shaping-DSL fixture semantic validation",
+      "schema 1 Shaping-DSL fixture canonical formatting",
+      "root and subordinate crate manifests present",
+      "source-data directory skeleton present",
+      "documentation files present",
+      "AI metadata files present",
+      "generated-source boundary present"
+    ],
+    "mandatory_v1_checks": [
+      "clean repository verification",
+      "allowed automation file type verification",
+      "pinned Alire dependency verification",
+      "cryptolib upstream manifest digest verification",
+      "release-mode full dependency graph build",
+      "all .shaping definition parsing and validation",
+      "isolated deterministic regeneration comparison",
+      "style and GNATdoc validation",
+      "all AUnit suites",
+      "Unicode conformance",
+      "OpenType conformance",
+      "SFNT, WOFF, and WOFF2 conformance",
+      "script shaping conformance",
+      "variable-font conformance",
+      "color-font conformance",
+      "subsetting equivalence",
+      "malformed-font regressions",
+      "deterministic fuzz regressions",
+      "pinned HarfBuzz differential tests",
+      "expected-difference registry validation",
+      "deterministic-vector verification",
+      "GNATprove",
+      "documentation generation and validation",
+      "AI metadata validation",
+      "license and provenance validation",
+      "reproducible archive generation",
+      "cryptolib archive digest generation",
+      "release archive reopen verification",
+      "mandatory V1 capability closure"
+    ]
+  }
+}
