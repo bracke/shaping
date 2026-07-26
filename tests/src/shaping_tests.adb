@@ -678,6 +678,29 @@ begin
      (Shaping.Internal.Definition_Parser.Dependency_Count (Parsed) = 0,
       "dsl failed parse clears dependency count");
 
+   declare
+      Comment_Capacity_Source : aliased String :=
+        [1 .. (Shaping.Internal.Definition_Parser.Max_Comments + 1) * 4 =>
+           Character'Val (0)];
+      Cursor : Natural := Comment_Capacity_Source'First;
+   begin
+      for Comment_Index in 1 .. Shaping.Internal.Definition_Parser.Max_Comments + 1 loop
+         pragma Unreferenced (Comment_Index);
+         Comment_Capacity_Source (Cursor .. Cursor + 3) :=
+           "--x" & Character'Val (10);
+         Cursor := Cursor + 4;
+      end loop;
+
+      Status :=
+        Shaping.Internal.Definition_Parser.Parse
+          (Comment_Capacity_Source'Unchecked_Access, Parsed);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "dsl parser rejects too many comments");
+      Assert
+        (Shaping.Internal.Definition_Parser.Comment_Count (Parsed) = 0,
+         "dsl comment capacity failure clears parsed unit");
+   end;
+
    Status :=
      Shaping.Internal.Definition_Formatter.Format
        (Formatter_Source'Unchecked_Access, Formatted_Output, Text_Written);
