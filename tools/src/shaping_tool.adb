@@ -1,13 +1,20 @@
 with Ada.Command_Line;
+with Ada.Directories;
+with Ada.Text_IO;
 with Shaping.Diagnostics;
 with Shaping.Errors;
 with Shaping.Faces;
 with Shaping.Features;
+with Shaping.Internal.Definition_Formatter;
+with Shaping.Internal.Definition_Parser;
+with Shaping.Internal.Definition_Semantics;
 with Shaping.Results;
 with Shaping.Tags;
 
 procedure Shaping_Tool is
    use type Shaping.Errors.Error_Code;
+
+   function Definition_Check return Boolean;
 
    function Smoke_Check return Boolean;
 
@@ -39,6 +46,69 @@ procedure Shaping_Tool is
 
    pragma Unreferenced (Features, Diagnostic, Tag);
 
+   function Definition_Check return Boolean is
+      Definition_Path : constant String := "definitions/schema1_foundation.shaping";
+      File : Ada.Text_IO.File_Type;
+      Buffer : String (1 .. 512) := [others => Character'Val (0)];
+      Line : String (1 .. 160);
+      Line_Last : Natural;
+      Last : Natural := 0;
+   begin
+      if not Ada.Directories.Exists (Definition_Path) then
+         return False;
+      end if;
+
+      Ada.Text_IO.Open
+        (File => File,
+         Mode => Ada.Text_IO.In_File,
+         Name => Definition_Path);
+
+      while not Ada.Text_IO.End_Of_File (File) loop
+         Ada.Text_IO.Get_Line (File, Line, Line_Last);
+         if Last + Line_Last + 1 > Buffer'Last then
+            Ada.Text_IO.Close (File);
+            return False;
+         end if;
+
+         Buffer (Last + 1 .. Last + Line_Last) := Line (1 .. Line_Last);
+         Last := Last + Line_Last;
+         Last := Last + 1;
+         Buffer (Last) := Character'Val (10);
+      end loop;
+      Ada.Text_IO.Close (File);
+
+      declare
+         Source : aliased constant String := Buffer (1 .. Last);
+         Parsed : Shaping.Internal.Definition_Parser.Parsed_Unit;
+         Semantic : Shaping.Internal.Definition_Semantics.Semantic_Unit;
+         Formatted : String (1 .. 512) := [others => Character'Val (0)];
+         Written : Natural;
+         Status : Shaping.Results.Status;
+      begin
+         Status :=
+           Shaping.Internal.Definition_Parser.Parse
+             (Source'Unchecked_Access, Parsed);
+         if not Shaping.Results.Is_Success (Status) then
+            return False;
+         end if;
+
+         Status :=
+           Shaping.Internal.Definition_Semantics.Validate_Unit
+             (Source => Source'Unchecked_Access,
+              Unit_Name => (First => 4, Last => 8),
+              Parsed => Parsed,
+              Semantic => Semantic);
+         if not Shaping.Results.Is_Success (Status) then
+            return False;
+         end if;
+
+         Status :=
+           Shaping.Internal.Definition_Formatter.Format
+             (Source'Unchecked_Access, Formatted, Written);
+         return Shaping.Results.Is_Success (Status) and then Written > 0;
+      end;
+   end Definition_Check;
+
    function Smoke_Check return Boolean is
    begin
       return Shaping.Results.Is_Success (Face_Status)
@@ -67,10 +137,14 @@ begin
    end if;
 
    if Selected_Command = "smoke"
-     or else Selected_Command = "release-check"
    then
       Ada.Command_Line.Set_Exit_Status
         (if Status and then Smoke_Check
+         then Ada.Command_Line.Success
+         else Ada.Command_Line.Failure);
+   elsif Selected_Command = "release-check" then
+      Ada.Command_Line.Set_Exit_Status
+        (if Status and then Smoke_Check and then Definition_Check
          then Ada.Command_Line.Success
          else Ada.Command_Line.Failure);
    else

@@ -60,3 +60,10 @@ Checksum calculation is available as a primitive. Raw directory validation still
 defers strict semantic `head` table enforcement to the generated table layer,
 but deterministic serialization already writes the canonical whole-font
 checksum adjustment for suitable `head` payloads.
+
+## Subordinate Tools
+
+The main library project exposes only public packages through its library
+interface. Subordinate repository tools are allowed to compile against
+repository source directories directly so Ada release tooling can validate
+private DSL and generation packages without making those packages public API.

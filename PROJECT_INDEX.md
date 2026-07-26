@@ -31,4 +31,5 @@
 
 * `tools/bin/shaping_tool`: runs the default smoke check.
 * `tools/bin/shaping_tool smoke`: runs the explicit smoke check.
-* `tools/bin/shaping_tool release-check`: runs the current release-check skeleton.
+* `tools/bin/shaping_tool release-check`: validates public smoke behavior and
+  the checked-in schema 1 definition fixture.
