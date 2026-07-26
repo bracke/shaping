@@ -6,6 +6,7 @@ with Shaping.Errors;
 with Shaping.Faces;
 with Shaping.Features;
 with Shaping.Internal.Definition_Formatter;
+with Shaping.Internal.Definition_Lexer;
 with Shaping.Internal.Definition_Parser;
 with Shaping.Internal.Definition_Semantics;
 with Shaping.Results;
@@ -15,6 +16,10 @@ procedure Shaping_Tool is
    use type Shaping.Errors.Error_Code;
 
    function Definition_Check return Boolean;
+
+   function Definition_File_Check (Path : String) return Boolean;
+
+   function Find_Unit_Name (Source : String) return Shaping.Internal.Definition_Parser.Source_Span;
 
    function Metadata_Check return Boolean;
 
@@ -48,22 +53,21 @@ procedure Shaping_Tool is
 
    pragma Unreferenced (Features, Diagnostic, Tag);
 
-   function Definition_Check return Boolean is
-      Definition_Path : constant String := "definitions/schema1_foundation.shaping";
+   function Definition_File_Check (Path : String) return Boolean is
       File : Ada.Text_IO.File_Type;
-      Buffer : String (1 .. 512) := [others => Character'Val (0)];
+      Buffer : String (1 .. 2_048) := [others => Character'Val (0)];
       Line : String (1 .. 160);
       Line_Last : Natural;
       Last : Natural := 0;
    begin
-      if not Ada.Directories.Exists (Definition_Path) then
+      if not Ada.Directories.Exists (Path) then
          return False;
       end if;
 
       Ada.Text_IO.Open
         (File => File,
          Mode => Ada.Text_IO.In_File,
-         Name => Definition_Path);
+         Name => Path);
 
       while not Ada.Text_IO.End_Of_File (File) loop
          Ada.Text_IO.Get_Line (File, Line, Line_Last);
@@ -85,6 +89,8 @@ procedure Shaping_Tool is
          Semantic : Shaping.Internal.Definition_Semantics.Semantic_Unit;
          Formatted : String (1 .. 512) := [others => Character'Val (0)];
          Written : Natural;
+         Unit_Name : constant Shaping.Internal.Definition_Parser.Source_Span :=
+           Find_Unit_Name (Source);
          Status : Shaping.Results.Status;
       begin
          Status :=
@@ -97,7 +103,7 @@ procedure Shaping_Tool is
          Status :=
            Shaping.Internal.Definition_Semantics.Validate_Unit
              (Source => Source'Unchecked_Access,
-              Unit_Name => (First => 4, Last => 8),
+              Unit_Name => Unit_Name,
               Parsed => Parsed,
               Semantic => Semantic);
          if not Shaping.Results.Is_Success (Status) then
@@ -109,7 +115,63 @@ procedure Shaping_Tool is
              (Source'Unchecked_Access, Formatted, Written);
          return Shaping.Results.Is_Success (Status) and then Written > 0;
       end;
+   end Definition_File_Check;
+
+   function Definition_Check return Boolean is
+      Search : Ada.Directories.Search_Type;
+      Directory_Item : Ada.Directories.Directory_Entry_Type;
+      File_Count : Natural := 0;
+   begin
+      if not Ada.Directories.Exists ("definitions") then
+         return False;
+      end if;
+
+      Ada.Directories.Start_Search
+        (Search => Search,
+         Directory => "definitions",
+         Pattern => "*.shaping",
+         Filter => [Ada.Directories.Ordinary_File => True,
+                    others => False]);
+
+      while Ada.Directories.More_Entries (Search) loop
+         Ada.Directories.Get_Next_Entry (Search, Directory_Item);
+         File_Count := File_Count + 1;
+         if not Definition_File_Check (Ada.Directories.Full_Name (Directory_Item)) then
+            Ada.Directories.End_Search (Search);
+            return False;
+         end if;
+      end loop;
+
+      Ada.Directories.End_Search (Search);
+      return File_Count > 0;
    end Definition_Check;
+
+   function Find_Unit_Name (Source : String) return Shaping.Internal.Definition_Parser.Source_Span is
+      Last : Natural;
+   begin
+      if Source'Length < 4
+        or else Source (Source'First .. Source'First + 2) /= "-- "
+      then
+         return (First => 0, Last => 0);
+      end if;
+
+      Last := Source'First + 3;
+      while Last <= Source'Last
+        and then Source (Last) /= Character'Val (10)
+        and then Source (Last) /= Character'Val (13)
+        and then Source (Last) /= ' '
+      loop
+         Last := Last + 1;
+      end loop;
+
+      if Last = Source'First + 3 then
+         return (First => 0, Last => 0);
+      end if;
+
+      return
+        (First => Shaping.Internal.Definition_Lexer.Source_Position (Source'First + 3),
+         Last => Shaping.Internal.Definition_Lexer.Source_Position (Last - 1));
+   end Find_Unit_Name;
 
    function Smoke_Check return Boolean is
    begin
