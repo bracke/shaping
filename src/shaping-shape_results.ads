@@ -70,6 +70,11 @@ is
      (Result : Shape_Result;
       Index  : Positive) return Cluster_ID;
 
+   --  Return the number of shaping operations recorded for the result.
+   --  @param Result Result to inspect.
+   --  @return Operation count, zero for failed results.
+   function Operation_Count (Result : Shape_Result) return Shaping.Operation_Count;
+
    --  Return effective segment properties.
    --  @param Result Result to inspect.
    --  @return Effective segment properties.
@@ -92,6 +97,7 @@ is
       Features   : Shaping.Features.Feature_Set;
       Glyphs     : Glyph_Array;
       Count      : Natural;
+      Operations : Shaping.Operation_Count := 0;
       Result     : out Shape_Result) return Results.Status;
 
 private
@@ -102,6 +108,7 @@ private
       Effective_Properties : Segment_Properties;
       Effective_Features : Shaping.Features.Feature_Set := Shaping.Features.Empty;
       Total : Natural range 0 .. Max_Result_Glyphs := 0;
+      Operations : Shaping.Operation_Count := 0;
       Stored_Glyphs : Stored_Glyph_Array := [others => <>];
    end record;
 end Shaping.Shape_Results;

@@ -593,6 +593,15 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-SHAPE-OPERATION-COUNTS",
+      "description": "Immutable shape results expose deterministic shaping operation counts",
+      "status": "foundation",
+      "public_api": ["Shaping.Shape_Results"],
+      "implementation_packages": ["Shaping.Shaping", "Shaping.Shape_Results"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-GLYPH-BUFFER-KERNEL",
       "description": "Bounded atomic glyph-buffer mutation primitives with source provenance",
       "status": "foundation",

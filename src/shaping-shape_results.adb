@@ -9,6 +9,7 @@ package body Shaping.Shape_Results is
          Effective_Properties => Properties,
          Effective_Features => Features,
          Total => 0,
+         Operations => 0,
          Stored_Glyphs => [others => <>]);
    end Empty;
 
@@ -19,6 +20,7 @@ package body Shaping.Shape_Results is
          Effective_Properties => <>,
          Effective_Features => Shaping.Features.Empty,
          Total => 0,
+         Operations => 0,
          Stored_Glyphs => [others => <>]);
    end Failed;
 
@@ -91,6 +93,15 @@ package body Shaping.Shape_Results is
       return 0;
    end Missing_Cluster_At;
 
+   function Operation_Count (Result : Shape_Result) return Shaping.Operation_Count is
+   begin
+      if not Is_Success (Result) then
+         return 0;
+      end if;
+
+      return Result.Operations;
+   end Operation_Count;
+
    function Properties (Result : Shape_Result) return Segment_Properties is
    begin
       return Result.Effective_Properties;
@@ -106,6 +117,7 @@ package body Shaping.Shape_Results is
       Features   : Shaping.Features.Feature_Set;
       Glyphs     : Glyph_Array;
       Count      : Natural;
+      Operations : Shaping.Operation_Count := 0;
       Result     : out Shape_Result) return Results.Status
    is
    begin
@@ -118,6 +130,7 @@ package body Shaping.Shape_Results is
 
       Result := Empty (Properties, Features);
       Result.Total := Count;
+      Result.Operations := Operations;
       for Index in 1 .. Count loop
          Result.Stored_Glyphs (Index) := Glyphs (Glyphs'First + Index - 1);
       end loop;

@@ -41,6 +41,7 @@ usable glyph sequence.  Successful results retain:
 * glyph IDs and positioning values;
 * source clusters;
 * missing-glyph clusters;
+* operation count;
 * effective segment properties;
 * effective feature set.
 
@@ -53,7 +54,8 @@ storage.  Missing mappings are nonfatal and emit glyph ID zero with the source
 cluster preserved and the missing flag set.
 
 `Shaping.Shaping.Shape` uses owned result storage and returns an immutable
-result value.
+result value.  Successful owned results record the generic pipeline operation
+count; failed results report zero operations.
 
 ## Resource Limits
 

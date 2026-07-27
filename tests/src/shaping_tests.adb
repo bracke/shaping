@@ -3550,6 +3550,8 @@ begin
       Assert (Shaping.Shape_Results.Is_Success (Shape_Result), "owned generic shaping succeeds");
       Assert (Shaping.Shape_Results.Glyph_Count (Shape_Result) = 2,
               "owned generic shaping count");
+      Assert (Shaping.Shape_Results.Operation_Count (Shape_Result) = 2,
+              "owned generic operation count");
       Assert (Shaping.Shape_Results.Glyph_At (Shape_Result, 1).ID = 37,
               "owned generic glyph value");
       Assert
@@ -3616,6 +3618,11 @@ begin
               "owned missing glyph cluster");
       Assert (Shaping.Shape_Results.Missing_Cluster_At (Shape_Result, 2) = 0,
               "owned missing glyph out-of-range cluster");
+      Assert
+        (Shaping.Shape_Results.Operation_Count
+           (Shaping.Shape_Results.Failed (Shaping.Errors.Invalid_Text))
+         = 0,
+         "failed result operation count is zero");
 
       Options := Shaping.Shaping.With_Operation_Limit (Shaping.Shaping.Defaults, 1);
       Status :=

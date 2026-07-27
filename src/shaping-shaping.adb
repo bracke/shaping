@@ -126,6 +126,7 @@ package body Shaping.Shaping is
            Features => Active_Features,
            Glyphs => Glyphs,
            Count => Count,
+           Operations => Operation_Count (Count),
            Result => Result);
       if not Results.Is_Success (Status) then
          return Shape_Results.Failed (Results.Code (Status));
