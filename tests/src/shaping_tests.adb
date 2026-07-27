@@ -3382,6 +3382,7 @@ begin
       Result_Fingerprint : Shaping.Shape_Results.Fingerprint_Bytes;
       Plan_Fingerprint : Shaping.Shape_Results.Fingerprint_Bytes;
       Text_Fingerprint : Shaping.Shape_Results.Fingerprint_Bytes;
+      Usage : Shaping.Shape_Results.Resource_Usage;
       JSON_Output : String (1 .. 2_048);
       Second_JSON_Output : String (1 .. 2_048);
       Fingerprint_JSON_Output : String (1 .. 1_024);
@@ -3818,6 +3819,11 @@ begin
               "owned generic shaping count");
       Assert (Shaping.Shape_Results.Operation_Count (Shape_Result) = 2,
               "owned generic operation count");
+      Usage := Shaping.Shape_Results.Usage (Shape_Result);
+      Assert (Usage.Operations = 2, "owned generic usage records operations");
+      Assert (Usage.Glyphs = 2, "owned generic usage records glyphs");
+      Assert (Usage.Missing_Glyphs = 0, "owned generic usage records missing glyphs");
+      Assert (Usage.Trace_Events = 0, "owned generic usage records trace events");
       Assert (Shaping.Shape_Results.Trace_Count (Shape_Result) = 0,
               "owned generic tracing is opt-in");
       Status :=
@@ -4149,6 +4155,12 @@ begin
            (Shaping.Shape_Results.Failed (Shaping.Errors.Invalid_Text))
          = 0,
          "failed result trace count is zero");
+      Usage := Shaping.Shape_Results.Usage
+        (Shaping.Shape_Results.Failed (Shaping.Errors.Invalid_Text));
+      Assert (Usage.Operations = 0, "failed result usage operations are zero");
+      Assert (Usage.Glyphs = 0, "failed result usage glyphs are zero");
+      Assert (Usage.Missing_Glyphs = 0, "failed result usage missing glyphs are zero");
+      Assert (Usage.Trace_Events = 0, "failed result usage trace events are zero");
       Assert
         (Shaping.Shape_Results.Selected_Pipeline
            (Shaping.Shape_Results.Failed (Shaping.Errors.Invalid_Text))

@@ -641,6 +641,15 @@
       "failure_behavior": "deterministic result accounting"
     },
     {
+      "id": "INV-SHAPE-USAGE-001",
+      "statement": "Shape result resource usage is immutable and reports zeroed usage for failed results.",
+      "enforcing_package": "Shaping.Shape_Results",
+      "aunit_coverage": ["Generic_Shaping_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "deterministic result accounting"
+    },
+    {
       "id": "INV-SHAPE-TRACE-001",
       "statement": "Shape tracing is opt-in, bounded, and exposes no events for failed results.",
       "enforcing_package": "Shaping.Shape_Results",

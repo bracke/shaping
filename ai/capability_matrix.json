@@ -656,6 +656,15 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-SHAPE-RESOURCE-USAGE",
+      "description": "Immutable shape results expose structured operation, glyph, missing, and trace usage",
+      "status": "foundation",
+      "public_api": ["Shaping.Shape_Results"],
+      "implementation_packages": ["Shaping.Shape_Results"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-SHAPE-TRACE-RESULTS",
       "description": "Opt-in bounded trace event families copied into immutable shape results",
       "status": "foundation",

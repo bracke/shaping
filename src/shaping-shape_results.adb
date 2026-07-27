@@ -114,6 +114,19 @@ package body Shaping.Shape_Results is
       return Result.Operations;
    end Operation_Count;
 
+   function Usage (Result : Shape_Result) return Resource_Usage is
+   begin
+      if not Is_Success (Result) then
+         return (others => <>);
+      end if;
+
+      return
+        (Operations => Result.Operations,
+         Glyphs => Result.Total,
+         Missing_Glyphs => Missing_Glyph_Count (Result),
+         Trace_Events => Tracing.Count (Result.Trace));
+   end Usage;
+
    function Trace_Count (Result : Shape_Result) return Natural is
    begin
       if not Is_Success (Result) then

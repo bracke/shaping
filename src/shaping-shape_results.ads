@@ -15,6 +15,13 @@ is
 
    type Fingerprint_Bytes is array (Positive range 1 .. 32) of Byte;
 
+   type Resource_Usage is record
+      Operations : Shaping.Operation_Count := 0;
+      Glyphs : Natural := 0;
+      Missing_Glyphs : Natural := 0;
+      Trace_Events : Natural := 0;
+   end record;
+
    type Segment_Properties is record
       Text_Direction : Direction := Left_To_Right;
       Script : Scripts.Script_ID := Scripts.Unknown_Script;
@@ -77,6 +84,11 @@ is
    --  @param Result Result to inspect.
    --  @return Operation count, zero for failed results.
    function Operation_Count (Result : Shape_Result) return Shaping.Operation_Count;
+
+   --  Return structured resource usage for the result.
+   --  @param Result Result to inspect.
+   --  @return Resource usage, or zero usage for failed results.
+   function Usage (Result : Shape_Result) return Resource_Usage;
 
    --  Return the number of trace events stored in the result.
    --  @param Result Result to inspect.

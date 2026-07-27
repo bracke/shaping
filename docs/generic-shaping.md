@@ -52,6 +52,7 @@ usable glyph sequence.  Successful results retain:
 * font fingerprint;
 * plan fingerprint;
 * text fingerprint;
+* structured resource usage;
 * effective segment properties;
 * effective feature set.
 
@@ -70,7 +71,7 @@ ID zero with the source cluster preserved and the missing flag set.
 
 `Shaping.Shaping.Shape` uses owned result storage and returns an immutable
 result value.  Successful owned results record the generic pipeline operation
-count; failed results report zero operations.
+count and expose structured resource usage; failed results report zero usage.
 
 ## Resource Limits
 
