@@ -15,6 +15,11 @@ the OpenType `head` table through `Shaping.Internal.Byte_Views`, validates table
 length, version, magic number, `unitsPerEm`, and `indexToLocFormat`, and exposes
 a semantic table object instead of raw offsets.
 
+The public `Shaping.OpenType.Layout` package defines the V1 semantic GSUB and
+GPOS lookup taxonomy, including extension lookup kinds.  Helper predicates
+classify substitution, positioning, contextual, and extension lookup kinds
+without exposing generated table internals.
+
 This foundation establishes the generated-code boundary for later table schemas:
 OpenType table readers and validators are generated from checked schemas and
 operate on bounded byte views, never by overlaying Ada records onto font bytes.

@@ -28,6 +28,7 @@
     {"name": "Shaping.Containers.WOFF", "role": "WOFF container status values"},
     {"name": "Shaping.Containers.WOFF2", "role": "WOFF2 container status values"},
     {"name": "Shaping.OpenType", "role": "OpenType namespace reservation"},
+    {"name": "Shaping.OpenType.Layout", "role": "public GSUB and GPOS lookup taxonomy"},
     {"name": "Shaping.OpenType.Color", "role": "color-font semantic values"},
     {"name": "Shaping.OpenType.Variations", "role": "variable-font axis normalization"},
     {"name": "Shaping.Subsetting", "role": "bounded subsetting requests and results"}

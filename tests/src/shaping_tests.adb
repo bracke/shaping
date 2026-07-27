@@ -53,6 +53,7 @@ with Shaping.Internal.Unicode_Property_Generation;
 with Shaping.Internal.Unicode_Property_Importer;
 with Shaping.Internal.Unicode_Set_Importer;
 with Shaping.Languages;
+with Shaping.OpenType.Layout;
 with Shaping.OpenType.Variations;
 with Shaping.OpenType.Color;
 with Shaping.Results;
@@ -111,6 +112,7 @@ procedure Shaping_Tests is
    use type Shaping.OpenType.Variations.Normalized_Coordinate;
    use type Shaping.OpenType.Color.Paint_Kind;
    use type Shaping.OpenType.Color.Palette_Color;
+   use type Shaping.OpenType.Layout.Lookup_Kind;
    use type Shaping.Position_Value;
    use type Shaping.Scripts.Script_ID;
    use type Shaping.Scripts.Pipeline_Kind;
@@ -755,6 +757,35 @@ begin
       Assert (Shaping.Generated.OpenType_Head.Magic_Number (Head_Table) = 0,
               "short generated head clears table");
    end;
+
+   Assert
+     (Shaping.OpenType.Layout.Is_Substitution
+        (Shaping.OpenType.Layout.Extension_Substitution),
+      "layout extension substitution is GSUB");
+   Assert
+     (Shaping.OpenType.Layout.Is_Positioning
+        (Shaping.OpenType.Layout.Extension_Positioning),
+      "layout extension positioning is GPOS");
+   Assert
+     (Shaping.OpenType.Layout.Is_Contextual
+        (Shaping.OpenType.Layout.Chained_Contextual_Substitution),
+      "layout chained contextual substitution is contextual");
+   Assert
+     (Shaping.OpenType.Layout.Is_Contextual
+        (Shaping.OpenType.Layout.Chained_Contextual_Positioning),
+      "layout chained contextual positioning is contextual");
+   Assert
+     (not Shaping.OpenType.Layout.Is_Contextual
+        (Shaping.OpenType.Layout.Single_Substitution),
+      "layout single substitution is not contextual");
+   Assert
+     (Shaping.OpenType.Layout.Is_Extension
+        (Shaping.OpenType.Layout.Extension_Substitution),
+      "layout extension substitution is extension");
+   Assert
+     (not Shaping.OpenType.Layout.Is_Extension
+        (Shaping.OpenType.Layout.Pair_Adjustment),
+      "layout pair adjustment is not extension");
 
    declare
       Axis : constant Shaping.OpenType.Variations.Axis_Record :=

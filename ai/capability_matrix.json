@@ -794,6 +794,15 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-OPENTYPE-LAYOUT-TAXONOMY",
+      "description": "Public GSUB and GPOS lookup-kind taxonomy with classification helpers",
+      "status": "foundation",
+      "public_api": ["Shaping.OpenType.Layout"],
+      "implementation_packages": ["Shaping.OpenType.Layout"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-ATTACHMENT-CHAINS",
       "description": "Bounded attachment parent setup with cycle and depth validation",
       "status": "foundation",
