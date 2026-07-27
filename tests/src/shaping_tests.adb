@@ -583,6 +583,10 @@ procedure Shaping_Tests is
    Hangul_Length : Natural;
    Hangul_Composed : Shaping.Code_Point;
    Unicode_Composed : Shaping.Code_Point;
+   Decomposed : Shaping.Code_Point_Array (1 .. 3) := [others => 16#FFFF#];
+   Small_Decomposed : Shaping.Code_Point_Array (1 .. 1) := [others => 16#FFFF#];
+   Decomposed_Written : Natural;
+   Decomposed_Required : Natural;
    Face : Shaping.Faces.Face;
    View_Face : Shaping.Faces.Face;
    Font : Shaping.Fonts.Font;
@@ -1179,6 +1183,33 @@ begin
      (not Shaping.Unicode.Compose (16#0042#, 16#0300#, Unicode_Composed),
       "unicode canonical composition missing pair");
    Assert (Unicode_Composed = 0, "unicode canonical composition clears missing pair");
+   Status :=
+     Shaping.Unicode.Decompose_Canonical
+       (16#00C0#, Decomposed, Decomposed_Written, Decomposed_Required);
+   Assert (Shaping.Results.Is_Success (Status), "unicode canonical scalar decomposes");
+   Assert (Decomposed_Written = 2, "unicode canonical scalar decomposition written");
+   Assert (Decomposed_Required = 2, "unicode canonical scalar decomposition required");
+   Assert (Decomposed (1) = 16#0041#, "unicode canonical scalar decomposition first");
+   Assert (Decomposed (2) = 16#0300#, "unicode canonical scalar decomposition second");
+   Status :=
+     Shaping.Unicode.Decompose_Canonical
+       (16#0041#, Decomposed, Decomposed_Written, Decomposed_Required);
+   Assert (Shaping.Results.Is_Success (Status), "unicode identity scalar decomposes");
+   Assert (Decomposed_Written = 1, "unicode identity scalar decomposition written");
+   Assert (Decomposed_Required = 1, "unicode identity scalar decomposition required");
+   Assert (Decomposed (1) = 16#0041#, "unicode identity scalar decomposition value");
+   Small_Decomposed := [others => 16#FFFF#];
+   Status :=
+     Shaping.Unicode.Decompose_Canonical
+       (16#00C0#, Small_Decomposed, Decomposed_Written, Decomposed_Required);
+   Assert
+     (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+      "unicode canonical scalar decomposition rejects small output");
+   Assert (Decomposed_Written = 0, "unicode canonical scalar decomposition clears written");
+   Assert (Decomposed_Required = 2, "unicode canonical scalar decomposition reports required");
+   Assert
+     (Small_Decomposed (Small_Decomposed'First) = 16#FFFF#,
+      "unicode canonical scalar decomposition leaves small output unchanged");
    declare
       Sequence : Shaping.Code_Point_Array :=
         [1 => 16#0041#, 2 => 16#0301#, 3 => 16#0323#];
@@ -1680,6 +1711,15 @@ begin
      (Shaping.Unicode.Compose (16#1100#, 16#1161#, Hangul_Composed),
       "unicode canonical compose falls back to hangul");
    Assert (Hangul_Composed = 16#AC00#, "unicode canonical compose hangul value");
+   Status :=
+     Shaping.Unicode.Decompose_Canonical
+       (16#AC01#, Decomposed, Decomposed_Written, Decomposed_Required);
+   Assert (Shaping.Results.Is_Success (Status), "unicode canonical hangul decomposes");
+   Assert (Decomposed_Written = 3, "unicode canonical hangul decomposition written");
+   Assert (Decomposed_Required = 3, "unicode canonical hangul decomposition required");
+   Assert (Decomposed (1) = 16#1100#, "unicode canonical hangul decomposition leading");
+   Assert (Decomposed (2) = 16#1161#, "unicode canonical hangul decomposition vowel");
+   Assert (Decomposed (3) = 16#11A8#, "unicode canonical hangul decomposition trailing");
    Assert
      (Shaping.Unicode.Compose_Hangul (Hangul_Composed, 16#11A8#, Hangul_Composed),
       "unicode hangul compose lvt");

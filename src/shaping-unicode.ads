@@ -1,4 +1,5 @@
 with Interfaces;
+with Shaping.Results;
 
 package Shaping.Unicode
   with Pure
@@ -124,6 +125,18 @@ is
    function Decomposition_Code
      (Value : Code_Point;
       Index : Positive) return Code_Point;
+
+   --  Decompose one scalar canonically into caller-provided storage.
+   --  @param Value Unicode scalar value.
+   --  @param Output Caller-owned scalar storage.
+   --  @param Written Number of scalars written on success.
+   --  @param Required Required scalar capacity.
+   --  @return Success unless Output capacity is insufficient.
+   function Decompose_Canonical
+     (Value    : Code_Point;
+      Output   : in out Code_Point_Array;
+      Written  : out Natural;
+      Required : out Natural) return Results.Status;
 
    --  Compose one canonical scalar pair.
    --  @param First First scalar in the canonical pair.

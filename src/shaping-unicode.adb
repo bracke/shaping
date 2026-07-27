@@ -1,4 +1,5 @@
 with Shaping.Generated.Unicode_Data;
+with Shaping.Errors;
 
 package body Shaping.Unicode is
    use type Interfaces.Unsigned_32;
@@ -111,6 +112,48 @@ package body Shaping.Unicode is
    begin
       return Shaping.Generated.Unicode_Data.Decomposition_Code (Value, Index);
    end Decomposition_Code;
+
+   function Decompose_Canonical
+     (Value    : Code_Point;
+      Output   : in out Code_Point_Array;
+      Written  : out Natural;
+      Required : out Natural) return Results.Status
+   is
+      First : Code_Point;
+      Second : Code_Point;
+      Third : Code_Point;
+   begin
+      Written := 0;
+      Required := Decomposition_Length (Value);
+      if Required = 0 and then Is_Hangul_Syllable (Value) then
+         Decompose_Hangul (Value, First, Second, Third, Required);
+      elsif Required = 0 then
+         Required := 1;
+      end if;
+
+      if Output'Length < Required then
+         return Results.Failure (Errors.Capacity_Exceeded);
+      end if;
+
+      if Is_Hangul_Syllable (Value) then
+         Decompose_Hangul (Value, First, Second, Third, Written);
+         Output (Output'First) := First;
+         Output (Output'First + 1) := Second;
+         if Written = 3 then
+            Output (Output'First + 2) := Third;
+         end if;
+      elsif Decomposition_Length (Value) > 0 then
+         Written := Decomposition_Length (Value);
+         for Index in 1 .. Written loop
+            Output (Output'First + Index - 1) := Decomposition_Code (Value, Index);
+         end loop;
+      else
+         Written := 1;
+         Output (Output'First) := Value;
+      end if;
+
+      return Results.Success;
+   end Decompose_Canonical;
 
    function Compose
      (First    : Code_Point;
