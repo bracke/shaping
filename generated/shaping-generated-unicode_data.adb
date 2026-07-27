@@ -217,4 +217,78 @@ package body Shaping.Generated.Unicode_Data is
         or else (Scalar and 16#FFFE#) = 16#FFFE#;
    end Is_Noncharacter;
 
+   function Decomposition_Length (Value : Code_Point) return Natural is
+      Scalar : constant Interfaces.Unsigned_32 := Interfaces.Unsigned_32 (Value);
+   begin
+      case Scalar is
+         when 16#00C0# | 16#00C1# | 16#00C8# | 16#00C9# =>
+            return 2;
+         when others =>
+            return 0;
+      end case;
+   end Decomposition_Length;
+
+   function Decomposition_Code
+     (Value : Code_Point;
+      Index : Positive) return Code_Point
+   is
+      Scalar : constant Interfaces.Unsigned_32 := Interfaces.Unsigned_32 (Value);
+   begin
+      case Scalar is
+         when 16#00C0# =>
+            if Index = 1 then
+               return 16#0041#;
+            elsif Index = 2 then
+               return 16#0300#;
+            end if;
+         when 16#00C1# =>
+            if Index = 1 then
+               return 16#0041#;
+            elsif Index = 2 then
+               return 16#0301#;
+            end if;
+         when 16#00C8# =>
+            if Index = 1 then
+               return 16#0045#;
+            elsif Index = 2 then
+               return 16#0300#;
+            end if;
+         when 16#00C9# =>
+            if Index = 1 then
+               return 16#0045#;
+            elsif Index = 2 then
+               return 16#0301#;
+            end if;
+         when others =>
+            null;
+      end case;
+
+      return 0;
+   end Decomposition_Code;
+
+   function Compose
+     (First    : Code_Point;
+      Second   : Code_Point;
+      Composed : out Code_Point) return Boolean
+   is
+   begin
+      Composed := 0;
+
+      if First = 16#0041# and then Second = 16#0300# then
+         Composed := 16#00C0#;
+         return True;
+      elsif First = 16#0041# and then Second = 16#0301# then
+         Composed := 16#00C1#;
+         return True;
+      elsif First = 16#0045# and then Second = 16#0300# then
+         Composed := 16#00C8#;
+         return True;
+      elsif First = 16#0045# and then Second = 16#0301# then
+         Composed := 16#00C9#;
+         return True;
+      end if;
+
+      return False;
+   end Compose;
+
 end Shaping.Generated.Unicode_Data;

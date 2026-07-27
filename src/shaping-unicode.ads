@@ -112,6 +112,29 @@ is
    --  @param Text Caller-owned scalar buffer to reorder.
    procedure Reorder_Canonical (Text : in out Code_Point_Array);
 
+   --  Return the canonical decomposition mapping length for a scalar value.
+   --  @param Value Unicode scalar value.
+   --  @return Decomposition length, or zero when no mapping exists.
+   function Decomposition_Length (Value : Code_Point) return Natural;
+
+   --  Return one scalar from a canonical decomposition mapping.
+   --  @param Value Unicode scalar value.
+   --  @param Index One-based decomposition scalar index.
+   --  @return Decomposition scalar, or zero when no item exists.
+   function Decomposition_Code
+     (Value : Code_Point;
+      Index : Positive) return Code_Point;
+
+   --  Compose one canonical scalar pair.
+   --  @param First First scalar in the canonical pair.
+   --  @param Second Second scalar in the canonical pair.
+   --  @param Composed Composed scalar returned on success.
+   --  @return True when the pair composes.
+   function Compose
+     (First    : Code_Point;
+      Second   : Code_Point;
+      Composed : out Code_Point) return Boolean;
+
    --  Return True when a scalar is a precomposed Hangul syllable.
    --  @param Value Unicode scalar value.
    --  @return True for Hangul syllables in U+AC00..U+D7A3.

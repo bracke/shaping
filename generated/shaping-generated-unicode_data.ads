@@ -58,4 +58,27 @@ is
    --  @param Value Unicode scalar value.
    --  @return True for Unicode noncharacters.
    function Is_Noncharacter (Value : Code_Point) return Boolean;
+
+   --  Return the canonical decomposition mapping length for a scalar value.
+   --  @param Value Unicode scalar value.
+   --  @return Decomposition length, or zero when no mapping exists.
+   function Decomposition_Length (Value : Code_Point) return Natural;
+
+   --  Return one scalar from a canonical decomposition mapping.
+   --  @param Value Unicode scalar value.
+   --  @param Index One-based decomposition scalar index.
+   --  @return Decomposition scalar, or zero when no item exists.
+   function Decomposition_Code
+     (Value : Code_Point;
+      Index : Positive) return Code_Point;
+
+   --  Compose one canonical scalar pair.
+   --  @param First First scalar in the canonical pair.
+   --  @param Second Second scalar in the canonical pair.
+   --  @param Composed Composed scalar returned on success.
+   --  @return True when the pair composes.
+   function Compose
+     (First    : Code_Point;
+      Second   : Code_Point;
+      Composed : out Code_Point) return Boolean;
 end Shaping.Generated.Unicode_Data;

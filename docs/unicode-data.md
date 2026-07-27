@@ -19,6 +19,8 @@ The current generated Unicode data covers the phase foundation:
 * default-ignorable, variation-selector, and noncharacter predicates;
 * generated script support classification;
 * canonical combining-class reordering;
+* canonical decomposition and canonical composition lookup for representative
+  mappings;
 * algorithmic Hangul decomposition and composition.
 
 Release tooling validates that the source manifest and generated Unicode files
@@ -96,9 +98,9 @@ partially parsed source text.
 `Shaping.Internal.Unicode_Ada_Generator` emits deterministic Ada source from
 typed Unicode generation models. The foundation emitters write script lookup,
 general-category lookup, canonical-combining-class lookup, and canonical
-decomposition lookup, and canonical composition lookup package bodies into
-caller-provided storage. Each emitter preflights capacity and leaves the output
-buffer unchanged on capacity failure.
+decomposition and composition lookup package bodies into caller-provided
+storage. Each emitter preflights capacity and leaves the output buffer unchanged
+on capacity failure.
 
 Generated output includes the generator header, schema version, Unicode source
 version, manifest-digest policy, and reproduction command required by the

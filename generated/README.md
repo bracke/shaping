@@ -10,7 +10,8 @@ project-owned `.shaping` definitions, and pinned source manifests.
 The checked-in generated runtime packages currently include:
 
 * `Shaping.Generated`: private generated namespace root;
-* `Shaping.Generated.Unicode_Data`: Unicode 17.0.0 shaping property data;
+* `Shaping.Generated.Unicode_Data`: Unicode 17.0.0 shaping and normalization
+  property data;
 * `Shaping.Generated.Script_Registry`: Unicode script support classifications.
 * `Shaping.Generated.OpenType_Head`: OpenType 1.9.1 `head` table codec.
 

@@ -1159,6 +1159,26 @@ begin
    Assert
      (not Shaping.Unicode.Is_Normalization_Starter (16#0301#),
       "unicode nonstarter mark");
+   Assert
+     (Shaping.Unicode.Decomposition_Length (16#00C0#) = 2,
+      "unicode canonical decomposition length");
+   Assert
+     (Shaping.Unicode.Decomposition_Code (16#00C0#, 1) = 16#0041#,
+      "unicode canonical decomposition first scalar");
+   Assert
+     (Shaping.Unicode.Decomposition_Code (16#00C0#, 2) = 16#0300#,
+      "unicode canonical decomposition second scalar");
+   Assert
+     (Shaping.Unicode.Decomposition_Code (16#00C0#, 3) = 0,
+      "unicode canonical decomposition invalid scalar index");
+   Assert
+     (Shaping.Unicode.Compose (16#0041#, 16#0300#, Unicode_Composed),
+      "unicode canonical composition succeeds");
+   Assert (Unicode_Composed = 16#00C0#, "unicode canonical composition value");
+   Assert
+     (not Shaping.Unicode.Compose (16#0042#, 16#0300#, Unicode_Composed),
+      "unicode canonical composition missing pair");
+   Assert (Unicode_Composed = 0, "unicode canonical composition clears missing pair");
    declare
       Sequence : Shaping.Code_Point_Array :=
         [1 => 16#0041#, 2 => 16#0301#, 3 => 16#0323#];
@@ -1656,6 +1676,10 @@ begin
      (Shaping.Unicode.Compose_Hangul (16#1100#, 16#1161#, Hangul_Composed),
       "unicode hangul compose lv");
    Assert (Hangul_Composed = 16#AC00#, "unicode hangul composed lv value");
+   Assert
+     (Shaping.Unicode.Compose (16#1100#, 16#1161#, Hangul_Composed),
+      "unicode canonical compose falls back to hangul");
+   Assert (Hangul_Composed = 16#AC00#, "unicode canonical compose hangul value");
    Assert
      (Shaping.Unicode.Compose_Hangul (Hangul_Composed, 16#11A8#, Hangul_Composed),
       "unicode hangul compose lvt");

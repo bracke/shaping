@@ -99,6 +99,32 @@ package body Shaping.Unicode is
       end loop;
    end Reorder_Canonical;
 
+   function Decomposition_Length (Value : Code_Point) return Natural is
+   begin
+      return Shaping.Generated.Unicode_Data.Decomposition_Length (Value);
+   end Decomposition_Length;
+
+   function Decomposition_Code
+     (Value : Code_Point;
+      Index : Positive) return Code_Point
+   is
+   begin
+      return Shaping.Generated.Unicode_Data.Decomposition_Code (Value, Index);
+   end Decomposition_Code;
+
+   function Compose
+     (First    : Code_Point;
+      Second   : Code_Point;
+      Composed : out Code_Point) return Boolean
+   is
+   begin
+      if Shaping.Generated.Unicode_Data.Compose (First, Second, Composed) then
+         return True;
+      end if;
+
+      return Compose_Hangul (First, Second, Composed);
+   end Compose;
+
    function Is_Hangul_Syllable (Value : Code_Point) return Boolean is
       Scalar : constant Interfaces.Unsigned_32 := Interfaces.Unsigned_32 (Value);
    begin

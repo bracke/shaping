@@ -354,7 +354,7 @@
     },
     {
       "id": "INV-UNICODE-NORMALIZATION-001",
-      "statement": "Canonical reordering never moves a nonstarter before a starter with combining class zero.",
+      "statement": "Unicode normalization primitives preserve canonical ordering and explicit lookup failure.",
       "enforcing_package": "Shaping.Unicode",
       "aunit_coverage": ["Unicode_Tests"],
       "proof_coverage": "planned",

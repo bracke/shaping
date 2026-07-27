@@ -351,10 +351,13 @@
     },
     {
       "id": "CAP-UNICODE-NORMALIZATION",
-      "description": "Canonical combining-class ordering and algorithmic Hangul normalization primitives",
+      "description": "Canonical ordering, decomposition, composition, and algorithmic Hangul primitives",
       "status": "foundation",
       "public_api": ["Shaping.Unicode"],
-      "implementation_packages": ["Shaping.Unicode"],
+      "implementation_packages": [
+        "Shaping.Generated.Unicode_Data",
+        "Shaping.Unicode"
+      ],
       "tests": ["shaping_tests"],
       "v1_complete": false
     },
