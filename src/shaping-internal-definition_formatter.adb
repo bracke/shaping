@@ -43,6 +43,12 @@ package body Shaping.Internal.Definition_Formatter is
       Value : Source_Span;
       First_Value : Source_Span;
       Last_Value : Source_Span;
+      Table_Name : Source_Span;
+      Table_Tag : Source_Span;
+      Field_Name : Source_Span;
+      Field_Kind : Source_Span;
+      Field_Offset : Source_Span;
+      Field_ID : Source_Span;
       Comment : Source_Span;
       pragma Unreferenced (Source);
    begin
@@ -75,6 +81,30 @@ package body Shaping.Internal.Definition_Formatter is
            + 6 + Span_Length (Target)
            + 4 + Span_Length (First_Value)
            + 4 + Span_Length (Last_Value) + 2;
+      end loop;
+
+      for Table_Index in 1 .. Definition_Parser.Table_Count (Parsed) loop
+         Table_Name := Definition_Parser.Table_Name_Span (Parsed, Table_Index);
+         Table_Tag := Definition_Parser.Table_Tag_Span (Parsed, Table_Index);
+         Total := Total + 6 + Span_Length (Table_Name) + 5 + Span_Length (Table_Tag) + 4;
+
+         for Field_Index in 1 .. Definition_Parser.Table_Field_Count (Parsed, Table_Index) loop
+            Field_Name :=
+              Definition_Parser.Table_Field_Name_Span (Parsed, Table_Index, Field_Index);
+            Field_Kind :=
+              Definition_Parser.Table_Field_Kind_Span (Parsed, Table_Index, Field_Index);
+            Field_Offset :=
+              Definition_Parser.Table_Field_Offset_Span (Parsed, Table_Index, Field_Index);
+            Field_ID :=
+              Definition_Parser.Table_Field_ID_Span (Parsed, Table_Index, Field_Index);
+            Total := Total
+              + 9 + Span_Length (Field_Name)
+              + 3 + Span_Length (Field_Kind)
+              + 4 + Span_Length (Field_Offset)
+              + 4 + Span_Length (Field_ID) + 2;
+         end loop;
+
+         Total := Total + 11;
       end loop;
 
       for Index in 1 .. Definition_Parser.Comment_Count (Parsed) loop
@@ -200,6 +230,52 @@ package body Shaping.Internal.Definition_Formatter is
             Output,
             Cursor);
          Write_Text (";" & Character'Val (10), Output, Cursor);
+      end loop;
+
+      for Table_Index in 1 .. Definition_Parser.Table_Count (Parsed) loop
+         Write_Text ("table ", Output, Cursor);
+         Write_Span
+           (Source.all,
+            Definition_Parser.Table_Name_Span (Parsed, Table_Index),
+            Output,
+            Cursor);
+         Write_Text (" tag ", Output, Cursor);
+         Write_Span
+           (Source.all,
+            Definition_Parser.Table_Tag_Span (Parsed, Table_Index),
+            Output,
+            Cursor);
+         Write_Text (" is" & Character'Val (10), Output, Cursor);
+
+         for Field_Index in 1 .. Definition_Parser.Table_Field_Count (Parsed, Table_Index) loop
+            Write_Text ("   field ", Output, Cursor);
+            Write_Span
+              (Source.all,
+               Definition_Parser.Table_Field_Name_Span (Parsed, Table_Index, Field_Index),
+               Output,
+               Cursor);
+            Write_Text (" : ", Output, Cursor);
+            Write_Span
+              (Source.all,
+               Definition_Parser.Table_Field_Kind_Span (Parsed, Table_Index, Field_Index),
+               Output,
+               Cursor);
+            Write_Text (" at ", Output, Cursor);
+            Write_Span
+              (Source.all,
+               Definition_Parser.Table_Field_Offset_Span (Parsed, Table_Index, Field_Index),
+               Output,
+               Cursor);
+            Write_Text (" id ", Output, Cursor);
+            Write_Span
+              (Source.all,
+               Definition_Parser.Table_Field_ID_Span (Parsed, Table_Index, Field_Index),
+               Output,
+               Cursor);
+            Write_Text (";" & Character'Val (10), Output, Cursor);
+         end loop;
+
+         Write_Text ("end table;" & Character'Val (10), Output, Cursor);
       end loop;
 
       for Index in 1 .. Definition_Parser.Comment_Count (Parsed) loop

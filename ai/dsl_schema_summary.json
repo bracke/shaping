@@ -33,6 +33,11 @@
       "name": "range",
       "role": "typed numeric range declaration",
       "stable_id_required": true
+    },
+    {
+      "name": "table",
+      "role": "bounded OpenType table-schema declaration",
+      "stable_id_required": true
     }
   ],
   "model_layers": [

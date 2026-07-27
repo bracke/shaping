@@ -36,6 +36,12 @@ package body Shaping.Internal.Definition_Parser is
       Token  : in out Definition_Lexer.Token;
       Unit   : in out Parsed_Unit) return Results.Status;
 
+   function Parse_Table
+     (Source : String;
+      Lexer  : in out Definition_Lexer.Lexer_State;
+      Token  : in out Definition_Lexer.Token;
+      Unit   : in out Parsed_Unit) return Results.Status;
+
    function Parse_Range
      (Source : String;
       Lexer  : in out Definition_Lexer.Lexer_State;
@@ -74,7 +80,19 @@ package body Shaping.Internal.Definition_Parser is
            [others => (Target => Zero_Span,
                        First_Value => Zero_Span,
                        Last_Value => Zero_Span)],
-         Category_Total => 0);
+         Category_Total => 0,
+         Tables =>
+           [others => (Name => Zero_Span,
+                       Tag => Zero_Span,
+                       First_Field => 0,
+                       Field_Total => 0)],
+         Table_Total => 0,
+         Table_Fields =>
+           [others => (Name => Zero_Span,
+                       Kind => Zero_Span,
+                       Offset => Zero_Span,
+                       Stable_ID => Zero_Span)],
+         Table_Field_Total => 0);
    end Invalid_Unit;
 
    function Join
@@ -372,6 +390,205 @@ package body Shaping.Internal.Definition_Parser is
       return Results.Success;
    end Parse_Range;
 
+   function Parse_Table
+     (Source : String;
+      Lexer  : in out Definition_Lexer.Lexer_State;
+      Token  : in out Definition_Lexer.Token;
+      Unit   : in out Parsed_Unit) return Results.Status
+   is
+      Table_Name : Source_Span;
+      Table_Tag : Source_Span;
+      First_Field : Natural;
+      Field_Total : Natural := 0;
+      Field_Name : Source_Span;
+      Field_Kind : Source_Span;
+      Field_Offset : Source_Span;
+      Field_ID : Source_Span;
+      Status : Results.Status;
+   begin
+      if Unit.Table_Total = Max_Tables then
+         return Results.Failure (Errors.Capacity_Exceeded);
+      end if;
+
+      Status := Next_Non_Comment (Source, Lexer, Token, Unit);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Definition_Lexer.Kind (Token) /= Definition_Lexer.Identifier then
+         return Failure;
+      end if;
+      Table_Name := Definition_Lexer.Span (Token);
+
+      Status := Next_Non_Comment (Source, Lexer, Token, Unit);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Definition_Lexer.Kind (Token) /= Definition_Lexer.Identifier
+        or else not Definition_Lexer.Text_Equals (Source, Token, "tag")
+      then
+         return Failure;
+      end if;
+
+      Status := Next_Non_Comment (Source, Lexer, Token, Unit);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Definition_Lexer.Kind (Token) /= Definition_Lexer.Numeric_Literal then
+         return Failure;
+      end if;
+      Table_Tag := Definition_Lexer.Span (Token);
+
+      Status := Next_Non_Comment (Source, Lexer, Token, Unit);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Definition_Lexer.Kind (Token) /= Definition_Lexer.Reserved_Word
+        or else not Definition_Lexer.Text_Equals (Source, Token, "is")
+      then
+         return Failure;
+      end if;
+
+      First_Field := Unit.Table_Field_Total + 1;
+      loop
+         Status := Next_Non_Comment (Source, Lexer, Token, Unit);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
+
+         exit when Definition_Lexer.Kind (Token) = Definition_Lexer.Reserved_Word
+           and then Definition_Lexer.Text_Equals (Source, Token, "end");
+
+         if Unit.Table_Field_Total = Max_Table_Fields then
+            return Results.Failure (Errors.Capacity_Exceeded);
+         end if;
+
+         if Definition_Lexer.Kind (Token) /= Definition_Lexer.Identifier
+           or else not Definition_Lexer.Text_Equals (Source, Token, "field")
+         then
+            return Failure;
+         end if;
+
+         Status := Next_Non_Comment (Source, Lexer, Token, Unit);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
+
+         if Definition_Lexer.Kind (Token) /= Definition_Lexer.Identifier then
+            return Failure;
+         end if;
+         Field_Name := Definition_Lexer.Span (Token);
+
+         Status := Next_Non_Comment (Source, Lexer, Token, Unit);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
+
+         if Definition_Lexer.Kind (Token) /= Definition_Lexer.Colon then
+            return Failure;
+         end if;
+
+         Status := Next_Non_Comment (Source, Lexer, Token, Unit);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
+
+         if Definition_Lexer.Kind (Token) /= Definition_Lexer.Identifier then
+            return Failure;
+         end if;
+         Field_Kind := Definition_Lexer.Span (Token);
+
+         Status := Next_Non_Comment (Source, Lexer, Token, Unit);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
+
+         if Definition_Lexer.Kind (Token) /= Definition_Lexer.Reserved_Word
+           or else not Definition_Lexer.Text_Equals (Source, Token, "at")
+         then
+            return Failure;
+         end if;
+
+         Status := Next_Non_Comment (Source, Lexer, Token, Unit);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
+
+         if Definition_Lexer.Kind (Token) /= Definition_Lexer.Numeric_Literal then
+            return Failure;
+         end if;
+         Field_Offset := Definition_Lexer.Span (Token);
+
+         Status := Next_Non_Comment (Source, Lexer, Token, Unit);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
+
+         if Definition_Lexer.Kind (Token) /= Definition_Lexer.Identifier
+           or else not Definition_Lexer.Text_Equals (Source, Token, "id")
+         then
+            return Failure;
+         end if;
+
+         Status := Next_Non_Comment (Source, Lexer, Token, Unit);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
+
+         Status := Parse_Qualified_Name (Source, Lexer, Token, Field_ID, Unit);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
+
+         if Definition_Lexer.Kind (Token) /= Definition_Lexer.Semicolon then
+            return Failure;
+         end if;
+
+         Unit.Table_Field_Total := Unit.Table_Field_Total + 1;
+         Unit.Table_Fields (Unit.Table_Field_Total) :=
+           (Name => Field_Name,
+            Kind => Field_Kind,
+            Offset => Field_Offset,
+            Stable_ID => Field_ID);
+         Field_Total := Field_Total + 1;
+      end loop;
+
+      if Field_Total = 0 then
+         return Failure;
+      end if;
+
+      Status := Next_Non_Comment (Source, Lexer, Token, Unit);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Definition_Lexer.Kind (Token) /= Definition_Lexer.Identifier
+        or else not Definition_Lexer.Text_Equals (Source, Token, "table")
+      then
+         return Failure;
+      end if;
+
+      Status := Next_Non_Comment (Source, Lexer, Token, Unit);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Definition_Lexer.Kind (Token) /= Definition_Lexer.Semicolon then
+         return Failure;
+      end if;
+
+      Unit.Table_Total := Unit.Table_Total + 1;
+      Unit.Tables (Unit.Table_Total) :=
+        (Name => Table_Name,
+         Tag => Table_Tag,
+         First_Field => First_Field,
+         Field_Total => Field_Total);
+      return Results.Success;
+   end Parse_Table;
+
    function Parse_With
      (Source : String;
       Lexer  : in out Definition_Lexer.Lexer_State;
@@ -444,6 +661,10 @@ package body Shaping.Internal.Definition_Parser is
            and then Definition_Lexer.Text_Equals (Source.all, Token, "range")
          then
             Status := Parse_Range (Source.all, Lexer, Token, Unit);
+         elsif Definition_Lexer.Kind (Token) = Definition_Lexer.Identifier
+           and then Definition_Lexer.Text_Equals (Source.all, Token, "table")
+         then
+            Status := Parse_Table (Source.all, Lexer, Token, Unit);
          else
             Status := Failure;
          end if;
@@ -601,5 +822,114 @@ package body Shaping.Internal.Definition_Parser is
 
       return Unit.Ranges (Index).Last_Value;
    end Range_Last_Span;
+
+   function Table_Count (Unit : Parsed_Unit) return Natural is
+   begin
+      return Unit.Table_Total;
+   end Table_Count;
+
+   function Table_Name_Span
+     (Unit  : Parsed_Unit;
+      Index : Positive) return Source_Span
+   is
+   begin
+      if Index > Unit.Table_Total then
+         return Zero_Span;
+      end if;
+
+      return Unit.Tables (Index).Name;
+   end Table_Name_Span;
+
+   function Table_Tag_Span
+     (Unit  : Parsed_Unit;
+      Index : Positive) return Source_Span
+   is
+   begin
+      if Index > Unit.Table_Total then
+         return Zero_Span;
+      end if;
+
+      return Unit.Tables (Index).Tag;
+   end Table_Tag_Span;
+
+   function Table_Field_Count
+     (Unit        : Parsed_Unit;
+      Table_Index : Positive) return Natural
+   is
+   begin
+      if Table_Index > Unit.Table_Total then
+         return 0;
+      end if;
+
+      return Unit.Tables (Table_Index).Field_Total;
+   end Table_Field_Count;
+
+   function Table_Field_Name_Span
+     (Unit        : Parsed_Unit;
+      Table_Index : Positive;
+      Field_Index : Positive) return Source_Span
+   is
+      Field : Natural;
+   begin
+      if Table_Index > Unit.Table_Total
+        or else Field_Index > Unit.Tables (Table_Index).Field_Total
+      then
+         return Zero_Span;
+      end if;
+
+      Field := Unit.Tables (Table_Index).First_Field + Field_Index - 1;
+      return Unit.Table_Fields (Field).Name;
+   end Table_Field_Name_Span;
+
+   function Table_Field_Kind_Span
+     (Unit        : Parsed_Unit;
+      Table_Index : Positive;
+      Field_Index : Positive) return Source_Span
+   is
+      Field : Natural;
+   begin
+      if Table_Index > Unit.Table_Total
+        or else Field_Index > Unit.Tables (Table_Index).Field_Total
+      then
+         return Zero_Span;
+      end if;
+
+      Field := Unit.Tables (Table_Index).First_Field + Field_Index - 1;
+      return Unit.Table_Fields (Field).Kind;
+   end Table_Field_Kind_Span;
+
+   function Table_Field_Offset_Span
+     (Unit        : Parsed_Unit;
+      Table_Index : Positive;
+      Field_Index : Positive) return Source_Span
+   is
+      Field : Natural;
+   begin
+      if Table_Index > Unit.Table_Total
+        or else Field_Index > Unit.Tables (Table_Index).Field_Total
+      then
+         return Zero_Span;
+      end if;
+
+      Field := Unit.Tables (Table_Index).First_Field + Field_Index - 1;
+      return Unit.Table_Fields (Field).Offset;
+   end Table_Field_Offset_Span;
+
+   function Table_Field_ID_Span
+     (Unit        : Parsed_Unit;
+      Table_Index : Positive;
+      Field_Index : Positive) return Source_Span
+   is
+      Field : Natural;
+   begin
+      if Table_Index > Unit.Table_Total
+        or else Field_Index > Unit.Tables (Table_Index).Field_Total
+      then
+         return Zero_Span;
+      end if;
+
+      Field := Unit.Tables (Table_Index).First_Field + Field_Index - 1;
+      return Unit.Table_Fields (Field).Stable_ID;
+   end Table_Field_ID_Span;
 
 end Shaping.Internal.Definition_Parser;

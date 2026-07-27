@@ -87,6 +87,7 @@ procedure Shaping_Tests is
    use type Shaping.Languages.Language_ID;
    use type Shaping.Internal.Definition_Lexer.Source_Position;
    use type Shaping.Internal.Definition_Lexer.Token_Kind;
+   use type Shaping.Internal.OpenType_Schemas.Field_Kind;
    use type Shaping.Support_Level;
    use type Shaping.Subsetting.Glyph_ID_Policy;
    use type Shaping.Internal.Release_Qualification.Qualification_Status;
@@ -172,6 +173,23 @@ procedure Shaping_Tests is
    Reversed_Category_Source : aliased constant String := "category Alpha => 3 .. 1;";
    Range_Source : aliased constant String := "range A => 1 .. 3;";
    Reversed_Range_Source : aliased constant String := "range A => 3 .. 1;";
+   Table_Source : aliased constant String :=
+     "-- UnitTable" & Character'Val (10)
+     & "table Head tag 16#6865_6164# is "
+     & "field Major : uint16 at 0 id opentype.head.major; "
+     & "field Revision : uint32 at 4 id opentype.head.revision; "
+     & "end table;";
+   Overlap_Table_Source : aliased constant String :=
+     "-- UnitTable" & Character'Val (10)
+     & "table Head tag 16#6865_6164# is "
+     & "field Major : uint16 at 0 id opentype.head.major; "
+     & "field Minor : uint16 at 1 id opentype.head.minor; "
+     & "end table;";
+   Unknown_Field_Table_Source : aliased constant String :=
+     "-- UnitTable" & Character'Val (10)
+     & "table Head tag 16#6865_6164# is "
+     & "field Major : blob at 0 id opentype.head.major; "
+     & "end table;";
    Formatter_Source : aliased constant String :=
      "WITH Unicode.Arabic; id Joining=>unicode.arabic.joining;"
      & " category Alpha=>16#0627#..16#064A#; range A=>1..3;";
@@ -1109,6 +1127,9 @@ begin
            (Shaping.Internal.Definition_Parser.Range_Count (Parsed) = 1,
             "seed range count");
          Assert
+           (Shaping.Internal.Definition_Parser.Table_Count (Parsed) = 1,
+            "seed table count");
+         Assert
            (Shaping.Internal.Definition_Parser.Comment_Count (Parsed) = 2,
             "seed comment count");
          Status :=
@@ -1452,6 +1473,79 @@ begin
            "semantic range rejects reversed values");
    Assert (Shaping.Internal.Definition_Semantics.Range_Count (Range_Semantic) = 0,
            "failed semantic range clears output");
+
+   Status :=
+     Shaping.Internal.Definition_Parser.Parse
+       (Table_Source'Unchecked_Access, Parsed);
+   Assert (Shaping.Results.Is_Success (Status), "dsl table schema parses");
+   Assert
+     (Shaping.Internal.Definition_Parser.Table_Count (Parsed) = 1,
+      "dsl table schema count");
+   Assert
+     (Shaping.Internal.Definition_Parser.Table_Field_Count (Parsed, 1) = 2,
+      "dsl table field count");
+   Assert
+     (Shaping.Internal.Definition_Parser.Table_Field_Count (Parsed, 2) = 0,
+      "dsl invalid table field count clears");
+   Status :=
+     Shaping.Internal.Definition_Semantics.Validate_Unit
+       (Source => Table_Source'Unchecked_Access,
+        Unit_Name => (First => 4, Last => 12),
+        Parsed => Parsed,
+        Semantic => Semantic);
+   Assert (Shaping.Results.Is_Success (Status), "semantic table schema validates");
+   Assert
+     (Shaping.Internal.Definition_Semantics.Table_Count (Semantic) = 1,
+      "semantic table count");
+   Assert
+     (Shaping.Internal.Definition_Semantics.Table_Tag_Value (Semantic, 1)
+      = 16#6865_6164#,
+      "semantic table tag");
+   Assert
+     (Shaping.Internal.Definition_Semantics.Table_Minimum_Length (Semantic, 1) = 8,
+      "semantic table minimum length");
+   Assert
+     (Shaping.Internal.Definition_Semantics.Table_Field_Count (Semantic, 1) = 2,
+      "semantic table field count");
+   Assert
+     (Shaping.Internal.Definition_Semantics.Table_Field_Kind_Value (Semantic, 1, 2)
+      = Shaping.Internal.OpenType_Schemas.UInt32_Field,
+      "semantic table field kind");
+   Assert
+     (Shaping.Internal.Definition_Semantics.Table_Field_Offset_Value (Semantic, 1, 2) = 4,
+      "semantic table field offset");
+   Assert
+     (Shaping.Internal.Definition_Semantics.Table_Field_ID_Span (Semantic, 1, 2).First > 0,
+      "semantic table field stable id");
+
+   Status :=
+     Shaping.Internal.Definition_Parser.Parse
+       (Overlap_Table_Source'Unchecked_Access, Parsed);
+   Assert (Shaping.Results.Is_Success (Status), "dsl overlapping table schema parses");
+   Status :=
+     Shaping.Internal.Definition_Semantics.Validate_Unit
+       (Source => Overlap_Table_Source'Unchecked_Access,
+        Unit_Name => (First => 4, Last => 12),
+        Parsed => Parsed,
+        Semantic => Semantic);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+           "semantic table schema rejects overlapping fields");
+   Assert
+     (Shaping.Internal.Definition_Semantics.Table_Count (Semantic) = 0,
+      "failed semantic table clears output");
+
+   Status :=
+     Shaping.Internal.Definition_Parser.Parse
+       (Unknown_Field_Table_Source'Unchecked_Access, Parsed);
+   Assert (Shaping.Results.Is_Success (Status), "dsl unknown field kind parses");
+   Status :=
+     Shaping.Internal.Definition_Semantics.Validate_Unit
+       (Source => Unknown_Field_Table_Source'Unchecked_Access,
+        Unit_Name => (First => 4, Last => 12),
+        Parsed => Parsed,
+        Semantic => Semantic);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+           "semantic table schema rejects unknown field kind");
 
    Status :=
      Shaping.Internal.Definition_Parser.Parse
@@ -1999,6 +2093,57 @@ begin
      (Shaping.Internal.Definition_Generation.Range_Last_Value (Generation, 2, 1)
       = 0,
       "generation invalid range value clears");
+   Assert
+     (Shaping.Internal.Definition_Generation.Table_Count (Generation, 1) = 0,
+      "generation count tables empty");
+
+   Status :=
+     Shaping.Internal.Definition_Parser.Parse
+       (Table_Source'Unchecked_Access, Parsed);
+   Assert (Shaping.Results.Is_Success (Status), "generation table parse succeeds");
+   Status :=
+     Shaping.Internal.Definition_Semantics.Validate_Unit
+       (Source => Table_Source'Unchecked_Access,
+        Unit_Name => (First => 4, Last => 12),
+        Parsed => Parsed,
+        Semantic => Unit_C);
+   Assert (Shaping.Results.Is_Success (Status), "generation table validates");
+   Status :=
+     Shaping.Internal.Definition_Generation.Lower
+       (Table_Source'Unchecked_Access, [1 => Unit_C], Generation);
+   Assert (Shaping.Results.Is_Success (Status), "generation table lowers");
+   Assert
+     (Shaping.Internal.Definition_Generation.Table_Count (Generation, 1) = 1,
+      "generation table count");
+   Assert
+     (Shaping.Internal.Definition_Generation.Table_Tag_Value (Generation, 1, 1)
+      = 16#6865_6164#,
+      "generation table tag");
+   Assert
+     (Shaping.Internal.Definition_Generation.Table_Minimum_Length (Generation, 1, 1) = 8,
+      "generation table minimum");
+   Assert
+     (Shaping.Internal.Definition_Generation.Table_Field_Count (Generation, 1, 1) = 2,
+      "generation table fields");
+   Assert
+     (Shaping.Internal.Definition_Generation.Table_Field_Count (Generation, 1, 2) = 0,
+      "generation invalid table fields clears");
+
+   Status :=
+     Shaping.Internal.Definition_Parser.Parse
+       (Generation_Counts_Source'Unchecked_Access, Parsed);
+   Assert (Shaping.Results.Is_Success (Status), "generation counts reparse succeeds");
+   Status :=
+     Shaping.Internal.Definition_Semantics.Validate_Unit
+       (Source => Generation_Counts_Source'Unchecked_Access,
+        Unit_Name => (First => 4, Last => 8),
+        Parsed => Parsed,
+        Semantic => Unit_C);
+   Assert (Shaping.Results.Is_Success (Status), "generation counts revalidate");
+   Status :=
+     Shaping.Internal.Definition_Generation.Lower
+       (Generation_Counts_Source'Unchecked_Access, [1 => Unit_C], Generation);
+   Assert (Shaping.Results.Is_Success (Status), "generation counts relower");
    Status :=
      Shaping.Internal.Definition_Ada_Generator.Emit_Package_Spec
        (Generation_Counts_Source'Unchecked_Access,

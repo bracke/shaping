@@ -46,7 +46,7 @@
       "path": "definitions/schema1_foundation.shaping",
       "format": "Shaping-DSL schema 1",
       "license": "MIT",
-      "origin": "project-owned foundation fixture",
+      "origin": "project-owned fixture with ranges and table-schema declarations",
       "digest_status": "pending Ada release-tool cryptolib validation"
     }
   ],

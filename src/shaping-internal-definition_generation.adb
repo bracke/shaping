@@ -10,6 +10,8 @@ package body Shaping.Internal.Definition_Generation is
 
    function Failure return Results.Status;
 
+   function Field_Size (Kind : Table_Field_Kind) return Table_Length;
+
    function Find_Unit
      (Source : String;
       Units  : Definition_Semantics.Semantic_Unit_Array;
@@ -45,6 +47,20 @@ package body Shaping.Internal.Definition_Generation is
       return Results.Failure (Errors.Invalid_Text);
    end Failure;
 
+   function Field_Size (Kind : Table_Field_Kind) return Table_Length is
+   begin
+      case Kind is
+         when OpenType_Schemas.UInt16_Field | OpenType_Schemas.Int16_Field =>
+            return 2;
+         when OpenType_Schemas.UInt32_Field
+            | OpenType_Schemas.Fixed_16_16_Field
+            | OpenType_Schemas.Tag_Field =>
+            return 4;
+         when OpenType_Schemas.Long_Date_Time_Field =>
+            return 8;
+      end case;
+   end Field_Size;
+
    function Find_Unit
      (Source : String;
       Units  : Definition_Semantics.Semantic_Unit_Array;
@@ -71,6 +87,7 @@ package body Shaping.Internal.Definition_Generation is
                               Stable_ID_Total => 0,
                               Category_Total => 0,
                               Range_Total => 0,
+                              Table_Total => 0,
                               Stable_IDs =>
                                 [others => (Target => Zero_Span,
                                             Value => Zero_Span)],
@@ -81,7 +98,20 @@ package body Shaping.Internal.Definition_Generation is
                               Ranges =>
                                 [others => (Target => Zero_Span,
                                             First_Value => 0,
-                                            Last_Value => 0)])],
+                                            Last_Value => 0)],
+                              Tables =>
+                                [others => (Name => Zero_Span,
+                                            Tag => 0,
+                                            First_Field => 0,
+                                            Field_Total => 0,
+                                            Minimum => 0)],
+                              Table_Fields =>
+                                [others => (Name => Zero_Span,
+                                            Kind => OpenType_Schemas.UInt16_Field,
+                                            Offset => 0,
+                                            Size => 0,
+                                            Stable_ID => Zero_Span)],
+                              Table_Field_Total => 0)],
          Unit_Total => 0);
    end Invalid_Model;
 
@@ -208,6 +238,7 @@ package body Shaping.Internal.Definition_Generation is
          Stable_ID_Total => Definition_Semantics.Stable_ID_Count (Units (Index)),
          Category_Total => Definition_Semantics.Category_Count (Units (Index)),
          Range_Total => Definition_Semantics.Range_Count (Units (Index)),
+         Table_Total => Definition_Semantics.Table_Count (Units (Index)),
          Stable_IDs => [others => (Target => Zero_Span,
                                    Value => Zero_Span)],
          Categories => [others => (Target => Zero_Span,
@@ -215,7 +246,18 @@ package body Shaping.Internal.Definition_Generation is
                                    Last_Value => 0)],
          Ranges => [others => (Target => Zero_Span,
                                First_Value => 0,
-                               Last_Value => 0)]);
+                               Last_Value => 0)],
+         Tables => [others => (Name => Zero_Span,
+                               Tag => 0,
+                               First_Field => 0,
+                               Field_Total => 0,
+                               Minimum => 0)],
+         Table_Fields => [others => (Name => Zero_Span,
+                                     Kind => OpenType_Schemas.UInt16_Field,
+                                     Offset => 0,
+                                     Size => 0,
+                                     Stable_ID => Zero_Span)],
+         Table_Field_Total => 0);
 
       for Stable_ID_Index in 1 .. Model.Units (Plan_Index).Stable_ID_Total loop
          Model.Units (Plan_Index).Stable_IDs (Stable_ID_Index) :=
@@ -245,6 +287,42 @@ package body Shaping.Internal.Definition_Generation is
               Definition_Semantics.Range_First_Value (Units (Index), Range_Index),
             Last_Value =>
               Definition_Semantics.Range_Last_Value (Units (Index), Range_Index));
+      end loop;
+
+      for Table_Index in 1 .. Model.Units (Plan_Index).Table_Total loop
+         Model.Units (Plan_Index).Tables (Table_Index) :=
+           (Name =>
+              Definition_Semantics.Table_Name_Span (Units (Index), Table_Index),
+            Tag =>
+              Definition_Semantics.Table_Tag_Value (Units (Index), Table_Index),
+            First_Field => Model.Units (Plan_Index).Table_Field_Total + 1,
+            Field_Total =>
+              Definition_Semantics.Table_Field_Count (Units (Index), Table_Index),
+            Minimum =>
+              Definition_Semantics.Table_Minimum_Length (Units (Index), Table_Index));
+
+         for Field_Index in 1 .. Model.Units (Plan_Index).Tables (Table_Index).Field_Total loop
+            Model.Units (Plan_Index).Table_Field_Total :=
+              Model.Units (Plan_Index).Table_Field_Total + 1;
+            Model.Units (Plan_Index).Table_Fields
+              (Model.Units (Plan_Index).Table_Field_Total) :=
+              (Name =>
+                 Definition_Semantics.Table_Field_Name_Span
+                   (Units (Index), Table_Index, Field_Index),
+               Kind =>
+                 Definition_Semantics.Table_Field_Kind_Value
+                   (Units (Index), Table_Index, Field_Index),
+               Offset =>
+                 Definition_Semantics.Table_Field_Offset_Value
+                   (Units (Index), Table_Index, Field_Index),
+               Size =>
+                 Field_Size
+                   (Definition_Semantics.Table_Field_Kind_Value
+                      (Units (Index), Table_Index, Field_Index)),
+               Stable_ID =>
+                 Definition_Semantics.Table_Field_ID_Span
+                   (Units (Index), Table_Index, Field_Index));
+         end loop;
       end loop;
 
       return Results.Success;
@@ -470,5 +548,77 @@ package body Shaping.Internal.Definition_Generation is
 
       return Model.Units (Unit_Index).Ranges (Range_Index).Last_Value;
    end Range_Last_Value;
+
+   function Table_Count
+     (Model : Generation_Model;
+      Index : Positive) return Natural
+   is
+   begin
+      if Index > Model.Unit_Total then
+         return 0;
+      end if;
+
+      return Model.Units (Index).Table_Total;
+   end Table_Count;
+
+   function Table_Name_Span
+     (Model       : Generation_Model;
+      Unit_Index  : Positive;
+      Table_Index : Positive) return Source_Span
+   is
+   begin
+      if Unit_Index > Model.Unit_Total
+        or else Table_Index > Model.Units (Unit_Index).Table_Total
+      then
+         return Zero_Span;
+      end if;
+
+      return Model.Units (Unit_Index).Tables (Table_Index).Name;
+   end Table_Name_Span;
+
+   function Table_Tag_Value
+     (Model       : Generation_Model;
+      Unit_Index  : Positive;
+      Table_Index : Positive) return Table_Tag
+   is
+   begin
+      if Unit_Index > Model.Unit_Total
+        or else Table_Index > Model.Units (Unit_Index).Table_Total
+      then
+         return 0;
+      end if;
+
+      return Model.Units (Unit_Index).Tables (Table_Index).Tag;
+   end Table_Tag_Value;
+
+   function Table_Minimum_Length
+     (Model       : Generation_Model;
+      Unit_Index  : Positive;
+      Table_Index : Positive) return Table_Length
+   is
+   begin
+      if Unit_Index > Model.Unit_Total
+        or else Table_Index > Model.Units (Unit_Index).Table_Total
+      then
+         return 0;
+      end if;
+
+      return Model.Units (Unit_Index).Tables (Table_Index).Minimum;
+   end Table_Minimum_Length;
+
+   function Table_Field_Count
+     (Model       : Generation_Model;
+      Unit_Index  : Positive;
+      Table_Index : Positive) return Natural
+   is
+   begin
+      if Unit_Index > Model.Unit_Total
+        or else Table_Index > Model.Units (Unit_Index).Table_Total
+      then
+         return 0;
+      end if;
+
+      return Model.Units (Unit_Index).Tables (Table_Index).Field_Total;
+   end Table_Field_Count;
 
 end Shaping.Internal.Definition_Generation;

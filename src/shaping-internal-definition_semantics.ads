@@ -1,4 +1,5 @@
 with Interfaces;
+with Shaping.Internal.OpenType_Schemas;
 with Shaping.Internal.Definition_Parser;
 with Shaping.Results;
 
@@ -9,8 +10,11 @@ is
    Max_Stable_IDs : constant Positive := Definition_Parser.Max_Stable_IDs;
    Max_Categories : constant Positive := Definition_Parser.Max_Categories;
    Max_Ranges : constant Positive := Definition_Parser.Max_Ranges;
+   Max_Tables : constant Positive := Definition_Parser.Max_Tables;
+   Max_Table_Fields : constant Positive := Definition_Parser.Max_Table_Fields;
 
    subtype Source_Span is Definition_Parser.Source_Span;
+   subtype Table_Field_Kind is OpenType_Schemas.Field_Kind;
 
    type Semantic_Unit is private;
 
@@ -137,6 +141,83 @@ is
      (Unit  : Semantic_Unit;
       Index : Positive) return Interfaces.Unsigned_32;
 
+   --  Return the number of validated table schemas.
+   --  @param Unit Semantic unit to inspect.
+   --  @return Table schema count.
+   function Table_Count (Unit : Semantic_Unit) return Natural;
+
+   --  Return one validated table name span.
+   --  @param Unit Semantic unit to inspect.
+   --  @param Index One-based table index.
+   --  @return Table name span, or zero span when Index is invalid.
+   function Table_Name_Span
+     (Unit  : Semantic_Unit;
+      Index : Positive) return Source_Span;
+
+   --  Return one validated table tag.
+   --  @param Unit Semantic unit to inspect.
+   --  @param Index One-based table index.
+   --  @return Table tag, or zero when Index is invalid.
+   function Table_Tag_Value
+     (Unit  : Semantic_Unit;
+      Index : Positive) return Table_Tag;
+
+   --  Return one validated table minimum byte length.
+   --  @param Unit Semantic unit to inspect.
+   --  @param Index One-based table index.
+   --  @return Minimum byte length, or zero when Index is invalid.
+   function Table_Minimum_Length
+     (Unit  : Semantic_Unit;
+      Index : Positive) return Table_Length;
+
+   --  Return the number of fields in one validated table schema.
+   --  @param Unit Semantic unit to inspect.
+   --  @param Table_Index One-based table index.
+   --  @return Field count, or zero when Table_Index is invalid.
+   function Table_Field_Count
+     (Unit        : Semantic_Unit;
+      Table_Index : Positive) return Natural;
+
+   --  Return one validated table-field name span.
+   --  @param Unit Semantic unit to inspect.
+   --  @param Table_Index One-based table index.
+   --  @param Field_Index One-based field index.
+   --  @return Field name span, or zero span when indexes are invalid.
+   function Table_Field_Name_Span
+     (Unit        : Semantic_Unit;
+      Table_Index : Positive;
+      Field_Index : Positive) return Source_Span;
+
+   --  Return one validated table-field kind.
+   --  @param Unit Semantic unit to inspect.
+   --  @param Table_Index One-based table index.
+   --  @param Field_Index One-based field index.
+   --  @return Field kind, or UInt16_Field when indexes are invalid.
+   function Table_Field_Kind_Value
+     (Unit        : Semantic_Unit;
+      Table_Index : Positive;
+      Field_Index : Positive) return Table_Field_Kind;
+
+   --  Return one validated table-field offset.
+   --  @param Unit Semantic unit to inspect.
+   --  @param Table_Index One-based table index.
+   --  @param Field_Index One-based field index.
+   --  @return Field offset, or zero when indexes are invalid.
+   function Table_Field_Offset_Value
+     (Unit        : Semantic_Unit;
+      Table_Index : Positive;
+      Field_Index : Positive) return Table_Offset;
+
+   --  Return one validated table-field stable-ID span.
+   --  @param Unit Semantic unit to inspect.
+   --  @param Table_Index One-based table index.
+   --  @param Field_Index One-based field index.
+   --  @return Field stable-ID span, or zero span when indexes are invalid.
+   function Table_Field_ID_Span
+     (Unit        : Semantic_Unit;
+      Table_Index : Positive;
+      Field_Index : Positive) return Source_Span;
+
 private
    type Dependency_Array is array
      (Positive range 1 .. Definition_Parser.Max_Dependencies) of Source_Span;
@@ -161,6 +242,28 @@ private
    type Category_Array is array
      (Positive range 1 .. Definition_Parser.Max_Categories) of Semantic_Range;
 
+   type Semantic_Table_Field is record
+      Name : Source_Span := (First => 0, Last => 0);
+      Kind : Table_Field_Kind := OpenType_Schemas.UInt16_Field;
+      Offset : Table_Offset := 0;
+      Size : Table_Length := 0;
+      Stable_ID : Source_Span := (First => 0, Last => 0);
+   end record;
+
+   type Table_Field_Array is array
+     (Positive range 1 .. Definition_Parser.Max_Table_Fields) of Semantic_Table_Field;
+
+   type Semantic_Table is record
+      Name : Source_Span := (First => 0, Last => 0);
+      Tag : Table_Tag := 0;
+      First_Field : Natural := 0;
+      Field_Total : Natural := 0;
+      Minimum : Table_Length := 0;
+   end record;
+
+   type Table_Array is array (Positive range 1 .. Definition_Parser.Max_Tables)
+     of Semantic_Table;
+
    type Semantic_Unit is record
       Name : Source_Span := (First => 0, Last => 0);
       Dependencies : Dependency_Array := [others => (First => 0, Last => 0)];
@@ -179,5 +282,19 @@ private
                     First_Value => 0,
                     Last_Value => 0)];
       Category_Total : Natural := 0;
+      Tables : Table_Array :=
+        [others => (Name => (First => 0, Last => 0),
+                    Tag => 0,
+                    First_Field => 0,
+                    Field_Total => 0,
+                    Minimum => 0)];
+      Table_Total : Natural := 0;
+      Table_Fields : Table_Field_Array :=
+        [others => (Name => (First => 0, Last => 0),
+                    Kind => OpenType_Schemas.UInt16_Field,
+                    Offset => 0,
+                    Size => 0,
+                    Stable_ID => (First => 0, Last => 0))];
+      Table_Field_Total : Natural := 0;
    end record;
 end Shaping.Internal.Definition_Semantics;

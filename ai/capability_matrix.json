@@ -311,6 +311,20 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-DSL-TABLE-SCHEMAS",
+      "description": "Bounded Shaping-DSL table-schema declarations with typed semantic validation",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": [
+        "Shaping.Internal.Definition_Parser",
+        "Shaping.Internal.Definition_Semantics",
+        "Shaping.Internal.Definition_Generation",
+        "Shaping.Internal.Definition_Formatter"
+      ],
+      "tests": ["shaping_tests", "shaping_tool release-check"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-UNICODE-PROPERTIES",
       "description": "Generated Unicode 17.0.0 property lookups for shaping-relevant scalar properties",
       "status": "foundation",

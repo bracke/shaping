@@ -3,4 +3,8 @@ with Unicode.Arabic;
 id Joining => unicode.arabic.joining;
 category Arabic_Letters => 16#0627# .. 16#064A#;
 range Joining_Window => 16#0627# .. 16#064A#;
+table Head tag 16#6865_6164# is
+   field Major : uint16 at 0 id opentype.head.major;
+   field Revision : uint32 at 4 id opentype.head.revision;
+end table;
 -- Schema 1 foundation fixture.

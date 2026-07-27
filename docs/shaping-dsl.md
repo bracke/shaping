@@ -43,17 +43,21 @@ clear the output value.
 
 ## Parsed Model Foundation
 
-The first parsed model is implemented in
-`Shaping.Internal.Definition_Parser`. It consumes lexer tokens and stores only
-bounded, span-preserving parsed data. The model currently recognizes explicit
-`with` dependencies, stable-ID declarations, and typed numeric range
-declarations using this initial syntax:
+The parsed model is implemented in `Shaping.Internal.Definition_Parser`. It
+consumes lexer tokens and stores only bounded, span-preserving parsed data. The
+model recognizes explicit `with` dependencies, stable-ID declarations, typed
+numeric range declarations, and bounded OpenType table-schema declarations using
+this syntax:
 
 ```ada
 with Unicode.Arabic;
 id Joining => unicode.arabic.joining;
 category Joining_Letters => 16#0627# .. 16#064A#;
 range Arabic_Letters => 16#0627# .. 16#064A#;
+table Head tag 16#6865_6164# is
+   field Major : uint16 at 0 id opentype.head.major;
+   field Revision : uint32 at 4 id opentype.head.revision;
+end table;
 ```
 
 Qualified names are parsed as identifier segments separated by dots. Ada
@@ -61,8 +65,10 @@ reserved words are rejected where a dependency or stable-ID name requires an
 identifier. Category and range declarations preserve the target identifier and
 both numeric literal spans without interpreting their values in the parser.
 Comments are preserved as source spans for documentation and migration tooling.
-Syntax errors return a structured failure and clear the parsed model so callers
-cannot observe partially accepted declarations.
+Table schemas preserve table names, numeric table tags, field names, field kind
+spans, numeric field offsets, and field stable-ID spans. Syntax errors return a
+structured failure and clear the parsed model so callers cannot observe
+partially accepted declarations.
 
 ## Semantic Model Foundation
 
@@ -70,9 +76,11 @@ cannot observe partially accepted declarations.
 semantic units. The current semantic pass rejects duplicate dependency text,
 duplicate stable-ID target names, duplicate stable-ID values, duplicate range
 target names, invalid zero spans, malformed or overflowing range bounds,
-reversed range bounds, unknown dependencies, duplicate unit names, and
-dependency cycles. Caller-supplied unit-name spans and parsed declaration spans
-must be inside the source text that backs the semantic unit.
+reversed range bounds, unknown dependencies, duplicate unit names, duplicate
+table names or tags, unknown table-field kinds, duplicate table-field names or
+stable IDs, overlapping fixed fields, and dependency cycles. Caller-supplied
+unit-name spans and parsed declaration spans must be inside the source text that
+backs the semantic unit.
 
 The semantic graph validator works from explicit semantic-unit inputs and never
 infers dependencies from the filesystem. This keeps the eventual definition
@@ -90,11 +98,13 @@ wording remains outside the core and will be localized by presentation tools.
 
 `Shaping.Internal.Definition_Generation` lowers validated semantic units into a
 bounded generation model. The current model stores deterministic unit plans:
-unit name spans plus stable-ID, category, and range counts in
+unit name spans plus stable-ID, category, range, and table-schema counts in
 dependency-before-dependent order. Stable-ID declarations are carried as target
 and value spans. Category and range declarations are carried as target spans
-plus checked unsigned bounds so generated tables and documentation can be emitted
-from typed generation data rather than reparsing source text.
+plus checked unsigned bounds. Table schemas are carried as validated numeric tags,
+minimum table lengths, and checked field counts so generated codecs and
+documentation can be emitted from typed generation data rather than reparsing
+source text.
 
 Lowering revalidates the semantic dependency graph before emitting any plan
 entries. If validation fails, the generation model is cleared. Units with no
@@ -113,12 +123,13 @@ across separate source units.
 ## Formatter Foundation
 
 `Shaping.Internal.Definition_Formatter` provides the first bounded canonical
-formatter. It currently formats explicit dependencies, stable-ID declarations,
-and numeric range declarations recognized by the parsed model. Keywords are
-emitted in canonical lowercase, identifier casing is preserved from the source
-spans, associations are written as ` => `, ranges use ` .. `, and each
-declaration is terminated with `;` plus LF. Preserved comments are emitted in
-their original source spelling after canonical declarations.
+formatter. It formats explicit dependencies, stable-ID declarations, numeric
+range declarations, and table-schema declarations recognized by the parsed model.
+Keywords are emitted in canonical lowercase, identifier casing is preserved from
+the source spans, associations are written as ` => `, ranges use ` .. `, table
+fields are indented by three spaces, and each declaration is terminated with `;`
+plus LF. Preserved comments are emitted in their original source spelling after
+canonical declarations.
 
 The formatter parses before writing and preflights the required output length.
 When capacity is insufficient, it returns a structured capacity failure, reports
@@ -136,8 +147,8 @@ reinterpreting input.
 
 `definitions/schema1_foundation.shaping` is the first checked-in project-owned
 definition fixture. It exercises explicit dependencies, stable IDs, categories,
-ranges, and preserved comments under schema 1, and the AUnit suite parses and
-semantically validates it directly from disk.
+ranges, table schemas, and preserved comments under schema 1, and the AUnit
+suite parses and semantically validates it directly from disk.
 
 ## Ada Generator Foundation
 

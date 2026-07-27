@@ -1,5 +1,6 @@
 with Interfaces;
 with Shaping.Internal.Definition_Semantics;
+with Shaping.Internal.OpenType_Schemas;
 with Shaping.Results;
 
 package Shaping.Internal.Definition_Generation
@@ -13,8 +14,13 @@ is
      Definition_Semantics.Max_Categories;
    Max_Generated_Ranges : constant Positive :=
      Definition_Semantics.Max_Ranges;
+   Max_Generated_Tables : constant Positive :=
+     Definition_Semantics.Max_Tables;
+   Max_Generated_Table_Fields : constant Positive :=
+     Definition_Semantics.Max_Table_Fields;
 
    subtype Source_Span is Definition_Semantics.Source_Span;
+   subtype Table_Field_Kind is Definition_Semantics.Table_Field_Kind;
 
    type Generation_Model is private;
 
@@ -145,6 +151,54 @@ is
       Unit_Index  : Positive;
       Range_Index : Positive) return Interfaces.Unsigned_32;
 
+   --  Return the number of table schemas in a generated unit.
+   --  @param Model Generation model to inspect.
+   --  @param Index One-based generation-order index.
+   --  @return Table count, or zero when Index is invalid.
+   function Table_Count
+     (Model : Generation_Model;
+      Index : Positive) return Natural;
+
+   --  Return the source span for one generated table name.
+   --  @param Model Generation model to inspect.
+   --  @param Unit_Index One-based generation-order unit index.
+   --  @param Table_Index One-based table index in the selected unit.
+   --  @return Table name span, or zero span when an index is invalid.
+   function Table_Name_Span
+     (Model       : Generation_Model;
+      Unit_Index  : Positive;
+      Table_Index : Positive) return Source_Span;
+
+   --  Return the tag for one generated table schema.
+   --  @param Model Generation model to inspect.
+   --  @param Unit_Index One-based generation-order unit index.
+   --  @param Table_Index One-based table index in the selected unit.
+   --  @return Table tag, or zero when an index is invalid.
+   function Table_Tag_Value
+     (Model       : Generation_Model;
+      Unit_Index  : Positive;
+      Table_Index : Positive) return Table_Tag;
+
+   --  Return the minimum length for one generated table schema.
+   --  @param Model Generation model to inspect.
+   --  @param Unit_Index One-based generation-order unit index.
+   --  @param Table_Index One-based table index in the selected unit.
+   --  @return Minimum table length, or zero when an index is invalid.
+   function Table_Minimum_Length
+     (Model       : Generation_Model;
+      Unit_Index  : Positive;
+      Table_Index : Positive) return Table_Length;
+
+   --  Return the number of fields for one generated table schema.
+   --  @param Model Generation model to inspect.
+   --  @param Unit_Index One-based generation-order unit index.
+   --  @param Table_Index One-based table index in the selected unit.
+   --  @return Field count, or zero when an index is invalid.
+   function Table_Field_Count
+     (Model       : Generation_Model;
+      Unit_Index  : Positive;
+      Table_Index : Positive) return Natural;
+
 private
    type Generated_Stable_ID is record
       Target : Source_Span := (First => 0, Last => 0);
@@ -166,11 +220,34 @@ private
    type Range_Array is array
      (Positive range 1 .. Max_Generated_Ranges) of Generated_Range;
 
+   type Generated_Table_Field is record
+      Name : Source_Span := (First => 0, Last => 0);
+      Kind : Table_Field_Kind := OpenType_Schemas.UInt16_Field;
+      Offset : Table_Offset := 0;
+      Size : Table_Length := 0;
+      Stable_ID : Source_Span := (First => 0, Last => 0);
+   end record;
+
+   type Table_Field_Array is array
+     (Positive range 1 .. Max_Generated_Table_Fields) of Generated_Table_Field;
+
+   type Generated_Table is record
+      Name : Source_Span := (First => 0, Last => 0);
+      Tag : Table_Tag := 0;
+      First_Field : Natural := 0;
+      Field_Total : Natural := 0;
+      Minimum : Table_Length := 0;
+   end record;
+
+   type Table_Array is array (Positive range 1 .. Max_Generated_Tables)
+     of Generated_Table;
+
    type Unit_Plan is record
       Name : Source_Span := (First => 0, Last => 0);
       Stable_ID_Total : Natural := 0;
       Category_Total : Natural := 0;
       Range_Total : Natural := 0;
+      Table_Total : Natural := 0;
       Stable_IDs : Stable_ID_Array :=
         [others => (Target => (First => 0, Last => 0),
                     Value => (First => 0, Last => 0))];
@@ -182,6 +259,19 @@ private
         [others => (Target => (First => 0, Last => 0),
                     First_Value => 0,
                     Last_Value => 0)];
+      Tables : Table_Array :=
+        [others => (Name => (First => 0, Last => 0),
+                    Tag => 0,
+                    First_Field => 0,
+                    Field_Total => 0,
+                    Minimum => 0)];
+      Table_Fields : Table_Field_Array :=
+        [others => (Name => (First => 0, Last => 0),
+                    Kind => OpenType_Schemas.UInt16_Field,
+                    Offset => 0,
+                    Size => 0,
+                    Stable_ID => (First => 0, Last => 0))];
+      Table_Field_Total : Natural := 0;
    end record;
 
    type Unit_Plan_Array is array (Positive range 1 .. Max_Generated_Units)
@@ -193,6 +283,7 @@ private
                     Stable_ID_Total => 0,
                     Category_Total => 0,
                     Range_Total => 0,
+                    Table_Total => 0,
                     Stable_IDs =>
                       [others => (Target => (First => 0, Last => 0),
                                   Value => (First => 0, Last => 0))],
@@ -203,7 +294,20 @@ private
                     Ranges =>
                       [others => (Target => (First => 0, Last => 0),
                                   First_Value => 0,
-                                  Last_Value => 0)])];
+                                  Last_Value => 0)],
+                    Tables =>
+                      [others => (Name => (First => 0, Last => 0),
+                                  Tag => 0,
+                                  First_Field => 0,
+                                  Field_Total => 0,
+                                  Minimum => 0)],
+                    Table_Fields =>
+                      [others => (Name => (First => 0, Last => 0),
+                                  Kind => OpenType_Schemas.UInt16_Field,
+                                  Offset => 0,
+                                  Size => 0,
+                                  Stable_ID => (First => 0, Last => 0))],
+                    Table_Field_Total => 0)];
       Unit_Total : Natural := 0;
    end record;
 end Shaping.Internal.Definition_Generation;

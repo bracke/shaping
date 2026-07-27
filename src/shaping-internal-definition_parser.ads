@@ -8,6 +8,8 @@ is
    Max_Stable_IDs : constant Positive := 128;
    Max_Ranges : constant Positive := 128;
    Max_Categories : constant Positive := 128;
+   Max_Tables : constant Positive := 32;
+   Max_Table_Fields : constant Positive := 256;
    Max_Comments : constant Positive := 256;
 
    subtype Source_Span is Definition_Lexer.Source_Span;
@@ -127,6 +129,75 @@ is
      (Unit  : Parsed_Unit;
       Index : Positive) return Source_Span;
 
+   --  Return the number of parsed table-schema declarations.
+   --  @param Unit Parsed unit to inspect.
+   --  @return Table-schema declaration count.
+   function Table_Count (Unit : Parsed_Unit) return Natural;
+
+   --  Return the source span for one parsed table-schema name.
+   --  @param Unit Parsed unit to inspect.
+   --  @param Index One-based table index.
+   --  @return Table name span, or zero span when Index is invalid.
+   function Table_Name_Span
+     (Unit  : Parsed_Unit;
+      Index : Positive) return Source_Span;
+
+   --  Return the tag literal span for one parsed table-schema declaration.
+   --  @param Unit Parsed unit to inspect.
+   --  @param Index One-based table index.
+   --  @return Tag literal span, or zero span when Index is invalid.
+   function Table_Tag_Span
+     (Unit  : Parsed_Unit;
+      Index : Positive) return Source_Span;
+
+   --  Return the number of fields in one parsed table-schema declaration.
+   --  @param Unit Parsed unit to inspect.
+   --  @param Table_Index One-based table index.
+   --  @return Field count, or zero when Table_Index is invalid.
+   function Table_Field_Count
+     (Unit        : Parsed_Unit;
+      Table_Index : Positive) return Natural;
+
+   --  Return one parsed table-field name span.
+   --  @param Unit Parsed unit to inspect.
+   --  @param Table_Index One-based table index.
+   --  @param Field_Index One-based field index in the table.
+   --  @return Field name span, or zero span when indexes are invalid.
+   function Table_Field_Name_Span
+     (Unit        : Parsed_Unit;
+      Table_Index : Positive;
+      Field_Index : Positive) return Source_Span;
+
+   --  Return one parsed table-field kind span.
+   --  @param Unit Parsed unit to inspect.
+   --  @param Table_Index One-based table index.
+   --  @param Field_Index One-based field index in the table.
+   --  @return Field kind span, or zero span when indexes are invalid.
+   function Table_Field_Kind_Span
+     (Unit        : Parsed_Unit;
+      Table_Index : Positive;
+      Field_Index : Positive) return Source_Span;
+
+   --  Return one parsed table-field offset literal span.
+   --  @param Unit Parsed unit to inspect.
+   --  @param Table_Index One-based table index.
+   --  @param Field_Index One-based field index in the table.
+   --  @return Field offset span, or zero span when indexes are invalid.
+   function Table_Field_Offset_Span
+     (Unit        : Parsed_Unit;
+      Table_Index : Positive;
+      Field_Index : Positive) return Source_Span;
+
+   --  Return one parsed table-field stable-ID span.
+   --  @param Unit Parsed unit to inspect.
+   --  @param Table_Index One-based table index.
+   --  @param Field_Index One-based field index in the table.
+   --  @return Field stable-ID span, or zero span when indexes are invalid.
+   function Table_Field_ID_Span
+     (Unit        : Parsed_Unit;
+      Table_Index : Positive;
+      Field_Index : Positive) return Source_Span;
+
 private
    type Dependency_Array is array (Positive range 1 .. Max_Dependencies) of Source_Span;
 
@@ -152,6 +223,26 @@ private
    type Category_Array is array (Positive range 1 .. Max_Categories)
      of Range_Declaration;
 
+   type Table_Field_Declaration is record
+      Name : Source_Span := (First => 0, Last => 0);
+      Kind : Source_Span := (First => 0, Last => 0);
+      Offset : Source_Span := (First => 0, Last => 0);
+      Stable_ID : Source_Span := (First => 0, Last => 0);
+   end record;
+
+   type Table_Field_Array is array (Positive range 1 .. Max_Table_Fields)
+     of Table_Field_Declaration;
+
+   type Table_Declaration is record
+      Name : Source_Span := (First => 0, Last => 0);
+      Tag : Source_Span := (First => 0, Last => 0);
+      First_Field : Natural := 0;
+      Field_Total : Natural := 0;
+   end record;
+
+   type Table_Array is array (Positive range 1 .. Max_Tables)
+     of Table_Declaration;
+
    type Parsed_Unit is record
       Dependencies : Dependency_Array := [others => (First => 0, Last => 0)];
       Dependency_Total : Natural := 0;
@@ -171,5 +262,17 @@ private
                     First_Value => (First => 0, Last => 0),
                     Last_Value => (First => 0, Last => 0))];
       Category_Total : Natural := 0;
+      Tables : Table_Array :=
+        [others => (Name => (First => 0, Last => 0),
+                    Tag => (First => 0, Last => 0),
+                    First_Field => 0,
+                    Field_Total => 0)];
+      Table_Total : Natural := 0;
+      Table_Fields : Table_Field_Array :=
+        [others => (Name => (First => 0, Last => 0),
+                    Kind => (First => 0, Last => 0),
+                    Offset => (First => 0, Last => 0),
+                    Stable_ID => (First => 0, Last => 0))];
+      Table_Field_Total : Natural := 0;
    end record;
 end Shaping.Internal.Definition_Parser;
