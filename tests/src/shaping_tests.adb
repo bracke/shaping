@@ -3318,6 +3318,11 @@ begin
          Script => Shaping.Scripts.Latin_Script,
          Language => Shaping.Languages.Default_Language,
          Bidi_Level => 0);
+      RTL_Properties : constant Shaping.Shape_Results.Segment_Properties :=
+        (Text_Direction => Shaping.Right_To_Left,
+         Script => Shaping.Scripts.Hebrew_Script,
+         Language => Shaping.Languages.Default_Language,
+         Bidi_Level => 1);
       Options : Shaping.Shaping.Shape_Options;
       Trace_Options : Shaping.Shaping.Shape_Options;
       Cancellation : aliased Shaping.Shaping.Cancellation_Source;
@@ -3526,6 +3531,23 @@ begin
       Assert (Output_Count = 1, "bounded ranged shaping count");
       Assert (Output (1).ID = 38, "bounded ranged shaping glyph");
       Assert (Output (1).Cluster = 1, "bounded ranged shaping cluster");
+
+      Status :=
+        Shaping.Shaping.Shape_Bounded
+          (Font => Service_Font,
+           Input_Text => Text_View,
+           Properties => RTL_Properties,
+           Active_Features => Updated_Features,
+           Options => Options,
+           Workspace => Workspace,
+           Output => Output,
+           Count => Output_Count);
+      Assert (Shaping.Results.Is_Success (Status), "bounded rtl shaping succeeds");
+      Assert (Output_Count = 2, "bounded rtl shaping count");
+      Assert (Output (1).ID = 38, "bounded rtl first visual glyph");
+      Assert (Output (2).ID = 37, "bounded rtl second visual glyph");
+      Assert (Output (1).Cluster = 1, "bounded rtl first visual cluster");
+      Assert (Output (2).Cluster = 0, "bounded rtl second visual cluster");
       Status :=
         Shaping.Text.With_Context_Range
           (Ranged_Text_View, 1, 2, Context_Text_View);

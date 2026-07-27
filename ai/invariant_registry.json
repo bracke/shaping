@@ -632,6 +632,15 @@
       "failure_behavior": "deterministic compatibility metadata"
     },
     {
+      "id": "INV-SHAPE-ORDER-001",
+      "statement": "Generic shaping emits visual output order while preserving source clusters.",
+      "enforcing_package": "Shaping.Shaping",
+      "aunit_coverage": ["Generic_Shaping_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "deterministic glyph order"
+    },
+    {
       "id": "INV-GLYPH-BUFFER-ATOMIC-001",
       "statement": "Range-changing glyph-buffer mutations preflight bounds and capacity before publishing.",
       "enforcing_package": "Shaping.Internal.Glyph_Buffers",

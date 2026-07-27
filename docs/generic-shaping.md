@@ -49,6 +49,10 @@ usable glyph sequence.  Successful results retain:
 * effective segment properties;
 * effective feature set.
 
+Glyph arrays are emitted in visual traversal order for the supplied direction.
+The generic foundation preserves logical source clusters while reversing output
+for right-to-left and bottom-to-top runs.
+
 ## Generic Pipeline
 
 `Shaping.Shaping.Shape_Bounded` decodes UTF-8, UTF-16, UTF-32, or caller-owned

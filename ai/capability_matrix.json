@@ -647,6 +647,15 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-SHAPE-VISUAL-ORDER",
+      "description": "Generic shaping emits glyphs in visual traversal order for explicit direction",
+      "status": "foundation",
+      "public_api": ["Shaping.Shaping"],
+      "implementation_packages": ["Shaping.Shaping"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-GLYPH-BUFFER-KERNEL",
       "description": "Bounded atomic glyph-buffer mutation primitives with source provenance",
       "status": "foundation",

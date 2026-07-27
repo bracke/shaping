@@ -206,7 +206,7 @@ package body Shaping.Shaping is
       Output     : in out Shape_Results.Glyph_Array;
       Count      : out Natural) return Results.Status
    is
-      pragma Unreferenced (Properties, Active_Features);
+      pragma Unreferenced (Active_Features);
 
       Scalars : Code_Point_Array (1 .. Max_Input_Scalars);
       Scalar_Clusters : Cluster_ID_Array (1 .. Max_Input_Scalars);
@@ -305,13 +305,22 @@ package body Shaping.Shaping is
          end if;
       end loop;
 
-      for Index in 1 .. Internal.Glyph_Buffers.Length (Glyph_Buffer) loop
-         Output (Output'First + Index - 1) :=
-           Internal.Glyph_Buffers.Glyph_At
-             (Glyph_Buffer, Internal.Glyph_Buffers.Glyph_Index (Index));
-      end loop;
-
       Count := Internal.Glyph_Buffers.Length (Glyph_Buffer);
+      case Properties.Text_Direction is
+         when Right_To_Left | Bottom_To_Top =>
+            for Index in 1 .. Count loop
+               Output (Output'First + Index - 1) :=
+                 Internal.Glyph_Buffers.Glyph_At
+                   (Glyph_Buffer, Internal.Glyph_Buffers.Glyph_Index (Count - Index + 1));
+            end loop;
+         when Left_To_Right | Top_To_Bottom =>
+            for Index in 1 .. Count loop
+               Output (Output'First + Index - 1) :=
+                 Internal.Glyph_Buffers.Glyph_At
+                   (Glyph_Buffer, Internal.Glyph_Buffers.Glyph_Index (Index));
+            end loop;
+      end case;
+
       return Results.Success;
    end Shape_Bounded;
 end Shaping.Shaping;
