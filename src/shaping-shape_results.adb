@@ -105,6 +105,31 @@ package body Shaping.Shape_Results is
       return 0;
    end Missing_Cluster_At;
 
+   function Missing_Glyph_At
+     (Result : Shape_Result;
+      Index  : Positive) return Missing_Glyph_Record
+   is
+      Seen : Natural := 0;
+   begin
+      if not Is_Success (Result) then
+         return (others => <>);
+      end if;
+
+      for Glyph_Index in 1 .. Result.Total loop
+         if Result.Stored_Glyphs (Glyph_Index).Flags.Missing then
+            Seen := Seen + 1;
+            if Seen = Index then
+               return
+                 (Glyph_Index => Glyph_Index,
+                  Cluster => Result.Stored_Glyphs (Glyph_Index).Cluster,
+                  Glyph => Result.Stored_Glyphs (Glyph_Index).ID);
+            end if;
+         end if;
+      end loop;
+
+      return (others => <>);
+   end Missing_Glyph_At;
+
    function Operation_Count (Result : Shape_Result) return Shaping.Operation_Count is
    begin
       if not Is_Success (Result) then

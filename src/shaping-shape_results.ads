@@ -22,6 +22,12 @@ is
       Trace_Events : Natural := 0;
    end record;
 
+   type Missing_Glyph_Record is record
+      Glyph_Index : Natural := 0;
+      Cluster : Cluster_ID := 0;
+      Glyph : Glyph_ID := 0;
+   end record;
+
    type Segment_Properties is record
       Text_Direction : Direction := Left_To_Right;
       Script : Scripts.Script_ID := Scripts.Unknown_Script;
@@ -79,6 +85,14 @@ is
    function Missing_Cluster_At
      (Result : Shape_Result;
       Index  : Positive) return Cluster_ID;
+
+   --  Return one missing-glyph record.
+   --  @param Result Result to inspect.
+   --  @param Index One-based missing-glyph index.
+   --  @return Missing glyph record, or a zero record when out of range.
+   function Missing_Glyph_At
+     (Result : Shape_Result;
+      Index  : Positive) return Missing_Glyph_Record;
 
    --  Return the number of shaping operations recorded for the result.
    --  @param Result Result to inspect.

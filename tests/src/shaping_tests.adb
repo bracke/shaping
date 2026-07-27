@@ -3383,6 +3383,7 @@ begin
       Plan_Fingerprint : Shaping.Shape_Results.Fingerprint_Bytes;
       Text_Fingerprint : Shaping.Shape_Results.Fingerprint_Bytes;
       Usage : Shaping.Shape_Results.Resource_Usage;
+      Missing_Record : Shaping.Shape_Results.Missing_Glyph_Record;
       JSON_Output : String (1 .. 2_048);
       Second_JSON_Output : String (1 .. 2_048);
       Fingerprint_JSON_Output : String (1 .. 1_024);
@@ -4158,8 +4159,14 @@ begin
               "owned missing glyph count");
       Assert (Shaping.Shape_Results.Missing_Cluster_At (Shape_Result, 1) = 0,
               "owned missing glyph cluster");
+      Missing_Record := Shaping.Shape_Results.Missing_Glyph_At (Shape_Result, 1);
+      Assert (Missing_Record.Glyph_Index = 1, "owned missing glyph record index");
+      Assert (Missing_Record.Cluster = 0, "owned missing glyph record cluster");
+      Assert (Missing_Record.Glyph = 0, "owned missing glyph record glyph");
       Assert (Shaping.Shape_Results.Missing_Cluster_At (Shape_Result, 2) = 0,
               "owned missing glyph out-of-range cluster");
+      Missing_Record := Shaping.Shape_Results.Missing_Glyph_At (Shape_Result, 2);
+      Assert (Missing_Record.Glyph_Index = 0, "owned missing glyph record out-of-range index");
       Assert
         (Shaping.Shape_Results.Operation_Count
            (Shaping.Shape_Results.Failed (Shaping.Errors.Invalid_Text))
@@ -4176,6 +4183,9 @@ begin
       Assert (Usage.Glyphs = 0, "failed result usage glyphs are zero");
       Assert (Usage.Missing_Glyphs = 0, "failed result usage missing glyphs are zero");
       Assert (Usage.Trace_Events = 0, "failed result usage trace events are zero");
+      Missing_Record := Shaping.Shape_Results.Missing_Glyph_At
+        (Shaping.Shape_Results.Failed (Shaping.Errors.Invalid_Text), 1);
+      Assert (Missing_Record.Glyph_Index = 0, "failed result missing glyph record index is zero");
       Assert
         (Shaping.Shape_Results.Selected_Pipeline
            (Shaping.Shape_Results.Failed (Shaping.Errors.Invalid_Text))

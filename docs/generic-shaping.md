@@ -43,7 +43,7 @@ usable glyph sequence.  Successful results retain:
 
 * glyph IDs and positioning values;
 * source clusters;
-* missing-glyph clusters;
+* missing-glyph records for fallback coordination;
 * operation count;
 * bounded trace events when tracing is enabled;
 * selected generated pipeline;

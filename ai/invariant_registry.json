@@ -588,7 +588,7 @@
     },
     {
       "id": "INV-SHAPE-MISSING-001",
-      "statement": "Missing nominal mappings remain successful and expose their source clusters.",
+      "statement": "Missing nominal mappings remain successful and expose structured missing-glyph records.",
       "enforcing_package": "Shaping.Shape_Results",
       "aunit_coverage": ["Generic_Shaping_Tests"],
       "proof_coverage": "planned",

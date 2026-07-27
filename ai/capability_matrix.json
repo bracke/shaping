@@ -603,7 +603,7 @@
     },
     {
       "id": "CAP-SHAPE-MISSING-GLYPHS",
-      "description": "Nonfatal missing nominal mappings with immutable missing-cluster access",
+      "description": "Nonfatal missing nominal mappings with immutable missing-glyph record access",
       "status": "foundation",
       "public_api": ["Shaping.Shape_Results", "Shaping.Glyphs"],
       "implementation_packages": ["Shaping.Shaping", "Shaping.Shape_Results"],
