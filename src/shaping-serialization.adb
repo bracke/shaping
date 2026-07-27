@@ -1,0 +1,186 @@
+with Interfaces;
+with Shaping.Errors;
+with Shaping.Glyphs;
+with Shaping.Scripts;
+with Shaping.Tracing;
+
+package body Shaping.Serialization is
+   use type Interfaces.Unsigned_64;
+
+   function Serialize_Shape_Result
+     (Result  : Shape_Results.Shape_Result;
+      Policy  : Redaction_Policy;
+      Output  : in out String;
+      Written : out Natural) return Results.Status
+   is
+      Cursor : Natural := 0;
+
+      function Has_Capacity (Length : Natural) return Boolean is
+        (Cursor <= Output'Length and then Length <= Output'Length - Cursor);
+
+      procedure Put (Text : String; Status : in out Results.Status);
+
+      procedure Put_Boolean (Value : Boolean; Status : in out Results.Status);
+
+      procedure Put_U64 (Value : Interfaces.Unsigned_64; Status : in out Results.Status);
+
+      procedure Put_I64 (Value : Long_Long_Integer; Status : in out Results.Status);
+
+      procedure Put_Hex
+        (Value  : Shape_Results.Fingerprint_Bytes;
+         Status : in out Results.Status);
+
+      procedure Put (Text : String; Status : in out Results.Status) is
+      begin
+         if not Results.Is_Success (Status) then
+            return;
+         end if;
+
+         if not Has_Capacity (Text'Length) then
+            Written := 0;
+            Status := Results.Failure (Errors.Capacity_Exceeded);
+            return;
+         end if;
+
+         for Index in Text'Range loop
+            Cursor := Cursor + 1;
+            Output (Output'First + Cursor - 1) := Text (Index);
+         end loop;
+      end Put;
+
+      procedure Put_Boolean (Value : Boolean; Status : in out Results.Status) is
+      begin
+         Put ((if Value then "true" else "false"), Status);
+      end Put_Boolean;
+
+      procedure Put_U64 (Value : Interfaces.Unsigned_64; Status : in out Results.Status) is
+         Buffer : String (1 .. 20);
+         First : Positive := Buffer'Last;
+         Current : Interfaces.Unsigned_64 := Value;
+      begin
+         loop
+            Buffer (First) :=
+              Character'Val
+                (Character'Pos ('0')
+                 + Natural (Current mod Interfaces.Unsigned_64 (10)));
+            Current := Current / Interfaces.Unsigned_64 (10);
+            exit when Current = 0;
+            First := First - 1;
+         end loop;
+
+         Put (Buffer (First .. Buffer'Last), Status);
+      end Put_U64;
+
+      procedure Put_I64 (Value : Long_Long_Integer; Status : in out Results.Status) is
+      begin
+         if Value < 0 then
+            Put ("-", Status);
+            Put_U64 (Interfaces.Unsigned_64 (-Value), Status);
+         else
+            Put_U64 (Interfaces.Unsigned_64 (Value), Status);
+         end if;
+      end Put_I64;
+
+      procedure Put_Hex
+        (Value  : Shape_Results.Fingerprint_Bytes;
+         Status : in out Results.Status)
+      is
+         Hex : constant String := "0123456789abcdef";
+      begin
+         Put ("""", Status);
+         for Index in Value'Range loop
+            Put
+              (Hex (Natural (Value (Index) / 16) + 1)
+               & Hex (Natural (Value (Index) mod 16) + 1),
+               Status);
+         end loop;
+         Put ("""", Status);
+      end Put_Hex;
+
+      Status : Results.Status := Results.Success;
+      Glyph : Glyphs.Positioned_Glyph;
+   begin
+      Written := 0;
+      Put ("{""schema_version"":1,""kind"":""shape_result"",""success"":", Status);
+      Put_Boolean (Shape_Results.Is_Success (Result), Status);
+      Put (",""glyph_count"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Shape_Results.Glyph_Count (Result)), Status);
+      Put (",""operation_count"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Shape_Results.Operation_Count (Result)), Status);
+      Put (",""selected_pipeline"":", Status);
+      Put_U64
+        (Interfaces.Unsigned_64
+           (Scripts.Pipeline_Kind'Pos (Shape_Results.Selected_Pipeline (Result))),
+         Status);
+      Put (",""compatibility_profile"":", Status);
+      Put_U64
+        (Interfaces.Unsigned_64
+           (Standard.Shaping.Compatibility_Profile'Pos
+              (Shape_Results.Compatibility_Profile (Result))),
+         Status);
+
+      if Policy /= Redact_Content then
+         Put (",""font_fingerprint"":", Status);
+         Put_Hex (Shape_Results.Font_Fingerprint (Result), Status);
+         Put (",""plan_fingerprint"":", Status);
+         Put_Hex (Shape_Results.Plan_Fingerprint (Result), Status);
+      end if;
+
+      if Policy = Include_Content then
+         Put (",""glyphs"":[", Status);
+         for Index in 1 .. Shape_Results.Glyph_Count (Result) loop
+            if Index > 1 then
+               Put (",", Status);
+            end if;
+
+            Glyph := Shape_Results.Glyph_At (Result, Index);
+            Put ("{""id"":", Status);
+            Put_U64 (Interfaces.Unsigned_64 (Glyph.ID), Status);
+            Put (",""cluster"":", Status);
+            Put_U64 (Interfaces.Unsigned_64 (Glyph.Cluster), Status);
+            Put (",""x_advance"":", Status);
+            Put_I64 (Long_Long_Integer (Glyph.X_Advance), Status);
+            Put (",""y_advance"":", Status);
+            Put_I64 (Long_Long_Integer (Glyph.Y_Advance), Status);
+            Put (",""x_offset"":", Status);
+            Put_I64 (Long_Long_Integer (Glyph.X_Offset), Status);
+            Put (",""y_offset"":", Status);
+            Put_I64 (Long_Long_Integer (Glyph.Y_Offset), Status);
+            Put (",""missing"":", Status);
+            Put_Boolean (Glyph.Flags.Missing, Status);
+            Put (",""synthetic"":", Status);
+            Put_Boolean (Glyph.Flags.Synthetic, Status);
+            Put ("}", Status);
+         end loop;
+         Put ("]", Status);
+      end if;
+
+      Put (",""trace_count"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Shape_Results.Trace_Count (Result)), Status);
+      if Policy = Include_Content then
+         Put (",""trace_families"":[", Status);
+         for Index in 1 .. Shape_Results.Trace_Count (Result) loop
+            if Index > 1 then
+               Put (",", Status);
+            end if;
+
+            Put_U64
+              (Interfaces.Unsigned_64
+                 (Tracing.Trace_Event_Family'Pos
+                    (Shape_Results.Trace_Family_At (Result, Index))),
+               Status);
+         end loop;
+         Put ("]", Status);
+      end if;
+
+      Put ("}", Status);
+      if not Results.Is_Success (Status) then
+         Written := 0;
+         return Status;
+      end if;
+
+      Written := Cursor;
+      return Results.Success;
+   end Serialize_Shape_Result;
+
+end Shaping.Serialization;

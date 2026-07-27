@@ -60,6 +60,7 @@ with Shaping.Plans;
 with Shaping.Shape_Results;
 with Shaping.Shaping;
 with Shaping.Scripts;
+with Shaping.Serialization;
 with Shaping.Subsetting;
 with Shaping.Tags;
 with Shaping.Text;
@@ -3332,6 +3333,15 @@ begin
       Expected_Fingerprint : Shaping.Faces.Fingerprints.SHA256_Fingerprint;
       Result_Fingerprint : Shaping.Shape_Results.Fingerprint_Bytes;
       Plan_Fingerprint : Shaping.Shape_Results.Fingerprint_Bytes;
+      JSON_Output : String (1 .. 2_048);
+      Second_JSON_Output : String (1 .. 2_048);
+      Fingerprint_JSON_Output : String (1 .. 1_024);
+      Redacted_JSON_Output : String (1 .. 512);
+      Small_JSON_Output : String (1 .. 16);
+      JSON_Written : Natural;
+      Second_JSON_Written : Natural;
+      Fingerprint_JSON_Written : Natural;
+      Redacted_JSON_Written : Natural;
       Output : Shaping.Shape_Results.Glyph_Array (1 .. 2);
       One_Output : Shaping.Shape_Results.Glyph_Array (1 .. 1);
       Small_Output : Shaping.Shape_Results.Glyph_Array (1 .. 1);
@@ -3669,6 +3679,51 @@ begin
       Assert
         (Shaping.Shape_Results.Plan_Fingerprint (Second_Shape_Result) = Plan_Fingerprint,
          "owned generic plan fingerprint is deterministic");
+      Status :=
+        Shaping.Serialization.Serialize_Shape_Result
+          (Result => Shape_Result,
+           Policy => Shaping.Serialization.Include_Content,
+           Output => JSON_Output,
+           Written => JSON_Written);
+      Assert (Shaping.Results.Is_Success (Status), "shape result json serializes");
+      Status :=
+        Shaping.Serialization.Serialize_Shape_Result
+          (Result => Shape_Result,
+           Policy => Shaping.Serialization.Include_Content,
+           Output => Second_JSON_Output,
+           Written => Second_JSON_Written);
+      Assert (Shaping.Results.Is_Success (Status), "shape result json serializes again");
+      Assert (Second_JSON_Written = JSON_Written, "shape result json length is deterministic");
+      Assert
+        (Second_JSON_Output (1 .. Second_JSON_Written) = JSON_Output (1 .. JSON_Written),
+         "shape result json bytes are deterministic");
+      Status :=
+        Shaping.Serialization.Serialize_Shape_Result
+          (Result => Shape_Result,
+           Policy => Shaping.Serialization.Include_Fingerprints_Only,
+           Output => Fingerprint_JSON_Output,
+           Written => Fingerprint_JSON_Written);
+      Assert (Shaping.Results.Is_Success (Status), "shape result fingerprint json serializes");
+      Assert (Fingerprint_JSON_Written < JSON_Written,
+              "shape result fingerprint json redacts glyphs");
+      Status :=
+        Shaping.Serialization.Serialize_Shape_Result
+          (Result => Shape_Result,
+           Policy => Shaping.Serialization.Redact_Content,
+           Output => Redacted_JSON_Output,
+           Written => Redacted_JSON_Written);
+      Assert (Shaping.Results.Is_Success (Status), "shape result redacted json serializes");
+      Assert (Redacted_JSON_Written < Fingerprint_JSON_Written,
+              "shape result redacted json removes fingerprints");
+      Status :=
+        Shaping.Serialization.Serialize_Shape_Result
+          (Result => Shape_Result,
+           Policy => Shaping.Serialization.Include_Content,
+           Output => Small_JSON_Output,
+           Written => JSON_Written);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "shape result json capacity failure");
+      Assert (JSON_Written = 0, "shape result json capacity clears written");
       Assert (Shaping.Shape_Results.Glyph_At (Shape_Result, 1).ID = 37,
               "owned generic glyph value");
       Assert

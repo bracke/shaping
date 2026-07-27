@@ -83,6 +83,14 @@ Tracing is opt-in through the shaping options.  Owned shape results copy bounded
 locale-neutral trace event families and expose no trace events when tracing is
 disabled or when shaping fails.
 
+## Serialization
+
+`Shaping.Serialization.Serialize_Shape_Result` writes canonical JSON into
+caller-owned storage.  Field order is fixed, numeric values are locale-neutral,
+and redaction policies can include full content, include fingerprints only, or
+redact both glyph content and fingerprints.  Capacity failure clears the written
+count.
+
 ## Failure Model
 
 Bounded shaping clears the output count on failure and does not publish partial

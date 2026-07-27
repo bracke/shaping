@@ -20,6 +20,7 @@
     {"name": "Shaping.Buffers", "role": "shape workspace and mutation accounting"},
     {"name": "Shaping.Shape_Results", "role": "immutable shape results and missing cluster access"},
     {"name": "Shaping.Shaping", "role": "public generic shaping operations"},
+    {"name": "Shaping.Serialization", "role": "canonical shape-result JSON serialization"},
     {"name": "Shaping.Plans", "role": "immutable shaping plan identity foundation"},
     {"name": "Shaping.Text", "role": "text views, decoded scalar runs, and cluster preservation"},
     {"name": "Shaping.Containers", "role": "container format classification"},
