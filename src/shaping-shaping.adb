@@ -7,10 +7,15 @@ package body Shaping.Shaping is
    use type Fonts.Mapping_Status;
 
    Max_Input_Scalars : constant Positive := 256;
+   Desktop_Operation_Limit : constant Operation_Count := 8_192;
+   Server_Operation_Limit : constant Operation_Count := 4_096;
+   Bounded_Operation_Limit : constant Operation_Count := 1_024;
 
    function Defaults return Shape_Options is
    begin
-      return (Cluster_Mode => Buffers.Monotone_Graphemes, Maximum_Operations => 4_096);
+      return
+        (Cluster_Mode => Buffers.Monotone_Graphemes,
+         Maximum_Operations => Server_Operation_Limit);
    end Defaults;
 
    function With_Cluster_Level
@@ -32,6 +37,31 @@ package body Shaping.Shaping is
         (Cluster_Mode => Options.Cluster_Mode,
          Maximum_Operations => Maximum_Operations);
    end With_Operation_Limit;
+
+   function With_Resource_Limit_Profile
+     (Options : Shape_Options;
+      Profile : Resource_Limit_Profile) return Shape_Options
+   is
+      Limit : Operation_Count;
+   begin
+      case Profile is
+         when Desktop_Defaults =>
+            Limit := Desktop_Operation_Limit;
+         when Server_Defaults =>
+            Limit := Server_Operation_Limit;
+         when Bounded_Defaults =>
+            Limit := Bounded_Operation_Limit;
+      end case;
+
+      return
+        (Cluster_Mode => Options.Cluster_Mode,
+         Maximum_Operations => Limit);
+   end With_Resource_Limit_Profile;
+
+   function Operation_Limit (Options : Shape_Options) return Operation_Count is
+   begin
+      return Options.Maximum_Operations;
+   end Operation_Limit;
 
    function Shape
      (Font       : Fonts.Font;

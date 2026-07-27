@@ -55,6 +55,13 @@ cluster preserved and the missing flag set.
 `Shaping.Shaping.Shape` uses owned result storage and returns an immutable
 result value.
 
+## Resource Limits
+
+`Shaping.Shaping.Shape_Options` exposes finite resource-limit profiles for
+desktop, server, and bounded use.  The default uses the server profile.  Callers
+may still set a specific operation limit, but the public API does not provide an
+unrestricted production profile.
+
 ## Failure Model
 
 Bounded shaping clears the output count on failure and does not publish partial

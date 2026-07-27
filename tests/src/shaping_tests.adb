@@ -3439,6 +3439,23 @@ begin
 
       Service_Font := Shaping.Fonts.With_Service (Font, Service'Unchecked_Access);
       Options := Shaping.Shaping.Defaults;
+      Assert (Shaping.Shaping.Operation_Limit (Options) = 4_096,
+              "default shaping options use server resource profile");
+      Options :=
+        Shaping.Shaping.With_Resource_Limit_Profile
+          (Options, Shaping.Shaping.Desktop_Defaults);
+      Assert (Shaping.Shaping.Operation_Limit (Options) = 8_192,
+              "desktop shaping profile operation limit");
+      Options :=
+        Shaping.Shaping.With_Resource_Limit_Profile
+          (Options, Shaping.Shaping.Bounded_Defaults);
+      Assert (Shaping.Shaping.Operation_Limit (Options) = 1_024,
+              "bounded shaping profile operation limit");
+      Options :=
+        Shaping.Shaping.With_Resource_Limit_Profile
+          (Options, Shaping.Shaping.Server_Defaults);
+      Assert (Shaping.Shaping.Operation_Limit (Options) = 4_096,
+              "server shaping profile operation limit");
       Status :=
         Shaping.Shaping.Shape_Bounded
           (Font => Service_Font,

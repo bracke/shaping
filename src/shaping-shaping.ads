@@ -7,6 +7,9 @@ with Shaping.Text;
 
 package Shaping.Shaping
 is
+   type Resource_Limit_Profile is
+     (Desktop_Defaults, Server_Defaults, Bounded_Defaults);
+
    type Shape_Options is private;
 
    --  Return default shaping options.
@@ -28,6 +31,19 @@ is
    function With_Operation_Limit
      (Options            : Shape_Options;
       Maximum_Operations : Operation_Count) return Shape_Options;
+
+   --  Return options with a named bounded resource-limit profile.
+   --  @param Options Options to copy.
+   --  @param Profile Resource-limit profile to apply.
+   --  @return Updated options.
+   function With_Resource_Limit_Profile
+     (Options : Shape_Options;
+      Profile : Resource_Limit_Profile) return Shape_Options;
+
+   --  Return the effective operation limit.
+   --  @param Options Options to inspect.
+   --  @return Effective operation limit.
+   function Operation_Limit (Options : Shape_Options) return Operation_Count;
 
    --  Shape one resolved text run using owned result storage.
    --  @param Font Immutable font configuration.

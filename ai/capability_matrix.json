@@ -575,6 +575,15 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-SHAPE-RESOURCE-PROFILES",
+      "description": "Finite shaping resource-limit profiles for desktop, server, and bounded use",
+      "status": "foundation",
+      "public_api": ["Shaping.Shaping"],
+      "implementation_packages": ["Shaping.Shaping", "Shaping.Internal.Operation_Budgets"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-GLYPH-BUFFER-KERNEL",
       "description": "Bounded atomic glyph-buffer mutation primitives with source provenance",
       "status": "foundation",
