@@ -47,6 +47,7 @@ usable glyph sequence.  Successful results retain:
 * selected script and language context;
 * compatibility profile;
 * font fingerprint;
+* plan fingerprint;
 * effective segment properties;
 * effective feature set.
 

@@ -3328,8 +3328,10 @@ begin
       Trace_Options : Shaping.Shaping.Shape_Options;
       Cancellation : aliased Shaping.Shaping.Cancellation_Source;
       Shape_Result : Shaping.Shape_Results.Shape_Result;
+      Second_Shape_Result : Shaping.Shape_Results.Shape_Result;
       Expected_Fingerprint : Shaping.Faces.Fingerprints.SHA256_Fingerprint;
       Result_Fingerprint : Shaping.Shape_Results.Fingerprint_Bytes;
+      Plan_Fingerprint : Shaping.Shape_Results.Fingerprint_Bytes;
       Output : Shaping.Shape_Results.Glyph_Array (1 .. 2);
       One_Output : Shaping.Shape_Results.Glyph_Array (1 .. 1);
       Small_Output : Shaping.Shape_Results.Glyph_Array (1 .. 1);
@@ -3655,6 +3657,18 @@ begin
         (Result_Fingerprint
          = Shaping.Shape_Results.Fingerprint_Bytes (Expected_Fingerprint),
          "owned generic result records font fingerprint");
+      Plan_Fingerprint := Shaping.Shape_Results.Plan_Fingerprint (Shape_Result);
+      Assert (Plan_Fingerprint /= [1 .. 32 => 0], "owned generic plan fingerprint is nonzero");
+      Second_Shape_Result :=
+        Shaping.Shaping.Shape
+          (Font => Service_Font,
+           Input_Text => Text_View,
+           Properties => Properties,
+           Active_Features => Updated_Features,
+           Options => Options);
+      Assert
+        (Shaping.Shape_Results.Plan_Fingerprint (Second_Shape_Result) = Plan_Fingerprint,
+         "owned generic plan fingerprint is deterministic");
       Assert (Shaping.Shape_Results.Glyph_At (Shape_Result, 1).ID = 37,
               "owned generic glyph value");
       Assert
@@ -3712,6 +3726,9 @@ begin
       Assert
         (Shaping.Shape_Results.Compatibility_Profile (Shape_Result) = Shaping.HarfBuzz,
          "owned generic result explicit compatibility profile");
+      Assert
+        (Shaping.Shape_Results.Plan_Fingerprint (Shape_Result) /= Plan_Fingerprint,
+         "owned generic plan fingerprint includes profile");
 
       Status :=
         Shaping.Shaping.Shape_Bounded
@@ -3795,6 +3812,11 @@ begin
            (Shaping.Shape_Results.Failed (Shaping.Errors.Invalid_Text))
          = [1 .. 32 => 0],
          "failed result font fingerprint is zero");
+      Assert
+        (Shaping.Shape_Results.Plan_Fingerprint
+           (Shaping.Shape_Results.Failed (Shaping.Errors.Invalid_Text))
+         = [1 .. 32 => 0],
+         "failed result plan fingerprint is zero");
 
       Options := Shaping.Shaping.With_Operation_Limit (Shaping.Shaping.Defaults, 1);
       Status :=

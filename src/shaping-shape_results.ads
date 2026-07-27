@@ -116,6 +116,11 @@ is
    --  @return SHA-256 fingerprint bytes, or all zero bytes for failed results.
    function Font_Fingerprint (Result : Shape_Result) return Fingerprint_Bytes;
 
+   --  Return the shaping plan fingerprint recorded for the result.
+   --  @param Result Result to inspect.
+   --  @return SHA-256 fingerprint bytes, or all zero bytes for failed results.
+   function Plan_Fingerprint (Result : Shape_Result) return Fingerprint_Bytes;
+
    --  Return effective segment properties.
    --  @param Result Result to inspect.
    --  @return Effective segment properties.
@@ -141,6 +146,7 @@ is
       Operations : Shaping.Operation_Count := 0;
       Profile    : Standard.Shaping.Compatibility_Profile := Standard.Shaping.Portable;
       Font_Fingerprint : Fingerprint_Bytes := [others => 0];
+      Plan_Fingerprint : Fingerprint_Bytes := [others => 0];
       Result     : out Shape_Result) return Results.Status;
 
    --  Build a successful result from caller-provided glyph and trace storage.
@@ -160,6 +166,7 @@ is
       Operations : Shaping.Operation_Count;
       Profile    : Standard.Shaping.Compatibility_Profile;
       Font_Fingerprint : Fingerprint_Bytes;
+      Plan_Fingerprint : Fingerprint_Bytes;
       Trace      : Tracing.Trace_Buffer;
       Result     : out Shape_Result) return Results.Status;
 
@@ -176,6 +183,7 @@ private
       Pipeline : Scripts.Pipeline_Kind := Scripts.No_Pipeline;
       Profile : Standard.Shaping.Compatibility_Profile := Standard.Shaping.Portable;
       Font_Fingerprint : Fingerprint_Bytes := [others => 0];
+      Plan_Fingerprint : Fingerprint_Bytes := [others => 0];
       Stored_Glyphs : Stored_Glyph_Array := [others => <>];
    end record;
 end Shaping.Shape_Results;

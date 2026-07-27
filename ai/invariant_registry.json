@@ -650,6 +650,15 @@
       "failure_behavior": "structured failure or deterministic fingerprint"
     },
     {
+      "id": "INV-SHAPE-PLAN-FINGERPRINT-001",
+      "statement": "Owned shape results carry deterministic plan fingerprints computed through cryptolib.",
+      "enforcing_package": "Shaping.Shaping",
+      "aunit_coverage": ["Generic_Shaping_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure or deterministic fingerprint"
+    },
+    {
       "id": "INV-GLYPH-BUFFER-ATOMIC-001",
       "statement": "Range-changing glyph-buffer mutations preflight bounds and capacity before publishing.",
       "enforcing_package": "Shaping.Internal.Glyph_Buffers",

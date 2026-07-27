@@ -1,17 +1,99 @@
+with Ada.Streams;
+with CryptoLib.Hashes;
+with Interfaces;
+
 with Shaping.Errors;
 with Shaping.Faces.Fingerprints;
 with Shaping.Glyphs;
+with Shaping.Tags;
 with Shaping.Internal.Glyph_Buffers;
 with Shaping.Internal.Operation_Budgets;
 
 package body Shaping.Shaping is
    use type Fonts.Mapping_Status;
+   use type Interfaces.Unsigned_64;
    use type Tracing.Trace_Level;
 
    Max_Input_Scalars : constant Positive := 256;
    Desktop_Operation_Limit : constant Operation_Count := 8_192;
    Server_Operation_Limit : constant Operation_Count := 4_096;
    Bounded_Operation_Limit : constant Operation_Count := 1_024;
+
+   function Compute_Plan_Fingerprint
+     (Font_Fingerprint : Shape_Results.Fingerprint_Bytes;
+      Properties       : Shape_Results.Segment_Properties;
+      Active_Features  : Features.Feature_Set;
+      Profile          : Standard.Shaping.Compatibility_Profile)
+      return Shape_Results.Fingerprint_Bytes;
+
+   function Compute_Plan_Fingerprint
+     (Font_Fingerprint : Shape_Results.Fingerprint_Bytes;
+      Properties       : Shape_Results.Segment_Properties;
+      Active_Features  : Features.Feature_Set;
+      Profile          : Standard.Shaping.Compatibility_Profile)
+      return Shape_Results.Fingerprint_Bytes
+   is
+      Context : CryptoLib.Hashes.SHA256_Context;
+      Digest : CryptoLib.Hashes.SHA256_Digest;
+      One : Ada.Streams.Stream_Element_Array (1 .. 1);
+      Result : Shape_Results.Fingerprint_Bytes := [others => 0];
+
+      procedure Add_Byte (Value : Byte);
+
+      procedure Add_U64 (Value : Interfaces.Unsigned_64);
+
+      procedure Add_Tag (Value : Tags.Feature_Tag);
+
+      procedure Add_Byte (Value : Byte) is
+      begin
+         One (1) := Ada.Streams.Stream_Element (Value);
+         CryptoLib.Hashes.Update (Context, One);
+      end Add_Byte;
+
+      procedure Add_U64 (Value : Interfaces.Unsigned_64) is
+      begin
+         for Shift in reverse 0 .. 7 loop
+            Add_Byte
+              (Byte
+                 (Interfaces.Shift_Right (Value, Shift * 8)
+                  and Interfaces.Unsigned_64 (16#FF#)));
+         end loop;
+      end Add_U64;
+
+      procedure Add_Tag (Value : Tags.Feature_Tag) is
+      begin
+         for Index in Value'Range loop
+            Add_Byte (Value (Index));
+         end loop;
+      end Add_Tag;
+   begin
+      CryptoLib.Hashes.Initialize_SHA256 (Context);
+      for Index in Font_Fingerprint'Range loop
+         Add_Byte (Font_Fingerprint (Index));
+      end loop;
+
+      Add_U64 (Interfaces.Unsigned_64 (Direction'Pos (Properties.Text_Direction)));
+      Add_U64 (Interfaces.Unsigned_64 (Properties.Script));
+      Add_U64 (Interfaces.Unsigned_64 (Properties.Language));
+      Add_U64
+        (Interfaces.Unsigned_64
+           (Standard.Shaping.Compatibility_Profile'Pos (Profile)));
+      Add_U64 (Interfaces.Unsigned_64 (Features.Count (Active_Features)));
+
+      for Index in 1 .. Features.Count (Active_Features) loop
+         Add_Tag (Features.Tag_At (Active_Features, Index));
+         Add_U64 (Interfaces.Unsigned_64 (Features.Value_At (Active_Features, Index)));
+         Add_U64 (Interfaces.Unsigned_64 (Features.First_Cluster_At (Active_Features, Index)));
+         Add_U64 (Interfaces.Unsigned_64 (Features.Last_Cluster_At (Active_Features, Index)));
+      end loop;
+
+      Digest := CryptoLib.Hashes.Finalize (Context);
+      for Index in Result'Range loop
+         Result (Index) := Byte (Digest (Index));
+      end loop;
+
+      return Result;
+   end Compute_Plan_Fingerprint;
 
    function Defaults return Shape_Options is
    begin
@@ -146,6 +228,7 @@ package body Shaping.Shaping is
       Trace : Tracing.Trace_Buffer;
       Face_Fingerprint : Faces.Fingerprints.SHA256_Fingerprint;
       Result_Fingerprint : Shape_Results.Fingerprint_Bytes := [others => 0];
+      Plan_Fingerprint : Shape_Results.Fingerprint_Bytes := [others => 0];
    begin
       Tracing.Reset (Trace);
       if Options.Trace_Mode /= Tracing.None then
@@ -183,6 +266,12 @@ package body Shaping.Shaping is
       for Index in Result_Fingerprint'Range loop
          Result_Fingerprint (Index) := Face_Fingerprint (Index);
       end loop;
+      Plan_Fingerprint :=
+        Compute_Plan_Fingerprint
+          (Font_Fingerprint => Result_Fingerprint,
+           Properties => Properties,
+           Active_Features => Active_Features,
+           Profile => Options.Profile);
 
       if Options.Trace_Mode /= Tracing.None then
          Status :=
@@ -203,6 +292,7 @@ package body Shaping.Shaping is
            Operations => Operation_Count (Count),
            Profile => Options.Profile,
            Font_Fingerprint => Result_Fingerprint,
+           Plan_Fingerprint => Plan_Fingerprint,
            Trace => Trace,
            Result => Result);
       if not Results.Is_Success (Status) then
