@@ -585,6 +585,7 @@ procedure Shaping_Tests is
    Unicode_Composed : Shaping.Code_Point;
    Decomposed : Shaping.Code_Point_Array (1 .. 3) := [others => 16#FFFF#];
    Run_Decomposed : Shaping.Code_Point_Array (1 .. 5) := [others => 16#FFFF#];
+   Run_Composed : Shaping.Code_Point_Array (1 .. 5) := [others => 16#FFFF#];
    Small_Decomposed : Shaping.Code_Point_Array (1 .. 1) := [others => 16#FFFF#];
    Decomposed_Written : Natural;
    Decomposed_Required : Natural;
@@ -1227,6 +1228,18 @@ begin
    end;
    declare
       Source_Run : constant Shaping.Code_Point_Array :=
+        [1 => 16#0041#, 2 => 16#0300#];
+   begin
+      Status :=
+        Shaping.Unicode.Compose_Canonical_Run
+          (Source_Run, Run_Composed, Decomposed_Written, Decomposed_Required);
+      Assert (Shaping.Results.Is_Success (Status), "unicode canonical run composes");
+      Assert (Decomposed_Written = 1, "unicode canonical run composition written");
+      Assert (Decomposed_Required = 1, "unicode canonical run composition required");
+      Assert (Run_Composed (1) = 16#00C0#, "unicode canonical run composition value");
+   end;
+   declare
+      Source_Run : constant Shaping.Code_Point_Array :=
         [1 => 16#00C0#, 2 => 16#0323#];
    begin
       Status :=
@@ -1238,6 +1251,35 @@ begin
       Assert (Run_Decomposed (1) = 16#0041#, "unicode canonical mapped run base");
       Assert (Run_Decomposed (2) = 16#0323#, "unicode canonical mapped run lower class");
       Assert (Run_Decomposed (3) = 16#0300#, "unicode canonical mapped run higher class");
+   end;
+   declare
+      Source_Run : constant Shaping.Code_Point_Array :=
+        [1 => 16#0041#, 2 => 16#0323#, 3 => 16#0300#];
+   begin
+      Status :=
+        Shaping.Unicode.Compose_Canonical_Run
+          (Source_Run, Run_Composed, Decomposed_Written, Decomposed_Required);
+      Assert (Shaping.Results.Is_Success (Status), "unicode canonical run composes across mark");
+      Assert (Decomposed_Written = 2, "unicode canonical run composition across mark written");
+      Assert (Run_Composed (1) = 16#00C0#, "unicode canonical run composition across mark base");
+      Assert (Run_Composed (2) = 16#0323#, "unicode canonical run composition keeps mark");
+   end;
+   Small_Decomposed := [others => 16#FFFF#];
+   declare
+      Source_Run : constant Shaping.Code_Point_Array :=
+        [1 => 16#0041#, 2 => 16#0300#];
+   begin
+      Status :=
+        Shaping.Unicode.Compose_Canonical_Run
+          (Source_Run, Small_Decomposed, Decomposed_Written, Decomposed_Required);
+      Assert
+        (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+         "unicode canonical run composition rejects small output");
+      Assert (Decomposed_Written = 0, "unicode canonical run composition clears written");
+      Assert (Decomposed_Required = 2, "unicode canonical run composition reports required");
+      Assert
+        (Small_Decomposed (Small_Decomposed'First) = 16#FFFF#,
+         "unicode canonical run composition leaves small output unchanged");
    end;
    Small_Decomposed := [others => 16#FFFF#];
    declare

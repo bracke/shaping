@@ -23,6 +23,7 @@ The current generated Unicode data covers the phase foundation:
   mappings;
 * bounded canonical scalar decomposition with required-capacity reporting;
 * bounded canonical run decomposition with post-expansion canonical ordering;
+* bounded canonical run composition with pre-composition capacity reporting;
 * algorithmic Hangul decomposition and composition.
 
 Release tooling validates that the source manifest and generated Unicode files

@@ -228,6 +228,66 @@ package body Shaping.Unicode is
       return Compose_Hangul (First, Second, Composed);
    end Compose;
 
+   function Compose_Canonical_Run
+     (Input    : Code_Point_Array;
+      Output   : in out Code_Point_Array;
+      Written  : out Natural;
+      Required : out Natural) return Results.Status
+   is
+      Starter : Natural := 0;
+      Last_Class : Natural := 0;
+      Current_Class : Natural;
+      Composed : Code_Point;
+      Cursor : Natural;
+      Remove_At : Natural;
+   begin
+      Written := 0;
+      Required := Input'Length;
+
+      if Output'Length < Required then
+         return Results.Failure (Errors.Capacity_Exceeded);
+      end if;
+
+      Cursor := Output'First;
+      for Index in Input'Range loop
+         Output (Cursor) := Input (Index);
+         Cursor := Cursor + 1;
+      end loop;
+
+      Written := Input'Length;
+      if Written = 0 then
+         return Results.Success;
+      end if;
+
+      Cursor := Output'First;
+      while Cursor <= Output'First + Written - 1 loop
+         Current_Class := Canonical_Combining_Class (Output (Cursor));
+
+         if Starter /= 0
+           and then (Last_Class = 0 or else Last_Class < Current_Class)
+           and then Compose (Output (Starter), Output (Cursor), Composed)
+         then
+            Output (Starter) := Composed;
+            Remove_At := Cursor;
+            while Remove_At < Output'First + Written - 1 loop
+               Output (Remove_At) := Output (Remove_At + 1);
+               Remove_At := Remove_At + 1;
+            end loop;
+            Written := Written - 1;
+         else
+            if Current_Class = 0 then
+               Starter := Cursor;
+            end if;
+
+            Last_Class := Current_Class;
+            Cursor := Cursor + 1;
+         end if;
+      end loop;
+
+      Required := Written;
+      return Results.Success;
+   end Compose_Canonical_Run;
+
    function Is_Hangul_Syllable (Value : Code_Point) return Boolean is
       Scalar : constant Interfaces.Unsigned_32 := Interfaces.Unsigned_32 (Value);
    begin

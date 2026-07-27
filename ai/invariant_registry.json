@@ -354,7 +354,7 @@
     },
     {
       "id": "INV-UNICODE-NORMALIZATION-001",
-      "statement": "Unicode normalization primitives preflight capacity before publishing decomposed output.",
+      "statement": "Unicode normalization primitives preflight capacity before publishing output.",
       "enforcing_package": "Shaping.Unicode",
       "aunit_coverage": ["Unicode_Tests"],
       "proof_coverage": "planned",

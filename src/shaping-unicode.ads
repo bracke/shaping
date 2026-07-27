@@ -160,6 +160,18 @@ is
       Second   : Code_Point;
       Composed : out Code_Point) return Boolean;
 
+   --  Canonically compose a decomposed scalar run into caller-provided storage.
+   --  @param Input Input scalar run in canonical order.
+   --  @param Output Caller-owned scalar storage.
+   --  @param Written Number of scalars written on success.
+   --  @param Required Required scalar capacity.
+   --  @return Success unless Output capacity is insufficient.
+   function Compose_Canonical_Run
+     (Input    : Code_Point_Array;
+      Output   : in out Code_Point_Array;
+      Written  : out Natural;
+      Required : out Natural) return Results.Status;
+
    --  Return True when a scalar is a precomposed Hangul syllable.
    --  @param Value Unicode scalar value.
    --  @return True for Hangul syllables in U+AC00..U+D7A3.
