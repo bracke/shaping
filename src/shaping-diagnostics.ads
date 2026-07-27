@@ -36,6 +36,24 @@ is
       Area  : Subsystem;
       Code  : Errors.Error_Code) return Diagnostic;
 
+   --  Construct a locale-neutral diagnostic record with table and source context.
+   --  @param ID Stable diagnostic identifier.
+   --  @param Level Severity of the diagnostic.
+   --  @param Area Subsystem that emitted the diagnostic.
+   --  @param Code Structured error code.
+   --  @param Table_Tag OpenType table or project tag associated with the diagnostic.
+   --  @param Source_First First source item or byte offset associated with the diagnostic.
+   --  @param Source_Last Last source item or byte offset associated with the diagnostic.
+   --  @return Diagnostic record.
+   function Create_With_Context
+     (ID           : Diagnostic_ID;
+      Level        : Errors.Severity;
+      Area         : Subsystem;
+      Code         : Errors.Error_Code;
+      Table_Tag    : Tags.Tag_Value;
+      Source_First : Source_Index;
+      Source_Last  : Source_Index) return Diagnostic;
+
    --  Return an empty diagnostic buffer.
    --  @return Empty diagnostic buffer.
    function Empty_Buffer return Diagnostic_Buffer;
@@ -85,13 +103,42 @@ is
    --  @return Error code.
    function Code (Item : Diagnostic) return Errors.Error_Code;
 
+   --  Return True when the diagnostic carries a table tag.
+   --  @param Item Diagnostic to inspect.
+   --  @return True when a table tag is present.
+   function Has_Table_Tag (Item : Diagnostic) return Boolean;
+
+   --  Return the diagnostic table tag.
+   --  @param Item Diagnostic to inspect.
+   --  @return Table tag, or spaces when unavailable.
+   function Table_Tag_Of (Item : Diagnostic) return Tags.Tag_Value;
+
+   --  Return True when the diagnostic carries source offsets.
+   --  @param Item Diagnostic to inspect.
+   --  @return True when source offsets are present.
+   function Has_Source_Range (Item : Diagnostic) return Boolean;
+
+   --  Return the first diagnostic source offset.
+   --  @param Item Diagnostic to inspect.
+   --  @return First source offset, or zero when unavailable.
+   function Source_First_Of (Item : Diagnostic) return Source_Index;
+
+   --  Return the last diagnostic source offset.
+   --  @param Item Diagnostic to inspect.
+   --  @return Last source offset, or zero when unavailable.
+   function Source_Last_Of (Item : Diagnostic) return Source_Index;
+
 private
    type Diagnostic is record
       Stored_ID : Diagnostic_ID := 0;
       Stored_Level : Errors.Severity := Errors.Information;
       Stored_Area : Subsystem := Core;
       Stored_Code : Errors.Error_Code := Errors.Ok;
+      Stored_Has_Tag : Boolean := False;
       Stored_Tag : Tags.Tag_Value := Tags.Make (' ', ' ', ' ', ' ');
+      Stored_Has_Source : Boolean := False;
+      Stored_Source_First : Source_Index := 0;
+      Stored_Source_Last : Source_Index := 0;
    end record;
 
    type Diagnostic_Array is array (Positive range 1 .. Max_Diagnostics) of Diagnostic;

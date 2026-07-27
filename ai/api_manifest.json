@@ -14,7 +14,7 @@
     {"name": "Shaping.Unicode", "role": "Unicode scalar properties and normalization primitives"},
     {"name": "Shaping.Scripts", "role": "Unicode script support classification"},
     {"name": "Shaping.Complex", "role": "complex-script category classification"},
-    {"name": "Shaping.Diagnostics", "role": "locale-neutral diagnostics and bounded diagnostic buffers"},
+    {"name": "Shaping.Diagnostics", "role": "locale-neutral structured diagnostics and bounded buffers"},
     {"name": "Shaping.Faces", "role": "validated immutable face foundation"},
     {"name": "Shaping.Faces.Fingerprints", "role": "cryptolib-backed face fingerprints"},
     {"name": "Shaping.Fonts", "role": "immutable font values, scale, variations, and font service"},

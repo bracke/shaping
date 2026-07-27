@@ -18,8 +18,34 @@ package body Shaping.Diagnostics is
          Stored_Level => Level,
          Stored_Area => Area,
          Stored_Code => Code,
-         Stored_Tag => Tags.Make (' ', ' ', ' ', ' '));
+         Stored_Has_Tag => False,
+         Stored_Tag => Tags.Make (' ', ' ', ' ', ' '),
+         Stored_Has_Source => False,
+         Stored_Source_First => 0,
+         Stored_Source_Last => 0);
    end Create;
+
+   function Create_With_Context
+     (ID           : Diagnostic_ID;
+      Level        : Errors.Severity;
+      Area         : Subsystem;
+      Code         : Errors.Error_Code;
+      Table_Tag    : Tags.Tag_Value;
+      Source_First : Source_Index;
+      Source_Last  : Source_Index) return Diagnostic
+   is
+   begin
+      return
+        (Stored_ID => ID,
+         Stored_Level => Level,
+         Stored_Area => Area,
+         Stored_Code => Code,
+         Stored_Has_Tag => True,
+         Stored_Tag => Table_Tag,
+         Stored_Has_Source => True,
+         Stored_Source_First => Source_First,
+         Stored_Source_Last => Source_Last);
+   end Create_With_Context;
 
    function Empty_Buffer return Diagnostic_Buffer is
    begin
@@ -81,5 +107,30 @@ package body Shaping.Diagnostics is
    begin
       return Item.Stored_Code;
    end Code;
+
+   function Has_Table_Tag (Item : Diagnostic) return Boolean is
+   begin
+      return Item.Stored_Has_Tag;
+   end Has_Table_Tag;
+
+   function Table_Tag_Of (Item : Diagnostic) return Tags.Tag_Value is
+   begin
+      return Item.Stored_Tag;
+   end Table_Tag_Of;
+
+   function Has_Source_Range (Item : Diagnostic) return Boolean is
+   begin
+      return Item.Stored_Has_Source;
+   end Has_Source_Range;
+
+   function Source_First_Of (Item : Diagnostic) return Source_Index is
+   begin
+      return Item.Stored_Source_First;
+   end Source_First_Of;
+
+   function Source_Last_Of (Item : Diagnostic) return Source_Index is
+   begin
+      return Item.Stored_Source_Last;
+   end Source_Last_Of;
 
 end Shaping.Diagnostics;

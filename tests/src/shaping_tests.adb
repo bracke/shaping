@@ -94,6 +94,7 @@ procedure Shaping_Tests is
    use type Shaping.Tags.Axis_Tag;
    use type Shaping.Glyph_ID;
    use type Shaping.Internal.Glyph_Buffers.Feature_Mask;
+   use type Shaping.Source_Index;
    use type Shaping.Shaping.Default_Ignorable_Policy;
    use type Shaping.Shaping.Dotted_Circle_Policy;
    use type Shaping.Shaping.Invalid_Text_Policy;
@@ -111,13 +112,13 @@ procedure Shaping_Tests is
    use type Shaping.OpenType.Color.Paint_Kind;
    use type Shaping.OpenType.Color.Palette_Color;
    use type Shaping.Position_Value;
-   use type Shaping.Source_Index;
    use type Shaping.Scripts.Script_ID;
    use type Shaping.Scripts.Pipeline_Kind;
    use type Shaping.Shape_Results.Fingerprint_Bytes;
    use type Shaping.Table_Length;
    use type Shaping.Table_Offset;
    use type Shaping.Table_Tag;
+   use type Shaping.Tags.Tag_Value;
    use type Shaping.Text.Text_Encoding;
    use type Shaping.Tracing.Trace_Event_ID;
    use type Shaping.Tracing.Trace_Event_Family;
@@ -4267,6 +4268,23 @@ begin
               "owned missing glyph diagnostic severity");
       Assert (Shaping.Diagnostics.Area (Diagnostic) = Shaping.Diagnostics.Shaping_Run,
               "owned missing glyph diagnostic subsystem");
+      Status :=
+        Shaping.Serialization.Serialize_Shape_Result
+          (Result => Shape_Result,
+           Policy => Shaping.Serialization.Include_Content,
+           Output => JSON_Output,
+           Written => JSON_Written);
+      Assert (Shaping.Results.Is_Success (Status), "missing glyph diagnostic json serializes");
+      Assert
+        (Contains
+           (JSON_Output (1 .. JSON_Written),
+            """diagnostics"":[{""id"":3001,""severity"":1,""subsystem"":4"),
+         "missing glyph diagnostic json is structured");
+      Assert
+        (Contains
+           (JSON_Output (1 .. JSON_Written),
+            """has_source_range"":false"),
+         "missing glyph diagnostic json carries source-range presence");
       Assert (Shaping.Shape_Results.Missing_Cluster_At (Shape_Result, 1) = 0,
               "owned missing glyph cluster");
       Missing_Record := Shaping.Shape_Results.Missing_Glyph_At (Shape_Result, 1);
@@ -4941,6 +4959,7 @@ begin
 
    declare
       Diagnostics : Shaping.Diagnostics.Diagnostic_Buffer;
+      Context_Diagnostic : Shaping.Diagnostics.Diagnostic;
       Trace : Shaping.Tracing.Trace_Buffer;
       Plan : Shaping.Plans.Shaping_Plan;
    begin
@@ -4954,6 +4973,35 @@ begin
       Assert (Shaping.Diagnostics.Count (Diagnostics) = 1, "diagnostic count is bounded");
       Assert (Shaping.Diagnostics.ID (Shaping.Diagnostics.Diagnostic_At (Diagnostics, 1)) = 1,
               "diagnostic id is retained");
+      Assert
+        (not Shaping.Diagnostics.Has_Table_Tag
+           (Shaping.Diagnostics.Diagnostic_At (Diagnostics, 1)),
+         "diagnostic table tag is optional");
+      Assert
+        (not Shaping.Diagnostics.Has_Source_Range
+           (Shaping.Diagnostics.Diagnostic_At (Diagnostics, 1)),
+         "diagnostic source range is optional");
+      Context_Diagnostic :=
+        Shaping.Diagnostics.Create_With_Context
+          (ID => 2,
+           Level => Shaping.Errors.Error,
+           Area => Shaping.Diagnostics.OpenType,
+           Code => Shaping.Errors.Malformed_Font,
+           Table_Tag => Shaping.Tags.Make ('G', 'S', 'U', 'B'),
+           Source_First => 12,
+           Source_Last => 31);
+      Assert (Shaping.Diagnostics.Has_Table_Tag (Context_Diagnostic),
+              "diagnostic context carries table tag");
+      Assert
+        (Shaping.Diagnostics.Table_Tag_Of (Context_Diagnostic)
+         = Shaping.Tags.Make ('G', 'S', 'U', 'B'),
+         "diagnostic context table tag is retained");
+      Assert (Shaping.Diagnostics.Has_Source_Range (Context_Diagnostic),
+              "diagnostic context carries source range");
+      Assert (Shaping.Diagnostics.Source_First_Of (Context_Diagnostic) = 12,
+              "diagnostic source first is retained");
+      Assert (Shaping.Diagnostics.Source_Last_Of (Context_Diagnostic) = 31,
+              "diagnostic source last is retained");
       Shaping.Diagnostics.Reset (Diagnostics);
       for Diagnostic_Index in 1 .. Shaping.Diagnostics.Max_Diagnostics loop
          Status :=

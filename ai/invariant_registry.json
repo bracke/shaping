@@ -669,7 +669,7 @@
     },
     {
       "id": "INV-SHAPE-DIAGNOSTIC-001",
-      "statement": "Shape-result diagnostics are bounded and expose no diagnostics for failed results.",
+      "statement": "Shape-result diagnostics are bounded, structured, and hidden on failed results.",
       "enforcing_package": "Shaping.Shape_Results",
       "aunit_coverage": ["Generic_Shaping_Tests"],
       "proof_coverage": "planned",

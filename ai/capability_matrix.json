@@ -684,10 +684,15 @@
     },
     {
       "id": "CAP-SHAPE-DIAGNOSTIC-RESULTS",
-      "description": "Bounded locale-neutral diagnostics copied into immutable shape results",
+      "description": "Bounded structured diagnostics copied into immutable shape results and JSON",
       "status": "foundation",
-      "public_api": ["Shaping.Diagnostics", "Shaping.Shape_Results"],
-      "implementation_packages": ["Shaping.Diagnostics", "Shaping.Shaping", "Shaping.Shape_Results"],
+      "public_api": ["Shaping.Diagnostics", "Shaping.Shape_Results", "Shaping.Serialization"],
+      "implementation_packages": [
+        "Shaping.Diagnostics",
+        "Shaping.Serialization",
+        "Shaping.Shaping",
+        "Shaping.Shape_Results"
+      ],
       "tests": ["shaping_tests"],
       "v1_complete": false
     },

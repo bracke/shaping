@@ -3,6 +3,7 @@ with Shaping.Diagnostics;
 with Shaping.Errors;
 with Shaping.Glyphs;
 with Shaping.Scripts;
+with Shaping.Tags;
 with Shaping.Tracing;
 
 package body Shaping.Serialization is
@@ -29,6 +30,14 @@ package body Shaping.Serialization is
 
       procedure Put_Hex
         (Value  : Shape_Results.Fingerprint_Bytes;
+         Status : in out Results.Status);
+
+      procedure Put_Tag_Bytes
+        (Value  : Tags.Tag_Value;
+         Status : in out Results.Status);
+
+      procedure Put_Diagnostic
+        (Item   : Diagnostics.Diagnostic;
          Status : in out Results.Status);
 
       procedure Put (Text : String; Status : in out Results.Status) is
@@ -97,6 +106,48 @@ package body Shaping.Serialization is
          end loop;
          Put ("""", Status);
       end Put_Hex;
+
+      procedure Put_Tag_Bytes
+        (Value  : Tags.Tag_Value;
+         Status : in out Results.Status)
+      is
+      begin
+         Put ("[", Status);
+         for Index in Value'Range loop
+            if Index > Value'First then
+               Put (",", Status);
+            end if;
+
+            Put_U64 (Interfaces.Unsigned_64 (Value (Index)), Status);
+         end loop;
+         Put ("]", Status);
+      end Put_Tag_Bytes;
+
+      procedure Put_Diagnostic
+        (Item   : Diagnostics.Diagnostic;
+         Status : in out Results.Status)
+      is
+      begin
+         Put ("{""id"":", Status);
+         Put_U64 (Interfaces.Unsigned_64 (Diagnostics.ID (Item)), Status);
+         Put (",""severity"":", Status);
+         Put_U64 (Interfaces.Unsigned_64 (Errors.Severity'Pos (Diagnostics.Level (Item))), Status);
+         Put (",""subsystem"":", Status);
+         Put_U64 (Interfaces.Unsigned_64 (Diagnostics.Subsystem'Pos (Diagnostics.Area (Item))), Status);
+         Put (",""error_code"":", Status);
+         Put_U64 (Interfaces.Unsigned_64 (Errors.Error_Code'Pos (Diagnostics.Code (Item))), Status);
+         Put (",""has_table_tag"":", Status);
+         Put_Boolean (Diagnostics.Has_Table_Tag (Item), Status);
+         Put (",""table_tag_bytes"":", Status);
+         Put_Tag_Bytes (Diagnostics.Table_Tag_Of (Item), Status);
+         Put (",""has_source_range"":", Status);
+         Put_Boolean (Diagnostics.Has_Source_Range (Item), Status);
+         Put (",""source_first"":", Status);
+         Put_U64 (Interfaces.Unsigned_64 (Diagnostics.Source_First_Of (Item)), Status);
+         Put (",""source_last"":", Status);
+         Put_U64 (Interfaces.Unsigned_64 (Diagnostics.Source_Last_Of (Item)), Status);
+         Put ("}", Status);
+      end Put_Diagnostic;
 
       Status : Results.Status := Results.Success;
       Glyph : Glyphs.Positioned_Glyph;
@@ -209,10 +260,7 @@ package body Shaping.Serialization is
                Put (",", Status);
             end if;
 
-            Put_U64
-              (Interfaces.Unsigned_64
-                 (Diagnostics.ID (Shape_Results.Diagnostic_At (Result, Index))),
-               Status);
+            Put_Diagnostic (Shape_Results.Diagnostic_At (Result, Index), Status);
          end loop;
          Put ("]", Status);
       end if;
