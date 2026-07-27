@@ -602,6 +602,15 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-SHAPE-TRACE-RESULTS",
+      "description": "Opt-in bounded trace event families copied into immutable shape results",
+      "status": "foundation",
+      "public_api": ["Shaping.Shaping", "Shaping.Shape_Results", "Shaping.Tracing"],
+      "implementation_packages": ["Shaping.Shaping", "Shaping.Shape_Results", "Shaping.Tracing"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-GLYPH-BUFFER-KERNEL",
       "description": "Bounded atomic glyph-buffer mutation primitives with source provenance",
       "status": "foundation",

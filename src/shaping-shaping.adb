@@ -5,6 +5,7 @@ with Shaping.Internal.Operation_Budgets;
 
 package body Shaping.Shaping is
    use type Fonts.Mapping_Status;
+   use type Tracing.Trace_Level;
 
    Max_Input_Scalars : constant Positive := 256;
    Desktop_Operation_Limit : constant Operation_Count := 8_192;
@@ -14,9 +15,10 @@ package body Shaping.Shaping is
    function Defaults return Shape_Options is
    begin
       return
-        (Cluster_Mode => Buffers.Monotone_Graphemes,
+         (Cluster_Mode => Buffers.Monotone_Graphemes,
          Maximum_Operations => Server_Operation_Limit,
-         Cancellation => null);
+         Cancellation => null,
+         Trace_Mode => Tracing.None);
    end Defaults;
 
    function With_Cluster_Level
@@ -25,9 +27,10 @@ package body Shaping.Shaping is
    is
    begin
       return
-        (Cluster_Mode => Level,
+         (Cluster_Mode => Level,
          Maximum_Operations => Options.Maximum_Operations,
-         Cancellation => Options.Cancellation);
+         Cancellation => Options.Cancellation,
+         Trace_Mode => Options.Trace_Mode);
    end With_Cluster_Level;
 
    function With_Operation_Limit
@@ -36,9 +39,10 @@ package body Shaping.Shaping is
    is
    begin
       return
-        (Cluster_Mode => Options.Cluster_Mode,
+         (Cluster_Mode => Options.Cluster_Mode,
          Maximum_Operations => Maximum_Operations,
-         Cancellation => Options.Cancellation);
+         Cancellation => Options.Cancellation,
+         Trace_Mode => Options.Trace_Mode);
    end With_Operation_Limit;
 
    function With_Resource_Limit_Profile
@@ -57,15 +61,28 @@ package body Shaping.Shaping is
       end case;
 
       return
-        (Cluster_Mode => Options.Cluster_Mode,
+         (Cluster_Mode => Options.Cluster_Mode,
          Maximum_Operations => Limit,
-         Cancellation => Options.Cancellation);
+         Cancellation => Options.Cancellation,
+         Trace_Mode => Options.Trace_Mode);
    end With_Resource_Limit_Profile;
 
    function Operation_Limit (Options : Shape_Options) return Operation_Count is
    begin
       return Options.Maximum_Operations;
    end Operation_Limit;
+
+   function With_Trace_Level
+     (Options : Shape_Options;
+      Level   : Tracing.Trace_Level) return Shape_Options
+   is
+   begin
+      return
+        (Cluster_Mode => Options.Cluster_Mode,
+         Maximum_Operations => Options.Maximum_Operations,
+         Cancellation => Options.Cancellation,
+         Trace_Mode => Level);
+   end With_Trace_Level;
 
    procedure Cancel (Source : in out Cancellation_Source) is
    begin
@@ -88,9 +105,10 @@ package body Shaping.Shaping is
    is
    begin
       return
-        (Cluster_Mode => Options.Cluster_Mode,
+         (Cluster_Mode => Options.Cluster_Mode,
          Maximum_Operations => Options.Maximum_Operations,
-         Cancellation => Source);
+         Cancellation => Source,
+         Trace_Mode => Options.Trace_Mode);
    end With_Cancellation_Source;
 
    function Shape
@@ -105,7 +123,19 @@ package body Shaping.Shaping is
       Count : Natural;
       Status : Results.Status;
       Result : Shape_Results.Shape_Result;
+      Trace : Tracing.Trace_Buffer;
    begin
+      Tracing.Reset (Trace);
+      if Options.Trace_Mode /= Tracing.None then
+         Status :=
+           Tracing.Append
+             (Buffer => Trace,
+              Family => Tracing.Operation_Lifecycle);
+         if not Results.Is_Success (Status) then
+            return Shape_Results.Failed (Results.Code (Status));
+         end if;
+      end if;
+
       Status :=
         Shape_Bounded
           (Font => Font,
@@ -120,13 +150,24 @@ package body Shaping.Shaping is
          return Shape_Results.Failed (Results.Code (Status));
       end if;
 
+      if Options.Trace_Mode /= Tracing.None then
+         Status :=
+           Tracing.Append
+             (Buffer => Trace,
+              Family => Tracing.Resource_Accounting);
+         if not Results.Is_Success (Status) then
+            return Shape_Results.Failed (Results.Code (Status));
+         end if;
+      end if;
+
       Status :=
-        Shape_Results.From_Glyphs
+        Shape_Results.From_Glyphs_And_Trace
           (Properties => Properties,
            Features => Active_Features,
            Glyphs => Glyphs,
            Count => Count,
            Operations => Operation_Count (Count),
+           Trace => Trace,
            Result => Result);
       if not Results.Is_Success (Status) then
          return Shape_Results.Failed (Results.Code (Status));

@@ -42,6 +42,7 @@ usable glyph sequence.  Successful results retain:
 * source clusters;
 * missing-glyph clusters;
 * operation count;
+* bounded trace events when tracing is enabled;
 * effective segment properties;
 * effective feature set.
 
@@ -67,6 +68,10 @@ unrestricted production profile.
 Shape options can also carry a caller-owned cancellation source.  The core
 checks cancellation cooperatively before shaping and between scalar operations;
 it does not create Ada tasks and does not depend on wall-clock timeouts.
+
+Tracing is opt-in through the shaping options.  Owned shape results copy bounded
+locale-neutral trace event families and expose no trace events when tracing is
+disabled or when shaping fails.
 
 ## Failure Model
 

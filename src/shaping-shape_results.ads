@@ -4,6 +4,7 @@ with Shaping.Glyphs;
 with Shaping.Languages;
 with Shaping.Results;
 with Shaping.Scripts;
+with Shaping.Tracing;
 
 package Shaping.Shape_Results
   with Pure
@@ -75,6 +76,19 @@ is
    --  @return Operation count, zero for failed results.
    function Operation_Count (Result : Shape_Result) return Shaping.Operation_Count;
 
+   --  Return the number of trace events stored in the result.
+   --  @param Result Result to inspect.
+   --  @return Trace event count, zero for failed results.
+   function Trace_Count (Result : Shape_Result) return Natural;
+
+   --  Return one trace event family stored in the result.
+   --  @param Result Result to inspect.
+   --  @param Index One-based trace event index.
+   --  @return Trace event family, or Operation_Lifecycle when unavailable.
+   function Trace_Family_At
+     (Result : Shape_Result;
+      Index  : Positive) return Tracing.Trace_Event_Family;
+
    --  Return effective segment properties.
    --  @param Result Result to inspect.
    --  @return Effective segment properties.
@@ -100,6 +114,24 @@ is
       Operations : Shaping.Operation_Count := 0;
       Result     : out Shape_Result) return Results.Status;
 
+   --  Build a successful result from caller-provided glyph and trace storage.
+   --  @param Properties Effective segment properties.
+   --  @param Features Effective feature set.
+   --  @param Glyphs Glyph storage to copy.
+   --  @param Count Number of valid glyphs in Glyphs.
+   --  @param Operations Operation count to record.
+   --  @param Trace Trace storage to copy.
+   --  @param Result Output result.
+   --  @return Success or capacity failure.
+   function From_Glyphs_And_Trace
+     (Properties : Segment_Properties;
+      Features   : Shaping.Features.Feature_Set;
+      Glyphs     : Glyph_Array;
+      Count      : Natural;
+      Operations : Shaping.Operation_Count;
+      Trace      : Tracing.Trace_Buffer;
+      Result     : out Shape_Result) return Results.Status;
+
 private
    type Stored_Glyph_Array is array (Positive range 1 .. Max_Result_Glyphs) of Glyphs.Positioned_Glyph;
 
@@ -109,6 +141,7 @@ private
       Effective_Features : Shaping.Features.Feature_Set := Shaping.Features.Empty;
       Total : Natural range 0 .. Max_Result_Glyphs := 0;
       Operations : Shaping.Operation_Count := 0;
+      Trace : Tracing.Trace_Buffer;
       Stored_Glyphs : Stored_Glyph_Array := [others => <>];
    end record;
 end Shaping.Shape_Results;

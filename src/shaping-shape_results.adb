@@ -10,6 +10,7 @@ package body Shaping.Shape_Results is
          Effective_Features => Features,
          Total => 0,
          Operations => 0,
+         Trace => <>,
          Stored_Glyphs => [others => <>]);
    end Empty;
 
@@ -21,6 +22,7 @@ package body Shaping.Shape_Results is
          Effective_Features => Shaping.Features.Empty,
          Total => 0,
          Operations => 0,
+         Trace => <>,
          Stored_Glyphs => [others => <>]);
    end Failed;
 
@@ -102,6 +104,27 @@ package body Shaping.Shape_Results is
       return Result.Operations;
    end Operation_Count;
 
+   function Trace_Count (Result : Shape_Result) return Natural is
+   begin
+      if not Is_Success (Result) then
+         return 0;
+      end if;
+
+      return Tracing.Count (Result.Trace);
+   end Trace_Count;
+
+   function Trace_Family_At
+     (Result : Shape_Result;
+      Index  : Positive) return Tracing.Trace_Event_Family
+   is
+   begin
+      if not Is_Success (Result) then
+         return Tracing.Operation_Lifecycle;
+      end if;
+
+      return Tracing.Family_At (Result.Trace, Index);
+   end Trace_Family_At;
+
    function Properties (Result : Shape_Result) return Segment_Properties is
    begin
       return Result.Effective_Properties;
@@ -137,4 +160,31 @@ package body Shaping.Shape_Results is
 
       return Results.Success;
    end From_Glyphs;
+
+   function From_Glyphs_And_Trace
+     (Properties : Segment_Properties;
+      Features   : Shaping.Features.Feature_Set;
+      Glyphs     : Glyph_Array;
+      Count      : Natural;
+      Operations : Shaping.Operation_Count;
+      Trace      : Tracing.Trace_Buffer;
+      Result     : out Shape_Result) return Results.Status
+   is
+      Status : Results.Status;
+   begin
+      Status :=
+        From_Glyphs
+          (Properties => Properties,
+           Features => Features,
+           Glyphs => Glyphs,
+           Count => Count,
+           Operations => Operations,
+           Result => Result);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Result.Trace := Trace;
+      return Results.Success;
+   end From_Glyphs_And_Trace;
 end Shaping.Shape_Results;

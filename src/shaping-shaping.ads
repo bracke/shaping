@@ -4,6 +4,7 @@ with Shaping.Fonts;
 with Shaping.Results;
 with Shaping.Shape_Results;
 with Shaping.Text;
+with Shaping.Tracing;
 
 package Shaping.Shaping
 is
@@ -49,6 +50,14 @@ is
    --  @param Options Options to inspect.
    --  @return Effective operation limit.
    function Operation_Limit (Options : Shape_Options) return Operation_Count;
+
+   --  Return options with a different trace level.
+   --  @param Options Options to copy.
+   --  @param Level Trace level to use.
+   --  @return Updated options.
+   function With_Trace_Level
+     (Options : Shape_Options;
+      Level   : Tracing.Trace_Level) return Shape_Options;
 
    --  Mark a caller-owned cancellation source as cancelled.
    --  @param Source Cancellation source to update.
@@ -114,5 +123,6 @@ private
       Cluster_Mode : Buffers.Cluster_Level := Buffers.Monotone_Graphemes;
       Maximum_Operations : Operation_Count := 4_096;
       Cancellation : Cancellation_Source_Access := null;
+      Trace_Mode : Tracing.Trace_Level := Tracing.None;
    end record;
 end Shaping.Shaping;

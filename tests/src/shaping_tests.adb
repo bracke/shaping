@@ -3314,6 +3314,7 @@ begin
          Language => Shaping.Languages.Default_Language,
          Bidi_Level => 0);
       Options : Shaping.Shaping.Shape_Options;
+      Trace_Options : Shaping.Shaping.Shape_Options;
       Cancellation : aliased Shaping.Shaping.Cancellation_Source;
       Shape_Result : Shaping.Shape_Results.Shape_Result;
       Output : Shaping.Shape_Results.Glyph_Array (1 .. 2);
@@ -3552,6 +3553,8 @@ begin
               "owned generic shaping count");
       Assert (Shaping.Shape_Results.Operation_Count (Shape_Result) = 2,
               "owned generic operation count");
+      Assert (Shaping.Shape_Results.Trace_Count (Shape_Result) = 0,
+              "owned generic tracing is opt-in");
       Assert (Shaping.Shape_Results.Glyph_At (Shape_Result, 1).ID = 37,
               "owned generic glyph value");
       Assert
@@ -3560,6 +3563,28 @@ begin
       Assert
         (Shaping.Shape_Results.Properties (Shape_Result).Script = Shaping.Scripts.Latin_Script,
          "owned generic result retains script");
+
+      Trace_Options :=
+        Shaping.Shaping.With_Trace_Level
+          (Shaping.Shaping.Defaults, Shaping.Tracing.Operations);
+      Shape_Result :=
+        Shaping.Shaping.Shape
+          (Font => Service_Font,
+           Input_Text => Text_View,
+           Properties => Properties,
+           Active_Features => Updated_Features,
+           Options => Trace_Options);
+      Assert (Shaping.Shape_Results.Is_Success (Shape_Result), "owned traced shaping succeeds");
+      Assert (Shaping.Shape_Results.Trace_Count (Shape_Result) = 2,
+              "owned traced shaping event count");
+      Assert
+        (Shaping.Shape_Results.Trace_Family_At (Shape_Result, 1)
+         = Shaping.Tracing.Operation_Lifecycle,
+         "owned traced shaping lifecycle event");
+      Assert
+        (Shaping.Shape_Results.Trace_Family_At (Shape_Result, 2)
+         = Shaping.Tracing.Resource_Accounting,
+         "owned traced shaping resource event");
 
       Status :=
         Shaping.Shaping.Shape_Bounded
@@ -3623,6 +3648,11 @@ begin
            (Shaping.Shape_Results.Failed (Shaping.Errors.Invalid_Text))
          = 0,
          "failed result operation count is zero");
+      Assert
+        (Shaping.Shape_Results.Trace_Count
+           (Shaping.Shape_Results.Failed (Shaping.Errors.Invalid_Text))
+         = 0,
+         "failed result trace count is zero");
 
       Options := Shaping.Shaping.With_Operation_Limit (Shaping.Shaping.Defaults, 1);
       Status :=
