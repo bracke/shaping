@@ -391,6 +391,16 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-UNICODE-PROPERTY-GENERATION",
+      "description": "Typed generation model for imported Unicode property ranges",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Internal.Unicode_Property_Generation"],
+      "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-OPENTYPE-SCHEMA-MODEL",
       "description": "Bounded compiled OpenType schema model with field ownership and traversal policy",
       "status": "foundation",

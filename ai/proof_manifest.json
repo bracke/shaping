@@ -74,6 +74,13 @@
       "justification": "Unicode property range import validation target"
     },
     {
+      "package": "Shaping.Internal.Unicode_Property_Generation",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Unicode property range generation target"
+    },
+    {
       "package": "Shaping.Internal.OpenType_Schemas",
       "proof_level": "flow",
       "assumptions": [],

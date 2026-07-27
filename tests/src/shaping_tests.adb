@@ -45,6 +45,7 @@ with Shaping.Internal.Release_Qualification;
 with Shaping.Internal.SFNT_Serialization;
 with Shaping.Internal.Synthetic_SFNT;
 with Shaping.Internal.Unicode_Manifests;
+with Shaping.Internal.Unicode_Property_Generation;
 with Shaping.Internal.Unicode_Property_Importer;
 with Shaping.Languages;
 with Shaping.OpenType.Variations;
@@ -166,6 +167,8 @@ procedure Shaping_Tests is
      & "0050..0060 ; Latin" & Character'Val (10);
    Surrogate_Unicode_Property_Source : aliased constant String :=
      "D800 ; Surrogate" & Character'Val (10);
+   Unknown_Script_Property_Source : aliased constant String :=
+     "0041 ; Not_A_Script" & Character'Val (10);
    OpenType_Manifest_Source : aliased constant String :=
      "version: 1.9.1" & Character'Val (10)
      & "digest-provider: cryptolib" & Character'Val (10)
@@ -416,6 +419,7 @@ procedure Shaping_Tests is
    Head_Field : Shaping.Internal.OpenType_Schemas.Field_Definition;
    OpenType_Manifest : Shaping.Internal.OpenType_Manifests.Manifest_Info;
    Unicode_Manifest : Shaping.Internal.Unicode_Manifests.Manifest_Info;
+   Unicode_Script_Model : Shaping.Internal.Unicode_Property_Generation.Script_Range_Model;
    Unicode_Property_File : Shaping.Internal.Unicode_Property_Importer.Property_Range_File;
    Migration_Report : Shaping.Internal.Definition_Migration.Migration_Report;
    Lexer : Shaping.Internal.Definition_Lexer.Lexer_State :=
@@ -1048,6 +1052,37 @@ begin
      (Shaping.Internal.Unicode_Property_Importer.Property_Name_Span (Unicode_Property_File, 3).First = 0,
       "unicode property source invalid index returns empty span");
    Status :=
+     Shaping.Internal.Unicode_Property_Generation.Compile_Script_Ranges
+       (Unicode_Property_Source'Unchecked_Access,
+        Unicode_Property_File,
+        Unicode_Script_Model);
+   Assert (Shaping.Results.Is_Success (Status), "unicode script ranges compile");
+   Assert
+     (Shaping.Internal.Unicode_Property_Generation.Script_Range_Count (Unicode_Script_Model) = 2,
+      "unicode script range model count");
+   Assert
+     (Shaping.Internal.Unicode_Property_Generation.Script_First_Code (Unicode_Script_Model, 1) = 16#0041#,
+      "unicode script range model first code");
+   Assert
+     (Shaping.Internal.Unicode_Property_Generation.Script_Last_Code (Unicode_Script_Model, 1) = 16#005A#,
+      "unicode script range model last code");
+   Assert
+     (Shaping.Internal.Unicode_Property_Generation.Range_Script (Unicode_Script_Model, 1)
+      = Shaping.Unicode.Latin,
+      "unicode script range model script");
+   Assert
+     (Shaping.Internal.Unicode_Property_Generation.Script_For_Code (Unicode_Script_Model, 16#0042#)
+      = Shaping.Unicode.Latin,
+      "unicode script range model lookup inside range");
+   Assert
+     (Shaping.Internal.Unicode_Property_Generation.Script_For_Code (Unicode_Script_Model, 16#0300#)
+      = Shaping.Unicode.Inherited,
+      "unicode script range model lookup singleton");
+   Assert
+     (Shaping.Internal.Unicode_Property_Generation.Script_For_Code (Unicode_Script_Model, 16#0100#)
+      = Shaping.Unicode.Unknown_Script_Property,
+      "unicode script range model lookup missing");
+   Status :=
      Shaping.Internal.Unicode_Property_Importer.Import
        (Reversed_Unicode_Property_Source'Unchecked_Access, Unicode_Property_File);
    Assert
@@ -1071,6 +1106,24 @@ begin
    Assert
      (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
       "unicode property source rejects surrogate code points");
+   Assert
+     (Shaping.Internal.Unicode_Property_Importer.Range_Count (Unicode_Property_File) = 0,
+      "failed unicode property source clears surrogate output");
+   Status :=
+     Shaping.Internal.Unicode_Property_Importer.Import
+       (Unknown_Script_Property_Source'Unchecked_Access, Unicode_Property_File);
+   Assert (Shaping.Results.Is_Success (Status), "unicode property source imports unknown name");
+   Status :=
+     Shaping.Internal.Unicode_Property_Generation.Compile_Script_Ranges
+       (Unknown_Script_Property_Source'Unchecked_Access,
+        Unicode_Property_File,
+        Unicode_Script_Model);
+   Assert
+     (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+      "unicode script range compiler rejects unknown property name");
+   Assert
+     (Shaping.Internal.Unicode_Property_Generation.Script_Range_Count (Unicode_Script_Model) = 0,
+      "failed unicode script range compiler clears output");
    Assert
      (Shaping.Unicode.Is_Hangul_Syllable (16#AC00#),
       "unicode hangul syllable");

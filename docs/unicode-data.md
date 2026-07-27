@@ -36,3 +36,15 @@ input before publishing output.
 The importer is allocation-free and returns explicit `Shaping.Results.Status`
 values. It is the checked ingestion boundary used before later semantic property
 models and generated lookup tables.
+
+## Property Generation Model
+
+`Shaping.Internal.Unicode_Property_Generation` lowers imported UCD ranges into
+typed generation models. The current foundation compiler resolves script
+property names into `Shaping.Unicode.Script_Property`, preserves deterministic
+range order, and provides a total lookup that returns
+`Unknown_Script_Property` when no compiled range matches.
+
+Unknown script names fail with structured status and clear the output model. This
+keeps generated Unicode tables downstream of validated, typed data rather than
+partially parsed source text.
