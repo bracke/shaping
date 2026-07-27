@@ -20,9 +20,36 @@ package body Shaping.Features is
       Result : out Feature_Set) return Results.Status
    is
    begin
+      return
+        Include_Range
+          (Set => Set,
+           Tag => Tag,
+           Value => Value,
+           First_Cluster => Whole_Run_First,
+           Last_Cluster => Whole_Run_Last,
+           Result => Result);
+   end Include;
+
+   function Include_Range
+     (Set           : Feature_Set;
+      Tag           : Tags.Feature_Tag;
+      Value         : Feature_Value;
+      First_Cluster : Cluster_ID;
+      Last_Cluster  : Cluster_ID;
+      Result        : out Feature_Set) return Results.Status
+   is
+   begin
       Result := Set;
+      if First_Cluster > Last_Cluster then
+         Result := Empty;
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
       for Index in 1 .. Set.Total loop
-         if Result.Entries (Index).Tag = Tag then
+         if Result.Entries (Index).Tag = Tag
+           and then Result.Entries (Index).First_Cluster = First_Cluster
+           and then Result.Entries (Index).Last_Cluster = Last_Cluster
+         then
             Result.Entries (Index).Value := Value;
             return Results.Success;
          end if;
@@ -34,9 +61,13 @@ package body Shaping.Features is
       end if;
 
       Result.Total := Set.Total + 1;
-      Result.Entries (Result.Total) := (Tag => Tag, Value => Value);
+      Result.Entries (Result.Total) :=
+        (Tag => Tag,
+         Value => Value,
+         First_Cluster => First_Cluster,
+         Last_Cluster => Last_Cluster);
       return Results.Success;
-   end Include;
+   end Include_Range;
 
    function Tag_At
      (Set   : Feature_Set;
@@ -61,6 +92,30 @@ package body Shaping.Features is
 
       return Set.Entries (Index).Value;
    end Value_At;
+
+   function First_Cluster_At
+     (Set   : Feature_Set;
+      Index : Positive) return Cluster_ID
+   is
+   begin
+      if Index > Set.Total then
+         return 0;
+      end if;
+
+      return Set.Entries (Index).First_Cluster;
+   end First_Cluster_At;
+
+   function Last_Cluster_At
+     (Set   : Feature_Set;
+      Index : Positive) return Cluster_ID
+   is
+   begin
+      if Index > Set.Total then
+         return 0;
+      end if;
+
+      return Set.Entries (Index).Last_Cluster;
+   end Last_Cluster_At;
 
    function Parse
      (Text  : String;

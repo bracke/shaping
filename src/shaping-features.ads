@@ -10,6 +10,9 @@ is
 
    type Feature_Set is private;
 
+   Whole_Run_First : constant Cluster_ID := 0;
+   Whole_Run_Last : constant Cluster_ID := Cluster_ID'Last;
+
    --  Return an empty feature set.
    --  @return Empty feature set.
    function Empty return Feature_Set;
@@ -31,6 +34,22 @@ is
       Value  : Feature_Value;
       Result : out Feature_Set) return Results.Status;
 
+   --  Add or replace one ranged feature value.
+   --  @param Set Feature set to update.
+   --  @param Tag Feature tag.
+   --  @param Value Feature value.
+   --  @param First_Cluster First cluster covered by the feature.
+   --  @param Last_Cluster Last cluster covered by the feature.
+   --  @param Result Updated set on success.
+   --  @return Success or structured invalid-range/capacity failure.
+   function Include_Range
+     (Set           : Feature_Set;
+      Tag           : Tags.Feature_Tag;
+      Value         : Feature_Value;
+      First_Cluster : Cluster_ID;
+      Last_Cluster  : Cluster_ID;
+      Result        : out Feature_Set) return Results.Status;
+
    --  Return the feature tag at a one-based index.
    --  @param Set Feature set to inspect.
    --  @param Index One-based feature index.
@@ -47,6 +66,22 @@ is
      (Set   : Feature_Set;
       Index : Positive) return Feature_Value;
 
+   --  Return the first cluster covered by a feature entry.
+   --  @param Set Feature set to inspect.
+   --  @param Index One-based feature index.
+   --  @return First cluster, or zero when out of range.
+   function First_Cluster_At
+     (Set   : Feature_Set;
+      Index : Positive) return Cluster_ID;
+
+   --  Return the last cluster covered by a feature entry.
+   --  @param Set Feature set to inspect.
+   --  @param Index One-based feature index.
+   --  @return Last cluster, or zero when out of range.
+   function Last_Cluster_At
+     (Set   : Feature_Set;
+      Index : Positive) return Cluster_ID;
+
    --  Parse a strict feature string of the form tag=value, +tag, or -tag.
    --  @param Text Feature text.
    --  @param Tag Parsed feature tag.
@@ -61,6 +96,8 @@ private
    type Feature_Entry is record
       Tag : Tags.Feature_Tag := Tags.Feature_Liga;
       Value : Feature_Value := 0;
+      First_Cluster : Cluster_ID := Whole_Run_First;
+      Last_Cluster : Cluster_ID := Whole_Run_Last;
    end record;
 
    type Feature_Entry_Array is array (Positive range 1 .. Max_Features) of Feature_Entry;

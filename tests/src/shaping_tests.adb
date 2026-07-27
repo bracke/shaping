@@ -3281,6 +3281,8 @@ begin
       Feature_Value : Shaping.Features.Feature_Value;
       Feature_Set : Shaping.Features.Feature_Set;
       Updated_Features : Shaping.Features.Feature_Set;
+      Ranged_Features : Shaping.Features.Feature_Set;
+      Next_Features : Shaping.Features.Feature_Set;
       Text_Data : aliased constant Shaping.Byte_Array := [1 => 16#41#, 2 => 16#42#];
       Invalid_Text_Data : aliased constant Shaping.Byte_Array := [1 => 16#C0#, 2 => 16#AF#];
       Missing_Text_Data : aliased constant Shaping.Byte_Array := [1 => 16#43#];
@@ -3340,6 +3342,64 @@ begin
               "feature tag retained");
       Assert (Shaping.Features.Value_At (Updated_Features, 1) = 1,
               "feature value retained");
+      Assert
+        (Shaping.Features.First_Cluster_At (Updated_Features, 1)
+         = Shaping.Features.Whole_Run_First,
+         "whole-run feature first cluster");
+      Assert
+        (Shaping.Features.Last_Cluster_At (Updated_Features, 1)
+         = Shaping.Features.Whole_Run_Last,
+         "whole-run feature last cluster");
+      Status :=
+        Shaping.Features.Include_Range
+          (Set => Updated_Features,
+           Tag => Shaping.Tags.Feature_Rlig,
+           Value => 1,
+           First_Cluster => 2,
+           Last_Cluster => 5,
+           Result => Ranged_Features);
+      Assert (Shaping.Results.Is_Success (Status), "feature range include succeeds");
+      Assert (Shaping.Features.Count (Ranged_Features) = 2, "feature range count");
+      Assert (Shaping.Features.First_Cluster_At (Ranged_Features, 2) = 2,
+              "feature range first cluster");
+      Assert (Shaping.Features.Last_Cluster_At (Ranged_Features, 2) = 5,
+              "feature range last cluster");
+      Status :=
+        Shaping.Features.Include_Range
+          (Set => Ranged_Features,
+           Tag => Shaping.Tags.Feature_Rlig,
+           Value => 0,
+           First_Cluster => 2,
+           Last_Cluster => 5,
+           Result => Next_Features);
+      Assert (Shaping.Results.Is_Success (Status), "feature range replaces exact range");
+      Ranged_Features := Next_Features;
+      Assert (Shaping.Features.Count (Ranged_Features) = 2, "feature replacement count");
+      Assert (Shaping.Features.Value_At (Ranged_Features, 2) = 0,
+              "feature range replacement value");
+      Status :=
+        Shaping.Features.Include_Range
+          (Set => Ranged_Features,
+           Tag => Shaping.Tags.Feature_Rlig,
+           Value => 1,
+           First_Cluster => 4,
+           Last_Cluster => 8,
+           Result => Next_Features);
+      Assert (Shaping.Results.Is_Success (Status), "feature overlapping range retained");
+      Ranged_Features := Next_Features;
+      Assert (Shaping.Features.Count (Ranged_Features) = 3, "feature overlapping range count");
+      Status :=
+        Shaping.Features.Include_Range
+          (Set => Ranged_Features,
+           Tag => Shaping.Tags.Feature_Rlig,
+           Value => 1,
+           First_Cluster => 9,
+           Last_Cluster => 3,
+           Result => Next_Features);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "feature range rejects reversed clusters");
+      Assert (Shaping.Features.Count (Next_Features) = 0,
+              "feature range failure clears result");
 
       Service_Font := Shaping.Fonts.With_Service (Font, Service'Unchecked_Access);
       Options := Shaping.Shaping.Defaults;

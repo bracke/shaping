@@ -18,16 +18,16 @@ breaking, layout, or rendering.
 
 ## Feature Sets
 
-`Shaping.Features` stores bounded feature entries and parses strict feature
-strings in these forms:
+`Shaping.Features` stores bounded whole-run and cluster-ranged feature entries
+and parses strict feature strings in these forms:
 
 * `+tag`;
 * `-tag`;
 * `tag=n`, where `n` is one decimal digit.
 
-Later entries replace earlier entries for the same whole-run feature tag in
-this foundation.  Range-specific feature splitting is deferred until lookup
-scheduling needs it.
+Later entries replace earlier entries for the same feature tag and exact
+cluster range.  Overlapping non-identical ranges are retained in deterministic
+insertion order for later lookup scheduling.
 
 ## Shape Results
 

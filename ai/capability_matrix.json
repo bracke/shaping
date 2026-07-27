@@ -566,6 +566,15 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-FEATURE-RANGES",
+      "description": "Bounded feature entries with exact cluster ranges and deterministic replacement",
+      "status": "foundation",
+      "public_api": ["Shaping.Features"],
+      "implementation_packages": ["Shaping.Features"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-GLYPH-BUFFER-KERNEL",
       "description": "Bounded atomic glyph-buffer mutation primitives with source provenance",
       "status": "foundation",
