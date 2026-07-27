@@ -48,6 +48,14 @@ The importer rejects surrogate scalar values, duplicate or unsorted records, and
 canonical combining classes outside the Unicode byte-sized range. Failures clear
 the output model and return structured status values.
 
+`Shaping.Internal.Unicode_Data_Generation` lowers those imported records into a
+typed generation model. It resolves Unicode general-category abbreviations into
+`Shaping.Unicode.General_Category_Kind`, carries canonical combining classes,
+and provides deterministic scalar lookup defaults for missing records.
+
+Unknown category abbreviations fail before any generated lookup table can be
+emitted.
+
 ## Property Generation Model
 
 `Shaping.Internal.Unicode_Property_Generation` lowers imported UCD ranges into

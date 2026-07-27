@@ -398,6 +398,15 @@
       "failure_behavior": "structured failure with cleared output"
     },
     {
+      "id": "INV-UNICODE-DATA-GENERATION-001",
+      "statement": "UnicodeData generation resolves general categories before lookup tables are emitted.",
+      "enforcing_package": "Shaping.Internal.Unicode_Data_Generation",
+      "aunit_coverage": ["Unicode_Generation_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure with cleared output"
+    },
+    {
       "id": "INV-UNICODE-PROPERTY-GENERATION-001",
       "statement": "Unicode property generation resolves property names before any generated table is emitted.",
       "enforcing_package": "Shaping.Internal.Unicode_Property_Generation",

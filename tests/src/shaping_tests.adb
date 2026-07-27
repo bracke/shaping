@@ -45,6 +45,7 @@ with Shaping.Internal.Release_Qualification;
 with Shaping.Internal.SFNT_Serialization;
 with Shaping.Internal.Synthetic_SFNT;
 with Shaping.Internal.Unicode_Ada_Generator;
+with Shaping.Internal.Unicode_Data_Generation;
 with Shaping.Internal.Unicode_Data_Importer;
 with Shaping.Internal.Unicode_Manifests;
 with Shaping.Internal.Unicode_Property_Generation;
@@ -170,6 +171,8 @@ procedure Shaping_Tests is
      "D800;SURROGATE;Cs;0;L;;;;;N;;;;;" & Character'Val (10);
    Broken_CCC_Unicode_Data_Source : aliased constant String :=
      "0301;COMBINING ACUTE ACCENT;Mn;999;NSM;;;;;N;;;;;" & Character'Val (10);
+   Unknown_Category_Unicode_Data_Source : aliased constant String :=
+     "0041;LATIN CAPITAL LETTER A;XX;0;L;;;;;N;;;;0061;" & Character'Val (10);
    Unicode_Property_Source : aliased constant String :=
      "# Scripts excerpt" & Character'Val (10)
      & "0041..005A ; Latin # L& [26] LATIN CAPITAL LETTER A..Z" & Character'Val (10)
@@ -463,6 +466,7 @@ procedure Shaping_Tests is
    Head_Field : Shaping.Internal.OpenType_Schemas.Field_Definition;
    OpenType_Manifest : Shaping.Internal.OpenType_Manifests.Manifest_Info;
    Unicode_Data : Shaping.Internal.Unicode_Data_Importer.Unicode_Data_File;
+   Unicode_Data_Model : Shaping.Internal.Unicode_Data_Generation.Unicode_Record_Model;
    Unicode_Manifest : Shaping.Internal.Unicode_Manifests.Manifest_Info;
    Unicode_Script_Model : Shaping.Internal.Unicode_Property_Generation.Script_Range_Model;
    Unicode_Property_File : Shaping.Internal.Unicode_Property_Importer.Property_Range_File;
@@ -1097,6 +1101,37 @@ begin
      (Shaping.Internal.Unicode_Data_Importer.Code (Unicode_Data, 4) = 0,
       "unicode data invalid index code");
    Status :=
+     Shaping.Internal.Unicode_Data_Generation.Compile_Records
+       (Unicode_Data_Source'Unchecked_Access,
+        Unicode_Data,
+        Unicode_Data_Model);
+   Assert (Shaping.Results.Is_Success (Status), "unicode data generation model compiles");
+   Assert
+     (Shaping.Internal.Unicode_Data_Generation.Record_Count (Unicode_Data_Model) = 3,
+      "unicode data generation model count");
+   Assert
+     (Shaping.Internal.Unicode_Data_Generation.Code (Unicode_Data_Model, 2) = 16#00C0#,
+      "unicode data generation model code");
+   Assert
+     (Shaping.Internal.Unicode_Data_Generation.Category (Unicode_Data_Model, 1)
+      = Shaping.Unicode.Uppercase_Letter,
+      "unicode data generation model category");
+   Assert
+     (Shaping.Internal.Unicode_Data_Generation.Canonical_Combining_Class (Unicode_Data_Model, 3) = 230,
+      "unicode data generation model canonical class");
+   Assert
+     (Shaping.Internal.Unicode_Data_Generation.Category_Of (Unicode_Data_Model, 16#0301#)
+      = Shaping.Unicode.Nonspacing_Mark,
+      "unicode data generation model category lookup");
+   Assert
+     (Shaping.Internal.Unicode_Data_Generation.Canonical_Combining_Class_Of
+        (Unicode_Data_Model, 16#0301#) = 230,
+      "unicode data generation model canonical class lookup");
+   Assert
+     (Shaping.Internal.Unicode_Data_Generation.Category_Of (Unicode_Data_Model, 16#0100#)
+      = Shaping.Unicode.Other_Category,
+      "unicode data generation model missing category lookup");
+   Status :=
      Shaping.Internal.Unicode_Data_Importer.Import
        (Duplicate_Unicode_Data_Source'Unchecked_Access, Unicode_Data);
    Assert
@@ -1123,6 +1158,21 @@ begin
    Assert
      (Shaping.Internal.Unicode_Data_Importer.Record_Count (Unicode_Data) = 0,
       "failed unicode data source clears canonical-class output");
+   Status :=
+     Shaping.Internal.Unicode_Data_Importer.Import
+       (Unknown_Category_Unicode_Data_Source'Unchecked_Access, Unicode_Data);
+   Assert (Shaping.Results.Is_Success (Status), "unicode data source imports unknown category");
+   Status :=
+     Shaping.Internal.Unicode_Data_Generation.Compile_Records
+       (Unknown_Category_Unicode_Data_Source'Unchecked_Access,
+        Unicode_Data,
+        Unicode_Data_Model);
+   Assert
+     (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+      "unicode data generation model rejects unknown category");
+   Assert
+     (Shaping.Internal.Unicode_Data_Generation.Record_Count (Unicode_Data_Model) = 0,
+      "failed unicode data generation model clears output");
    Status :=
      Shaping.Internal.Unicode_Property_Importer.Import
        (Unicode_Property_Source'Unchecked_Access, Unicode_Property_File);
