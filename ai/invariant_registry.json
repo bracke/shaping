@@ -624,12 +624,12 @@
     },
     {
       "id": "INV-SHAPE-LIMITS-001",
-      "statement": "Shaping options expose only finite production resource-limit profiles.",
+      "statement": "Shaping options expose only finite operation and glyph-output limits.",
       "enforcing_package": "Shaping.Shaping",
       "aunit_coverage": ["Generic_Shaping_Tests"],
       "proof_coverage": "planned",
       "release_gate": true,
-      "failure_behavior": "bounded operation budget"
+      "failure_behavior": "bounded operation budget or glyph resource-limit failure"
     },
     {
       "id": "INV-SHAPE-CANCEL-001",

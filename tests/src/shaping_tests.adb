@@ -3376,6 +3376,7 @@ begin
       Options : Shaping.Shaping.Shape_Options;
       Trace_Options : Shaping.Shaping.Shape_Options;
       Replacement_Options : Shaping.Shaping.Shape_Options;
+      Glyph_Limit_Options : Shaping.Shaping.Shape_Options;
       Default_Ignorable_Options : Shaping.Shaping.Shape_Options;
       Dotted_Circle_Options : Shaping.Shaping.Shape_Options;
       Mandatory_Options : Shaping.Shaping.Shape_Options;
@@ -3599,21 +3600,61 @@ begin
       Options := Shaping.Shaping.Defaults;
       Assert (Shaping.Shaping.Operation_Limit (Options) = 4_096,
               "default shaping options use server resource profile");
+      Assert
+        (Shaping.Shaping.Glyph_Output_Limit (Options) = Shaping.Shape_Results.Max_Result_Glyphs,
+         "default shaping options use server glyph limit");
       Options :=
         Shaping.Shaping.With_Resource_Limit_Profile
           (Options, Shaping.Shaping.Desktop_Defaults);
       Assert (Shaping.Shaping.Operation_Limit (Options) = 8_192,
               "desktop shaping profile operation limit");
+      Assert
+        (Shaping.Shaping.Glyph_Output_Limit (Options) = Shaping.Shape_Results.Max_Result_Glyphs,
+         "desktop shaping profile glyph limit");
       Options :=
         Shaping.Shaping.With_Resource_Limit_Profile
           (Options, Shaping.Shaping.Bounded_Defaults);
       Assert (Shaping.Shaping.Operation_Limit (Options) = 1_024,
               "bounded shaping profile operation limit");
+      Assert (Shaping.Shaping.Glyph_Output_Limit (Options) = 128,
+              "bounded shaping profile glyph limit");
       Options :=
         Shaping.Shaping.With_Resource_Limit_Profile
           (Options, Shaping.Shaping.Server_Defaults);
       Assert (Shaping.Shaping.Operation_Limit (Options) = 4_096,
               "server shaping profile operation limit");
+      Assert
+        (Shaping.Shaping.Glyph_Output_Limit (Options) = Shaping.Shape_Results.Max_Result_Glyphs,
+         "server shaping profile glyph limit");
+      Glyph_Limit_Options := Shaping.Shaping.With_Glyph_Output_Limit (Options, 1);
+      Assert (Shaping.Shaping.Glyph_Output_Limit (Glyph_Limit_Options) = 1,
+              "explicit glyph-output limit is retained");
+      Status :=
+        Shaping.Shaping.Shape_Bounded
+          (Font => Service_Font,
+           Input_Text => Text_View,
+           Properties => Properties,
+           Active_Features => Updated_Features,
+           Options => Glyph_Limit_Options,
+           Workspace => Workspace,
+           Output => Output,
+           Count => Output_Count);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Resource_Limit_Exceeded,
+              "bounded generic shaping honors glyph-output limit");
+      Assert (Output_Count = 0, "glyph-output limit clears bounded count");
+      Assert (Shaping.Buffers.Mutation_Count (Workspace) = 0,
+              "glyph-output limit fails before mutation");
+      Shape_Result :=
+        Shaping.Shaping.Shape
+          (Font => Service_Font,
+           Input_Text => Text_View,
+           Properties => Properties,
+           Active_Features => Updated_Features,
+           Options => Glyph_Limit_Options);
+      Assert
+        (Shaping.Results.Code (Shaping.Shape_Results.Status (Shape_Result))
+         = Shaping.Errors.Resource_Limit_Exceeded,
+         "owned generic shaping honors glyph-output limit");
       Shaping.Shaping.Cancel (Cancellation);
       Assert (Shaping.Shaping.Is_Cancelled (Cancellation), "cancellation source records cancel");
       Options :=

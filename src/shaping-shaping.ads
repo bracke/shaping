@@ -63,6 +63,19 @@ is
    --  @return Effective operation limit.
    function Operation_Limit (Options : Shape_Options) return Operation_Count;
 
+   --  Return options with a different glyph-output limit.
+   --  @param Options Options to copy.
+   --  @param Maximum_Glyphs Maximum glyphs permitted in a shaped result.
+   --  @return Updated options.
+   function With_Glyph_Output_Limit
+     (Options        : Shape_Options;
+      Maximum_Glyphs : Natural) return Shape_Options;
+
+   --  Return the effective glyph-output limit.
+   --  @param Options Options to inspect.
+   --  @return Effective glyph-output limit.
+   function Glyph_Output_Limit (Options : Shape_Options) return Natural;
+
    --  Return options with a different trace level.
    --  @param Options Options to copy.
    --  @param Level Trace level to use.
@@ -196,6 +209,7 @@ private
    type Shape_Options is record
       Cluster_Mode : Buffers.Cluster_Level := Buffers.Monotone_Graphemes;
       Maximum_Operations : Operation_Count := 4_096;
+      Maximum_Output_Glyphs : Natural := Shape_Results.Max_Result_Glyphs;
       Cancellation : Cancellation_Source_Access := null;
       Trace_Mode : Tracing.Trace_Level := Tracing.None;
       Profile : Standard.Shaping.Compatibility_Profile := Standard.Shaping.Portable;

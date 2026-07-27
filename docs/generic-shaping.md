@@ -85,8 +85,9 @@ count and expose structured resource usage; failed results report zero usage.
 
 `Shaping.Shaping.Shape_Options` exposes finite resource-limit profiles for
 desktop, server, and bounded use.  The default uses the server profile.  Callers
-may still set a specific operation limit, but the public API does not provide an
-unrestricted production profile.
+may still set a specific operation limit and glyph-output limit, but the public
+API does not provide an unrestricted production profile.  Glyph-output limit
+failures occur before output publication and return `Resource_Limit_Exceeded`.
 
 Shape options can also carry a caller-owned cancellation source.  The core
 checks cancellation cooperatively before shaping and between scalar operations;

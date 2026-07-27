@@ -639,7 +639,7 @@
     },
     {
       "id": "CAP-SHAPE-RESOURCE-PROFILES",
-      "description": "Finite shaping resource-limit profiles for desktop, server, and bounded use",
+      "description": "Finite shaping operation and glyph-output resource limits",
       "status": "foundation",
       "public_api": ["Shaping.Shaping"],
       "implementation_packages": ["Shaping.Shaping", "Shaping.Internal.Operation_Budgets"],

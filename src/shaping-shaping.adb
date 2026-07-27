@@ -21,6 +21,9 @@ package body Shaping.Shaping is
    Desktop_Operation_Limit : constant Operation_Count := 8_192;
    Server_Operation_Limit : constant Operation_Count := 4_096;
    Bounded_Operation_Limit : constant Operation_Count := 1_024;
+   Desktop_Glyph_Limit : constant Natural := Shape_Results.Max_Result_Glyphs;
+   Server_Glyph_Limit : constant Natural := Shape_Results.Max_Result_Glyphs;
+   Bounded_Glyph_Limit : constant Natural := 128;
    Missing_Glyph_Diagnostic : constant Diagnostics.Diagnostic_ID := 3_001;
    Trace_Shape_Start : constant Tracing.Trace_Event_ID := 4_001;
    Trace_Shape_Resources : constant Tracing.Trace_Event_ID := 4_002;
@@ -224,6 +227,7 @@ package body Shaping.Shaping is
       return
          (Cluster_Mode => Buffers.Monotone_Graphemes,
          Maximum_Operations => Server_Operation_Limit,
+         Maximum_Output_Glyphs => Server_Glyph_Limit,
          Cancellation => null,
          Trace_Mode => Tracing.None,
          Profile => Standard.Shaping.Portable,
@@ -241,6 +245,7 @@ package body Shaping.Shaping is
       return
          (Cluster_Mode => Level,
          Maximum_Operations => Options.Maximum_Operations,
+         Maximum_Output_Glyphs => Options.Maximum_Output_Glyphs,
          Cancellation => Options.Cancellation,
          Trace_Mode => Options.Trace_Mode,
          Profile => Options.Profile,
@@ -258,6 +263,7 @@ package body Shaping.Shaping is
       return
          (Cluster_Mode => Options.Cluster_Mode,
          Maximum_Operations => Maximum_Operations,
+         Maximum_Output_Glyphs => Options.Maximum_Output_Glyphs,
          Cancellation => Options.Cancellation,
          Trace_Mode => Options.Trace_Mode,
          Profile => Options.Profile,
@@ -272,19 +278,24 @@ package body Shaping.Shaping is
       Profile : Resource_Limit_Profile) return Shape_Options
    is
       Limit : Operation_Count;
+      Glyph_Limit : Natural;
    begin
       case Profile is
          when Desktop_Defaults =>
             Limit := Desktop_Operation_Limit;
+            Glyph_Limit := Desktop_Glyph_Limit;
          when Server_Defaults =>
             Limit := Server_Operation_Limit;
+            Glyph_Limit := Server_Glyph_Limit;
          when Bounded_Defaults =>
             Limit := Bounded_Operation_Limit;
+            Glyph_Limit := Bounded_Glyph_Limit;
       end case;
 
       return
          (Cluster_Mode => Options.Cluster_Mode,
          Maximum_Operations => Limit,
+         Maximum_Output_Glyphs => Glyph_Limit,
          Cancellation => Options.Cancellation,
          Trace_Mode => Options.Trace_Mode,
          Profile => Options.Profile,
@@ -299,6 +310,29 @@ package body Shaping.Shaping is
       return Options.Maximum_Operations;
    end Operation_Limit;
 
+   function With_Glyph_Output_Limit
+     (Options        : Shape_Options;
+      Maximum_Glyphs : Natural) return Shape_Options
+   is
+   begin
+      return
+        (Cluster_Mode => Options.Cluster_Mode,
+         Maximum_Operations => Options.Maximum_Operations,
+         Maximum_Output_Glyphs => Maximum_Glyphs,
+         Cancellation => Options.Cancellation,
+         Trace_Mode => Options.Trace_Mode,
+         Profile => Options.Profile,
+         Invalid_Policy => Options.Invalid_Policy,
+         Default_Ignorable_Mode => Options.Default_Ignorable_Mode,
+         Dotted_Circle_Mode => Options.Dotted_Circle_Mode,
+         Mandatory_Feature_Mode => Options.Mandatory_Feature_Mode);
+   end With_Glyph_Output_Limit;
+
+   function Glyph_Output_Limit (Options : Shape_Options) return Natural is
+   begin
+      return Options.Maximum_Output_Glyphs;
+   end Glyph_Output_Limit;
+
    function With_Trace_Level
      (Options : Shape_Options;
       Level   : Tracing.Trace_Level) return Shape_Options
@@ -307,6 +341,7 @@ package body Shaping.Shaping is
       return
         (Cluster_Mode => Options.Cluster_Mode,
          Maximum_Operations => Options.Maximum_Operations,
+         Maximum_Output_Glyphs => Options.Maximum_Output_Glyphs,
          Cancellation => Options.Cancellation,
          Trace_Mode => Level,
          Profile => Options.Profile,
@@ -324,6 +359,7 @@ package body Shaping.Shaping is
       return
         (Cluster_Mode => Options.Cluster_Mode,
          Maximum_Operations => Options.Maximum_Operations,
+         Maximum_Output_Glyphs => Options.Maximum_Output_Glyphs,
          Cancellation => Options.Cancellation,
          Trace_Mode => Options.Trace_Mode,
          Profile => Profile,
@@ -341,6 +377,7 @@ package body Shaping.Shaping is
       return
         (Cluster_Mode => Options.Cluster_Mode,
          Maximum_Operations => Options.Maximum_Operations,
+         Maximum_Output_Glyphs => Options.Maximum_Output_Glyphs,
          Cancellation => Options.Cancellation,
          Trace_Mode => Options.Trace_Mode,
          Profile => Options.Profile,
@@ -363,6 +400,7 @@ package body Shaping.Shaping is
       return
         (Cluster_Mode => Options.Cluster_Mode,
          Maximum_Operations => Options.Maximum_Operations,
+         Maximum_Output_Glyphs => Options.Maximum_Output_Glyphs,
          Cancellation => Options.Cancellation,
          Trace_Mode => Options.Trace_Mode,
          Profile => Options.Profile,
@@ -387,6 +425,7 @@ package body Shaping.Shaping is
       return
         (Cluster_Mode => Options.Cluster_Mode,
          Maximum_Operations => Options.Maximum_Operations,
+         Maximum_Output_Glyphs => Options.Maximum_Output_Glyphs,
          Cancellation => Options.Cancellation,
          Trace_Mode => Options.Trace_Mode,
          Profile => Options.Profile,
@@ -409,6 +448,7 @@ package body Shaping.Shaping is
       return
         (Cluster_Mode => Options.Cluster_Mode,
          Maximum_Operations => Options.Maximum_Operations,
+         Maximum_Output_Glyphs => Options.Maximum_Output_Glyphs,
          Cancellation => Options.Cancellation,
          Trace_Mode => Options.Trace_Mode,
          Profile => Options.Profile,
@@ -448,6 +488,7 @@ package body Shaping.Shaping is
       return
          (Cluster_Mode => Options.Cluster_Mode,
          Maximum_Operations => Options.Maximum_Operations,
+         Maximum_Output_Glyphs => Options.Maximum_Output_Glyphs,
          Cancellation => Source,
          Trace_Mode => Options.Trace_Mode,
          Profile => Options.Profile,
@@ -620,6 +661,7 @@ package body Shaping.Shaping is
       Positioned : Glyphs.Positioned_Glyph;
       Is_Missing : Boolean;
       Insert_Dotted_Circle : Boolean := False;
+      Required_Glyphs : Natural;
    begin
       Count := 0;
       Buffers.Reset (Workspace);
@@ -680,8 +722,14 @@ package body Shaping.Shaping is
         Options.Dotted_Circle_Mode = Insert_Dotted_Circle_For_Broken_Clusters
         and then Scalar_Count > 0
         and then Unicode.Category_Of (Scalars (Scalars'First)) = Unicode.Nonspacing_Mark;
+      Required_Glyphs := Scalar_Count + (if Insert_Dotted_Circle then 1 else 0);
 
-      if Scalar_Count + (if Insert_Dotted_Circle then 1 else 0) > Output'Length then
+      if Required_Glyphs > Options.Maximum_Output_Glyphs then
+         Count := 0;
+         return Results.Failure (Errors.Resource_Limit_Exceeded);
+      end if;
+
+      if Required_Glyphs > Output'Length then
          Count := 0;
          return Results.Failure (Errors.Capacity_Exceeded);
       end if;
