@@ -605,6 +605,15 @@
       "failure_behavior": "deterministic result metadata"
     },
     {
+      "id": "INV-SHAPE-PROFILE-001",
+      "statement": "Shape compatibility profiles are explicit in options and immutable successful results.",
+      "enforcing_package": "Shaping.Shape_Results",
+      "aunit_coverage": ["Generic_Shaping_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "deterministic compatibility metadata"
+    },
+    {
       "id": "INV-GLYPH-BUFFER-ATOMIC-001",
       "statement": "Range-changing glyph-buffer mutations preflight bounds and capacity before publishing.",
       "enforcing_package": "Shaping.Internal.Glyph_Buffers",

@@ -12,6 +12,7 @@ package body Shaping.Shape_Results is
          Operations => 0,
          Trace => <>,
          Pipeline => Scripts.No_Pipeline,
+         Profile => Standard.Shaping.Portable,
          Stored_Glyphs => [others => <>]);
    end Empty;
 
@@ -25,6 +26,7 @@ package body Shaping.Shape_Results is
          Operations => 0,
          Trace => <>,
          Pipeline => Scripts.No_Pipeline,
+         Profile => Standard.Shaping.Portable,
          Stored_Glyphs => [others => <>]);
    end Failed;
 
@@ -154,6 +156,15 @@ package body Shaping.Shape_Results is
       return Result.Effective_Properties.Language;
    end Selected_Language;
 
+   function Compatibility_Profile (Result : Shape_Result) return Standard.Shaping.Compatibility_Profile is
+   begin
+      if not Is_Success (Result) then
+         return Standard.Shaping.Portable;
+      end if;
+
+      return Result.Profile;
+   end Compatibility_Profile;
+
    function Properties (Result : Shape_Result) return Segment_Properties is
    begin
       return Result.Effective_Properties;
@@ -170,6 +181,7 @@ package body Shaping.Shape_Results is
       Glyphs     : Glyph_Array;
       Count      : Natural;
       Operations : Shaping.Operation_Count := 0;
+      Profile    : Standard.Shaping.Compatibility_Profile := Standard.Shaping.Portable;
       Result     : out Shape_Result) return Results.Status
    is
    begin
@@ -184,6 +196,7 @@ package body Shaping.Shape_Results is
       Result.Total := Count;
       Result.Operations := Operations;
       Result.Pipeline := Scripts.Pipeline (Properties.Script);
+      Result.Profile := Profile;
       for Index in 1 .. Count loop
          Result.Stored_Glyphs (Index) := Glyphs (Glyphs'First + Index - 1);
       end loop;
@@ -197,6 +210,7 @@ package body Shaping.Shape_Results is
       Glyphs     : Glyph_Array;
       Count      : Natural;
       Operations : Shaping.Operation_Count;
+      Profile    : Standard.Shaping.Compatibility_Profile;
       Trace      : Tracing.Trace_Buffer;
       Result     : out Shape_Result) return Results.Status
    is
@@ -209,6 +223,7 @@ package body Shaping.Shape_Results is
            Glyphs => Glyphs,
            Count => Count,
            Operations => Operations,
+           Profile => Profile,
            Result => Result);
       if not Results.Is_Success (Status) then
          return Status;

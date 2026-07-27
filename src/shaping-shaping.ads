@@ -59,6 +59,14 @@ is
      (Options : Shape_Options;
       Level   : Tracing.Trace_Level) return Shape_Options;
 
+   --  Return options with a different compatibility profile.
+   --  @param Options Options to copy.
+   --  @param Profile Compatibility profile to use.
+   --  @return Updated options.
+   function With_Compatibility_Profile
+     (Options : Shape_Options;
+      Profile : Standard.Shaping.Compatibility_Profile) return Shape_Options;
+
    --  Mark a caller-owned cancellation source as cancelled.
    --  @param Source Cancellation source to update.
    procedure Cancel (Source : in out Cancellation_Source);
@@ -124,5 +132,6 @@ private
       Maximum_Operations : Operation_Count := 4_096;
       Cancellation : Cancellation_Source_Access := null;
       Trace_Mode : Tracing.Trace_Level := Tracing.None;
+      Profile : Standard.Shaping.Compatibility_Profile := Standard.Shaping.Portable;
    end record;
 end Shaping.Shaping;

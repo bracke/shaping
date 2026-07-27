@@ -18,7 +18,8 @@ package body Shaping.Shaping is
          (Cluster_Mode => Buffers.Monotone_Graphemes,
          Maximum_Operations => Server_Operation_Limit,
          Cancellation => null,
-         Trace_Mode => Tracing.None);
+         Trace_Mode => Tracing.None,
+         Profile => Standard.Shaping.Portable);
    end Defaults;
 
    function With_Cluster_Level
@@ -30,7 +31,8 @@ package body Shaping.Shaping is
          (Cluster_Mode => Level,
          Maximum_Operations => Options.Maximum_Operations,
          Cancellation => Options.Cancellation,
-         Trace_Mode => Options.Trace_Mode);
+         Trace_Mode => Options.Trace_Mode,
+         Profile => Options.Profile);
    end With_Cluster_Level;
 
    function With_Operation_Limit
@@ -42,7 +44,8 @@ package body Shaping.Shaping is
          (Cluster_Mode => Options.Cluster_Mode,
          Maximum_Operations => Maximum_Operations,
          Cancellation => Options.Cancellation,
-         Trace_Mode => Options.Trace_Mode);
+         Trace_Mode => Options.Trace_Mode,
+         Profile => Options.Profile);
    end With_Operation_Limit;
 
    function With_Resource_Limit_Profile
@@ -64,7 +67,8 @@ package body Shaping.Shaping is
          (Cluster_Mode => Options.Cluster_Mode,
          Maximum_Operations => Limit,
          Cancellation => Options.Cancellation,
-         Trace_Mode => Options.Trace_Mode);
+         Trace_Mode => Options.Trace_Mode,
+         Profile => Options.Profile);
    end With_Resource_Limit_Profile;
 
    function Operation_Limit (Options : Shape_Options) return Operation_Count is
@@ -81,8 +85,22 @@ package body Shaping.Shaping is
         (Cluster_Mode => Options.Cluster_Mode,
          Maximum_Operations => Options.Maximum_Operations,
          Cancellation => Options.Cancellation,
-         Trace_Mode => Level);
+         Trace_Mode => Level,
+         Profile => Options.Profile);
    end With_Trace_Level;
+
+   function With_Compatibility_Profile
+     (Options : Shape_Options;
+      Profile : Standard.Shaping.Compatibility_Profile) return Shape_Options
+   is
+   begin
+      return
+        (Cluster_Mode => Options.Cluster_Mode,
+         Maximum_Operations => Options.Maximum_Operations,
+         Cancellation => Options.Cancellation,
+         Trace_Mode => Options.Trace_Mode,
+         Profile => Profile);
+   end With_Compatibility_Profile;
 
    procedure Cancel (Source : in out Cancellation_Source) is
    begin
@@ -108,7 +126,8 @@ package body Shaping.Shaping is
          (Cluster_Mode => Options.Cluster_Mode,
          Maximum_Operations => Options.Maximum_Operations,
          Cancellation => Source,
-         Trace_Mode => Options.Trace_Mode);
+         Trace_Mode => Options.Trace_Mode,
+         Profile => Options.Profile);
    end With_Cancellation_Source;
 
    function Shape
@@ -167,6 +186,7 @@ package body Shaping.Shaping is
            Glyphs => Glyphs,
            Count => Count,
            Operations => Operation_Count (Count),
+           Profile => Options.Profile,
            Trace => Trace,
            Result => Result);
       if not Results.Is_Success (Status) then

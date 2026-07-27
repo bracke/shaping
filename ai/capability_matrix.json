@@ -620,6 +620,15 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-SHAPE-COMPATIBILITY-PROFILE",
+      "description": "Shape options and immutable results carry explicit compatibility profiles",
+      "status": "foundation",
+      "public_api": ["Shaping.Shaping", "Shaping.Shape_Results"],
+      "implementation_packages": ["Shaping.Shaping", "Shaping.Shape_Results"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-GLYPH-BUFFER-KERNEL",
       "description": "Bounded atomic glyph-buffer mutation primitives with source provenance",
       "status": "foundation",

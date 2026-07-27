@@ -104,6 +104,11 @@ is
    --  @return Selected language, or Default_Language for failed results.
    function Selected_Language (Result : Shape_Result) return Languages.Language_ID;
 
+   --  Return the compatibility profile used to produce the result.
+   --  @param Result Result to inspect.
+   --  @return Compatibility profile, or Portable for failed results.
+   function Compatibility_Profile (Result : Shape_Result) return Shaping.Compatibility_Profile;
+
    --  Return effective segment properties.
    --  @param Result Result to inspect.
    --  @return Effective segment properties.
@@ -127,6 +132,7 @@ is
       Glyphs     : Glyph_Array;
       Count      : Natural;
       Operations : Shaping.Operation_Count := 0;
+      Profile    : Standard.Shaping.Compatibility_Profile := Standard.Shaping.Portable;
       Result     : out Shape_Result) return Results.Status;
 
    --  Build a successful result from caller-provided glyph and trace storage.
@@ -144,6 +150,7 @@ is
       Glyphs     : Glyph_Array;
       Count      : Natural;
       Operations : Shaping.Operation_Count;
+      Profile    : Standard.Shaping.Compatibility_Profile;
       Trace      : Tracing.Trace_Buffer;
       Result     : out Shape_Result) return Results.Status;
 
@@ -158,6 +165,7 @@ private
       Operations : Shaping.Operation_Count := 0;
       Trace : Tracing.Trace_Buffer;
       Pipeline : Scripts.Pipeline_Kind := Scripts.No_Pipeline;
+      Profile : Standard.Shaping.Compatibility_Profile := Standard.Shaping.Portable;
       Stored_Glyphs : Stored_Glyph_Array := [others => <>];
    end record;
 end Shaping.Shape_Results;

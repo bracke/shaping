@@ -74,6 +74,7 @@ procedure Shaping_Tests is
    use type Shaping.Byte_Count;
    use type Shaping.Code_Point;
    use type Shaping.Cluster_ID;
+   use type Shaping.Compatibility_Profile;
    use type Shaping.Compatibility.Difference_Kind;
    use type Shaping.Complex.Arabic_Joining_Form;
    use type Shaping.Complex.Hangul_Category;
@@ -3574,6 +3575,9 @@ begin
         (Shaping.Shape_Results.Selected_Language (Shape_Result)
          = Shaping.Languages.Default_Language,
          "owned generic result selected language");
+      Assert
+        (Shaping.Shape_Results.Compatibility_Profile (Shape_Result) = Shaping.Portable,
+         "owned generic result default compatibility profile");
 
       Trace_Options :=
         Shaping.Shaping.With_Trace_Level
@@ -3596,6 +3600,19 @@ begin
         (Shaping.Shape_Results.Trace_Family_At (Shape_Result, 2)
          = Shaping.Tracing.Resource_Accounting,
          "owned traced shaping resource event");
+      Trace_Options :=
+        Shaping.Shaping.With_Compatibility_Profile
+          (Trace_Options, Shaping.HarfBuzz);
+      Shape_Result :=
+        Shaping.Shaping.Shape
+          (Font => Service_Font,
+           Input_Text => Text_View,
+           Properties => Properties,
+           Active_Features => Updated_Features,
+           Options => Trace_Options);
+      Assert
+        (Shaping.Shape_Results.Compatibility_Profile (Shape_Result) = Shaping.HarfBuzz,
+         "owned generic result explicit compatibility profile");
 
       Status :=
         Shaping.Shaping.Shape_Bounded
@@ -3669,6 +3686,11 @@ begin
            (Shaping.Shape_Results.Failed (Shaping.Errors.Invalid_Text))
          = Shaping.Scripts.No_Pipeline,
          "failed result selected pipeline is empty");
+      Assert
+        (Shaping.Shape_Results.Compatibility_Profile
+           (Shaping.Shape_Results.Failed (Shaping.Errors.Invalid_Text))
+         = Shaping.Portable,
+         "failed result compatibility profile defaults");
 
       Options := Shaping.Shaping.With_Operation_Limit (Shaping.Shaping.Defaults, 1);
       Status :=

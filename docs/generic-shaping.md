@@ -45,6 +45,7 @@ usable glyph sequence.  Successful results retain:
 * bounded trace events when tracing is enabled;
 * selected generated pipeline;
 * selected script and language context;
+* compatibility profile;
 * effective segment properties;
 * effective feature set.
 
