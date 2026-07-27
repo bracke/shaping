@@ -3314,6 +3314,9 @@ begin
       Updated_Features : Shaping.Features.Feature_Set;
       Ranged_Features : Shaping.Features.Feature_Set;
       Next_Features : Shaping.Features.Feature_Set;
+      Normalized_Features : Shaping.Features.Feature_Set;
+      Ordered_Features : Shaping.Features.Feature_Set;
+      Reordered_Features : Shaping.Features.Feature_Set;
       Text_Data : aliased constant Shaping.Byte_Array := [1 => 16#41#, 2 => 16#42#];
       Invalid_Text_Data : aliased constant Shaping.Byte_Array := [1 => 16#C0#, 2 => 16#AF#];
       Missing_Text_Data : aliased constant Shaping.Byte_Array := [1 => 16#43#];
@@ -3356,6 +3359,8 @@ begin
       Cancellation : aliased Shaping.Shaping.Cancellation_Source;
       Shape_Result : Shaping.Shape_Results.Shape_Result;
       Second_Shape_Result : Shaping.Shape_Results.Shape_Result;
+      Ordered_Shape_Result : Shaping.Shape_Results.Shape_Result;
+      Reordered_Shape_Result : Shaping.Shape_Results.Shape_Result;
       Expected_Fingerprint : Shaping.Faces.Fingerprints.SHA256_Fingerprint;
       Result_Fingerprint : Shaping.Shape_Results.Fingerprint_Bytes;
       Plan_Fingerprint : Shaping.Shape_Results.Fingerprint_Bytes;
@@ -3480,6 +3485,32 @@ begin
       Assert (Shaping.Results.Is_Success (Status), "feature overlapping range retained");
       Ranged_Features := Next_Features;
       Assert (Shaping.Features.Count (Ranged_Features) = 3, "feature overlapping range count");
+      Assert (not Shaping.Features.Is_Normalized (Ranged_Features),
+              "overlapping feature set is not normalized");
+      Status :=
+        Shaping.Features.Normalize
+          (Set => Ranged_Features,
+           Result => Normalized_Features);
+      Assert (Shaping.Results.Is_Success (Status), "feature set normalizes");
+      Assert (Shaping.Features.Is_Normalized (Normalized_Features),
+              "normalized feature set reports normalized");
+      Assert (Shaping.Features.Count (Normalized_Features) = 3,
+              "normalized feature count");
+      Assert
+        (Shaping.Features.Tag_At (Normalized_Features, 1) = Shaping.Tags.Feature_Liga,
+         "normalized feature tag order");
+      Assert
+        (Shaping.Features.First_Cluster_At (Normalized_Features, 2) = 2,
+         "normalized overlapping feature first range start");
+      Assert
+        (Shaping.Features.Last_Cluster_At (Normalized_Features, 2) = 3,
+         "normalized overlapping feature first range end");
+      Assert
+        (Shaping.Features.First_Cluster_At (Normalized_Features, 3) = 4,
+         "normalized overlapping feature second range start");
+      Assert
+        (Shaping.Features.Last_Cluster_At (Normalized_Features, 3) = 8,
+         "normalized overlapping feature second range end");
       Status :=
         Shaping.Features.Include_Range
           (Set => Ranged_Features,
@@ -3713,6 +3744,66 @@ begin
       Assert
         (Shaping.Shape_Results.Text_Fingerprint (Second_Shape_Result) = Text_Fingerprint,
          "owned generic text fingerprint is deterministic");
+
+      Ordered_Features := Shaping.Features.Empty;
+      Status :=
+        Shaping.Features.Include_Range
+          (Set => Ordered_Features,
+           Tag => Shaping.Tags.Feature_Rlig,
+           Value => 1,
+           First_Cluster => 8,
+           Last_Cluster => 9,
+           Result => Next_Features);
+      Assert (Shaping.Results.Is_Success (Status), "ordered feature range include");
+      Ordered_Features := Next_Features;
+      Status :=
+        Shaping.Features.Include
+          (Set => Ordered_Features,
+           Tag => Shaping.Tags.Feature_Liga,
+           Value => 1,
+           Result => Next_Features);
+      Assert (Shaping.Results.Is_Success (Status), "ordered whole-run feature include");
+      Ordered_Features := Next_Features;
+      Reordered_Features := Shaping.Features.Empty;
+      Status :=
+        Shaping.Features.Include
+          (Set => Reordered_Features,
+           Tag => Shaping.Tags.Feature_Liga,
+           Value => 1,
+           Result => Next_Features);
+      Assert (Shaping.Results.Is_Success (Status), "reordered whole-run feature include");
+      Reordered_Features := Next_Features;
+      Status :=
+        Shaping.Features.Include_Range
+          (Set => Reordered_Features,
+           Tag => Shaping.Tags.Feature_Rlig,
+           Value => 1,
+           First_Cluster => 8,
+           Last_Cluster => 9,
+           Result => Next_Features);
+      Assert (Shaping.Results.Is_Success (Status), "reordered feature range include");
+      Reordered_Features := Next_Features;
+      Ordered_Shape_Result :=
+        Shaping.Shaping.Shape
+          (Font => Service_Font,
+           Input_Text => Text_View,
+           Properties => Properties,
+           Active_Features => Ordered_Features,
+           Options => Options);
+      Reordered_Shape_Result :=
+        Shaping.Shaping.Shape
+          (Font => Service_Font,
+           Input_Text => Text_View,
+           Properties => Properties,
+           Active_Features => Reordered_Features,
+           Options => Options);
+      Assert
+        (Shaping.Shape_Results.Plan_Fingerprint (Ordered_Shape_Result)
+         = Shaping.Shape_Results.Plan_Fingerprint (Reordered_Shape_Result),
+         "owned generic plan fingerprint uses normalized features");
+      Assert
+        (Shaping.Features.Is_Normalized (Shaping.Shape_Results.Feature_Set (Ordered_Shape_Result)),
+         "owned generic result stores normalized features");
       Status :=
         Shaping.Serialization.Serialize_Shape_Result
           (Result => Shape_Result,

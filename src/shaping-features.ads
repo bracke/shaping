@@ -50,6 +50,19 @@ is
       Last_Cluster  : Cluster_ID;
       Result        : out Feature_Set) return Results.Status;
 
+   --  Normalize a feature set into deterministic non-overlapping ranges.
+   --  @param Set Feature set to normalize.
+   --  @param Result Normalized feature set on success.
+   --  @return Success or capacity failure.
+   function Normalize
+     (Set    : Feature_Set;
+      Result : out Feature_Set) return Results.Status;
+
+   --  Return whether a feature set is already in canonical order and range form.
+   --  @param Set Feature set to inspect.
+   --  @return True when the feature set is normalized.
+   function Is_Normalized (Set : Feature_Set) return Boolean;
+
    --  Return the feature tag at a one-based index.
    --  @param Set Feature set to inspect.
    --  @param Index One-based feature index.

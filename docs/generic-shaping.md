@@ -29,9 +29,12 @@ and parses strict feature strings in these forms:
 * `tag[first:last]=n`, where bounds are decimal cluster IDs.
 
 Later entries replace earlier entries for the same feature tag and exact
-cluster range.  Overlapping non-identical ranges are retained in deterministic
-insertion order for later lookup scheduling.  Reversed or malformed ranges are
-rejected with structured invalid-argument status.
+cluster range.  `Shaping.Features.Normalize` lowers overlapping ranges into
+deterministic non-overlapping intervals per feature tag while preserving
+last-entry-wins semantics.  Owned shaping stores and fingerprints the normalized
+feature set, so equivalent caller orderings share a stable plan identity.
+Reversed or malformed ranges are rejected with structured invalid-argument
+status.
 
 ## Shape Results
 

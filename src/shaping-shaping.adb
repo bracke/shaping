@@ -292,7 +292,16 @@ package body Shaping.Shaping is
       Result_Fingerprint : Shape_Results.Fingerprint_Bytes := [others => 0];
       Plan_Fingerprint : Shape_Results.Fingerprint_Bytes := [others => 0];
       Text_Fingerprint : Shape_Results.Fingerprint_Bytes := [others => 0];
+      Normalized_Features : Features.Feature_Set;
    begin
+      Status :=
+        Features.Normalize
+          (Set => Active_Features,
+           Result => Normalized_Features);
+      if not Results.Is_Success (Status) then
+         return Shape_Results.Failed (Results.Code (Status));
+      end if;
+
       Tracing.Reset (Trace);
       if Options.Trace_Mode /= Tracing.None then
          Status :=
@@ -309,7 +318,7 @@ package body Shaping.Shaping is
           (Font => Font,
            Input_Text => Input_Text,
            Properties => Properties,
-           Active_Features => Active_Features,
+           Active_Features => Normalized_Features,
            Options => Options,
            Workspace => Workspace,
            Output => Glyphs,
@@ -341,7 +350,7 @@ package body Shaping.Shaping is
         Compute_Plan_Fingerprint
           (Font_Fingerprint => Result_Fingerprint,
            Properties => Properties,
-           Active_Features => Active_Features,
+           Active_Features => Normalized_Features,
            Profile => Options.Profile);
 
       if Options.Trace_Mode /= Tracing.None then
@@ -357,7 +366,7 @@ package body Shaping.Shaping is
       Status :=
         Shape_Results.From_Glyphs_And_Trace
           (Properties => Properties,
-           Features => Active_Features,
+           Features => Normalized_Features,
            Glyphs => Glyphs,
            Count => Count,
            Operations => Operation_Count (Count),

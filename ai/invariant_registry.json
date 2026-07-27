@@ -578,6 +578,15 @@
       "failure_behavior": "structured failure or deterministic replacement"
     },
     {
+      "id": "INV-FEATURE-NORMALIZE-001",
+      "statement": "Normalized feature sets are sorted by tag and lowered into non-overlapping ranges.",
+      "enforcing_package": "Shaping.Features",
+      "aunit_coverage": ["Generic_Shaping_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured capacity failure"
+    },
+    {
       "id": "INV-SHAPE-LIMITS-001",
       "statement": "Shaping options expose only finite production resource-limit profiles.",
       "enforcing_package": "Shaping.Shaping",

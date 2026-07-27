@@ -3,6 +3,96 @@ with Shaping.Errors;
 package body Shaping.Features is
    use type Tags.Feature_Tag;
 
+   subtype Boundary_Index is Natural range 0 .. Max_Features * 2;
+
+   type Boundary_Array is array (Positive range 1 .. Max_Features * 2) of Cluster_ID;
+
+   function Tag_Less
+     (Left  : Tags.Feature_Tag;
+      Right : Tags.Feature_Tag) return Boolean;
+
+   procedure Add_Boundary
+     (Boundaries : in out Boundary_Array;
+      Count      : in out Boundary_Index;
+      Value      : Cluster_ID);
+
+   function Covered_Value
+     (Set        : Feature_Set;
+      Tag        : Tags.Feature_Tag;
+      Cluster    : Cluster_ID;
+      Value      : out Feature_Value;
+      Last_Cover : out Cluster_ID) return Boolean;
+
+   function Tag_Less
+     (Left  : Tags.Feature_Tag;
+      Right : Tags.Feature_Tag) return Boolean
+   is
+   begin
+      for Index in Left'Range loop
+         if Left (Index) /= Right (Index) then
+            return Left (Index) < Right (Index);
+         end if;
+      end loop;
+
+      return False;
+   end Tag_Less;
+
+   procedure Add_Boundary
+     (Boundaries : in out Boundary_Array;
+      Count      : in out Boundary_Index;
+      Value      : Cluster_ID)
+   is
+      Insert_At : Positive := 1;
+   begin
+      while Insert_At <= Count loop
+         if Boundaries (Insert_At) = Value then
+            return;
+         elsif Value < Boundaries (Insert_At) then
+            exit;
+         end if;
+
+         Insert_At := Insert_At + 1;
+      end loop;
+
+      if Count = Boundary_Index'Last then
+         return;
+      end if;
+
+      if Insert_At <= Count then
+         for Index in reverse Insert_At .. Count loop
+            Boundaries (Index + 1) := Boundaries (Index);
+         end loop;
+      end if;
+
+      Count := Count + 1;
+      Boundaries (Insert_At) := Value;
+   end Add_Boundary;
+
+   function Covered_Value
+     (Set        : Feature_Set;
+      Tag        : Tags.Feature_Tag;
+      Cluster    : Cluster_ID;
+      Value      : out Feature_Value;
+      Last_Cover : out Cluster_ID) return Boolean
+   is
+      Found : Boolean := False;
+   begin
+      Value := 0;
+      Last_Cover := Cluster;
+      for Index in 1 .. Set.Total loop
+         if Set.Entries (Index).Tag = Tag
+           and then Set.Entries (Index).First_Cluster <= Cluster
+           and then Set.Entries (Index).Last_Cluster >= Cluster
+         then
+            Found := True;
+            Value := Set.Entries (Index).Value;
+            Last_Cover := Set.Entries (Index).Last_Cluster;
+         end if;
+      end loop;
+
+      return Found;
+   end Covered_Value;
+
    function Empty return Feature_Set is
    begin
       return (Total => 0, Entries => [others => <>]);
@@ -68,6 +158,119 @@ package body Shaping.Features is
          Last_Cluster => Last_Cluster);
       return Results.Success;
    end Include_Range;
+
+   function Normalize
+     (Set    : Feature_Set;
+      Result : out Feature_Set) return Results.Status
+   is
+      Boundaries : Boundary_Array := [others => 0];
+      Boundary_Count : Boundary_Index := 0;
+      Tags_To_Visit : Feature_Entry_Array := [others => <>];
+      Tag_Count : Natural range 0 .. Max_Features := 0;
+      Candidate : Feature_Entry;
+      Has_Candidate : Boolean;
+      Candidate_Value : Feature_Value;
+      Candidate_Last : Cluster_ID;
+      Next_Start : Cluster_ID;
+      Status : Results.Status;
+      Next_Result : Feature_Set;
+   begin
+      Result := Empty;
+
+      for Index in 1 .. Set.Total loop
+         Add_Boundary (Boundaries, Boundary_Count, Set.Entries (Index).First_Cluster);
+         if Set.Entries (Index).Last_Cluster < Cluster_ID'Last then
+            Add_Boundary (Boundaries, Boundary_Count, Set.Entries (Index).Last_Cluster + 1);
+         end if;
+
+         Has_Candidate := False;
+         for Tag_Index in 1 .. Tag_Count loop
+            if Tags_To_Visit (Tag_Index).Tag = Set.Entries (Index).Tag then
+               Has_Candidate := True;
+            end if;
+         end loop;
+
+         if not Has_Candidate then
+            Tag_Count := Tag_Count + 1;
+            Tags_To_Visit (Tag_Count).Tag := Set.Entries (Index).Tag;
+         end if;
+      end loop;
+
+      for Left in 1 .. Tag_Count loop
+         for Right in Left + 1 .. Tag_Count loop
+            if Tag_Less (Tags_To_Visit (Right).Tag, Tags_To_Visit (Left).Tag) then
+               Candidate := Tags_To_Visit (Left);
+               Tags_To_Visit (Left) := Tags_To_Visit (Right);
+               Tags_To_Visit (Right) := Candidate;
+            end if;
+         end loop;
+      end loop;
+
+      for Tag_Index in 1 .. Tag_Count loop
+         for Boundary_Pos in 1 .. Boundary_Count loop
+            Has_Candidate :=
+              Covered_Value
+                (Set => Set,
+                 Tag => Tags_To_Visit (Tag_Index).Tag,
+                 Cluster => Boundaries (Boundary_Pos),
+                 Value => Candidate_Value,
+                 Last_Cover => Candidate_Last);
+            if Has_Candidate then
+               if Boundary_Pos < Boundary_Count then
+                  Next_Start := Boundaries (Boundary_Pos + 1) - 1;
+                  if Candidate_Last > Next_Start then
+                     Candidate_Last := Next_Start;
+                  end if;
+               end if;
+
+               if Result.Total > 0
+                 and then Result.Entries (Result.Total).Tag = Tags_To_Visit (Tag_Index).Tag
+                 and then Result.Entries (Result.Total).Value = Candidate_Value
+                 and then Result.Entries (Result.Total).Last_Cluster < Cluster_ID'Last
+                 and then Result.Entries (Result.Total).Last_Cluster + 1 = Boundaries (Boundary_Pos)
+               then
+                  Result.Entries (Result.Total).Last_Cluster := Candidate_Last;
+               else
+                  Status :=
+                    Include_Range
+                      (Set => Result,
+                       Tag => Tags_To_Visit (Tag_Index).Tag,
+                       Value => Candidate_Value,
+                       First_Cluster => Boundaries (Boundary_Pos),
+                       Last_Cluster => Candidate_Last,
+                       Result => Next_Result);
+                  if not Results.Is_Success (Status) then
+                     Result := Empty;
+                     return Status;
+                  end if;
+
+                  Result := Next_Result;
+               end if;
+            end if;
+         end loop;
+      end loop;
+
+      return Results.Success;
+   end Normalize;
+
+   function Is_Normalized (Set : Feature_Set) return Boolean is
+      Normalized : Feature_Set;
+      Status : constant Results.Status := Normalize (Set, Normalized);
+   begin
+      if not Results.Is_Success (Status)
+        or else Set.Total /= Normalized.Total
+      then
+         return False;
+      end if;
+
+      for Index in 1 .. Set.Total loop
+         if Set.Entries (Index) /= Normalized.Entries (Index) then
+            return False;
+         end if;
+      end loop;
+
+      return True;
+   end Is_Normalized;
 
    function Tag_At
      (Set   : Feature_Set;
