@@ -642,6 +642,32 @@ procedure Shaping_Tests is
    Count : Natural;
    Units : Natural;
    New_Glyph : Shaping.Glyph_ID;
+
+   function Contains
+     (Text    : String;
+      Pattern : String) return Boolean;
+
+   function Contains
+     (Text    : String;
+      Pattern : String) return Boolean
+   is
+   begin
+      if Pattern'Length = 0 then
+         return True;
+      end if;
+
+      if Text'Length < Pattern'Length then
+         return False;
+      end if;
+
+      for Index in Text'First .. Text'Last - Pattern'Length + 1 loop
+         if Text (Index .. Index + Pattern'Length - 1) = Pattern then
+            return True;
+         end if;
+      end loop;
+
+      return False;
+   end Contains;
 begin
    declare
       Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
@@ -3694,6 +3720,16 @@ begin
            Output => JSON_Output,
            Written => JSON_Written);
       Assert (Shaping.Results.Is_Success (Status), "shape result json serializes");
+      Assert
+        (Contains
+           (JSON_Output (1 .. JSON_Written),
+            """glyphs"""),
+         "shape result json includes glyphs");
+      Assert
+        (Contains
+           (JSON_Output (1 .. JSON_Written),
+            """text_fingerprint"""),
+         "shape result json includes text fingerprint");
       Status :=
         Shaping.Serialization.Serialize_Shape_Result
           (Result => Shape_Result,
@@ -3714,6 +3750,16 @@ begin
       Assert (Shaping.Results.Is_Success (Status), "shape result fingerprint json serializes");
       Assert (Fingerprint_JSON_Written < JSON_Written,
               "shape result fingerprint json redacts glyphs");
+      Assert
+        (not Contains
+           (Fingerprint_JSON_Output (1 .. Fingerprint_JSON_Written),
+            """glyphs"""),
+         "shape result fingerprint json omits glyphs");
+      Assert
+        (Contains
+           (Fingerprint_JSON_Output (1 .. Fingerprint_JSON_Written),
+            """text_fingerprint"""),
+         "shape result fingerprint json keeps text fingerprint");
       Status :=
         Shaping.Serialization.Serialize_Shape_Result
           (Result => Shape_Result,
@@ -3723,6 +3769,16 @@ begin
       Assert (Shaping.Results.Is_Success (Status), "shape result redacted json serializes");
       Assert (Redacted_JSON_Written < Fingerprint_JSON_Written,
               "shape result redacted json removes fingerprints");
+      Assert
+        (not Contains
+           (Redacted_JSON_Output (1 .. Redacted_JSON_Written),
+            """font_fingerprint"""),
+         "shape result redacted json omits font fingerprint");
+      Assert
+        (not Contains
+           (Redacted_JSON_Output (1 .. Redacted_JSON_Written),
+            """text_fingerprint"""),
+         "shape result redacted json omits text fingerprint");
       Status :=
         Shaping.Serialization.Serialize_Shape_Result
           (Result => Shape_Result,
