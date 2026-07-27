@@ -26,4 +26,16 @@ package Shaping.Internal.Unicode_Ada_Generator is
       Package_Name : String;
       Output       : in out String;
       Written      : out Natural) return Results.Status;
+
+   --  Emit a generated Ada package body for canonical decomposition mappings.
+   --  @param Model Typed UnicodeData generation model to emit.
+   --  @param Package_Name Fully qualified generated package name.
+   --  @param Output Caller-owned output string storage.
+   --  @param Written Number of output characters written on success.
+   --  @return Success unless Package_Name is empty or Output capacity is insufficient.
+   function Emit_Decomposition_Body
+     (Model        : Unicode_Data_Generation.Unicode_Record_Model;
+      Package_Name : String;
+      Output       : in out String;
+      Written      : out Natural) return Results.Status;
 end Shaping.Internal.Unicode_Ada_Generator;

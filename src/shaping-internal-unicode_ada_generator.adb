@@ -23,6 +23,10 @@ package body Shaping.Internal.Unicode_Ada_Generator is
      (Model        : Unicode_Data_Generation.Unicode_Record_Model;
       Package_Name : String) return Natural;
 
+   function Required_Decomposition_Length
+     (Model        : Unicode_Data_Generation.Unicode_Record_Model;
+      Package_Name : String) return Natural;
+
    function Script_Name
      (Script : Shaping.Unicode.Script_Property) return String;
 
@@ -178,6 +182,69 @@ package body Shaping.Internal.Unicode_Ada_Generator is
       Total := Total + Text_Length ("end ") + Package_Name'Length + Text_Length (";") + 1;
       return Total;
    end Required_Record_Length;
+
+   function Required_Decomposition_Length
+     (Model        : Unicode_Data_Generation.Unicode_Record_Model;
+      Package_Name : String) return Natural
+   is
+      Count : constant Natural := Unicode_Data_Generation.Record_Count (Model);
+      Total : Natural := 0;
+      Mapping_Length : Natural;
+   begin
+      Total := Total + Generated_Header'Length + 1;
+      Total := Total + Schema_Header'Length + 1;
+      Total := Total + Unicode_Header'Length + 1;
+      Total := Total + Digest_Header'Length + 1;
+      Total := Total + Reproduce_Header'Length + 2;
+      Total := Total + Text_Length ("with Shaping;") + 2;
+      Total := Total + Text_Length ("package body ") + Package_Name'Length
+        + Text_Length (" is") + 2;
+      Total := Total + Text_Length ("   function Decomposition_Length") + 1;
+      Total := Total + Text_Length ("     (Value : Shaping.Code_Point) return Natural") + 1;
+      Total := Total + Text_Length ("   is") + 1;
+      Total := Total + Text_Length ("   begin") + 1;
+
+      for Index in 1 .. Count loop
+         Mapping_Length := Unicode_Data_Generation.Decomposition_Length (Model, Index);
+         if Mapping_Length > 0 then
+            Total := Total + Text_Length ("      if Value = ") + Text_Length ("16#000000# then") + 1;
+            Total := Total + Text_Length ("         return ") + Natural_Length (Mapping_Length)
+              + Text_Length (";") + 1;
+            Total := Total + Text_Length ("      end if;") + 1;
+         end if;
+      end loop;
+
+      Total := Total + Text_Length ("      return 0;") + 1;
+      Total := Total + Text_Length ("   end Decomposition_Length;") + 2;
+      Total := Total + Text_Length ("   function Decomposition_Code") + 1;
+      Total := Total + Text_Length ("     (Value : Shaping.Code_Point; Index : Positive) return Shaping.Code_Point")
+        + 1;
+      Total := Total + Text_Length ("   is") + 1;
+      Total := Total + Text_Length ("   begin") + 1;
+
+      for Index in 1 .. Count loop
+         Mapping_Length := Unicode_Data_Generation.Decomposition_Length (Model, Index);
+         if Mapping_Length > 0 then
+            Total := Total + Text_Length ("      if Value = ") + Text_Length ("16#000000# then") + 1;
+            for Item in 1 .. Mapping_Length loop
+               if Item = 1 then
+                  Total := Total + Text_Length ("         if Index = ");
+               else
+                  Total := Total + Text_Length ("         elsif Index = ");
+               end if;
+               Total := Total + Natural_Length (Item) + Text_Length (" then") + 1;
+               Total := Total + Text_Length ("            return ") + Text_Length ("16#000000#;") + 1;
+            end loop;
+            Total := Total + Text_Length ("         end if;") + 1;
+            Total := Total + Text_Length ("      end if;") + 1;
+         end if;
+      end loop;
+
+      Total := Total + Text_Length ("      return 0;") + 1;
+      Total := Total + Text_Length ("   end Decomposition_Code;") + 2;
+      Total := Total + Text_Length ("end ") + Package_Name'Length + Text_Length (";") + 1;
+      return Total;
+   end Required_Decomposition_Length;
 
    function Script_Name
      (Script : Shaping.Unicode.Script_Property) return String
@@ -497,4 +564,94 @@ package body Shaping.Internal.Unicode_Ada_Generator is
       Written := Needed;
       return Results.Success;
    end Emit_Record_Body;
+
+   function Emit_Decomposition_Body
+     (Model        : Unicode_Data_Generation.Unicode_Record_Model;
+      Package_Name : String;
+      Output       : in out String;
+      Written      : out Natural) return Results.Status
+   is
+      Needed : Natural;
+      Cursor : Natural := Output'First;
+      Count : Natural;
+      Mapping_Length : Natural;
+   begin
+      Written := 0;
+      if Package_Name'Length = 0 then
+         return Results.Failure (Errors.Invalid_Text);
+      end if;
+
+      Needed := Required_Decomposition_Length (Model, Package_Name);
+      if Output'Length < Needed then
+         return Results.Failure (Errors.Capacity_Exceeded);
+      end if;
+
+      Count := Unicode_Data_Generation.Record_Count (Model);
+      Write_Text (Generated_Header & LF, Output, Cursor);
+      Write_Text (Schema_Header & LF, Output, Cursor);
+      Write_Text (Unicode_Header & LF, Output, Cursor);
+      Write_Text (Digest_Header & LF, Output, Cursor);
+      Write_Text (Reproduce_Header & LF & LF, Output, Cursor);
+      Write_Text ("with Shaping;" & LF & LF, Output, Cursor);
+      Write_Text ("package body " & Package_Name & " is" & LF & LF, Output, Cursor);
+      Write_Text ("   function Decomposition_Length" & LF, Output, Cursor);
+      Write_Text ("     (Value : Shaping.Code_Point) return Natural" & LF, Output, Cursor);
+      Write_Text ("   is" & LF, Output, Cursor);
+      Write_Text ("   begin" & LF, Output, Cursor);
+
+      for Index in 1 .. Count loop
+         Mapping_Length := Unicode_Data_Generation.Decomposition_Length (Model, Index);
+         if Mapping_Length > 0 then
+            Write_Text ("      if Value = ", Output, Cursor);
+            Write_Code_Point (Unicode_Data_Generation.Code (Model, Index), Output, Cursor);
+            Write_Text (" then" & LF, Output, Cursor);
+            Write_Text ("         return ", Output, Cursor);
+            Write_Natural (Mapping_Length, Output, Cursor);
+            Write_Text (";" & LF, Output, Cursor);
+            Write_Text ("      end if;" & LF, Output, Cursor);
+         end if;
+      end loop;
+
+      Write_Text ("      return 0;" & LF, Output, Cursor);
+      Write_Text ("   end Decomposition_Length;" & LF & LF, Output, Cursor);
+      Write_Text ("   function Decomposition_Code" & LF, Output, Cursor);
+      Write_Text
+        ("     (Value : Shaping.Code_Point; Index : Positive) return Shaping.Code_Point" & LF,
+         Output,
+         Cursor);
+      Write_Text ("   is" & LF, Output, Cursor);
+      Write_Text ("   begin" & LF, Output, Cursor);
+
+      for Index in 1 .. Count loop
+         Mapping_Length := Unicode_Data_Generation.Decomposition_Length (Model, Index);
+         if Mapping_Length > 0 then
+            Write_Text ("      if Value = ", Output, Cursor);
+            Write_Code_Point (Unicode_Data_Generation.Code (Model, Index), Output, Cursor);
+            Write_Text (" then" & LF, Output, Cursor);
+            for Item in 1 .. Mapping_Length loop
+               if Item = 1 then
+                  Write_Text ("         if Index = ", Output, Cursor);
+               else
+                  Write_Text ("         elsif Index = ", Output, Cursor);
+               end if;
+               Write_Natural (Item, Output, Cursor);
+               Write_Text (" then" & LF, Output, Cursor);
+               Write_Text ("            return ", Output, Cursor);
+               Write_Code_Point
+                 (Unicode_Data_Generation.Decomposition_Code (Model, Index, Item),
+                  Output,
+                  Cursor);
+               Write_Text (";" & LF, Output, Cursor);
+            end loop;
+            Write_Text ("         end if;" & LF, Output, Cursor);
+            Write_Text ("      end if;" & LF, Output, Cursor);
+         end if;
+      end loop;
+
+      Write_Text ("      return 0;" & LF, Output, Cursor);
+      Write_Text ("   end Decomposition_Code;" & LF & LF, Output, Cursor);
+      Write_Text ("end " & Package_Name & ";" & LF, Output, Cursor);
+      Written := Needed;
+      return Results.Success;
+   end Emit_Decomposition_Body;
 end Shaping.Internal.Unicode_Ada_Generator;
