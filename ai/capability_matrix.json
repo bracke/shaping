@@ -812,6 +812,15 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-OPENTYPE-NAME-TAXONOMY",
+      "description": "OpenType predefined and font-specific name-ID constants and classifiers",
+      "status": "foundation",
+      "public_api": ["Shaping.OpenType.Names"],
+      "implementation_packages": ["Shaping.OpenType.Names"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-ATTACHMENT-CHAINS",
       "description": "Bounded attachment parent setup with cycle and depth validation",
       "status": "foundation",

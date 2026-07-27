@@ -46,6 +46,9 @@ classifies advance, vertical, and glyph-extents requests.  Later generated table
 accessors and custom font services can use that shared public vocabulary without
 exposing raw font offsets.
 
+`Shaping.OpenType.Names` defines OpenType predefined name identifiers and
+classifies font-specific IDs without rejecting unknown future identifiers.
+
 ## Font Services
 
 The built-in mapping service is still a foundation path in this stage.  Nominal

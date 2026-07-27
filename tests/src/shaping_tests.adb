@@ -55,6 +55,7 @@ with Shaping.Internal.Unicode_Set_Importer;
 with Shaping.Languages;
 with Shaping.OpenType.Layout;
 with Shaping.OpenType.Metrics;
+with Shaping.OpenType.Names;
 with Shaping.OpenType.Variations;
 with Shaping.OpenType.Color;
 with Shaping.Results;
@@ -788,6 +789,16 @@ begin
      (not Shaping.OpenType.Layout.Is_Extension
         (Shaping.OpenType.Layout.Pair_Adjustment),
       "layout pair adjustment is not extension");
+   Assert
+     (Shaping.OpenType.Names.Is_Predefined
+        (Shaping.OpenType.Names.PostScript_Name),
+      "OpenType PostScript name id is predefined");
+   Assert
+     (not Shaping.OpenType.Names.Is_Predefined (15),
+      "OpenType reserved name id is not predefined");
+   Assert
+     (Shaping.OpenType.Names.Is_Font_Specific (256),
+      "OpenType font-specific name id is classified");
 
    declare
       Metrics : constant Shaping.OpenType.Metrics.Metric_Record :=
