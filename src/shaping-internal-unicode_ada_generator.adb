@@ -27,6 +27,10 @@ package body Shaping.Internal.Unicode_Ada_Generator is
      (Model        : Unicode_Data_Generation.Unicode_Record_Model;
       Package_Name : String) return Natural;
 
+   function Required_Composition_Length
+     (Model        : Unicode_Composition_Generation.Composition_Model;
+      Package_Name : String) return Natural;
+
    function Script_Name
      (Script : Shaping.Unicode.Script_Property) return String;
 
@@ -245,6 +249,44 @@ package body Shaping.Internal.Unicode_Ada_Generator is
       Total := Total + Text_Length ("end ") + Package_Name'Length + Text_Length (";") + 1;
       return Total;
    end Required_Decomposition_Length;
+
+   function Required_Composition_Length
+     (Model        : Unicode_Composition_Generation.Composition_Model;
+      Package_Name : String) return Natural
+   is
+      Count : constant Natural :=
+        Unicode_Composition_Generation.Composition_Count (Model);
+      Total : Natural := 0;
+   begin
+      Total := Total + Generated_Header'Length + 1;
+      Total := Total + Schema_Header'Length + 1;
+      Total := Total + Unicode_Header'Length + 1;
+      Total := Total + Digest_Header'Length + 1;
+      Total := Total + Reproduce_Header'Length + 2;
+      Total := Total + Text_Length ("with Shaping;") + 2;
+      Total := Total + Text_Length ("package body ") + Package_Name'Length
+        + Text_Length (" is") + 2;
+      Total := Total + Text_Length ("   function Compose") + 1;
+      Total := Total + Text_Length ("     (First : Shaping.Code_Point;") + 1;
+      Total := Total + Text_Length ("      Second : Shaping.Code_Point;") + 1;
+      Total := Total + Text_Length ("      Composed : out Shaping.Code_Point) return Boolean") + 1;
+      Total := Total + Text_Length ("   is") + 1;
+      Total := Total + Text_Length ("   begin") + 1;
+      Total := Total + Text_Length ("      Composed := 0;") + 1;
+
+      for Index in 1 .. Count loop
+         Total := Total + Text_Length ("      if First = ") + Text_Length ("16#000000#")
+           + Text_Length (" and then Second = ") + Text_Length ("16#000000# then") + 1;
+         Total := Total + Text_Length ("         Composed := ") + Text_Length ("16#000000#;") + 1;
+         Total := Total + Text_Length ("         return True;") + 1;
+         Total := Total + Text_Length ("      end if;") + 1;
+      end loop;
+
+      Total := Total + Text_Length ("      return False;") + 1;
+      Total := Total + Text_Length ("   end Compose;") + 2;
+      Total := Total + Text_Length ("end ") + Package_Name'Length + Text_Length (";") + 1;
+      return Total;
+   end Required_Composition_Length;
 
    function Script_Name
      (Script : Shaping.Unicode.Script_Property) return String
@@ -654,4 +696,69 @@ package body Shaping.Internal.Unicode_Ada_Generator is
       Written := Needed;
       return Results.Success;
    end Emit_Decomposition_Body;
+
+   function Emit_Composition_Body
+     (Model        : Unicode_Composition_Generation.Composition_Model;
+      Package_Name : String;
+      Output       : in out String;
+      Written      : out Natural) return Results.Status
+   is
+      Needed : Natural;
+      Cursor : Natural := Output'First;
+      Count : Natural;
+   begin
+      Written := 0;
+      if Package_Name'Length = 0 then
+         return Results.Failure (Errors.Invalid_Text);
+      end if;
+
+      Needed := Required_Composition_Length (Model, Package_Name);
+      if Output'Length < Needed then
+         return Results.Failure (Errors.Capacity_Exceeded);
+      end if;
+
+      Count := Unicode_Composition_Generation.Composition_Count (Model);
+      Write_Text (Generated_Header & LF, Output, Cursor);
+      Write_Text (Schema_Header & LF, Output, Cursor);
+      Write_Text (Unicode_Header & LF, Output, Cursor);
+      Write_Text (Digest_Header & LF, Output, Cursor);
+      Write_Text (Reproduce_Header & LF & LF, Output, Cursor);
+      Write_Text ("with Shaping;" & LF & LF, Output, Cursor);
+      Write_Text ("package body " & Package_Name & " is" & LF & LF, Output, Cursor);
+      Write_Text ("   function Compose" & LF, Output, Cursor);
+      Write_Text ("     (First : Shaping.Code_Point;" & LF, Output, Cursor);
+      Write_Text ("      Second : Shaping.Code_Point;" & LF, Output, Cursor);
+      Write_Text ("      Composed : out Shaping.Code_Point) return Boolean" & LF, Output, Cursor);
+      Write_Text ("   is" & LF, Output, Cursor);
+      Write_Text ("   begin" & LF, Output, Cursor);
+      Write_Text ("      Composed := 0;" & LF, Output, Cursor);
+
+      for Index in 1 .. Count loop
+         Write_Text ("      if First = ", Output, Cursor);
+         Write_Code_Point
+           (Unicode_Composition_Generation.First_Code (Model, Index),
+            Output,
+            Cursor);
+         Write_Text (" and then Second = ", Output, Cursor);
+         Write_Code_Point
+           (Unicode_Composition_Generation.Second_Code (Model, Index),
+            Output,
+            Cursor);
+         Write_Text (" then" & LF, Output, Cursor);
+         Write_Text ("         Composed := ", Output, Cursor);
+         Write_Code_Point
+           (Unicode_Composition_Generation.Composed_Code (Model, Index),
+            Output,
+            Cursor);
+         Write_Text (";" & LF, Output, Cursor);
+         Write_Text ("         return True;" & LF, Output, Cursor);
+         Write_Text ("      end if;" & LF, Output, Cursor);
+      end loop;
+
+      Write_Text ("      return False;" & LF, Output, Cursor);
+      Write_Text ("   end Compose;" & LF & LF, Output, Cursor);
+      Write_Text ("end " & Package_Name & ";" & LF, Output, Cursor);
+      Written := Needed;
+      return Results.Success;
+   end Emit_Composition_Body;
 end Shaping.Internal.Unicode_Ada_Generator;

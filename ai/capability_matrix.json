@@ -452,7 +452,7 @@
     },
     {
       "id": "CAP-UNICODE-ADA-GENERATOR",
-      "description": "Deterministic Ada source emitter for Unicode script, category, CCC, and decomposition models",
+      "description": "Deterministic Ada emitter for Unicode lookup generation models",
       "status": "foundation",
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Unicode_Ada_Generator"],

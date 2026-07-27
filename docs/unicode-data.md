@@ -96,8 +96,9 @@ partially parsed source text.
 `Shaping.Internal.Unicode_Ada_Generator` emits deterministic Ada source from
 typed Unicode generation models. The foundation emitters write script lookup,
 general-category lookup, canonical-combining-class lookup, and canonical
-decomposition lookup package bodies into caller-provided storage. Each emitter
-preflights capacity and leaves the output buffer unchanged on capacity failure.
+decomposition lookup, and canonical composition lookup package bodies into
+caller-provided storage. Each emitter preflights capacity and leaves the output
+buffer unchanged on capacity failure.
 
 Generated output includes the generator header, schema version, Unicode source
 version, manifest-digest policy, and reproduction command required by the
