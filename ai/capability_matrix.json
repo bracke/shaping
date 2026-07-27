@@ -325,6 +325,18 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-DSL-TABLE-SCHEMA-COMPILER",
+      "description": "Compilation of validated Shaping-DSL table schemas into OpenType schema models",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": [
+        "Shaping.Internal.Definition_Table_Schemas",
+        "Shaping.Internal.OpenType_Schemas"
+      ],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-UNICODE-PROPERTIES",
       "description": "Generated Unicode 17.0.0 property lookups for shaping-relevant scalar properties",
       "status": "foundation",

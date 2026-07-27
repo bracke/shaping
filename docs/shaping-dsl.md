@@ -111,6 +111,15 @@ entries. If validation fails, the generation model is cleared. Units with no
 dependency relationship are ordered by case-insensitive source text so output
 does not depend on caller array order or hash-table iteration.
 
+## Table Schema Compiler
+
+`Shaping.Internal.Definition_Table_Schemas` compiles validated table-schema
+declarations into `Shaping.Internal.OpenType_Schemas.Compiled_Table_Schema`
+values. The compiler consumes only semantic units, not parsed text. It maps
+validated field kinds and offsets to fixed OpenType field definitions, rejects
+invalid table indexes, and delegates final overlap and bounds checks to the
+shared OpenType schema model.
+
 ## Definition Set Foundation
 
 `Shaping.Internal.Definition_Sets` builds a bounded definition set from

@@ -32,6 +32,7 @@ with Shaping.Internal.Definition_Parser;
 with Shaping.Internal.Definition_Generation;
 with Shaping.Internal.Definition_Semantics;
 with Shaping.Internal.Definition_Sets;
+with Shaping.Internal.Definition_Table_Schemas;
 with Shaping.Internal.Attachments;
 with Shaping.Internal.OpenType_Checksums;
 with Shaping.Internal.Glyph_Buffers;
@@ -1520,6 +1521,33 @@ begin
    Assert
      (Shaping.Internal.Definition_Semantics.Table_Field_ID_Span (Semantic, 1, 2).First > 0,
       "semantic table field stable id");
+   Status :=
+     Shaping.Internal.Definition_Table_Schemas.Compile
+       (Unit => Semantic,
+        Table_Index => 1,
+        Schema => Head_Schema);
+   Assert (Shaping.Results.Is_Success (Status), "dsl table schema compiles");
+   Assert
+     (Shaping.Internal.OpenType_Schemas.Tag (Head_Schema) = 16#6865_6164#,
+      "compiled dsl table tag");
+   Assert
+     (Shaping.Internal.OpenType_Schemas.Field_Count (Head_Schema) = 2,
+      "compiled dsl table field count");
+   Head_Field := Shaping.Internal.OpenType_Schemas.Field (Head_Schema, 2);
+   Assert
+     (Head_Field.Kind = Shaping.Internal.OpenType_Schemas.UInt32_Field,
+      "compiled dsl table field kind");
+   Assert (Head_Field.Offset = 4, "compiled dsl table field offset");
+   Assert
+     (Shaping.Internal.OpenType_Schemas.Minimum_Length (Head_Schema) = 8,
+      "compiled dsl table minimum length");
+   Status :=
+     Shaping.Internal.Definition_Table_Schemas.Compile
+       (Unit => Semantic,
+        Table_Index => 2,
+        Schema => Head_Schema);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+           "dsl table schema compile rejects invalid table");
 
    Status :=
      Shaping.Internal.Definition_Parser.Parse

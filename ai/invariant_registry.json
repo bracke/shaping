@@ -326,6 +326,15 @@
       "failure_behavior": "structured failure"
     },
     {
+      "id": "INV-DSL-TABLE-SCHEMA-COMPILE-001",
+      "statement": "Table-schema compilation consumes only semantic units and reuses OpenType schema checks.",
+      "enforcing_package": "Shaping.Internal.Definition_Table_Schemas",
+      "aunit_coverage": ["Definition_Table_Schema_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
       "id": "INV-UNICODE-SCALAR-001",
       "statement": "Unicode scalar validation rejects surrogate code points and values above U+10FFFF.",
       "enforcing_package": "Shaping.Unicode",
