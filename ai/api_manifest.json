@@ -10,7 +10,7 @@
     {"name": "Shaping.Errors", "role": "error codes and severity helpers"},
     {"name": "Shaping.Results", "role": "explicit status results"},
     {"name": "Shaping.Tags", "role": "strong OpenType tag values"},
-    {"name": "Shaping.Features", "role": "bounded feature sets, parsing, ranges, and normalization"},
+    {"name": "Shaping.Features", "role": "bounded feature sets, parsing, normalization, and mandatory protection"},
     {"name": "Shaping.Unicode", "role": "Unicode scalar properties and normalization primitives"},
     {"name": "Shaping.Scripts", "role": "Unicode script support classification"},
     {"name": "Shaping.Complex", "role": "complex-script category classification"},

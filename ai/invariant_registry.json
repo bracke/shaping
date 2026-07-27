@@ -614,6 +614,15 @@
       "failure_behavior": "structured capacity failure"
     },
     {
+      "id": "INV-FEATURE-MANDATORY-001",
+      "statement": "Mandatory features are protected by default and unsafe overrides are explicit.",
+      "enforcing_package": "Shaping.Features",
+      "aunit_coverage": ["Generic_Shaping_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "protected feature set or explicit relaxed result"
+    },
+    {
       "id": "INV-SHAPE-LIMITS-001",
       "statement": "Shaping options expose only finite production resource-limit profiles.",
       "enforcing_package": "Shaping.Shaping",

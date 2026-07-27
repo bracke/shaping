@@ -225,7 +225,8 @@ package body Shaping.Shaping is
          Profile => Standard.Shaping.Portable,
          Invalid_Policy => Reject_Invalid_Text,
          Default_Ignorable_Mode => Preserve_Default_Ignorables,
-         Dotted_Circle_Mode => Preserve_Broken_Clusters);
+         Dotted_Circle_Mode => Preserve_Broken_Clusters,
+         Mandatory_Feature_Mode => Protect_Mandatory_Features);
    end Defaults;
 
    function With_Cluster_Level
@@ -241,7 +242,8 @@ package body Shaping.Shaping is
          Profile => Options.Profile,
          Invalid_Policy => Options.Invalid_Policy,
          Default_Ignorable_Mode => Options.Default_Ignorable_Mode,
-         Dotted_Circle_Mode => Options.Dotted_Circle_Mode);
+         Dotted_Circle_Mode => Options.Dotted_Circle_Mode,
+         Mandatory_Feature_Mode => Options.Mandatory_Feature_Mode);
    end With_Cluster_Level;
 
    function With_Operation_Limit
@@ -257,7 +259,8 @@ package body Shaping.Shaping is
          Profile => Options.Profile,
          Invalid_Policy => Options.Invalid_Policy,
          Default_Ignorable_Mode => Options.Default_Ignorable_Mode,
-         Dotted_Circle_Mode => Options.Dotted_Circle_Mode);
+         Dotted_Circle_Mode => Options.Dotted_Circle_Mode,
+         Mandatory_Feature_Mode => Options.Mandatory_Feature_Mode);
    end With_Operation_Limit;
 
    function With_Resource_Limit_Profile
@@ -283,7 +286,8 @@ package body Shaping.Shaping is
          Profile => Options.Profile,
          Invalid_Policy => Options.Invalid_Policy,
          Default_Ignorable_Mode => Options.Default_Ignorable_Mode,
-         Dotted_Circle_Mode => Options.Dotted_Circle_Mode);
+         Dotted_Circle_Mode => Options.Dotted_Circle_Mode,
+         Mandatory_Feature_Mode => Options.Mandatory_Feature_Mode);
    end With_Resource_Limit_Profile;
 
    function Operation_Limit (Options : Shape_Options) return Operation_Count is
@@ -304,7 +308,8 @@ package body Shaping.Shaping is
          Profile => Options.Profile,
          Invalid_Policy => Options.Invalid_Policy,
          Default_Ignorable_Mode => Options.Default_Ignorable_Mode,
-         Dotted_Circle_Mode => Options.Dotted_Circle_Mode);
+         Dotted_Circle_Mode => Options.Dotted_Circle_Mode,
+         Mandatory_Feature_Mode => Options.Mandatory_Feature_Mode);
    end With_Trace_Level;
 
    function With_Compatibility_Profile
@@ -320,7 +325,8 @@ package body Shaping.Shaping is
          Profile => Profile,
          Invalid_Policy => Options.Invalid_Policy,
          Default_Ignorable_Mode => Options.Default_Ignorable_Mode,
-         Dotted_Circle_Mode => Options.Dotted_Circle_Mode);
+         Dotted_Circle_Mode => Options.Dotted_Circle_Mode,
+         Mandatory_Feature_Mode => Options.Mandatory_Feature_Mode);
    end With_Compatibility_Profile;
 
    function With_Invalid_Text_Policy
@@ -336,7 +342,8 @@ package body Shaping.Shaping is
          Profile => Options.Profile,
          Invalid_Policy => Policy,
          Default_Ignorable_Mode => Options.Default_Ignorable_Mode,
-         Dotted_Circle_Mode => Options.Dotted_Circle_Mode);
+         Dotted_Circle_Mode => Options.Dotted_Circle_Mode,
+         Mandatory_Feature_Mode => Options.Mandatory_Feature_Mode);
    end With_Invalid_Text_Policy;
 
    function Invalid_Text_Handling (Options : Shape_Options) return Invalid_Text_Policy is
@@ -357,7 +364,8 @@ package body Shaping.Shaping is
          Profile => Options.Profile,
          Invalid_Policy => Options.Invalid_Policy,
          Default_Ignorable_Mode => Policy,
-         Dotted_Circle_Mode => Options.Dotted_Circle_Mode);
+         Dotted_Circle_Mode => Options.Dotted_Circle_Mode,
+         Mandatory_Feature_Mode => Options.Mandatory_Feature_Mode);
    end With_Default_Ignorable_Policy;
 
    function Default_Ignorable_Handling
@@ -380,13 +388,38 @@ package body Shaping.Shaping is
          Profile => Options.Profile,
          Invalid_Policy => Options.Invalid_Policy,
          Default_Ignorable_Mode => Options.Default_Ignorable_Mode,
-         Dotted_Circle_Mode => Policy);
+         Dotted_Circle_Mode => Policy,
+         Mandatory_Feature_Mode => Options.Mandatory_Feature_Mode);
    end With_Dotted_Circle_Policy;
 
    function Dotted_Circle_Handling (Options : Shape_Options) return Dotted_Circle_Policy is
    begin
       return Options.Dotted_Circle_Mode;
    end Dotted_Circle_Handling;
+
+   function With_Mandatory_Feature_Policy
+     (Options : Shape_Options;
+      Policy  : Mandatory_Feature_Policy) return Shape_Options
+   is
+   begin
+      return
+        (Cluster_Mode => Options.Cluster_Mode,
+         Maximum_Operations => Options.Maximum_Operations,
+         Cancellation => Options.Cancellation,
+         Trace_Mode => Options.Trace_Mode,
+         Profile => Options.Profile,
+         Invalid_Policy => Options.Invalid_Policy,
+         Default_Ignorable_Mode => Options.Default_Ignorable_Mode,
+         Dotted_Circle_Mode => Options.Dotted_Circle_Mode,
+         Mandatory_Feature_Mode => Policy);
+   end With_Mandatory_Feature_Policy;
+
+   function Mandatory_Feature_Handling
+     (Options : Shape_Options) return Mandatory_Feature_Policy
+   is
+   begin
+      return Options.Mandatory_Feature_Mode;
+   end Mandatory_Feature_Handling;
 
    procedure Cancel (Source : in out Cancellation_Source) is
    begin
@@ -416,7 +449,8 @@ package body Shaping.Shaping is
          Profile => Options.Profile,
          Invalid_Policy => Options.Invalid_Policy,
          Default_Ignorable_Mode => Options.Default_Ignorable_Mode,
-         Dotted_Circle_Mode => Options.Dotted_Circle_Mode);
+         Dotted_Circle_Mode => Options.Dotted_Circle_Mode,
+         Mandatory_Feature_Mode => Options.Mandatory_Feature_Mode);
    end With_Cancellation_Source;
 
    function Shape
@@ -438,10 +472,17 @@ package body Shaping.Shaping is
       Text_Fingerprint : Shape_Results.Fingerprint_Bytes := [others => 0];
       Normalized_Features : Features.Feature_Set;
    begin
-      Status :=
-        Features.Normalize
-          (Set => Active_Features,
-           Result => Normalized_Features);
+      if Options.Mandatory_Feature_Mode = Protect_Mandatory_Features then
+         Status :=
+           Features.Protect_Mandatory
+             (Set => Active_Features,
+              Result => Normalized_Features);
+      else
+         Status :=
+           Features.Normalize
+             (Set => Active_Features,
+              Result => Normalized_Features);
+      end if;
       if not Results.Is_Success (Status) then
          return Shape_Results.Failed (Results.Code (Status));
       end if;
@@ -539,11 +580,10 @@ package body Shaping.Shaping is
       Output     : in out Shape_Results.Glyph_Array;
       Count      : out Natural) return Results.Status
    is
-      pragma Unreferenced (Active_Features);
-
       Scalars : Code_Point_Array (1 .. Max_Input_Scalars);
       Scalar_Clusters : Cluster_ID_Array (1 .. Max_Input_Scalars);
       Scalar_Count : Natural;
+      Effective_Features : Features.Feature_Set;
       Glyph_Buffer : Internal.Glyph_Buffers.Glyph_Buffer;
       Budget : Internal.Operation_Budgets.Operation_Budget :=
         Internal.Operation_Budgets.Create (Options.Maximum_Operations);
@@ -555,6 +595,24 @@ package body Shaping.Shaping is
    begin
       Count := 0;
       Buffers.Reset (Workspace);
+
+      if Options.Mandatory_Feature_Mode = Protect_Mandatory_Features then
+         Status :=
+           Features.Protect_Mandatory
+             (Set => Active_Features,
+              Result => Effective_Features);
+      else
+         Status :=
+           Features.Normalize
+             (Set => Active_Features,
+              Result => Effective_Features);
+      end if;
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+      if Features.Count (Effective_Features) > Features.Max_Features then
+         return Results.Failure (Errors.Internal_Error);
+      end if;
 
       if Output'Length = 0 then
          return Results.Failure (Errors.Capacity_Exceeded);

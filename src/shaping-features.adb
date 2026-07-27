@@ -312,6 +312,48 @@ package body Shaping.Features is
       return Results.Success;
    end Normalize;
 
+   function Protect_Mandatory
+     (Set    : Feature_Set;
+      Result : out Feature_Set) return Results.Status
+   is
+      Filtered : Feature_Set := Empty;
+      Next_Set : Feature_Set;
+      Status : Results.Status;
+   begin
+      Result := Empty;
+      for Index in 1 .. Set.Total loop
+         if Set.Entries (Index).Tag /= Tags.Feature_Rlig then
+            Status :=
+              Include_Range
+                (Set => Filtered,
+                 Tag => Set.Entries (Index).Tag,
+                 Value => Set.Entries (Index).Value,
+                 First_Cluster => Set.Entries (Index).First_Cluster,
+                 Last_Cluster => Set.Entries (Index).Last_Cluster,
+                 Result => Next_Set);
+            if not Results.Is_Success (Status) then
+               Result := Empty;
+               return Status;
+            end if;
+
+            Filtered := Next_Set;
+         end if;
+      end loop;
+
+      Status :=
+        Include
+          (Set => Filtered,
+           Tag => Tags.Feature_Rlig,
+           Value => 1,
+           Result => Next_Set);
+      if not Results.Is_Success (Status) then
+         Result := Empty;
+         return Status;
+      end if;
+
+      return Normalize (Next_Set, Result);
+   end Protect_Mandatory;
+
    function Is_Normalized (Set : Feature_Set) return Boolean is
       Normalized : Feature_Set;
       Status : constant Results.Status := Normalize (Set, Normalized);

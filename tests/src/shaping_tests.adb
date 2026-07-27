@@ -97,6 +97,7 @@ procedure Shaping_Tests is
    use type Shaping.Shaping.Default_Ignorable_Policy;
    use type Shaping.Shaping.Dotted_Circle_Policy;
    use type Shaping.Shaping.Invalid_Text_Policy;
+   use type Shaping.Shaping.Mandatory_Feature_Policy;
    use type Shaping.Languages.Language_ID;
    use type Shaping.Internal.Definition_Lexer.Source_Position;
    use type Shaping.Internal.Definition_Lexer.Token_Kind;
@@ -3320,6 +3321,8 @@ begin
       Normalized_Features : Shaping.Features.Feature_Set;
       Ordered_Features : Shaping.Features.Feature_Set;
       Reordered_Features : Shaping.Features.Feature_Set;
+      Mandatory_Features : Shaping.Features.Feature_Set;
+      Protected_Features : Shaping.Features.Feature_Set;
       Text_Data : aliased constant Shaping.Byte_Array := [1 => 16#41#, 2 => 16#42#];
       Invalid_Text_Data : aliased constant Shaping.Byte_Array := [1 => 16#C0#, 2 => 16#AF#];
       Missing_Text_Data : aliased constant Shaping.Byte_Array := [1 => 16#43#];
@@ -3373,11 +3376,14 @@ begin
       Replacement_Options : Shaping.Shaping.Shape_Options;
       Default_Ignorable_Options : Shaping.Shaping.Shape_Options;
       Dotted_Circle_Options : Shaping.Shaping.Shape_Options;
+      Mandatory_Options : Shaping.Shaping.Shape_Options;
       Cancellation : aliased Shaping.Shaping.Cancellation_Source;
       Shape_Result : Shaping.Shape_Results.Shape_Result;
       Second_Shape_Result : Shaping.Shape_Results.Shape_Result;
       Ordered_Shape_Result : Shaping.Shape_Results.Shape_Result;
       Reordered_Shape_Result : Shaping.Shape_Results.Shape_Result;
+      Protected_Shape_Result : Shaping.Shape_Results.Shape_Result;
+      Override_Shape_Result : Shaping.Shape_Results.Shape_Result;
       Expected_Fingerprint : Shaping.Faces.Fingerprints.SHA256_Fingerprint;
       Result_Fingerprint : Shaping.Shape_Results.Fingerprint_Bytes;
       Plan_Fingerprint : Shaping.Shape_Results.Fingerprint_Bytes;
@@ -3566,6 +3572,26 @@ begin
               "feature range rejects reversed clusters");
       Assert (Shaping.Features.Count (Next_Features) = 0,
               "feature range failure clears result");
+      Mandatory_Features := Shaping.Features.Empty;
+      Status :=
+        Shaping.Features.Include
+          (Set => Mandatory_Features,
+           Tag => Shaping.Tags.Feature_Rlig,
+           Value => 0,
+           Result => Next_Features);
+      Assert (Shaping.Results.Is_Success (Status), "mandatory feature override include");
+      Mandatory_Features := Next_Features;
+      Status :=
+        Shaping.Features.Protect_Mandatory
+          (Set => Mandatory_Features,
+           Result => Protected_Features);
+      Assert (Shaping.Results.Is_Success (Status), "mandatory features protect");
+      Assert (Shaping.Features.Count (Protected_Features) = 1,
+              "mandatory feature protection count");
+      Assert (Shaping.Features.Tag_At (Protected_Features, 1) = Shaping.Tags.Feature_Rlig,
+              "mandatory feature protection tag");
+      Assert (Shaping.Features.Value_At (Protected_Features, 1) = 1,
+              "mandatory feature protection value");
 
       Service_Font := Shaping.Fonts.With_Service (Font, Service'Unchecked_Access);
       Options := Shaping.Shaping.Defaults;
@@ -3937,6 +3963,33 @@ begin
       Assert
         (Shaping.Features.Is_Normalized (Shaping.Shape_Results.Feature_Set (Ordered_Shape_Result)),
          "owned generic result stores normalized features");
+      Mandatory_Options :=
+        Shaping.Shaping.With_Mandatory_Feature_Policy
+          (Options, Shaping.Shaping.Allow_Mandatory_Feature_Overrides);
+      Assert
+        (Shaping.Shaping.Mandatory_Feature_Handling (Mandatory_Options)
+         = Shaping.Shaping.Allow_Mandatory_Feature_Overrides,
+         "mandatory feature override policy is recorded");
+      Protected_Shape_Result :=
+        Shaping.Shaping.Shape
+          (Font => Service_Font,
+           Input_Text => Text_View,
+           Properties => Properties,
+           Active_Features => Mandatory_Features,
+           Options => Options);
+      Assert
+        (Shaping.Features.Value_At (Shaping.Shape_Results.Feature_Set (Protected_Shape_Result), 1) = 1,
+         "owned generic protects mandatory feature by default");
+      Override_Shape_Result :=
+        Shaping.Shaping.Shape
+          (Font => Service_Font,
+           Input_Text => Text_View,
+           Properties => Properties,
+           Active_Features => Mandatory_Features,
+           Options => Mandatory_Options);
+      Assert
+        (Shaping.Features.Value_At (Shaping.Shape_Results.Feature_Set (Override_Shape_Result), 1) = 0,
+         "owned generic unsafe mandatory override is retained");
       Status :=
         Shaping.Serialization.Serialize_Shape_Result
           (Result => Shape_Result,
@@ -4030,8 +4083,15 @@ begin
       Assert (Shaping.Shape_Results.Glyph_At (Shape_Result, 1).ID = 37,
               "owned generic glyph value");
       Assert
-        (Shaping.Features.Count (Shaping.Shape_Results.Feature_Set (Shape_Result)) = 1,
-         "owned generic result retains features");
+        (Shaping.Features.Count (Shaping.Shape_Results.Feature_Set (Shape_Result)) = 2,
+         "owned generic result retains mandatory features");
+      Assert
+        (Shaping.Features.Tag_At (Shaping.Shape_Results.Feature_Set (Shape_Result), 2)
+         = Shaping.Tags.Feature_Rlig,
+         "owned generic result adds mandatory feature");
+      Assert
+        (Shaping.Features.Value_At (Shaping.Shape_Results.Feature_Set (Shape_Result), 2) = 1,
+         "owned generic result protects mandatory feature");
       Assert
         (Shaping.Shape_Results.Properties (Shape_Result).Script = Shaping.Scripts.Latin_Script,
          "owned generic result retains script");

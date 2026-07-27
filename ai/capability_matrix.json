@@ -629,6 +629,15 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-FEATURE-MANDATORY-PROTECTION",
+      "description": "Mandatory feature protection with explicit unsafe override policy",
+      "status": "foundation",
+      "public_api": ["Shaping.Features", "Shaping.Shaping"],
+      "implementation_packages": ["Shaping.Features", "Shaping.Shaping"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-SHAPE-RESOURCE-PROFILES",
       "description": "Finite shaping resource-limit profiles for desktop, server, and bounded use",
       "status": "foundation",

@@ -36,6 +36,13 @@ feature set, so equivalent caller orderings share a stable plan identity.
 Reversed or malformed ranges are rejected with structured invalid-argument
 status.
 
+Mandatory shaping features are protected by default.  The foundation currently
+protects `rlig` as a required whole-run feature before owned result metadata and
+plan fingerprints are computed.  `Shaping.Shaping.With_Mandatory_Feature_Policy`
+can select the advanced unsafe override mode when a caller needs to retain an
+explicit mandatory-feature override; results then record the relaxed feature
+set.
+
 ## Shape Results
 
 `Shaping.Shape_Results.Shape_Result` is immutable.  Failed results expose no

@@ -58,6 +58,14 @@ is
      (Set    : Feature_Set;
       Result : out Feature_Set) return Results.Status;
 
+   --  Return a normalized feature set with mandatory shaping features protected.
+   --  @param Set Feature set to protect.
+   --  @param Result Protected and normalized feature set on success.
+   --  @return Success or capacity failure.
+   function Protect_Mandatory
+     (Set    : Feature_Set;
+      Result : out Feature_Set) return Results.Status;
+
    --  Return whether a feature set is already in canonical order and range form.
    --  @param Set Feature set to inspect.
    --  @return True when the feature set is normalized.

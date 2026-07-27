@@ -20,6 +20,9 @@ is
    type Dotted_Circle_Policy is
      (Preserve_Broken_Clusters, Insert_Dotted_Circle_For_Broken_Clusters);
 
+   type Mandatory_Feature_Policy is
+     (Protect_Mandatory_Features, Allow_Mandatory_Feature_Overrides);
+
    type Cancellation_Source is limited private;
 
    type Cancellation_Source_Access is access constant Cancellation_Source
@@ -116,6 +119,20 @@ is
    --  @return Effective dotted-circle policy.
    function Dotted_Circle_Handling (Options : Shape_Options) return Dotted_Circle_Policy;
 
+   --  Return options with a different mandatory-feature policy.
+   --  @param Options Options to copy.
+   --  @param Policy Mandatory-feature policy to apply.
+   --  @return Updated options.
+   function With_Mandatory_Feature_Policy
+     (Options : Shape_Options;
+      Policy  : Mandatory_Feature_Policy) return Shape_Options;
+
+   --  Return the effective mandatory-feature policy.
+   --  @param Options Options to inspect.
+   --  @return Effective mandatory-feature policy.
+   function Mandatory_Feature_Handling
+     (Options : Shape_Options) return Mandatory_Feature_Policy;
+
    --  Mark a caller-owned cancellation source as cancelled.
    --  @param Source Cancellation source to update.
    procedure Cancel (Source : in out Cancellation_Source);
@@ -185,5 +202,6 @@ private
       Invalid_Policy : Invalid_Text_Policy := Reject_Invalid_Text;
       Default_Ignorable_Mode : Default_Ignorable_Policy := Preserve_Default_Ignorables;
       Dotted_Circle_Mode : Dotted_Circle_Policy := Preserve_Broken_Clusters;
+      Mandatory_Feature_Mode : Mandatory_Feature_Policy := Protect_Mandatory_Features;
    end record;
 end Shaping.Shaping;
