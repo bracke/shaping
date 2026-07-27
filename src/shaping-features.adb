@@ -23,6 +23,12 @@ package body Shaping.Features is
       Value      : out Feature_Value;
       Last_Cover : out Cluster_ID) return Boolean;
 
+   function Parse_Feature_Value
+     (Text  : String;
+      First : Positive;
+      Last  : Natural;
+      Value : out Feature_Value) return Boolean;
+
    function Tag_Less
      (Left  : Tags.Feature_Tag;
       Right : Tags.Feature_Tag) return Boolean
@@ -92,6 +98,59 @@ package body Shaping.Features is
 
       return Found;
    end Covered_Value;
+
+   function Parse_Feature_Value
+     (Text  : String;
+      First : Positive;
+      Last  : Natural;
+      Value : out Feature_Value) return Boolean
+   is
+      Negative : Boolean := False;
+      Cursor : Positive := First;
+      Magnitude : Natural := 0;
+      Limit : constant Natural := Natural (Integer'Last);
+      Digit : Natural;
+   begin
+      Value := 0;
+      if Last < First then
+         return False;
+      end if;
+
+      if Text (Cursor) = '-' then
+         Negative := True;
+         if Cursor = Last then
+            return False;
+         end if;
+
+         Cursor := Cursor + 1;
+      elsif Text (Cursor) = '+' then
+         if Cursor = Last then
+            return False;
+         end if;
+
+         Cursor := Cursor + 1;
+      end if;
+
+      for Index in Cursor .. Last loop
+         if Text (Index) not in '0' .. '9' then
+            return False;
+         end if;
+
+         Digit := Character'Pos (Text (Index)) - Character'Pos ('0');
+         if Magnitude > (Limit - Digit) / 10 then
+            return False;
+         end if;
+
+         Magnitude := Magnitude * 10 + Digit;
+      end loop;
+
+      if Negative then
+         Value := Feature_Value (-Integer (Magnitude));
+      else
+         Value := Feature_Value (Magnitude);
+      end if;
+      return True;
+   end Parse_Feature_Value;
 
    function Empty return Feature_Set is
    begin
@@ -340,17 +399,16 @@ package body Shaping.Features is
          return Results.Success;
       end if;
 
-      if Text'Length = 6 and then Text (Text'First + 4) = '=' then
+      if Text'Length >= 6 and then Text (Text'First + 4) = '=' then
          if not Tags.Try_Parse (Text (Text'First .. Text'First + 3), Raw_Tag) then
             return Results.Failure (Errors.Invalid_Argument);
          end if;
 
-         if Text (Text'Last) not in '0' .. '9' then
+         if not Parse_Feature_Value (Text, Text'First + 5, Text'Last, Value) then
             return Results.Failure (Errors.Invalid_Argument);
          end if;
 
          Tag := Tags.Feature_Tag (Raw_Tag);
-         Value := Feature_Value (Character'Pos (Text (Text'Last)) - Character'Pos ('0'));
          return Results.Success;
       end if;
 
@@ -456,14 +514,13 @@ package body Shaping.Features is
       end if;
 
       if Text (Text'First) not in '+' | '-' then
-         if Equals /= Close_Bracket + 1
-           or else Equals /= Text'Last - 1
-           or else Text (Text'Last) not in '0' .. '9'
-         then
+         if Equals /= Close_Bracket + 1 then
             return Results.Failure (Errors.Invalid_Argument);
          end if;
 
-         Value := Feature_Value (Character'Pos (Text (Text'Last)) - Character'Pos ('0'));
+         if not Parse_Feature_Value (Text, Equals + 1, Text'Last, Value) then
+            return Results.Failure (Errors.Invalid_Argument);
+         end if;
       elsif Close_Bracket /= Text'Last or else Equals /= 0 then
          return Results.Failure (Errors.Invalid_Argument);
       end if;

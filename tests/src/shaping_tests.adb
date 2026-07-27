@@ -3408,9 +3408,18 @@ begin
       Status := Shaping.Features.Parse ("liga=0", Feature_Tag, Feature_Value);
       Assert (Shaping.Results.Is_Success (Status), "feature assignment parse");
       Assert (Feature_Value = 0, "feature assignment value");
+      Status := Shaping.Features.Parse ("liga=42", Feature_Tag, Feature_Value);
+      Assert (Shaping.Results.Is_Success (Status), "feature multi-digit assignment parse");
+      Assert (Feature_Value = 42, "feature multi-digit assignment value");
+      Status := Shaping.Features.Parse ("liga=-7", Feature_Tag, Feature_Value);
+      Assert (Shaping.Results.Is_Success (Status), "feature signed assignment parse");
+      Assert (Feature_Value = -7, "feature signed assignment value");
       Status := Shaping.Features.Parse ("liga=true", Feature_Tag, Feature_Value);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
               "feature parser rejects malformed value");
+      Status := Shaping.Features.Parse ("liga=2147483648", Feature_Tag, Feature_Value);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "feature parser rejects overflowing value");
       Status :=
         Shaping.Features.Parse_Range
           ("liga[2:5]=0", Feature_Tag, Feature_Value, Feature_First, Feature_Last);
@@ -3419,6 +3428,16 @@ begin
       Assert (Feature_Value = 0, "feature range assignment value");
       Assert (Feature_First = 2, "feature range assignment first");
       Assert (Feature_Last = 5, "feature range assignment last");
+      Status :=
+        Shaping.Features.Parse_Range
+          ("liga[2:5]=123", Feature_Tag, Feature_Value, Feature_First, Feature_Last);
+      Assert (Shaping.Results.Is_Success (Status), "feature range multi-digit assignment parses");
+      Assert (Feature_Value = 123, "feature range multi-digit value");
+      Status :=
+        Shaping.Features.Parse_Range
+          ("liga[2:5]=-3", Feature_Tag, Feature_Value, Feature_First, Feature_Last);
+      Assert (Shaping.Results.Is_Success (Status), "feature range signed assignment parses");
+      Assert (Feature_Value = -3, "feature range signed value");
       Status :=
         Shaping.Features.Parse_Range
           ("+rlig[7:9]", Feature_Tag, Feature_Value, Feature_First, Feature_Last);
@@ -3445,6 +3464,11 @@ begin
           ("liga[2:5]=true", Feature_Tag, Feature_Value, Feature_First, Feature_Last);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
               "feature range parser rejects malformed value");
+      Status :=
+        Shaping.Features.Parse_Range
+          ("liga[2:5]=2147483648", Feature_Tag, Feature_Value, Feature_First, Feature_Last);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "feature range parser rejects overflowing value");
       Feature_Set := Shaping.Features.Empty;
       Status :=
         Shaping.Features.Include

@@ -23,10 +23,10 @@ and parses strict feature strings in these forms:
 
 * `+tag`;
 * `-tag`;
-* `tag=n`, where `n` is one decimal digit.
+* `tag=n`, where `n` is a bounded signed decimal value.
 * `+tag[first:last]`;
 * `-tag[first:last]`;
-* `tag[first:last]=n`, where bounds are decimal cluster IDs.
+* `tag[first:last]=n`, where bounds are decimal cluster IDs and `n` is signed.
 
 Later entries replace earlier entries for the same feature tag and exact
 cluster range.  `Shaping.Features.Normalize` lowers overlapping ranges into

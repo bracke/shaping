@@ -597,7 +597,7 @@
     },
     {
       "id": "INV-FEATURE-RANGE-001",
-      "statement": "Feature ranges and ranged feature strings reject malformed or reversed clusters.",
+      "statement": "Feature strings reject malformed ranges, reversed clusters, and overflowing values.",
       "enforcing_package": "Shaping.Features",
       "aunit_coverage": ["Generic_Shaping_Tests"],
       "proof_coverage": "planned",
