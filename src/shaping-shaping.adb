@@ -15,7 +15,8 @@ package body Shaping.Shaping is
    begin
       return
         (Cluster_Mode => Buffers.Monotone_Graphemes,
-         Maximum_Operations => Server_Operation_Limit);
+         Maximum_Operations => Server_Operation_Limit,
+         Cancellation => null);
    end Defaults;
 
    function With_Cluster_Level
@@ -25,7 +26,8 @@ package body Shaping.Shaping is
    begin
       return
         (Cluster_Mode => Level,
-         Maximum_Operations => Options.Maximum_Operations);
+         Maximum_Operations => Options.Maximum_Operations,
+         Cancellation => Options.Cancellation);
    end With_Cluster_Level;
 
    function With_Operation_Limit
@@ -35,7 +37,8 @@ package body Shaping.Shaping is
    begin
       return
         (Cluster_Mode => Options.Cluster_Mode,
-         Maximum_Operations => Maximum_Operations);
+         Maximum_Operations => Maximum_Operations,
+         Cancellation => Options.Cancellation);
    end With_Operation_Limit;
 
    function With_Resource_Limit_Profile
@@ -55,13 +58,40 @@ package body Shaping.Shaping is
 
       return
         (Cluster_Mode => Options.Cluster_Mode,
-         Maximum_Operations => Limit);
+         Maximum_Operations => Limit,
+         Cancellation => Options.Cancellation);
    end With_Resource_Limit_Profile;
 
    function Operation_Limit (Options : Shape_Options) return Operation_Count is
    begin
       return Options.Maximum_Operations;
    end Operation_Limit;
+
+   procedure Cancel (Source : in out Cancellation_Source) is
+   begin
+      Source.Cancelled := True;
+   end Cancel;
+
+   procedure Reset (Source : in out Cancellation_Source) is
+   begin
+      Source.Cancelled := False;
+   end Reset;
+
+   function Is_Cancelled (Source : Cancellation_Source) return Boolean is
+   begin
+      return Source.Cancelled;
+   end Is_Cancelled;
+
+   function With_Cancellation_Source
+     (Options : Shape_Options;
+      Source  : not null Cancellation_Source_Access) return Shape_Options
+   is
+   begin
+      return
+        (Cluster_Mode => Options.Cluster_Mode,
+         Maximum_Operations => Options.Maximum_Operations,
+         Cancellation => Source);
+   end With_Cancellation_Source;
 
    function Shape
      (Font       : Fonts.Font;
@@ -134,6 +164,12 @@ package body Shaping.Shaping is
          return Results.Failure (Errors.Capacity_Exceeded);
       end if;
 
+      if Options.Cancellation /= null
+        and then Options.Cancellation.Cancelled
+      then
+         return Results.Failure (Errors.Cancelled);
+      end if;
+
       Status :=
         Text.Decode
           (Text => Input_Text,
@@ -152,6 +188,13 @@ package body Shaping.Shaping is
 
       Internal.Glyph_Buffers.Clear (Glyph_Buffer);
       for Index in 1 .. Scalar_Count loop
+         if Options.Cancellation /= null
+           and then Options.Cancellation.Cancelled
+         then
+            Count := 0;
+            return Results.Failure (Errors.Cancelled);
+         end if;
+
          Status := Internal.Operation_Budgets.Consume (Budget);
          if not Results.Is_Success (Status) then
             Count := 0;

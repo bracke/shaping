@@ -584,6 +584,15 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-SHAPE-CANCELLATION",
+      "description": "Caller-owned cooperative cancellation source for bounded shaping",
+      "status": "foundation",
+      "public_api": ["Shaping.Shaping", "Shaping.Errors"],
+      "implementation_packages": ["Shaping.Shaping"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-GLYPH-BUFFER-KERNEL",
       "description": "Bounded atomic glyph-buffer mutation primitives with source provenance",
       "status": "foundation",

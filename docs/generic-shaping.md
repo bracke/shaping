@@ -62,11 +62,16 @@ desktop, server, and bounded use.  The default uses the server profile.  Callers
 may still set a specific operation limit, but the public API does not provide an
 unrestricted production profile.
 
+Shape options can also carry a caller-owned cancellation source.  The core
+checks cancellation cooperatively before shaping and between scalar operations;
+it does not create Ada tasks and does not depend on wall-clock timeouts.
+
 ## Failure Model
 
 Bounded shaping clears the output count on failure and does not publish partial
-public output.  Capacity exhaustion, invalid text, invalid fonts, and operation
-budget exhaustion are all reported through `Shaping.Results.Status`.
+public output.  Capacity exhaustion, invalid text, invalid fonts, cancellation,
+and operation budget exhaustion are all reported through
+`Shaping.Results.Status`.
 
 ## Current Scope
 

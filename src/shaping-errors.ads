@@ -9,6 +9,7 @@ is
       Unsupported_Format,
       Malformed_Font,
       Resource_Limit_Exceeded,
+      Cancelled,
       Arithmetic_Overflow,
       Internal_Error);
 

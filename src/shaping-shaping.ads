@@ -10,6 +10,11 @@ is
    type Resource_Limit_Profile is
      (Desktop_Defaults, Server_Defaults, Bounded_Defaults);
 
+   type Cancellation_Source is limited private;
+
+   type Cancellation_Source_Access is access constant Cancellation_Source
+     with Storage_Size => 0;
+
    type Shape_Options is private;
 
    --  Return default shaping options.
@@ -44,6 +49,27 @@ is
    --  @param Options Options to inspect.
    --  @return Effective operation limit.
    function Operation_Limit (Options : Shape_Options) return Operation_Count;
+
+   --  Mark a caller-owned cancellation source as cancelled.
+   --  @param Source Cancellation source to update.
+   procedure Cancel (Source : in out Cancellation_Source);
+
+   --  Reset a caller-owned cancellation source for reuse.
+   --  @param Source Cancellation source to update.
+   procedure Reset (Source : in out Cancellation_Source);
+
+   --  Return whether a cancellation source is cancelled.
+   --  @param Source Cancellation source to inspect.
+   --  @return True when cancelled.
+   function Is_Cancelled (Source : Cancellation_Source) return Boolean;
+
+   --  Return options with a caller-owned cancellation source.
+   --  @param Options Options to copy.
+   --  @param Source Cancellation source. Source must outlive Options.
+   --  @return Updated options.
+   function With_Cancellation_Source
+     (Options : Shape_Options;
+      Source  : not null Cancellation_Source_Access) return Shape_Options;
 
    --  Shape one resolved text run using owned result storage.
    --  @param Font Immutable font configuration.
@@ -80,8 +106,13 @@ is
       Count      : out Natural) return Results.Status;
 
 private
+   type Cancellation_Source is limited record
+      Cancelled : Boolean := False;
+   end record;
+
    type Shape_Options is record
       Cluster_Mode : Buffers.Cluster_Level := Buffers.Monotone_Graphemes;
       Maximum_Operations : Operation_Count := 4_096;
+      Cancellation : Cancellation_Source_Access := null;
    end record;
 end Shaping.Shaping;

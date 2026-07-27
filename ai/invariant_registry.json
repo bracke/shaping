@@ -569,6 +569,15 @@
       "failure_behavior": "bounded operation budget"
     },
     {
+      "id": "INV-SHAPE-CANCEL-001",
+      "statement": "Cancelled shaping returns structured failure and clears the public output count.",
+      "enforcing_package": "Shaping.Shaping",
+      "aunit_coverage": ["Generic_Shaping_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "cancelled status with no public count"
+    },
+    {
       "id": "INV-GLYPH-BUFFER-ATOMIC-001",
       "statement": "Range-changing glyph-buffer mutations preflight bounds and capacity before publishing.",
       "enforcing_package": "Shaping.Internal.Glyph_Buffers",

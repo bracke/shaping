@@ -3314,6 +3314,7 @@ begin
          Language => Shaping.Languages.Default_Language,
          Bidi_Level => 0);
       Options : Shaping.Shaping.Shape_Options;
+      Cancellation : aliased Shaping.Shaping.Cancellation_Source;
       Shape_Result : Shaping.Shape_Results.Shape_Result;
       Output : Shaping.Shape_Results.Glyph_Array (1 .. 2);
       One_Output : Shaping.Shape_Results.Glyph_Array (1 .. 1);
@@ -3456,6 +3457,26 @@ begin
           (Options, Shaping.Shaping.Server_Defaults);
       Assert (Shaping.Shaping.Operation_Limit (Options) = 4_096,
               "server shaping profile operation limit");
+      Shaping.Shaping.Cancel (Cancellation);
+      Assert (Shaping.Shaping.Is_Cancelled (Cancellation), "cancellation source records cancel");
+      Options :=
+        Shaping.Shaping.With_Cancellation_Source
+          (Options, Cancellation'Unchecked_Access);
+      Status :=
+        Shaping.Shaping.Shape_Bounded
+          (Font => Service_Font,
+           Input_Text => Text_View,
+           Properties => Properties,
+           Active_Features => Updated_Features,
+           Options => Options,
+           Workspace => Workspace,
+           Output => Output,
+           Count => Output_Count);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Cancelled,
+              "bounded generic shaping honors cancellation");
+      Assert (Output_Count = 0, "cancelled shaping clears count");
+      Shaping.Shaping.Reset (Cancellation);
+      Assert (not Shaping.Shaping.Is_Cancelled (Cancellation), "cancellation source resets");
       Status :=
         Shaping.Shaping.Shape_Bounded
           (Font => Service_Font,
