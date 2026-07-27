@@ -1,4 +1,5 @@
 with Shaping.Internal.Unicode_Property_Generation;
+with Shaping.Internal.Unicode_Data_Generation;
 with Shaping.Results;
 
 package Shaping.Internal.Unicode_Ada_Generator is
@@ -10,6 +11,18 @@ package Shaping.Internal.Unicode_Ada_Generator is
    --  @return Success unless Package_Name is empty or Output capacity is insufficient.
    function Emit_Script_Body
      (Model        : Unicode_Property_Generation.Script_Range_Model;
+      Package_Name : String;
+      Output       : in out String;
+      Written      : out Natural) return Results.Status;
+
+   --  Emit a generated Ada package body for UnicodeData scalar records.
+   --  @param Model Typed UnicodeData generation model to emit.
+   --  @param Package_Name Fully qualified generated package name.
+   --  @param Output Caller-owned output string storage.
+   --  @param Written Number of output characters written on success.
+   --  @return Success unless Package_Name is empty or Output capacity is insufficient.
+   function Emit_Record_Body
+     (Model        : Unicode_Data_Generation.Unicode_Record_Model;
       Package_Name : String;
       Output       : in out String;
       Written      : out Natural) return Results.Status;

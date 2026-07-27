@@ -19,8 +19,15 @@ package body Shaping.Internal.Unicode_Ada_Generator is
      (Model        : Unicode_Property_Generation.Script_Range_Model;
       Package_Name : String) return Natural;
 
+   function Required_Record_Length
+     (Model        : Unicode_Data_Generation.Unicode_Record_Model;
+      Package_Name : String) return Natural;
+
    function Script_Name
      (Script : Shaping.Unicode.Script_Property) return String;
+
+   function Category_Name
+     (Category : Shaping.Unicode.General_Category_Kind) return String;
 
    procedure Write_Text
      (Text   : String;
@@ -29,6 +36,13 @@ package body Shaping.Internal.Unicode_Ada_Generator is
 
    procedure Write_Code_Point
      (Value  : Code_Point;
+      Output : in out String;
+      Cursor : in out Natural);
+
+   function Natural_Length (Value : Natural) return Natural;
+
+   procedure Write_Natural
+     (Value  : Natural;
       Output : in out String;
       Cursor : in out Natural);
 
@@ -87,6 +101,84 @@ package body Shaping.Internal.Unicode_Ada_Generator is
       return Total;
    end Required_Length;
 
+   function Required_Record_Length
+     (Model        : Unicode_Data_Generation.Unicode_Record_Model;
+      Package_Name : String) return Natural
+   is
+      Count : constant Natural := Unicode_Data_Generation.Record_Count (Model);
+      Total : Natural := 0;
+   begin
+      Total := Total + Generated_Header'Length + 1;
+      Total := Total + Schema_Header'Length + 1;
+      Total := Total + Unicode_Header'Length + 1;
+      Total := Total + Digest_Header'Length + 1;
+      Total := Total + Reproduce_Header'Length + 2;
+      Total := Total + Text_Length ("with Interfaces;") + 1;
+      Total := Total + Text_Length ("with Shaping;") + 1;
+      Total := Total + Text_Length ("with Shaping.Unicode;") + 2;
+      Total := Total + Text_Length ("package body ") + Package_Name'Length
+        + Text_Length (" is") + 2;
+      Total := Total + Text_Length ("   function Category_Of") + 1;
+      Total := Total
+        + Text_Length ("     (Value : Shaping.Code_Point) return Shaping.Unicode.General_Category_Kind") + 1;
+      Total := Total + Text_Length ("   is") + 1;
+      Total := Total + Text_Length ("      use type Interfaces.Unsigned_32;") + 1;
+      Total := Total + Text_Length ("      Scalar : constant Interfaces.Unsigned_32 :=") + 1;
+      Total := Total + Text_Length ("        Interfaces.Unsigned_32 (Value);") + 1;
+      Total := Total + Text_Length ("   begin") + 1;
+
+      if Count = 0 then
+         Total := Total + Text_Length ("      return Shaping.Unicode.Other_Category;") + 1;
+      else
+         for Index in 1 .. Count loop
+            if Index = 1 then
+               Total := Total + Text_Length ("      if Scalar = ");
+            else
+               Total := Total + Text_Length ("      elsif Scalar = ");
+            end if;
+            Total := Total + Text_Length ("16#000000# then") + 1;
+            Total := Total + Text_Length ("         return ")
+              + Category_Name (Unicode_Data_Generation.Category (Model, Index))'Length
+              + Text_Length (";") + 1;
+         end loop;
+         Total := Total + Text_Length ("      else") + 1;
+         Total := Total + Text_Length ("         return Shaping.Unicode.Other_Category;") + 1;
+         Total := Total + Text_Length ("      end if;") + 1;
+      end if;
+
+      Total := Total + Text_Length ("   end Category_Of;") + 2;
+      Total := Total + Text_Length ("   function Canonical_Combining_Class") + 1;
+      Total := Total + Text_Length ("     (Value : Shaping.Code_Point) return Natural") + 1;
+      Total := Total + Text_Length ("   is") + 1;
+      Total := Total + Text_Length ("      use type Interfaces.Unsigned_32;") + 1;
+      Total := Total + Text_Length ("      Scalar : constant Interfaces.Unsigned_32 :=") + 1;
+      Total := Total + Text_Length ("        Interfaces.Unsigned_32 (Value);") + 1;
+      Total := Total + Text_Length ("   begin") + 1;
+
+      if Count = 0 then
+         Total := Total + Text_Length ("      return 0;") + 1;
+      else
+         for Index in 1 .. Count loop
+            if Index = 1 then
+               Total := Total + Text_Length ("      if Scalar = ");
+            else
+               Total := Total + Text_Length ("      elsif Scalar = ");
+            end if;
+            Total := Total + Text_Length ("16#000000# then") + 1;
+            Total := Total + Text_Length ("         return ")
+              + Natural_Length (Unicode_Data_Generation.Canonical_Combining_Class (Model, Index))
+              + Text_Length (";") + 1;
+         end loop;
+         Total := Total + Text_Length ("      else") + 1;
+         Total := Total + Text_Length ("         return 0;") + 1;
+         Total := Total + Text_Length ("      end if;") + 1;
+      end if;
+
+      Total := Total + Text_Length ("   end Canonical_Combining_Class;") + 2;
+      Total := Total + Text_Length ("end ") + Package_Name'Length + Text_Length (";") + 1;
+      return Total;
+   end Required_Record_Length;
+
    function Script_Name
      (Script : Shaping.Unicode.Script_Property) return String
    is
@@ -123,6 +215,30 @@ package body Shaping.Internal.Unicode_Ada_Generator is
       end case;
    end Script_Name;
 
+   function Category_Name
+     (Category : Shaping.Unicode.General_Category_Kind) return String
+   is
+   begin
+      case Category is
+         when Shaping.Unicode.Other_Category =>
+            return "Shaping.Unicode.Other_Category";
+         when Shaping.Unicode.Uppercase_Letter =>
+            return "Shaping.Unicode.Uppercase_Letter";
+         when Shaping.Unicode.Lowercase_Letter =>
+            return "Shaping.Unicode.Lowercase_Letter";
+         when Shaping.Unicode.Other_Letter =>
+            return "Shaping.Unicode.Other_Letter";
+         when Shaping.Unicode.Nonspacing_Mark =>
+            return "Shaping.Unicode.Nonspacing_Mark";
+         when Shaping.Unicode.Decimal_Number =>
+            return "Shaping.Unicode.Decimal_Number";
+         when Shaping.Unicode.Space_Separator =>
+            return "Shaping.Unicode.Space_Separator";
+         when Shaping.Unicode.Format =>
+            return "Shaping.Unicode.Format";
+      end case;
+   end Category_Name;
+
    procedure Write_Text
      (Text   : String;
       Output : in out String;
@@ -132,6 +248,39 @@ package body Shaping.Internal.Unicode_Ada_Generator is
       Output (Cursor .. Cursor + Text'Length - 1) := Text;
       Cursor := Cursor + Text'Length;
    end Write_Text;
+
+   function Natural_Length (Value : Natural) return Natural is
+      Remaining : Natural := Value;
+      Count : Natural := 1;
+   begin
+      while Remaining >= 10 loop
+         Remaining := Remaining / 10;
+         Count := Count + 1;
+      end loop;
+
+      return Count;
+   end Natural_Length;
+
+   procedure Write_Natural
+     (Value  : Natural;
+      Output : in out String;
+      Cursor : in out Natural)
+   is
+      Remaining : Natural := Value;
+      First : constant Natural := Cursor;
+      Last : Natural;
+   begin
+      Cursor := Cursor + Natural_Length (Value);
+      Last := Cursor - 1;
+
+      while Last >= First loop
+         Output (Last) :=
+           Character'Val (Character'Pos ('0') + Remaining mod 10);
+         Remaining := Remaining / 10;
+         exit when Last = First;
+         Last := Last - 1;
+      end loop;
+   end Write_Natural;
 
    function Hex_Digit (Value : Interfaces.Unsigned_32) return Character is
    begin
@@ -247,4 +396,105 @@ package body Shaping.Internal.Unicode_Ada_Generator is
       Written := Needed;
       return Results.Success;
    end Emit_Script_Body;
+
+   function Emit_Record_Body
+     (Model        : Unicode_Data_Generation.Unicode_Record_Model;
+      Package_Name : String;
+      Output       : in out String;
+      Written      : out Natural) return Results.Status
+   is
+      Needed : Natural;
+      Cursor : Natural := Output'First;
+      Count : Natural;
+   begin
+      Written := 0;
+      if Package_Name'Length = 0 then
+         return Results.Failure (Errors.Invalid_Text);
+      end if;
+
+      Needed := Required_Record_Length (Model, Package_Name);
+      if Output'Length < Needed then
+         return Results.Failure (Errors.Capacity_Exceeded);
+      end if;
+
+      Count := Unicode_Data_Generation.Record_Count (Model);
+      Write_Text (Generated_Header & LF, Output, Cursor);
+      Write_Text (Schema_Header & LF, Output, Cursor);
+      Write_Text (Unicode_Header & LF, Output, Cursor);
+      Write_Text (Digest_Header & LF, Output, Cursor);
+      Write_Text (Reproduce_Header & LF & LF, Output, Cursor);
+      Write_Text ("with Interfaces;" & LF, Output, Cursor);
+      Write_Text ("with Shaping;" & LF, Output, Cursor);
+      Write_Text ("with Shaping.Unicode;" & LF & LF, Output, Cursor);
+      Write_Text ("package body " & Package_Name & " is" & LF & LF, Output, Cursor);
+      Write_Text ("   function Category_Of" & LF, Output, Cursor);
+      Write_Text
+        ("     (Value : Shaping.Code_Point) return Shaping.Unicode.General_Category_Kind" & LF,
+         Output,
+         Cursor);
+      Write_Text ("   is" & LF, Output, Cursor);
+      Write_Text ("      use type Interfaces.Unsigned_32;" & LF, Output, Cursor);
+      Write_Text ("      Scalar : constant Interfaces.Unsigned_32 :=" & LF, Output, Cursor);
+      Write_Text ("        Interfaces.Unsigned_32 (Value);" & LF, Output, Cursor);
+      Write_Text ("   begin" & LF, Output, Cursor);
+
+      if Count = 0 then
+         Write_Text ("      return Shaping.Unicode.Other_Category;" & LF, Output, Cursor);
+      else
+         for Index in 1 .. Count loop
+            if Index = 1 then
+               Write_Text ("      if Scalar = ", Output, Cursor);
+            else
+               Write_Text ("      elsif Scalar = ", Output, Cursor);
+            end if;
+            Write_Code_Point (Unicode_Data_Generation.Code (Model, Index), Output, Cursor);
+            Write_Text (" then" & LF, Output, Cursor);
+            Write_Text
+              ("         return " & Category_Name (Unicode_Data_Generation.Category (Model, Index))
+               & ";" & LF,
+               Output,
+               Cursor);
+         end loop;
+         Write_Text ("      else" & LF, Output, Cursor);
+         Write_Text ("         return Shaping.Unicode.Other_Category;" & LF, Output, Cursor);
+         Write_Text ("      end if;" & LF, Output, Cursor);
+      end if;
+
+      Write_Text ("   end Category_Of;" & LF & LF, Output, Cursor);
+      Write_Text ("   function Canonical_Combining_Class" & LF, Output, Cursor);
+      Write_Text ("     (Value : Shaping.Code_Point) return Natural" & LF, Output, Cursor);
+      Write_Text ("   is" & LF, Output, Cursor);
+      Write_Text ("      use type Interfaces.Unsigned_32;" & LF, Output, Cursor);
+      Write_Text ("      Scalar : constant Interfaces.Unsigned_32 :=" & LF, Output, Cursor);
+      Write_Text ("        Interfaces.Unsigned_32 (Value);" & LF, Output, Cursor);
+      Write_Text ("   begin" & LF, Output, Cursor);
+
+      if Count = 0 then
+         Write_Text ("      return 0;" & LF, Output, Cursor);
+      else
+         for Index in 1 .. Count loop
+            if Index = 1 then
+               Write_Text ("      if Scalar = ", Output, Cursor);
+            else
+               Write_Text ("      elsif Scalar = ", Output, Cursor);
+            end if;
+            Write_Code_Point (Unicode_Data_Generation.Code (Model, Index), Output, Cursor);
+            Write_Text (" then" & LF, Output, Cursor);
+            Write_Text ("         return ", Output, Cursor);
+            Write_Natural
+              (Unicode_Data_Generation.Canonical_Combining_Class (Model, Index),
+               Output,
+               Cursor);
+            Write_Text (";" & LF, Output, Cursor);
+         end loop;
+         Write_Text ("      else" & LF, Output, Cursor);
+         Write_Text ("         return 0;" & LF, Output, Cursor);
+         Write_Text ("      end if;" & LF, Output, Cursor);
+      end if;
+
+      Write_Text ("   end Canonical_Combining_Class;" & LF & LF, Output, Cursor);
+      Write_Text ("end " & Package_Name & ";" & LF, Output, Cursor);
+      Written := Needed;
+      return Results.Success;
+   end Emit_Record_Body;
 end Shaping.Internal.Unicode_Ada_Generator;
