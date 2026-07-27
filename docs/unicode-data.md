@@ -24,3 +24,15 @@ The current generated Unicode data covers the phase foundation:
 Release tooling validates that the source manifest and generated Unicode files
 are present and pinned to Unicode 17.0.0. Full upstream digest verification is
 reserved for the Ada release tooling path that uses `cryptolib`.
+
+## Property Range Importer
+
+`Shaping.Internal.Unicode_Property_Importer` imports UCD property range files
+such as `Scripts.txt` into a bounded internal model. It strips comments, accepts
+single code points and `First..Last` ranges, records source spans for property
+names, and rejects malformed, surrogate, reversed, overlapping, or over-capacity
+input before publishing output.
+
+The importer is allocation-free and returns explicit `Shaping.Results.Status`
+values. It is the checked ingestion boundary used before later semantic property
+models and generated lookup tables.

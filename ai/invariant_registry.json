@@ -380,6 +380,15 @@
       "failure_behavior": "structured failure"
     },
     {
+      "id": "INV-UNICODE-PROPERTY-IMPORT-001",
+      "statement": "Unicode property importing rejects malformed, surrogate, reversed, and overlapping ranges.",
+      "enforcing_package": "Shaping.Internal.Unicode_Property_Importer",
+      "aunit_coverage": ["Unicode_Importer_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure with cleared output"
+    },
+    {
       "id": "INV-OPENTYPE-SCHEMA-001",
       "statement": "Compiled OpenType schemas reject overlapping fields and invalid traversal policy.",
       "enforcing_package": "Shaping.Internal.OpenType_Schemas",

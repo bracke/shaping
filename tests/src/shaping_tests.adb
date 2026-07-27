@@ -45,6 +45,7 @@ with Shaping.Internal.Release_Qualification;
 with Shaping.Internal.SFNT_Serialization;
 with Shaping.Internal.Synthetic_SFNT;
 with Shaping.Internal.Unicode_Manifests;
+with Shaping.Internal.Unicode_Property_Importer;
 with Shaping.Languages;
 with Shaping.OpenType.Variations;
 with Shaping.OpenType.Color;
@@ -154,6 +155,17 @@ procedure Shaping_Tests is
      "version: latest" & Character'Val (10)
      & "files:" & Character'Val (10)
      & "  - UnicodeData.txt" & Character'Val (10);
+   Unicode_Property_Source : aliased constant String :=
+     "# Scripts excerpt" & Character'Val (10)
+     & "0041..005A ; Latin # L& [26] LATIN CAPITAL LETTER A..Z" & Character'Val (10)
+     & "0300 ; Inherited # Mn COMBINING GRAVE ACCENT" & Character'Val (10);
+   Reversed_Unicode_Property_Source : aliased constant String :=
+     "005A..0041 ; Latin" & Character'Val (10);
+   Overlap_Unicode_Property_Source : aliased constant String :=
+     "0041..005A ; Latin" & Character'Val (10)
+     & "0050..0060 ; Latin" & Character'Val (10);
+   Surrogate_Unicode_Property_Source : aliased constant String :=
+     "D800 ; Surrogate" & Character'Val (10);
    OpenType_Manifest_Source : aliased constant String :=
      "version: 1.9.1" & Character'Val (10)
      & "digest-provider: cryptolib" & Character'Val (10)
@@ -404,6 +416,7 @@ procedure Shaping_Tests is
    Head_Field : Shaping.Internal.OpenType_Schemas.Field_Definition;
    OpenType_Manifest : Shaping.Internal.OpenType_Manifests.Manifest_Info;
    Unicode_Manifest : Shaping.Internal.Unicode_Manifests.Manifest_Info;
+   Unicode_Property_File : Shaping.Internal.Unicode_Property_Importer.Property_Range_File;
    Migration_Report : Shaping.Internal.Definition_Migration.Migration_Report;
    Lexer : Shaping.Internal.Definition_Lexer.Lexer_State :=
      Shaping.Internal.Definition_Lexer.Create (DSL_Source'Unchecked_Access);
@@ -1012,6 +1025,52 @@ begin
    Assert
      (Shaping.Internal.Unicode_Manifests.File_Count (Unicode_Manifest) = 0,
       "failed unicode manifest clears output");
+   Status :=
+     Shaping.Internal.Unicode_Property_Importer.Import
+       (Unicode_Property_Source'Unchecked_Access, Unicode_Property_File);
+   Assert (Shaping.Results.Is_Success (Status), "unicode property source imports");
+   Assert
+     (Shaping.Internal.Unicode_Property_Importer.Range_Count (Unicode_Property_File) = 2,
+      "unicode property source range count");
+   Assert
+     (Shaping.Internal.Unicode_Property_Importer.First_Code (Unicode_Property_File, 1) = 16#0041#,
+      "unicode property source first range start");
+   Assert
+     (Shaping.Internal.Unicode_Property_Importer.Last_Code (Unicode_Property_File, 1) = 16#005A#,
+      "unicode property source first range end");
+   Assert
+     (Shaping.Internal.Unicode_Property_Importer.First_Code (Unicode_Property_File, 2) = 16#0300#,
+      "unicode property source singleton start");
+   Assert
+     (Shaping.Internal.Unicode_Property_Importer.Property_Name_Span (Unicode_Property_File, 1).First > 0,
+      "unicode property source records property name span");
+   Assert
+     (Shaping.Internal.Unicode_Property_Importer.Property_Name_Span (Unicode_Property_File, 3).First = 0,
+      "unicode property source invalid index returns empty span");
+   Status :=
+     Shaping.Internal.Unicode_Property_Importer.Import
+       (Reversed_Unicode_Property_Source'Unchecked_Access, Unicode_Property_File);
+   Assert
+     (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+      "unicode property source rejects reversed range");
+   Assert
+     (Shaping.Internal.Unicode_Property_Importer.Range_Count (Unicode_Property_File) = 0,
+      "failed unicode property source clears reversed output");
+   Status :=
+     Shaping.Internal.Unicode_Property_Importer.Import
+       (Overlap_Unicode_Property_Source'Unchecked_Access, Unicode_Property_File);
+   Assert
+     (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+      "unicode property source rejects overlapping ranges");
+   Assert
+     (Shaping.Internal.Unicode_Property_Importer.Range_Count (Unicode_Property_File) = 0,
+      "failed unicode property source clears overlap output");
+   Status :=
+     Shaping.Internal.Unicode_Property_Importer.Import
+       (Surrogate_Unicode_Property_Source'Unchecked_Access, Unicode_Property_File);
+   Assert
+     (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+      "unicode property source rejects surrogate code points");
    Assert
      (Shaping.Unicode.Is_Hangul_Syllable (16#AC00#),
       "unicode hangul syllable");
