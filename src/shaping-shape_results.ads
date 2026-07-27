@@ -57,6 +57,19 @@ is
      (Result : Shape_Result;
       Index  : Positive) return Glyphs.Positioned_Glyph;
 
+   --  Return the number of glyphs produced from missing nominal mappings.
+   --  @param Result Result to inspect.
+   --  @return Missing glyph count, zero for failed results.
+   function Missing_Glyph_Count (Result : Shape_Result) return Natural;
+
+   --  Return one missing-glyph source cluster.
+   --  @param Result Result to inspect.
+   --  @param Index One-based missing-glyph index.
+   --  @return Source cluster for Index, or zero when out of range.
+   function Missing_Cluster_At
+     (Result : Shape_Result;
+      Index  : Positive) return Cluster_ID;
+
    --  Return effective segment properties.
    --  @param Result Result to inspect.
    --  @return Effective segment properties.

@@ -18,7 +18,7 @@
     {"name": "Shaping.Faces.Fingerprints", "role": "cryptolib-backed face fingerprints"},
     {"name": "Shaping.Fonts", "role": "immutable font values, scale, variations, and font service"},
     {"name": "Shaping.Buffers", "role": "shape workspace and mutation accounting"},
-    {"name": "Shaping.Shape_Results", "role": "immutable shape result values"},
+    {"name": "Shaping.Shape_Results", "role": "immutable shape results and missing cluster access"},
     {"name": "Shaping.Shaping", "role": "public generic shaping operations"},
     {"name": "Shaping.Plans", "role": "immutable shaping plan identity foundation"},
     {"name": "Shaping.Text", "role": "text views, decoded scalar runs, and cluster preservation"},

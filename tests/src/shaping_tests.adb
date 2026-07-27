@@ -3283,6 +3283,7 @@ begin
       Updated_Features : Shaping.Features.Feature_Set;
       Text_Data : aliased constant Shaping.Byte_Array := [1 => 16#41#, 2 => 16#42#];
       Invalid_Text_Data : aliased constant Shaping.Byte_Array := [1 => 16#C0#, 2 => 16#AF#];
+      Missing_Text_Data : aliased constant Shaping.Byte_Array := [1 => 16#43#];
       Shape_UTF16_Data : aliased constant Shaping.UTF_16_Code_Unit_Array :=
         [1 => 16#0041#, 2 => 16#0042#];
       Shape_UTF32_Data : aliased constant Shaping.UTF_32_Code_Unit_Array :=
@@ -3294,6 +3295,8 @@ begin
         Shaping.Text.From_UTF_8 (Text_Data'Unchecked_Access);
       Invalid_Text_View : constant Shaping.Text.Text_View :=
         Shaping.Text.From_UTF_8 (Invalid_Text_Data'Unchecked_Access);
+      Missing_Text_View : constant Shaping.Text.Text_View :=
+        Shaping.Text.From_UTF_8 (Missing_Text_Data'Unchecked_Access);
       Shape_UTF16_View : constant Shaping.Text.Text_View :=
         Shaping.Text.From_UTF_16 (Shape_UTF16_Data'Unchecked_Access);
       Shape_UTF32_View : constant Shaping.Text.Text_View :=
@@ -3309,6 +3312,7 @@ begin
       Options : Shaping.Shaping.Shape_Options;
       Shape_Result : Shaping.Shape_Results.Shape_Result;
       Output : Shaping.Shape_Results.Glyph_Array (1 .. 2);
+      One_Output : Shaping.Shape_Results.Glyph_Array (1 .. 1);
       Small_Output : Shaping.Shape_Results.Glyph_Array (1 .. 1);
       Workspace : Shaping.Buffers.Shape_Workspace;
       Output_Count : Natural;
@@ -3448,6 +3452,36 @@ begin
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
               "bounded generic shaping rejects invalid text");
       Assert (Output_Count = 0, "invalid text clears shaped count");
+
+      Status :=
+        Shaping.Shaping.Shape_Bounded
+          (Font => Service_Font,
+           Input_Text => Missing_Text_View,
+           Properties => Properties,
+           Active_Features => Updated_Features,
+           Options => Options,
+           Workspace => Workspace,
+           Output => One_Output,
+           Count => Output_Count);
+      Assert (Shaping.Results.Is_Success (Status), "bounded missing glyph is nonfatal");
+      Assert (Output_Count = 1, "bounded missing glyph count");
+      Assert (One_Output (1).ID = 0, "bounded missing glyph id is zero");
+      Assert (One_Output (1).Flags.Missing, "bounded missing glyph flag");
+
+      Shape_Result :=
+        Shaping.Shaping.Shape
+          (Font => Service_Font,
+           Input_Text => Missing_Text_View,
+           Properties => Properties,
+           Active_Features => Updated_Features,
+           Options => Options);
+      Assert (Shaping.Shape_Results.Is_Success (Shape_Result), "owned missing glyph succeeds");
+      Assert (Shaping.Shape_Results.Missing_Glyph_Count (Shape_Result) = 1,
+              "owned missing glyph count");
+      Assert (Shaping.Shape_Results.Missing_Cluster_At (Shape_Result, 1) = 0,
+              "owned missing glyph cluster");
+      Assert (Shaping.Shape_Results.Missing_Cluster_At (Shape_Result, 2) = 0,
+              "owned missing glyph out-of-range cluster");
 
       Options := Shaping.Shaping.With_Operation_Limit (Shaping.Shaping.Defaults, 1);
       Status :=

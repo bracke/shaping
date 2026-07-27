@@ -36,15 +36,17 @@ usable glyph sequence.  Successful results retain:
 
 * glyph IDs and positioning values;
 * source clusters;
+* missing-glyph clusters;
 * effective segment properties;
 * effective feature set.
 
 ## Generic Pipeline
 
-`Shaping.Shaping.Shape_Bounded` decodes UTF-8, consumes an operation budget per
-input scalar, maps each scalar through the immutable font service, and writes
-caller-owned glyph output storage.  Missing mappings are nonfatal and emit
-glyph ID zero with the source cluster preserved.
+`Shaping.Shaping.Shape_Bounded` decodes UTF-8, UTF-16, UTF-32, or caller-owned
+scalar views, consumes an operation budget per input scalar, maps each scalar
+through the immutable font service, and writes caller-owned glyph output
+storage.  Missing mappings are nonfatal and emit glyph ID zero with the source
+cluster preserved and the missing flag set.
 
 `Shaping.Shaping.Shape` uses owned result storage and returns an immutable
 result value.
@@ -58,5 +60,6 @@ budget exhaustion are all reported through `Shaping.Results.Status`.
 ## Current Scope
 
 This is not yet full GSUB/GPOS shaping.  It establishes the public shape call,
-result semantics, feature parsing, UTF-8 integration, cluster preservation, and
-bounded execution needed by later script and OpenType execution stages.
+result semantics, feature parsing, Unicode text input integration, cluster
+preservation, and bounded execution needed by later script and OpenType
+execution stages.

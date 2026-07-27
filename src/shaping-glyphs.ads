@@ -6,6 +6,7 @@ is
       Unsafe_To_Concatenate : Boolean := False;
       Safe_To_Insert_Tatweel : Boolean := False;
       Synthetic : Boolean := False;
+      Missing : Boolean := False;
    end record;
 
    type Positioned_Glyph is record

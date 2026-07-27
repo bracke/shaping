@@ -95,6 +95,7 @@ package body Shaping.Shaping is
       Status : Results.Status;
       Glyph_ID_Value : Glyph_ID;
       Positioned : Glyphs.Positioned_Glyph;
+      Is_Missing : Boolean;
    begin
       Count := 0;
       Buffers.Reset (Workspace);
@@ -135,9 +136,11 @@ package body Shaping.Shaping is
                Count := 0;
                return Results.Failure (Errors.Invalid_Argument);
             elsif Mapping = Fonts.Mapped then
+               Is_Missing := False;
                null;
             else
                Glyph_ID_Value := 0;
+               Is_Missing := True;
             end if;
          end;
 
@@ -148,7 +151,12 @@ package body Shaping.Shaping is
             Y_Advance => 0,
             X_Offset => 0,
             Y_Offset => 0,
-            Flags => <>);
+            Flags =>
+              (Unsafe_To_Break => False,
+               Unsafe_To_Concatenate => False,
+               Safe_To_Insert_Tatweel => False,
+               Synthetic => False,
+               Missing => Is_Missing));
          Status :=
            Internal.Glyph_Buffers.Append
              (Buffer => Glyph_Buffer,
