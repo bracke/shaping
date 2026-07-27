@@ -155,9 +155,9 @@ suite parses and semantically validates it directly from disk.
 `Shaping.Internal.Definition_Ada_Generator` emits the first deterministic Ada
 source text from the generation model. The current emitter writes a generated
 package specification skeleton under `Shaping.Generated`, including generator
-and schema headers plus stable-ID, category, and range count constants. It also
-emits stable-ID, category, and range target text pools with typed text spans,
-plus typed `Interfaces.Unsigned_32` bound arrays for category and range
+and schema headers plus stable-ID, category, range, and table count constants.
+It also emits stable-ID, category, and range target text pools with typed text
+spans, plus typed `Interfaces.Unsigned_32` bound arrays for category and range
 declarations, including deterministic null arrays when a unit has no entries.
 
 This package is intentionally still a foundation: it does not yet emit runtime
@@ -168,7 +168,7 @@ is emitted only from the generation model, not directly from parsed text.
 
 `Shaping.Internal.Definition_Generated_Verifier` validates the current generated
 Ada skeleton contract. It checks the generated-file header, Shaping-DSL schema
-header, package declaration, stable-ID, category, and range count lines,
+header, package declaration, stable-ID, category, range, and table count lines,
 matching manifest aggregate entry counts, and matching `end` name.
 
 This verifier is intentionally narrow. It is not a general Ada parser; it is a

@@ -28,6 +28,8 @@ package body Shaping.Internal.Definition_Generated_Verifier is
      "   Category_Count : constant Natural := ";
    Range_Count_Start : constant String :=
      "   Range_Count : constant Natural := ";
+   Table_Count_Start : constant String :=
+     "   Table_Count : constant Natural := ";
    Category_Bounds_Start : constant String :=
      "   Category_Bounds : constant Bound_Array := ";
    Range_Bounds_Start : constant String :=
@@ -269,6 +271,8 @@ package body Shaping.Internal.Definition_Generated_Verifier is
       Category_Line_End : Natural;
       Range_Line_Start : Natural;
       Range_Line_End : Natural;
+      Table_Line_Start : Natural;
+      Table_Line_End : Natural;
       Category_Bounds_Line_Start : Natural;
       Category_Bounds_Line_End : Natural;
       Range_Bounds_Line_Start : Natural;
@@ -296,6 +300,7 @@ package body Shaping.Internal.Definition_Generated_Verifier is
       Stable_Count : Natural;
       Category_Count : Natural;
       Range_Count : Natural;
+      Table_Count : Natural;
    begin
       if Text'Length = 0 then
          return Failure;
@@ -433,7 +438,15 @@ package body Shaping.Internal.Definition_Generated_Verifier is
          return Failure;
       end if;
 
-      Category_Bounds_Line_Start := Range_Line_End + 1;
+      Table_Line_Start := Range_Line_End + 1;
+      Table_Line_End := Find_Line_End (Text, Table_Line_Start);
+      if not Line_Count
+        (Text, Table_Line_Start, Table_Line_End, Table_Count_Start, Table_Count)
+      then
+         return Failure;
+      end if;
+
+      Category_Bounds_Line_Start := Table_Line_End + 1;
       Category_Bounds_Line_End := Find_Line_End (Text, Category_Bounds_Line_Start);
       if not Starts_With
         (Text,

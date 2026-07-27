@@ -221,6 +221,7 @@ procedure Shaping_Tests is
      & "   Stable_ID_Count : constant Natural := 0;" & Character'Val (10)
      & "   Category_Count : constant Natural := 0;" & Character'Val (10)
      & "   Range_Count : constant Natural := 0;" & Character'Val (10)
+     & "   Table_Count : constant Natural := 0;" & Character'Val (10)
      & "   Category_Bounds : constant Bound_Array := "
      & "(1 .. 0 => (First_Value => 0, Last_Value => 0));" & Character'Val (10)
      & "   Range_Bounds : constant Bound_Array := "
@@ -256,6 +257,7 @@ procedure Shaping_Tests is
      & "   Stable_ID_Count : constant Natural := 0;" & Character'Val (10)
      & "   Category_Count : constant Natural := 0;" & Character'Val (10)
      & "   Range_Count : constant Natural := 0;" & Character'Val (10)
+     & "   Table_Count : constant Natural := 0;" & Character'Val (10)
      & "   Category_Bounds : constant Bound_Array := "
      & "(1 .. 0 => (First_Value => 0, Last_Value => 0));" & Character'Val (10)
      & "   Range_Bounds : constant Bound_Array := "
@@ -326,6 +328,7 @@ procedure Shaping_Tests is
      & "   Stable_ID_Count : constant Natural := 1;" & Character'Val (10)
      & "   Category_Count : constant Natural := 1;" & Character'Val (10)
      & "   Range_Count : constant Natural := 1;" & Character'Val (10)
+     & "   Table_Count : constant Natural := 0;" & Character'Val (10)
      & "   Category_Bounds : constant Bound_Array := "
      & "[1 => (First_Value => 1, Last_Value => 2)];" & Character'Val (10)
      & "   Range_Bounds : constant Bound_Array := "

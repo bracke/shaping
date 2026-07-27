@@ -36,6 +36,8 @@ package body Shaping.Internal.Definition_Ada_Generator is
      "   Category_Count : constant Natural := ";
    Range_Count_Start : constant String :=
      "   Range_Count : constant Natural := ";
+   Table_Count_Start : constant String :=
+     "   Table_Count : constant Natural := ";
    Category_Bounds_Start : constant String :=
      "   Category_Bounds : constant Bound_Array := ";
    Range_Bounds_Start : constant String :=
@@ -93,6 +95,7 @@ package body Shaping.Internal.Definition_Ada_Generator is
       Stable_Count   : Natural;
       Category_Count : Natural;
       Range_Count    : Natural;
+      Table_Count    : Natural;
       Model          : Definition_Generation.Generation_Model;
       Unit_Index     : Positive) return Natural;
 
@@ -398,6 +401,7 @@ package body Shaping.Internal.Definition_Ada_Generator is
       Stable_Count   : Natural;
       Category_Count : Natural;
       Range_Count    : Natural;
+      Table_Count    : Natural;
       Model          : Definition_Generation.Generation_Model;
       Unit_Index     : Positive) return Natural
    is
@@ -421,6 +425,7 @@ package body Shaping.Internal.Definition_Ada_Generator is
         + Stable_Count_Start'Length + Decimal_Length (Stable_Count) + 2
         + Category_Count_Start'Length + Decimal_Length (Category_Count) + 2
         + Range_Count_Start'Length + Decimal_Length (Range_Count) + 2
+        + Table_Count_Start'Length + Decimal_Length (Table_Count) + 2
         + Category_Bounds_Start'Length
         + Bound_Aggregate_Length (Model, Unit_Index, True) + 2
         + Range_Bounds_Start'Length
@@ -722,6 +727,8 @@ package body Shaping.Internal.Definition_Ada_Generator is
         Definition_Generation.Category_Count (Model, Unit_Index);
       Range_Total : constant Natural :=
         Definition_Generation.Range_Count (Model, Unit_Index);
+      Table_Total : constant Natural :=
+        Definition_Generation.Table_Count (Model, Unit_Index);
       Needed : Natural;
       Cursor : Natural := Output'First;
    begin
@@ -741,6 +748,7 @@ package body Shaping.Internal.Definition_Ada_Generator is
            Stable_ID_Total,
            Category_Total,
            Range_Total,
+           Table_Total,
            Model,
            Unit_Index);
       if Output'Length < Needed then
@@ -771,6 +779,9 @@ package body Shaping.Internal.Definition_Ada_Generator is
       Write_Text (";" & Character'Val (10), Output, Cursor);
       Write_Text (Range_Count_Start, Output, Cursor);
       Write_Natural (Range_Total, Output, Cursor);
+      Write_Text (";" & Character'Val (10), Output, Cursor);
+      Write_Text (Table_Count_Start, Output, Cursor);
+      Write_Natural (Table_Total, Output, Cursor);
       Write_Text (";" & Character'Val (10), Output, Cursor);
       Write_Text (Category_Bounds_Start, Output, Cursor);
       Write_Bound_Aggregate
