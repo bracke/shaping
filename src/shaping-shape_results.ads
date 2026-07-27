@@ -1,4 +1,5 @@
 with Shaping.Errors;
+with Shaping.Diagnostics;
 with Shaping.Features;
 with Shaping.Glyphs;
 with Shaping.Languages;
@@ -117,6 +118,19 @@ is
      (Result : Shape_Result;
       Index  : Positive) return Tracing.Trace_Event_Family;
 
+   --  Return the number of diagnostics stored in the result.
+   --  @param Result Result to inspect.
+   --  @return Diagnostic count, zero for failed results.
+   function Diagnostic_Count (Result : Shape_Result) return Natural;
+
+   --  Return one stored diagnostic.
+   --  @param Result Result to inspect.
+   --  @param Index One-based diagnostic index.
+   --  @return Stored diagnostic, or an empty diagnostic when unavailable.
+   function Diagnostic_At
+     (Result : Shape_Result;
+      Index  : Positive) return Diagnostics.Diagnostic;
+
    --  Return the selected generated pipeline kind.
    --  @param Result Result to inspect.
    --  @return Selected pipeline, or No_Pipeline for failed results.
@@ -179,6 +193,7 @@ is
       Font_Fingerprint : Fingerprint_Bytes := [others => 0];
       Plan_Fingerprint : Fingerprint_Bytes := [others => 0];
       Text_Fingerprint : Fingerprint_Bytes := [others => 0];
+      Diagnostics : Shaping.Diagnostics.Diagnostic_Buffer := Shaping.Diagnostics.Empty_Buffer;
       Result     : out Shape_Result) return Results.Status;
 
    --  Build a successful result from caller-provided glyph and trace storage.
@@ -201,6 +216,7 @@ is
       Plan_Fingerprint : Fingerprint_Bytes;
       Text_Fingerprint : Fingerprint_Bytes;
       Trace      : Tracing.Trace_Buffer;
+      Diagnostics : Shaping.Diagnostics.Diagnostic_Buffer := Shaping.Diagnostics.Empty_Buffer;
       Result     : out Shape_Result) return Results.Status;
 
 private
@@ -212,6 +228,7 @@ private
       Effective_Features : Shaping.Features.Feature_Set := Shaping.Features.Empty;
       Total : Natural range 0 .. Max_Result_Glyphs := 0;
       Operations : Shaping.Operation_Count := 0;
+      Diagnostics : Shaping.Diagnostics.Diagnostic_Buffer := Shaping.Diagnostics.Empty_Buffer;
       Trace : Tracing.Trace_Buffer;
       Pipeline : Scripts.Pipeline_Kind := Scripts.No_Pipeline;
       Profile : Standard.Shaping.Compatibility_Profile := Standard.Shaping.Portable;

@@ -2,6 +2,7 @@ with Ada.Streams;
 with CryptoLib.Hashes;
 with Interfaces;
 
+with Shaping.Diagnostics;
 with Shaping.Errors;
 with Shaping.Faces.Fingerprints;
 with Shaping.Glyphs;
@@ -20,6 +21,7 @@ package body Shaping.Shaping is
    Desktop_Operation_Limit : constant Operation_Count := 8_192;
    Server_Operation_Limit : constant Operation_Count := 4_096;
    Bounded_Operation_Limit : constant Operation_Count := 1_024;
+   Missing_Glyph_Diagnostic : constant Diagnostics.Diagnostic_ID := 3_001;
 
    function Compute_Plan_Fingerprint
      (Font_Fingerprint : Shape_Results.Fingerprint_Bytes;
@@ -466,6 +468,7 @@ package body Shaping.Shaping is
       Status : Results.Status;
       Result : Shape_Results.Shape_Result;
       Trace : Tracing.Trace_Buffer;
+      Diagnostic_Buffer : Diagnostics.Diagnostic_Buffer;
       Face_Fingerprint : Faces.Fingerprints.SHA256_Fingerprint;
       Result_Fingerprint : Shape_Results.Fingerprint_Bytes := [others => 0];
       Plan_Fingerprint : Shape_Results.Fingerprint_Bytes := [others => 0];
@@ -488,6 +491,7 @@ package body Shaping.Shaping is
       end if;
 
       Tracing.Reset (Trace);
+      Diagnostics.Reset (Diagnostic_Buffer);
       if Options.Trace_Mode /= Tracing.None then
          Status :=
            Tracing.Append
@@ -511,6 +515,25 @@ package body Shaping.Shaping is
       if not Results.Is_Success (Status) then
          return Shape_Results.Failed (Results.Code (Status));
       end if;
+
+      for Index in 1 .. Count loop
+         if Glyphs (Index).Flags.Missing then
+            Status :=
+              Diagnostics.Append
+                (Buffer => Diagnostic_Buffer,
+                 Item =>
+                   Diagnostics.Create
+                     (ID => Missing_Glyph_Diagnostic,
+                      Level => Errors.Warning,
+                      Area => Diagnostics.Shaping_Run,
+                      Code => Errors.Ok));
+            if not Results.Is_Success (Status) then
+               return Shape_Results.Failed (Results.Code (Status));
+            end if;
+
+            exit;
+         end if;
+      end loop;
 
       Status :=
         Compute_Text_Fingerprint
@@ -562,6 +585,7 @@ package body Shaping.Shaping is
            Plan_Fingerprint => Plan_Fingerprint,
            Text_Fingerprint => Text_Fingerprint,
            Trace => Trace,
+           Diagnostics => Diagnostic_Buffer,
            Result => Result);
       if not Results.Is_Success (Status) then
          return Shape_Results.Failed (Results.Code (Status));

@@ -1,4 +1,5 @@
 with Interfaces;
+with Shaping.Diagnostics;
 with Shaping.Errors;
 with Shaping.Glyphs;
 with Shaping.Scripts;
@@ -175,6 +176,8 @@ package body Shaping.Serialization is
 
       Put (",""trace_count"":", Status);
       Put_U64 (Interfaces.Unsigned_64 (Shape_Results.Trace_Count (Result)), Status);
+      Put (",""diagnostic_count"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Shape_Results.Diagnostic_Count (Result)), Status);
       if Policy = Include_Content then
          Put (",""trace_families"":[", Status);
          for Index in 1 .. Shape_Results.Trace_Count (Result) loop
@@ -186,6 +189,18 @@ package body Shaping.Serialization is
               (Interfaces.Unsigned_64
                  (Tracing.Trace_Event_Family'Pos
                     (Shape_Results.Trace_Family_At (Result, Index))),
+               Status);
+         end loop;
+         Put ("]", Status);
+         Put (",""diagnostics"":[", Status);
+         for Index in 1 .. Shape_Results.Diagnostic_Count (Result) loop
+            if Index > 1 then
+               Put (",", Status);
+            end if;
+
+            Put_U64
+              (Interfaces.Unsigned_64
+                 (Diagnostics.ID (Shape_Results.Diagnostic_At (Result, Index))),
                Status);
          end loop;
          Put ("]", Status);

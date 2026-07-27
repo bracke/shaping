@@ -4012,6 +4012,11 @@ begin
            (JSON_Output (1 .. JSON_Written),
             """resource_usage"":{""operations"":2,""glyph_count"":2"),
          "shape result json includes resource usage");
+      Assert
+        (Contains
+           (JSON_Output (1 .. JSON_Written),
+            """diagnostic_count"":0"),
+         "shape result json includes diagnostic count");
       Status :=
         Shaping.Serialization.Serialize_Shape_Result
           (Result => Shape_Result,
@@ -4241,6 +4246,15 @@ begin
       Assert (Shaping.Shape_Results.Is_Success (Shape_Result), "owned missing glyph succeeds");
       Assert (Shaping.Shape_Results.Missing_Glyph_Count (Shape_Result) = 1,
               "owned missing glyph count");
+      Assert (Shaping.Shape_Results.Diagnostic_Count (Shape_Result) = 1,
+              "owned missing glyph diagnostic count");
+      Diagnostic := Shaping.Shape_Results.Diagnostic_At (Shape_Result, 1);
+      Assert (Shaping.Diagnostics.ID (Diagnostic) = 3_001,
+              "owned missing glyph diagnostic id");
+      Assert (Shaping.Diagnostics.Level (Diagnostic) = Shaping.Errors.Warning,
+              "owned missing glyph diagnostic severity");
+      Assert (Shaping.Diagnostics.Area (Diagnostic) = Shaping.Diagnostics.Shaping_Run,
+              "owned missing glyph diagnostic subsystem");
       Assert (Shaping.Shape_Results.Missing_Cluster_At (Shape_Result, 1) = 0,
               "owned missing glyph cluster");
       Missing_Record := Shaping.Shape_Results.Missing_Glyph_At (Shape_Result, 1);
@@ -4261,6 +4275,11 @@ begin
            (Shaping.Shape_Results.Failed (Shaping.Errors.Invalid_Text))
          = 0,
          "failed result trace count is zero");
+      Assert
+        (Shaping.Shape_Results.Diagnostic_Count
+           (Shaping.Shape_Results.Failed (Shaping.Errors.Invalid_Text))
+         = 0,
+         "failed result diagnostic count is zero");
       Usage := Shaping.Shape_Results.Usage
         (Shaping.Shape_Results.Failed (Shaping.Errors.Invalid_Text));
       Assert (Usage.Operations = 0, "failed result usage operations are zero");
@@ -4904,9 +4923,40 @@ begin
    end;
 
    declare
+      Diagnostics : Shaping.Diagnostics.Diagnostic_Buffer;
       Trace : Shaping.Tracing.Trace_Buffer;
       Plan : Shaping.Plans.Shaping_Plan;
    begin
+      Shaping.Diagnostics.Reset (Diagnostics);
+      Status :=
+        Shaping.Diagnostics.Append
+          (Buffer => Diagnostics,
+           Item => Shaping.Diagnostics.Create
+             (1, Shaping.Errors.Warning, Shaping.Diagnostics.Shaping_Run, Shaping.Errors.Ok));
+      Assert (Shaping.Results.Is_Success (Status), "diagnostic append succeeds");
+      Assert (Shaping.Diagnostics.Count (Diagnostics) = 1, "diagnostic count is bounded");
+      Assert (Shaping.Diagnostics.ID (Shaping.Diagnostics.Diagnostic_At (Diagnostics, 1)) = 1,
+              "diagnostic id is retained");
+      Shaping.Diagnostics.Reset (Diagnostics);
+      for Diagnostic_Index in 1 .. Shaping.Diagnostics.Max_Diagnostics loop
+         Status :=
+           Shaping.Diagnostics.Append
+             (Buffer => Diagnostics,
+              Item => Shaping.Diagnostics.Create
+                (Shaping.Diagnostics.Diagnostic_ID (Diagnostic_Index),
+                 Shaping.Errors.Information,
+                 Shaping.Diagnostics.Core,
+                 Shaping.Errors.Ok));
+         Assert (Shaping.Results.Is_Success (Status), "diagnostic fills bounded storage");
+      end loop;
+      Status :=
+        Shaping.Diagnostics.Append
+          (Buffer => Diagnostics,
+           Item => Shaping.Diagnostics.Create
+             (99, Shaping.Errors.Warning, Shaping.Diagnostics.Core, Shaping.Errors.Ok));
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "diagnostic capacity failure");
+
       Shaping.Tracing.Reset (Trace);
       Status :=
         Shaping.Tracing.Append

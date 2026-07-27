@@ -10,6 +10,7 @@ package body Shaping.Shape_Results is
          Effective_Features => Features,
          Total => 0,
          Operations => 0,
+         Diagnostics => Shaping.Diagnostics.Empty_Buffer,
          Trace => <>,
          Pipeline => Scripts.No_Pipeline,
          Profile => Standard.Shaping.Portable,
@@ -27,6 +28,7 @@ package body Shaping.Shape_Results is
          Effective_Features => Shaping.Features.Empty,
          Total => 0,
          Operations => 0,
+         Diagnostics => Shaping.Diagnostics.Empty_Buffer,
          Trace => <>,
          Pipeline => Scripts.No_Pipeline,
          Profile => Standard.Shaping.Portable,
@@ -173,6 +175,27 @@ package body Shaping.Shape_Results is
       return Tracing.Family_At (Result.Trace, Index);
    end Trace_Family_At;
 
+   function Diagnostic_Count (Result : Shape_Result) return Natural is
+   begin
+      if not Is_Success (Result) then
+         return 0;
+      end if;
+
+      return Shaping.Diagnostics.Count (Result.Diagnostics);
+   end Diagnostic_Count;
+
+   function Diagnostic_At
+     (Result : Shape_Result;
+      Index  : Positive) return Diagnostics.Diagnostic
+   is
+   begin
+      if not Is_Success (Result) then
+         return Shaping.Diagnostics.Diagnostic_At (Shaping.Diagnostics.Empty_Buffer, Index);
+      end if;
+
+      return Shaping.Diagnostics.Diagnostic_At (Result.Diagnostics, Index);
+   end Diagnostic_At;
+
    function Selected_Pipeline (Result : Shape_Result) return Scripts.Pipeline_Kind is
    begin
       if not Is_Success (Result) then
@@ -256,6 +279,7 @@ package body Shaping.Shape_Results is
       Font_Fingerprint : Fingerprint_Bytes := [others => 0];
       Plan_Fingerprint : Fingerprint_Bytes := [others => 0];
       Text_Fingerprint : Fingerprint_Bytes := [others => 0];
+      Diagnostics : Shaping.Diagnostics.Diagnostic_Buffer := Shaping.Diagnostics.Empty_Buffer;
       Result     : out Shape_Result) return Results.Status
    is
    begin
@@ -271,6 +295,7 @@ package body Shaping.Shape_Results is
       Result.Operations := Operations;
       Result.Pipeline := Scripts.Pipeline (Properties.Script);
       Result.Profile := Profile;
+      Result.Diagnostics := Diagnostics;
       Result.Font_Fingerprint := Font_Fingerprint;
       Result.Plan_Fingerprint := Plan_Fingerprint;
       Result.Text_Fingerprint := Text_Fingerprint;
@@ -292,6 +317,7 @@ package body Shaping.Shape_Results is
       Plan_Fingerprint : Fingerprint_Bytes;
       Text_Fingerprint : Fingerprint_Bytes;
       Trace      : Tracing.Trace_Buffer;
+      Diagnostics : Shaping.Diagnostics.Diagnostic_Buffer := Shaping.Diagnostics.Empty_Buffer;
       Result     : out Shape_Result) return Results.Status
    is
       Status : Results.Status;
@@ -307,6 +333,7 @@ package body Shaping.Shape_Results is
            Font_Fingerprint => Font_Fingerprint,
            Plan_Fingerprint => Plan_Fingerprint,
            Text_Fingerprint => Text_Fingerprint,
+           Diagnostics => Diagnostics,
            Result => Result);
       if not Results.Is_Success (Status) then
          return Status;

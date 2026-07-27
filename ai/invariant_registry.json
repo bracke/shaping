@@ -668,6 +668,15 @@
       "failure_behavior": "bounded trace result or structured failure"
     },
     {
+      "id": "INV-SHAPE-DIAGNOSTIC-001",
+      "statement": "Shape-result diagnostics are bounded and expose no diagnostics for failed results.",
+      "enforcing_package": "Shaping.Shape_Results",
+      "aunit_coverage": ["Generic_Shaping_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "bounded diagnostic result or structured failure"
+    },
+    {
       "id": "INV-SHAPE-METADATA-001",
       "statement": "Successful shape results expose selected pipeline, script, and language metadata.",
       "enforcing_package": "Shaping.Shape_Results",
@@ -723,7 +732,7 @@
     },
     {
       "id": "INV-SHAPE-JSON-001",
-      "statement": "Shape-result JSON serialization includes status, is bounded, and honors redaction.",
+      "statement": "Shape-result JSON includes status and diagnostic counts, is bounded, and honors redaction.",
       "enforcing_package": "Shaping.Serialization",
       "aunit_coverage": ["Generic_Shaping_Tests"],
       "proof_coverage": "planned",

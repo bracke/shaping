@@ -60,6 +60,7 @@ usable glyph sequence.  Successful results retain:
 * plan fingerprint;
 * text fingerprint;
 * structured resource usage;
+* bounded structured diagnostics;
 * effective segment properties;
 * effective feature set.
 
@@ -111,13 +112,19 @@ Tracing is opt-in through the shaping options.  Owned shape results copy bounded
 locale-neutral trace event families and expose no trace events when tracing is
 disabled or when shaping fails.
 
+Owned shape results also copy bounded locale-neutral diagnostics.  Missing
+glyph mappings are nonfatal, but emit a warning diagnostic with stable ID 3001
+in the `Shaping_Run` subsystem so callers can distinguish clean shaping from a
+successful run that still needs fallback coordination.
+
 ## Serialization
 
 `Shaping.Serialization.Serialize_Shape_Result` writes canonical JSON into
 caller-owned storage.  Field order is fixed, numeric values are locale-neutral,
-and resource usage is always included.  Redaction policies can include full
-content, include font, plan, and text fingerprints only, or redact both glyph
-content and fingerprints.  Capacity failure clears the written count.
+and resource usage plus diagnostic counts are always included.  Redaction
+policies can include full content, include font, plan, and text fingerprints
+only, or redact both glyph content and fingerprints.  Capacity failure clears
+the written count.
 
 ## Failure Model
 
