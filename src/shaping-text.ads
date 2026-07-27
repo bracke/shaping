@@ -138,6 +138,18 @@ is
       Clusters : in out Cluster_ID_Array;
       Count    : out Natural) return Results.Status;
 
+   --  Decode any supported text view, replacing malformed text with U+FFFD.
+   --  @param Text Text view.
+   --  @param Output Caller-owned scalar output storage.
+   --  @param Clusters Caller-owned cluster output storage.
+   --  @param Count Number of decoded scalar values on success.
+   --  @return Success or a structured capacity/argument failure.
+   function Decode_Replacing_Invalid
+     (Text     : Text_View;
+      Output   : in out Code_Point_Array;
+      Clusters : in out Cluster_ID_Array;
+      Count    : out Natural) return Results.Status;
+
 private
    type Text_View (Kind : Text_Encoding := UTF_8) is record
       Has_Range : Boolean := False;

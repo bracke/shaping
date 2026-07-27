@@ -83,6 +83,12 @@ Shape options can also carry a caller-owned cancellation source.  The core
 checks cancellation cooperatively before shaping and between scalar operations;
 it does not create Ada tasks and does not depend on wall-clock timeouts.
 
+Invalid text is rejected by default.  `Shaping.Shaping.With_Invalid_Text_Policy`
+can select deterministic malformed-text replacement, which decodes malformed
+UTF-8, UTF-16, and UTF-32 source units as U+FFFD before mapping, fingerprinting,
+and shaping.  Replacement does not imply font fallback; if the font service has
+no glyph for U+FFFD the result remains successful and records missing glyphs.
+
 Tracing is opt-in through the shaping options.  Owned shape results copy bounded
 locale-neutral trace event families and expose no trace events when tracing is
 disabled or when shaping fails.

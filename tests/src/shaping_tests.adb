@@ -94,6 +94,7 @@ procedure Shaping_Tests is
    use type Shaping.Tags.Axis_Tag;
    use type Shaping.Glyph_ID;
    use type Shaping.Internal.Glyph_Buffers.Feature_Mask;
+   use type Shaping.Shaping.Invalid_Text_Policy;
    use type Shaping.Languages.Language_ID;
    use type Shaping.Internal.Definition_Lexer.Source_Position;
    use type Shaping.Internal.Definition_Lexer.Token_Kind;
@@ -3356,6 +3357,7 @@ begin
          Bidi_Level => 1);
       Options : Shaping.Shaping.Shape_Options;
       Trace_Options : Shaping.Shaping.Shape_Options;
+      Replacement_Options : Shaping.Shaping.Shape_Options;
       Cancellation : aliased Shaping.Shaping.Cancellation_Source;
       Shape_Result : Shaping.Shape_Results.Shape_Result;
       Second_Shape_Result : Shaping.Shape_Results.Shape_Result;
@@ -3967,6 +3969,46 @@ begin
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
               "bounded generic shaping rejects invalid text");
       Assert (Output_Count = 0, "invalid text clears shaped count");
+      Replacement_Options :=
+        Shaping.Shaping.With_Invalid_Text_Policy
+          (Options, Shaping.Shaping.Replace_Malformed_Text);
+      Assert
+        (Shaping.Shaping.Invalid_Text_Handling (Replacement_Options)
+         = Shaping.Shaping.Replace_Malformed_Text,
+         "replacement invalid-text policy is recorded");
+      Status :=
+        Shaping.Shaping.Shape_Bounded
+          (Font => Service_Font,
+           Input_Text => Invalid_Text_View,
+           Properties => Properties,
+           Active_Features => Updated_Features,
+           Options => Replacement_Options,
+           Workspace => Workspace,
+           Output => Output,
+           Count => Output_Count);
+      Assert (Shaping.Results.Is_Success (Status),
+              "bounded generic shaping replaces invalid text");
+      Assert (Output_Count = 2, "replacement invalid text produces two glyphs");
+      Assert (Output (1).Flags.Missing, "replacement first glyph is missing");
+      Assert (Output (1).Cluster = 0, "replacement first cluster");
+      Assert (Output (2).Flags.Missing, "replacement second glyph is missing");
+      Assert (Output (2).Cluster = 1, "replacement second cluster");
+      Shape_Result :=
+        Shaping.Shaping.Shape
+          (Font => Service_Font,
+           Input_Text => Invalid_Text_View,
+           Properties => Properties,
+           Active_Features => Updated_Features,
+           Options => Replacement_Options);
+      Assert (Shaping.Shape_Results.Is_Success (Shape_Result),
+              "owned generic shaping replaces invalid text");
+      Assert (Shaping.Shape_Results.Glyph_Count (Shape_Result) = 2,
+              "owned replacement invalid text glyph count");
+      Assert (Shaping.Shape_Results.Missing_Glyph_Count (Shape_Result) = 2,
+              "owned replacement invalid text missing count");
+      Assert
+        (Shaping.Shape_Results.Text_Fingerprint (Shape_Result) /= [1 .. 32 => 0],
+         "owned replacement invalid text fingerprint");
 
       Status :=
         Shaping.Shaping.Shape_Bounded
@@ -4315,6 +4357,7 @@ begin
       Invalid_Surrogate_UTF32_Text_View : constant Shaping.Text.Text_View :=
         Shaping.Text.From_UTF_32 (Invalid_Surrogate_UTF32_Data'Unchecked_Access);
       Decoded : Shaping.Code_Point_Array (1 .. 3);
+      Decoded_Clusters : Shaping.Cluster_ID_Array (1 .. 3);
       Short_Decoded : Shaping.Code_Point_Array (1 .. 1);
       Decoded_Count : Natural;
       Buffer : Shaping.Internal.Glyph_Buffers.Glyph_Buffer;
@@ -4349,6 +4392,15 @@ begin
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
               "utf-8 rejects overlong input");
       Assert (Decoded_Count = 0, "utf-8 failure clears count");
+      Status :=
+        Shaping.Text.Decode_Replacing_Invalid
+          (Invalid_Text_View, Decoded, Decoded_Clusters, Decoded_Count);
+      Assert (Shaping.Results.Is_Success (Status), "utf-8 replacement decode succeeds");
+      Assert (Decoded_Count = 2, "utf-8 replacement decoded count");
+      Assert (Decoded (1) = 16#FFFD#, "utf-8 replacement first scalar");
+      Assert (Decoded (2) = 16#FFFD#, "utf-8 replacement second scalar");
+      Assert (Decoded_Clusters (1) = 0, "utf-8 replacement first cluster");
+      Assert (Decoded_Clusters (2) = 1, "utf-8 replacement second cluster");
       Status := Shaping.Text.Decode_UTF_8 (Short_Text_View, Short_Decoded, Decoded_Count);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
               "utf-8 capacity failure");
@@ -4368,6 +4420,13 @@ begin
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
               "utf-16 rejects unpaired high surrogate");
       Assert (Decoded_Count = 0, "utf-16 high-surrogate failure clears count");
+      Status :=
+        Shaping.Text.Decode_Replacing_Invalid
+          (Invalid_High_UTF16_Text_View, Decoded, Decoded_Clusters, Decoded_Count);
+      Assert (Shaping.Results.Is_Success (Status), "utf-16 replacement decode succeeds");
+      Assert (Decoded_Count = 2, "utf-16 replacement decoded count");
+      Assert (Decoded (1) = 16#FFFD#, "utf-16 replacement first scalar");
+      Assert (Decoded (2) = 16#0041#, "utf-16 replacement keeps following scalar");
       Status :=
         Shaping.Text.Decode_UTF_16
           (Invalid_Low_UTF16_Text_View, Decoded, Decoded_Count);
@@ -4401,6 +4460,12 @@ begin
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
               "utf-32 rejects out-of-range scalar");
       Assert (Decoded_Count = 0, "utf-32 range failure clears count");
+      Status :=
+        Shaping.Text.Decode_Replacing_Invalid
+          (Invalid_Range_UTF32_Text_View, Decoded, Decoded_Clusters, Decoded_Count);
+      Assert (Shaping.Results.Is_Success (Status), "utf-32 replacement decode succeeds");
+      Assert (Decoded_Count = 1, "utf-32 replacement decoded count");
+      Assert (Decoded (1) = 16#FFFD#, "utf-32 replacement scalar");
       Status :=
         Shaping.Text.Decode_UTF_32
           (Invalid_Surrogate_UTF32_Text_View, Decoded, Decoded_Count);

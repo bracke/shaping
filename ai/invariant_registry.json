@@ -533,6 +533,15 @@
       "failure_behavior": "structured failure"
     },
     {
+      "id": "INV-TEXT-REPLACEMENT-001",
+      "statement": "Replacement-mode text decoding maps malformed UTF source units to U+FFFD deterministically.",
+      "enforcing_package": "Shaping.Text",
+      "aunit_coverage": ["Generic_Shaping_Tests", "Glyph_Buffer_Kernel_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "successful replacement or capacity failure"
+    },
+    {
       "id": "INV-TEXT-CLUSTER-001",
       "statement": "Caller-supplied scalar clusters are preserved through bounded generic shaping.",
       "enforcing_package": "Shaping.Shaping",

@@ -11,6 +11,9 @@ is
    type Resource_Limit_Profile is
      (Desktop_Defaults, Server_Defaults, Bounded_Defaults);
 
+   type Invalid_Text_Policy is
+     (Reject_Invalid_Text, Replace_Malformed_Text);
+
    type Cancellation_Source is limited private;
 
    type Cancellation_Source_Access is access constant Cancellation_Source
@@ -66,6 +69,19 @@ is
    function With_Compatibility_Profile
      (Options : Shape_Options;
       Profile : Standard.Shaping.Compatibility_Profile) return Shape_Options;
+
+   --  Return options with a different invalid-text policy.
+   --  @param Options Options to copy.
+   --  @param Policy Invalid-text policy to apply.
+   --  @return Updated options.
+   function With_Invalid_Text_Policy
+     (Options : Shape_Options;
+      Policy  : Invalid_Text_Policy) return Shape_Options;
+
+   --  Return the effective invalid-text policy.
+   --  @param Options Options to inspect.
+   --  @return Effective invalid-text policy.
+   function Invalid_Text_Handling (Options : Shape_Options) return Invalid_Text_Policy;
 
    --  Mark a caller-owned cancellation source as cancelled.
    --  @param Source Cancellation source to update.
@@ -133,5 +149,6 @@ private
       Cancellation : Cancellation_Source_Access := null;
       Trace_Mode : Tracing.Trace_Level := Tracing.None;
       Profile : Standard.Shaping.Compatibility_Profile := Standard.Shaping.Portable;
+      Invalid_Policy : Invalid_Text_Policy := Reject_Invalid_Text;
    end record;
 end Shaping.Shaping;

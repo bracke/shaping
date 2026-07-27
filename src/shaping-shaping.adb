@@ -28,6 +28,7 @@ package body Shaping.Shaping is
 
    function Compute_Text_Fingerprint
      (Input_Text : Text.Text_View;
+      Replace_Invalid : Boolean;
       Value      : out Shape_Results.Fingerprint_Bytes) return Results.Status;
 
    function Compute_Plan_Fingerprint
@@ -101,6 +102,7 @@ package body Shaping.Shaping is
 
    function Compute_Text_Fingerprint
      (Input_Text : Text.Text_View;
+      Replace_Invalid : Boolean;
       Value      : out Shape_Results.Fingerprint_Bytes) return Results.Status
    is
       Context : CryptoLib.Hashes.SHA256_Context;
@@ -132,12 +134,21 @@ package body Shaping.Shaping is
       end Add_U64;
    begin
       Value := [others => 0];
-      Status :=
-        Text.Decode
-          (Text => Input_Text,
-           Output => Scalars,
-           Clusters => Clusters,
-           Count => Count);
+      if Replace_Invalid then
+         Status :=
+           Text.Decode_Replacing_Invalid
+             (Text => Input_Text,
+              Output => Scalars,
+              Clusters => Clusters,
+              Count => Count);
+      else
+         Status :=
+           Text.Decode
+             (Text => Input_Text,
+              Output => Scalars,
+              Clusters => Clusters,
+              Count => Count);
+      end if;
       if not Results.Is_Success (Status) then
          return Status;
       end if;
@@ -164,7 +175,8 @@ package body Shaping.Shaping is
          Maximum_Operations => Server_Operation_Limit,
          Cancellation => null,
          Trace_Mode => Tracing.None,
-         Profile => Standard.Shaping.Portable);
+         Profile => Standard.Shaping.Portable,
+         Invalid_Policy => Reject_Invalid_Text);
    end Defaults;
 
    function With_Cluster_Level
@@ -177,7 +189,8 @@ package body Shaping.Shaping is
          Maximum_Operations => Options.Maximum_Operations,
          Cancellation => Options.Cancellation,
          Trace_Mode => Options.Trace_Mode,
-         Profile => Options.Profile);
+         Profile => Options.Profile,
+         Invalid_Policy => Options.Invalid_Policy);
    end With_Cluster_Level;
 
    function With_Operation_Limit
@@ -190,7 +203,8 @@ package body Shaping.Shaping is
          Maximum_Operations => Maximum_Operations,
          Cancellation => Options.Cancellation,
          Trace_Mode => Options.Trace_Mode,
-         Profile => Options.Profile);
+         Profile => Options.Profile,
+         Invalid_Policy => Options.Invalid_Policy);
    end With_Operation_Limit;
 
    function With_Resource_Limit_Profile
@@ -213,7 +227,8 @@ package body Shaping.Shaping is
          Maximum_Operations => Limit,
          Cancellation => Options.Cancellation,
          Trace_Mode => Options.Trace_Mode,
-         Profile => Options.Profile);
+         Profile => Options.Profile,
+         Invalid_Policy => Options.Invalid_Policy);
    end With_Resource_Limit_Profile;
 
    function Operation_Limit (Options : Shape_Options) return Operation_Count is
@@ -231,7 +246,8 @@ package body Shaping.Shaping is
          Maximum_Operations => Options.Maximum_Operations,
          Cancellation => Options.Cancellation,
          Trace_Mode => Level,
-         Profile => Options.Profile);
+         Profile => Options.Profile,
+         Invalid_Policy => Options.Invalid_Policy);
    end With_Trace_Level;
 
    function With_Compatibility_Profile
@@ -244,8 +260,28 @@ package body Shaping.Shaping is
          Maximum_Operations => Options.Maximum_Operations,
          Cancellation => Options.Cancellation,
          Trace_Mode => Options.Trace_Mode,
-         Profile => Profile);
+         Profile => Profile,
+         Invalid_Policy => Options.Invalid_Policy);
    end With_Compatibility_Profile;
+
+   function With_Invalid_Text_Policy
+     (Options : Shape_Options;
+      Policy  : Invalid_Text_Policy) return Shape_Options
+   is
+   begin
+      return
+        (Cluster_Mode => Options.Cluster_Mode,
+         Maximum_Operations => Options.Maximum_Operations,
+         Cancellation => Options.Cancellation,
+         Trace_Mode => Options.Trace_Mode,
+         Profile => Options.Profile,
+         Invalid_Policy => Policy);
+   end With_Invalid_Text_Policy;
+
+   function Invalid_Text_Handling (Options : Shape_Options) return Invalid_Text_Policy is
+   begin
+      return Options.Invalid_Policy;
+   end Invalid_Text_Handling;
 
    procedure Cancel (Source : in out Cancellation_Source) is
    begin
@@ -272,7 +308,8 @@ package body Shaping.Shaping is
          Maximum_Operations => Options.Maximum_Operations,
          Cancellation => Source,
          Trace_Mode => Options.Trace_Mode,
-         Profile => Options.Profile);
+         Profile => Options.Profile,
+         Invalid_Policy => Options.Invalid_Policy);
    end With_Cancellation_Source;
 
    function Shape
@@ -330,6 +367,7 @@ package body Shaping.Shaping is
       Status :=
         Compute_Text_Fingerprint
           (Input_Text => Input_Text,
+           Replace_Invalid => Options.Invalid_Policy = Replace_Malformed_Text,
            Value => Text_Fingerprint);
       if not Results.Is_Success (Status) then
          return Shape_Results.Failed (Results.Code (Status));
@@ -419,12 +457,21 @@ package body Shaping.Shaping is
          return Results.Failure (Errors.Cancelled);
       end if;
 
-      Status :=
-        Text.Decode
-          (Text => Input_Text,
-           Output => Scalars,
-           Clusters => Scalar_Clusters,
-           Count => Scalar_Count);
+      if Options.Invalid_Policy = Replace_Malformed_Text then
+         Status :=
+           Text.Decode_Replacing_Invalid
+             (Text => Input_Text,
+              Output => Scalars,
+              Clusters => Scalar_Clusters,
+              Count => Scalar_Count);
+      else
+         Status :=
+           Text.Decode
+             (Text => Input_Text,
+              Output => Scalars,
+              Clusters => Scalar_Clusters,
+              Count => Scalar_Count);
+      end if;
       if not Results.Is_Success (Status) then
          Count := 0;
          return Status;
