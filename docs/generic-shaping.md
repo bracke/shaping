@@ -108,9 +108,9 @@ disabled or when shaping fails.
 
 `Shaping.Serialization.Serialize_Shape_Result` writes canonical JSON into
 caller-owned storage.  Field order is fixed, numeric values are locale-neutral,
-and redaction policies can include full content, include font, plan, and text
-fingerprints only, or redact both glyph content and fingerprints.  Capacity
-failure clears the written count.
+and resource usage is always included.  Redaction policies can include full
+content, include font, plan, and text fingerprints only, or redact both glyph
+content and fingerprints.  Capacity failure clears the written count.
 
 ## Failure Model
 

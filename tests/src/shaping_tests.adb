@@ -3387,7 +3387,7 @@ begin
       Second_JSON_Output : String (1 .. 2_048);
       Fingerprint_JSON_Output : String (1 .. 1_024);
       Redacted_JSON_Output : String (1 .. 512);
-      Failed_JSON_Output : String (1 .. 256);
+      Failed_JSON_Output : String (1 .. 512);
       Small_JSON_Output : String (1 .. 16);
       JSON_Written : Natural;
       Second_JSON_Written : Natural;
@@ -3929,6 +3929,11 @@ begin
            (JSON_Output (1 .. JSON_Written),
             """text_fingerprint"""),
          "shape result json includes text fingerprint");
+      Assert
+        (Contains
+           (JSON_Output (1 .. JSON_Written),
+            """resource_usage"":{""operations"":2,""glyph_count"":2"),
+         "shape result json includes resource usage");
       Status :=
         Shaping.Serialization.Serialize_Shape_Result
           (Result => Shape_Result,
@@ -3959,6 +3964,11 @@ begin
            (Fingerprint_JSON_Output (1 .. Fingerprint_JSON_Written),
             """text_fingerprint"""),
          "shape result fingerprint json keeps text fingerprint");
+      Assert
+        (Contains
+           (Fingerprint_JSON_Output (1 .. Fingerprint_JSON_Written),
+            """resource_usage"""),
+         "shape result fingerprint json keeps resource usage");
       Status :=
         Shaping.Serialization.Serialize_Shape_Result
           (Result => Shape_Result,
@@ -3978,6 +3988,11 @@ begin
            (Redacted_JSON_Output (1 .. Redacted_JSON_Written),
             """text_fingerprint"""),
          "shape result redacted json omits text fingerprint");
+      Assert
+        (Contains
+           (Redacted_JSON_Output (1 .. Redacted_JSON_Written),
+            """resource_usage"""),
+         "shape result redacted json keeps resource usage");
       Status :=
         Shaping.Serialization.Serialize_Shape_Result
           (Result => Shape_Result,
@@ -4194,6 +4209,11 @@ begin
            Written => Failed_JSON_Written);
       Assert (Shaping.Results.Is_Success (Status), "failed shape result json serializes");
       Assert (Failed_JSON_Written > 0, "failed shape result json writes");
+      Assert
+        (Contains
+           (Failed_JSON_Output (1 .. Failed_JSON_Written),
+            """resource_usage"":{""operations"":0,""glyph_count"":0"),
+         "failed shape result json includes zero resource usage");
 
       Options := Shaping.Shaping.With_Operation_Limit (Shaping.Shaping.Defaults, 1);
       Status :=

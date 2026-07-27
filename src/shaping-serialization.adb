@@ -99,6 +99,7 @@ package body Shaping.Serialization is
 
       Status : Results.Status := Results.Success;
       Glyph : Glyphs.Positioned_Glyph;
+      Usage : Shape_Results.Resource_Usage;
    begin
       Written := 0;
       Put ("{""schema_version"":1,""kind"":""shape_result"",""success"":", Status);
@@ -112,6 +113,16 @@ package body Shaping.Serialization is
       Put_U64 (Interfaces.Unsigned_64 (Shape_Results.Glyph_Count (Result)), Status);
       Put (",""operation_count"":", Status);
       Put_U64 (Interfaces.Unsigned_64 (Shape_Results.Operation_Count (Result)), Status);
+      Usage := Shape_Results.Usage (Result);
+      Put (",""resource_usage"":{""operations"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Usage.Operations), Status);
+      Put (",""glyph_count"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Usage.Glyphs), Status);
+      Put (",""missing_glyph_count"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Usage.Missing_Glyphs), Status);
+      Put (",""trace_event_count"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Usage.Trace_Events), Status);
+      Put ("}", Status);
       Put (",""selected_pipeline"":", Status);
       Put_U64
         (Interfaces.Unsigned_64

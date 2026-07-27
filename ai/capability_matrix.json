@@ -741,6 +741,15 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-SHAPE-RESULT-JSON-USAGE",
+      "description": "Shape-result JSON includes structured resource usage under all redaction modes",
+      "status": "foundation",
+      "public_api": ["Shaping.Serialization", "Shaping.Shape_Results"],
+      "implementation_packages": ["Shaping.Serialization", "Shaping.Shape_Results"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-GLYPH-BUFFER-KERNEL",
       "description": "Bounded atomic glyph-buffer mutation primitives with source provenance",
       "status": "foundation",
