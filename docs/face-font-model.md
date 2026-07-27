@@ -41,6 +41,11 @@ reported through a structured status without mutating the input set.
 OpenType 1.9.1 head codec.  The public font package does not inspect raw font
 bytes directly and does not overlay Ada records on untrusted data.
 
+`Shaping.OpenType.Metrics` provides a renderer-neutral typed metric record and
+classifies advance, vertical, and glyph-extents requests.  Later generated table
+accessors and custom font services can use that shared public vocabulary without
+exposing raw font offsets.
+
 ## Font Services
 
 The built-in mapping service is still a foundation path in this stage.  Nominal

@@ -54,6 +54,7 @@ with Shaping.Internal.Unicode_Property_Importer;
 with Shaping.Internal.Unicode_Set_Importer;
 with Shaping.Languages;
 with Shaping.OpenType.Layout;
+with Shaping.OpenType.Metrics;
 with Shaping.OpenType.Variations;
 with Shaping.OpenType.Color;
 with Shaping.Results;
@@ -113,6 +114,7 @@ procedure Shaping_Tests is
    use type Shaping.OpenType.Color.Paint_Kind;
    use type Shaping.OpenType.Color.Palette_Color;
    use type Shaping.OpenType.Layout.Lookup_Kind;
+   use type Shaping.OpenType.Metrics.Metric_Kind;
    use type Shaping.Position_Value;
    use type Shaping.Scripts.Script_ID;
    use type Shaping.Scripts.Pipeline_Kind;
@@ -786,6 +788,34 @@ begin
      (not Shaping.OpenType.Layout.Is_Extension
         (Shaping.OpenType.Layout.Pair_Adjustment),
       "layout pair adjustment is not extension");
+
+   declare
+      Metrics : constant Shaping.OpenType.Metrics.Metric_Record :=
+        Shaping.OpenType.Metrics.Zero;
+   begin
+      Assert (Metrics.X_Advance = 0, "zero metrics x advance");
+      Assert (Metrics.Height = 0, "zero metrics height");
+      Assert
+        (Shaping.OpenType.Metrics.Is_Vertical
+           (Shaping.OpenType.Metrics.Vertical_Advance),
+         "vertical advance is vertical metric");
+      Assert
+        (not Shaping.OpenType.Metrics.Is_Vertical
+           (Shaping.OpenType.Metrics.Horizontal_Advance),
+         "horizontal advance is not vertical metric");
+      Assert
+        (Shaping.OpenType.Metrics.Is_Advance
+           (Shaping.OpenType.Metrics.Horizontal_Advance),
+         "horizontal advance is advance metric");
+      Assert
+        (not Shaping.OpenType.Metrics.Is_Advance
+           (Shaping.OpenType.Metrics.Glyph_Extents),
+         "glyph extents is not advance metric");
+      Assert
+        (Shaping.OpenType.Metrics.Requires_Extents
+           (Shaping.OpenType.Metrics.Glyph_Extents),
+         "glyph extents requires extents");
+   end;
 
    declare
       Axis : constant Shaping.OpenType.Variations.Axis_Record :=
