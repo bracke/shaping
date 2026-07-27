@@ -6,6 +6,7 @@ with Shaping.Errors;
 with Shaping.Faces.Fingerprints;
 with Shaping.Glyphs;
 with Shaping.Tags;
+with Shaping.Unicode;
 with Shaping.Internal.Glyph_Buffers;
 with Shaping.Internal.Operation_Budgets;
 
@@ -29,7 +30,46 @@ package body Shaping.Shaping is
    function Compute_Text_Fingerprint
      (Input_Text : Text.Text_View;
       Replace_Invalid : Boolean;
+      Drop_Default_Ignorable_Items : Boolean;
       Value      : out Shape_Results.Fingerprint_Bytes) return Results.Status;
+
+   procedure Apply_Default_Ignorable_Policy
+     (Scalars : in out Code_Point_Array;
+      Clusters : in out Cluster_ID_Array;
+      Count : in out Natural;
+      Drop_Default_Ignorable_Items : Boolean);
+
+   function Should_Drop_Default_Ignorable (Value : Code_Point) return Boolean;
+
+   procedure Apply_Default_Ignorable_Policy
+     (Scalars : in out Code_Point_Array;
+      Clusters : in out Cluster_ID_Array;
+      Count : in out Natural;
+      Drop_Default_Ignorable_Items : Boolean)
+   is
+      Written : Natural := 0;
+   begin
+      if not Drop_Default_Ignorable_Items then
+         return;
+      end if;
+
+      for Index in 1 .. Count loop
+         if not Should_Drop_Default_Ignorable (Scalars (Scalars'First + Index - 1)) then
+            Written := Written + 1;
+            Scalars (Scalars'First + Written - 1) := Scalars (Scalars'First + Index - 1);
+            Clusters (Clusters'First + Written - 1) := Clusters (Clusters'First + Index - 1);
+         end if;
+      end loop;
+
+      Count := Written;
+   end Apply_Default_Ignorable_Policy;
+
+   function Should_Drop_Default_Ignorable (Value : Code_Point) return Boolean is
+   begin
+      return Unicode.Is_Default_Ignorable (Value)
+        and then not Unicode.Is_Variation_Selector (Value)
+        and then Value not in 16#200C# .. 16#200D#;
+   end Should_Drop_Default_Ignorable;
 
    function Compute_Plan_Fingerprint
      (Font_Fingerprint : Shape_Results.Fingerprint_Bytes;
@@ -103,6 +143,7 @@ package body Shaping.Shaping is
    function Compute_Text_Fingerprint
      (Input_Text : Text.Text_View;
       Replace_Invalid : Boolean;
+      Drop_Default_Ignorable_Items : Boolean;
       Value      : out Shape_Results.Fingerprint_Bytes) return Results.Status
    is
       Context : CryptoLib.Hashes.SHA256_Context;
@@ -152,6 +193,11 @@ package body Shaping.Shaping is
       if not Results.Is_Success (Status) then
          return Status;
       end if;
+      Apply_Default_Ignorable_Policy
+        (Scalars => Scalars,
+         Clusters => Clusters,
+         Count => Count,
+         Drop_Default_Ignorable_Items => Drop_Default_Ignorable_Items);
 
       CryptoLib.Hashes.Initialize_SHA256 (Context);
       Add_U64 (Interfaces.Unsigned_64 (Count));
@@ -176,7 +222,8 @@ package body Shaping.Shaping is
          Cancellation => null,
          Trace_Mode => Tracing.None,
          Profile => Standard.Shaping.Portable,
-         Invalid_Policy => Reject_Invalid_Text);
+         Invalid_Policy => Reject_Invalid_Text,
+         Default_Ignorable_Mode => Preserve_Default_Ignorables);
    end Defaults;
 
    function With_Cluster_Level
@@ -190,7 +237,8 @@ package body Shaping.Shaping is
          Cancellation => Options.Cancellation,
          Trace_Mode => Options.Trace_Mode,
          Profile => Options.Profile,
-         Invalid_Policy => Options.Invalid_Policy);
+         Invalid_Policy => Options.Invalid_Policy,
+         Default_Ignorable_Mode => Options.Default_Ignorable_Mode);
    end With_Cluster_Level;
 
    function With_Operation_Limit
@@ -204,7 +252,8 @@ package body Shaping.Shaping is
          Cancellation => Options.Cancellation,
          Trace_Mode => Options.Trace_Mode,
          Profile => Options.Profile,
-         Invalid_Policy => Options.Invalid_Policy);
+         Invalid_Policy => Options.Invalid_Policy,
+         Default_Ignorable_Mode => Options.Default_Ignorable_Mode);
    end With_Operation_Limit;
 
    function With_Resource_Limit_Profile
@@ -228,7 +277,8 @@ package body Shaping.Shaping is
          Cancellation => Options.Cancellation,
          Trace_Mode => Options.Trace_Mode,
          Profile => Options.Profile,
-         Invalid_Policy => Options.Invalid_Policy);
+         Invalid_Policy => Options.Invalid_Policy,
+         Default_Ignorable_Mode => Options.Default_Ignorable_Mode);
    end With_Resource_Limit_Profile;
 
    function Operation_Limit (Options : Shape_Options) return Operation_Count is
@@ -247,7 +297,8 @@ package body Shaping.Shaping is
          Cancellation => Options.Cancellation,
          Trace_Mode => Level,
          Profile => Options.Profile,
-         Invalid_Policy => Options.Invalid_Policy);
+         Invalid_Policy => Options.Invalid_Policy,
+         Default_Ignorable_Mode => Options.Default_Ignorable_Mode);
    end With_Trace_Level;
 
    function With_Compatibility_Profile
@@ -261,7 +312,8 @@ package body Shaping.Shaping is
          Cancellation => Options.Cancellation,
          Trace_Mode => Options.Trace_Mode,
          Profile => Profile,
-         Invalid_Policy => Options.Invalid_Policy);
+         Invalid_Policy => Options.Invalid_Policy,
+         Default_Ignorable_Mode => Options.Default_Ignorable_Mode);
    end With_Compatibility_Profile;
 
    function With_Invalid_Text_Policy
@@ -275,13 +327,36 @@ package body Shaping.Shaping is
          Cancellation => Options.Cancellation,
          Trace_Mode => Options.Trace_Mode,
          Profile => Options.Profile,
-         Invalid_Policy => Policy);
+         Invalid_Policy => Policy,
+         Default_Ignorable_Mode => Options.Default_Ignorable_Mode);
    end With_Invalid_Text_Policy;
 
    function Invalid_Text_Handling (Options : Shape_Options) return Invalid_Text_Policy is
    begin
       return Options.Invalid_Policy;
    end Invalid_Text_Handling;
+
+   function With_Default_Ignorable_Policy
+     (Options : Shape_Options;
+      Policy  : Default_Ignorable_Policy) return Shape_Options
+   is
+   begin
+      return
+        (Cluster_Mode => Options.Cluster_Mode,
+         Maximum_Operations => Options.Maximum_Operations,
+         Cancellation => Options.Cancellation,
+         Trace_Mode => Options.Trace_Mode,
+         Profile => Options.Profile,
+         Invalid_Policy => Options.Invalid_Policy,
+         Default_Ignorable_Mode => Policy);
+   end With_Default_Ignorable_Policy;
+
+   function Default_Ignorable_Handling
+     (Options : Shape_Options) return Default_Ignorable_Policy
+   is
+   begin
+      return Options.Default_Ignorable_Mode;
+   end Default_Ignorable_Handling;
 
    procedure Cancel (Source : in out Cancellation_Source) is
    begin
@@ -309,7 +384,8 @@ package body Shaping.Shaping is
          Cancellation => Source,
          Trace_Mode => Options.Trace_Mode,
          Profile => Options.Profile,
-         Invalid_Policy => Options.Invalid_Policy);
+         Invalid_Policy => Options.Invalid_Policy,
+         Default_Ignorable_Mode => Options.Default_Ignorable_Mode);
    end With_Cancellation_Source;
 
    function Shape
@@ -368,6 +444,7 @@ package body Shaping.Shaping is
         Compute_Text_Fingerprint
           (Input_Text => Input_Text,
            Replace_Invalid => Options.Invalid_Policy = Replace_Malformed_Text,
+           Drop_Default_Ignorable_Items => Options.Default_Ignorable_Mode = Drop_Default_Ignorables,
            Value => Text_Fingerprint);
       if not Results.Is_Success (Status) then
          return Shape_Results.Failed (Results.Code (Status));
@@ -476,6 +553,11 @@ package body Shaping.Shaping is
          Count := 0;
          return Status;
       end if;
+      Apply_Default_Ignorable_Policy
+        (Scalars => Scalars,
+         Clusters => Scalar_Clusters,
+         Count => Scalar_Count,
+         Drop_Default_Ignorable_Items => Options.Default_Ignorable_Mode = Drop_Default_Ignorables);
 
       if Scalar_Count > Output'Length then
          Count := 0;

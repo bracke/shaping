@@ -557,6 +557,15 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-TEXT-DEFAULT-IGNORABLE-POLICY",
+      "description": "Shaping-level default-ignorable policy with protected join and variation controls",
+      "status": "foundation",
+      "public_api": ["Shaping.Shaping"],
+      "implementation_packages": ["Shaping.Shaping", "Shaping.Unicode"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-TEXT-SCALAR-CLUSTERS",
       "description": "Caller-supplied Unicode scalar runs with opaque caller cluster IDs",
       "status": "foundation",

@@ -14,6 +14,9 @@ is
    type Invalid_Text_Policy is
      (Reject_Invalid_Text, Replace_Malformed_Text);
 
+   type Default_Ignorable_Policy is
+     (Preserve_Default_Ignorables, Drop_Default_Ignorables);
+
    type Cancellation_Source is limited private;
 
    type Cancellation_Source_Access is access constant Cancellation_Source
@@ -83,6 +86,20 @@ is
    --  @return Effective invalid-text policy.
    function Invalid_Text_Handling (Options : Shape_Options) return Invalid_Text_Policy;
 
+   --  Return options with a different default-ignorable policy.
+   --  @param Options Options to copy.
+   --  @param Policy Default-ignorable policy to apply.
+   --  @return Updated options.
+   function With_Default_Ignorable_Policy
+     (Options : Shape_Options;
+      Policy  : Default_Ignorable_Policy) return Shape_Options;
+
+   --  Return the effective default-ignorable policy.
+   --  @param Options Options to inspect.
+   --  @return Effective default-ignorable policy.
+   function Default_Ignorable_Handling
+     (Options : Shape_Options) return Default_Ignorable_Policy;
+
    --  Mark a caller-owned cancellation source as cancelled.
    --  @param Source Cancellation source to update.
    procedure Cancel (Source : in out Cancellation_Source);
@@ -150,5 +167,6 @@ private
       Trace_Mode : Tracing.Trace_Level := Tracing.None;
       Profile : Standard.Shaping.Compatibility_Profile := Standard.Shaping.Portable;
       Invalid_Policy : Invalid_Text_Policy := Reject_Invalid_Text;
+      Default_Ignorable_Mode : Default_Ignorable_Policy := Preserve_Default_Ignorables;
    end record;
 end Shaping.Shaping;

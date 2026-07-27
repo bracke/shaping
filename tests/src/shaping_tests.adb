@@ -94,6 +94,7 @@ procedure Shaping_Tests is
    use type Shaping.Tags.Axis_Tag;
    use type Shaping.Glyph_ID;
    use type Shaping.Internal.Glyph_Buffers.Feature_Mask;
+   use type Shaping.Shaping.Default_Ignorable_Policy;
    use type Shaping.Shaping.Invalid_Text_Policy;
    use type Shaping.Languages.Language_ID;
    use type Shaping.Internal.Definition_Lexer.Source_Position;
@@ -3321,6 +3322,10 @@ begin
       Text_Data : aliased constant Shaping.Byte_Array := [1 => 16#41#, 2 => 16#42#];
       Invalid_Text_Data : aliased constant Shaping.Byte_Array := [1 => 16#C0#, 2 => 16#AF#];
       Missing_Text_Data : aliased constant Shaping.Byte_Array := [1 => 16#43#];
+      Soft_Hyphen_Text_Data : aliased constant Shaping.Byte_Array :=
+        [1 => 16#41#, 2 => 16#C2#, 3 => 16#AD#, 4 => 16#42#];
+      ZWJ_Text_Data : aliased constant Shaping.Byte_Array :=
+        [1 => 16#41#, 2 => 16#E2#, 3 => 16#80#, 4 => 16#8D#, 5 => 16#42#];
       Shape_UTF16_Data : aliased constant Shaping.UTF_16_Code_Unit_Array :=
         [1 => 16#0041#, 2 => 16#0042#];
       Shape_UTF32_Data : aliased constant Shaping.UTF_32_Code_Unit_Array :=
@@ -3338,6 +3343,10 @@ begin
         Shaping.Text.From_UTF_8 (Invalid_Text_Data'Unchecked_Access);
       Missing_Text_View : constant Shaping.Text.Text_View :=
         Shaping.Text.From_UTF_8 (Missing_Text_Data'Unchecked_Access);
+      Soft_Hyphen_Text_View : constant Shaping.Text.Text_View :=
+        Shaping.Text.From_UTF_8 (Soft_Hyphen_Text_Data'Unchecked_Access);
+      ZWJ_Text_View : constant Shaping.Text.Text_View :=
+        Shaping.Text.From_UTF_8 (ZWJ_Text_Data'Unchecked_Access);
       Shape_UTF16_View : constant Shaping.Text.Text_View :=
         Shaping.Text.From_UTF_16 (Shape_UTF16_Data'Unchecked_Access);
       Shape_UTF32_View : constant Shaping.Text.Text_View :=
@@ -3358,6 +3367,7 @@ begin
       Options : Shaping.Shaping.Shape_Options;
       Trace_Options : Shaping.Shaping.Shape_Options;
       Replacement_Options : Shaping.Shaping.Shape_Options;
+      Default_Ignorable_Options : Shaping.Shaping.Shape_Options;
       Cancellation : aliased Shaping.Shaping.Cancellation_Source;
       Shape_Result : Shaping.Shape_Results.Shape_Result;
       Second_Shape_Result : Shaping.Shape_Results.Shape_Result;
@@ -3583,6 +3593,52 @@ begin
       Assert (Output (2).Cluster = 1, "bounded generic second cluster");
       Assert (Shaping.Buffers.Mutation_Count (Workspace) = 2,
               "bounded generic mutation count");
+      Status :=
+        Shaping.Shaping.Shape_Bounded
+          (Font => Service_Font,
+           Input_Text => Soft_Hyphen_Text_View,
+           Properties => Properties,
+           Active_Features => Updated_Features,
+           Options => Options,
+           Workspace => Workspace,
+           Output => Output,
+           Count => Output_Count);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "default ignorable preservation observes caller capacity");
+      Default_Ignorable_Options :=
+        Shaping.Shaping.With_Default_Ignorable_Policy
+          (Options, Shaping.Shaping.Drop_Default_Ignorables);
+      Assert
+        (Shaping.Shaping.Default_Ignorable_Handling (Default_Ignorable_Options)
+         = Shaping.Shaping.Drop_Default_Ignorables,
+         "default-ignorable drop policy is recorded");
+      Status :=
+        Shaping.Shaping.Shape_Bounded
+          (Font => Service_Font,
+           Input_Text => Soft_Hyphen_Text_View,
+           Properties => Properties,
+           Active_Features => Updated_Features,
+           Options => Default_Ignorable_Options,
+           Workspace => Workspace,
+           Output => Output,
+           Count => Output_Count);
+      Assert (Shaping.Results.Is_Success (Status),
+              "bounded generic shaping drops default ignorable");
+      Assert (Output_Count = 2, "default ignorable drop glyph count");
+      Assert (Output (1).Cluster = 0, "default ignorable drop first cluster");
+      Assert (Output (2).Cluster = 2, "default ignorable drop preserves later cluster");
+      Status :=
+        Shaping.Shaping.Shape_Bounded
+          (Font => Service_Font,
+           Input_Text => ZWJ_Text_View,
+           Properties => Properties,
+           Active_Features => Updated_Features,
+           Options => Default_Ignorable_Options,
+           Workspace => Workspace,
+           Output => Output,
+           Count => Output_Count);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "join controls are preserved by default-ignorable drop policy");
 
       Status :=
         Shaping.Text.With_Item_Range

@@ -89,6 +89,11 @@ UTF-8, UTF-16, and UTF-32 source units as U+FFFD before mapping, fingerprinting,
 and shaping.  Replacement does not imply font fallback; if the font service has
 no glyph for U+FFFD the result remains successful and records missing glyphs.
 
+Default-ignorable characters are preserved by default.  The generic pipeline can
+select a drop policy that removes droppable default-ignorables before glyph
+mapping while preserving variation selectors, ZWJ, and ZWNJ so shaping controls
+are not discarded merely because they are default-ignorable.
+
 Tracing is opt-in through the shaping options.  Owned shape results copy bounded
 locale-neutral trace event families and expose no trace events when tracing is
 disabled or when shaping fails.
