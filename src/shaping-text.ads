@@ -32,6 +32,33 @@ is
      (Data     : not null Code_Point_Array_Access;
       Clusters : not null Cluster_ID_Array_Access) return Text_View;
 
+   --  Return a text view with an explicit decoded item range.
+   --  @param Text Text view to copy.
+   --  @param First_Source One-based first decoded source item.
+   --  @param Last_Source One-based last decoded source item.
+   --  @param Result Updated text view when successful.
+   --  @return Success or invalid-argument failure for invalid ranges.
+   function With_Item_Range
+     (Text         : Text_View;
+      First_Source : Source_Index;
+      Last_Source  : Source_Index;
+      Result       : out Text_View) return Results.Status;
+
+   --  Return whether a text view has an explicit decoded item range.
+   --  @param Text Text view to inspect.
+   --  @return True when an item range is present.
+   function Has_Item_Range (Text : Text_View) return Boolean;
+
+   --  Return the first item in the explicit decoded item range.
+   --  @param Text Text view to inspect.
+   --  @return First item, or zero when no range is present.
+   function Item_First (Text : Text_View) return Source_Index;
+
+   --  Return the last item in the explicit decoded item range.
+   --  @param Text Text view to inspect.
+   --  @return Last item, or zero when no range is present.
+   function Item_Last (Text : Text_View) return Source_Index;
+
    --  Return the encoding used by a text view.
    --  @param Text Text view.
    --  @return Text encoding.
@@ -86,6 +113,9 @@ is
 
 private
    type Text_View (Kind : Text_Encoding := UTF_8) is record
+      Has_Range : Boolean := False;
+      Range_First : Source_Index := 0;
+      Range_Last : Source_Index := 0;
       case Kind is
          when UTF_8 =>
             UTF_8_Data : Byte_Array_Access;

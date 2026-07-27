@@ -4,19 +4,34 @@ package body Shaping.Text is
 
    function From_UTF_8 (Data : not null Byte_Array_Access) return Text_View is
    begin
-      return (Kind => UTF_8, UTF_8_Data => Data);
+      return
+        (Kind => UTF_8,
+         Has_Range => False,
+         Range_First => 0,
+         Range_Last => 0,
+         UTF_8_Data => Data);
    end From_UTF_8;
 
    function From_UTF_16
      (Data : not null UTF_16_Code_Unit_Array_Access) return Text_View is
    begin
-      return (Kind => UTF_16, UTF_16_Data => Data);
+      return
+        (Kind => UTF_16,
+         Has_Range => False,
+         Range_First => 0,
+         Range_Last => 0,
+         UTF_16_Data => Data);
    end From_UTF_16;
 
    function From_UTF_32
      (Data : not null UTF_32_Code_Unit_Array_Access) return Text_View is
    begin
-      return (Kind => UTF_32, UTF_32_Data => Data);
+      return
+        (Kind => UTF_32,
+         Has_Range => False,
+         Range_First => 0,
+         Range_Last => 0,
+         UTF_32_Data => Data);
    end From_UTF_32;
 
    function From_Code_Points
@@ -25,9 +40,54 @@ package body Shaping.Text is
    begin
       return
         (Kind => Code_Points,
+         Has_Range => False,
+         Range_First => 0,
+         Range_Last => 0,
          Scalar_Data => Data,
          Scalar_Clusters => Clusters);
    end From_Code_Points;
+
+   function With_Item_Range
+     (Text         : Text_View;
+      First_Source : Source_Index;
+      Last_Source  : Source_Index;
+      Result       : out Text_View) return Results.Status
+   is
+   begin
+      Result := Text;
+      if First_Source = 0 or else First_Source > Last_Source then
+         Result := Text;
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Result.Has_Range := True;
+      Result.Range_First := First_Source;
+      Result.Range_Last := Last_Source;
+      return Results.Success;
+   end With_Item_Range;
+
+   function Has_Item_Range (Text : Text_View) return Boolean is
+   begin
+      return Text.Has_Range;
+   end Has_Item_Range;
+
+   function Item_First (Text : Text_View) return Source_Index is
+   begin
+      if not Text.Has_Range then
+         return 0;
+      end if;
+
+      return Text.Range_First;
+   end Item_First;
+
+   function Item_Last (Text : Text_View) return Source_Index is
+   begin
+      if not Text.Has_Range then
+         return 0;
+      end if;
+
+      return Text.Range_Last;
+   end Item_Last;
 
    function Encoding (Text : Text_View) return Text_Encoding is
    begin
@@ -291,6 +351,9 @@ package body Shaping.Text is
       Count    : out Natural) return Results.Status
    is
       Status : Results.Status;
+      Full_Count : Natural;
+      Selected_Count : Natural := 0;
+      Uses_Caller_Clusters : Boolean := False;
    begin
       Count := 0;
       if Clusters'Length < Output'Length then
@@ -320,7 +383,8 @@ package body Shaping.Text is
                  Text.Scalar_Clusters (Text.Scalar_Clusters'First + Count - 1);
             end loop;
 
-            return Results.Success;
+            Uses_Caller_Clusters := True;
+            Status := Results.Success;
       end case;
 
       if not Results.Is_Success (Status) then
@@ -328,9 +392,31 @@ package body Shaping.Text is
          return Status;
       end if;
 
-      for Index in 1 .. Count loop
-         Clusters (Clusters'First + Index - 1) := Cluster_ID (Index - 1);
-      end loop;
+      if not Uses_Caller_Clusters then
+         for Index in 1 .. Count loop
+            Clusters (Clusters'First + Index - 1) := Cluster_ID (Index - 1);
+         end loop;
+      end if;
+
+      if Text.Has_Range then
+         if Text.Range_Last > Source_Index (Count) then
+            Count := 0;
+            return Results.Failure (Errors.Invalid_Argument);
+         end if;
+
+         Full_Count := Count;
+         for Index in 1 .. Full_Count loop
+            if Source_Index (Index) in Text.Range_First .. Text.Range_Last then
+               Selected_Count := Selected_Count + 1;
+               Output (Output'First + Selected_Count - 1) :=
+                 Output (Output'First + Index - 1);
+               Clusters (Clusters'First + Selected_Count - 1) :=
+                 Clusters (Clusters'First + Index - 1);
+            end if;
+         end loop;
+
+         Count := Selected_Count;
+      end if;
 
       return Results.Success;
    end Decode;

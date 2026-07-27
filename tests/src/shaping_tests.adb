@@ -3298,6 +3298,7 @@ begin
       Shape_Clusters : aliased constant Shaping.Cluster_ID_Array := [1 => 42, 2 => 7];
       Text_View : constant Shaping.Text.Text_View :=
         Shaping.Text.From_UTF_8 (Text_Data'Unchecked_Access);
+      Ranged_Text_View : Shaping.Text.Text_View;
       Invalid_Text_View : constant Shaping.Text.Text_View :=
         Shaping.Text.From_UTF_8 (Invalid_Text_Data'Unchecked_Access);
       Missing_Text_View : constant Shaping.Text.Text_View :=
@@ -3497,6 +3498,31 @@ begin
       Assert (Output (2).Cluster = 1, "bounded generic second cluster");
       Assert (Shaping.Buffers.Mutation_Count (Workspace) = 2,
               "bounded generic mutation count");
+
+      Status :=
+        Shaping.Text.With_Item_Range
+          (Text_View, 2, 2, Ranged_Text_View);
+      Assert (Shaping.Results.Is_Success (Status), "text item range attaches");
+      Assert (Shaping.Text.Has_Item_Range (Ranged_Text_View),
+              "text item range is present");
+      Assert (Shaping.Text.Item_First (Ranged_Text_View) = 2,
+              "text item range first");
+      Assert (Shaping.Text.Item_Last (Ranged_Text_View) = 2,
+              "text item range last");
+      Status :=
+        Shaping.Shaping.Shape_Bounded
+          (Font => Service_Font,
+           Input_Text => Ranged_Text_View,
+           Properties => Properties,
+           Active_Features => Updated_Features,
+           Options => Options,
+           Workspace => Workspace,
+           Output => Output,
+           Count => Output_Count);
+      Assert (Shaping.Results.Is_Success (Status), "bounded ranged shaping succeeds");
+      Assert (Output_Count = 1, "bounded ranged shaping count");
+      Assert (Output (1).ID = 38, "bounded ranged shaping glyph");
+      Assert (Output (1).Cluster = 1, "bounded ranged shaping cluster");
 
       Status :=
         Shaping.Shaping.Shape_Bounded
@@ -4067,6 +4093,40 @@ begin
       Status := Shaping.Text.Decode_UTF_32 (Text_View, Decoded, Decoded_Count);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
               "utf-32 decoder rejects utf-8 view");
+
+      declare
+         Ranged_Text : Shaping.Text.Text_View;
+         Bad_Ranged_Text : Shaping.Text.Text_View;
+         Decoded_Clusters : Shaping.Cluster_ID_Array (1 .. 3);
+      begin
+         Status := Shaping.Text.With_Item_Range (UTF16_Text_View, 2, 2, Ranged_Text);
+         Assert (Shaping.Results.Is_Success (Status), "utf-16 item range attaches");
+         Status :=
+           Shaping.Text.Decode
+             (Text => Ranged_Text,
+              Output => Decoded,
+              Clusters => Decoded_Clusters,
+              Count => Decoded_Count);
+         Assert (Shaping.Results.Is_Success (Status), "utf-16 ranged decode succeeds");
+         Assert (Decoded_Count = 1, "utf-16 ranged decode count");
+         Assert (Decoded (1) = 16#1F600#, "utf-16 ranged decode scalar");
+         Assert (Decoded_Clusters (1) = 1, "utf-16 ranged decode cluster");
+         Status := Shaping.Text.With_Item_Range (UTF16_Text_View, 3, 2, Bad_Ranged_Text);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+                 "text item range rejects reversed bounds");
+         Assert (not Shaping.Text.Has_Item_Range (Bad_Ranged_Text),
+                 "failed text item range clears range");
+         Status := Shaping.Text.With_Item_Range (UTF16_Text_View, 3, 3, Ranged_Text);
+         Assert (Shaping.Results.Is_Success (Status), "utf-16 out-of-bounds range attaches");
+         Status :=
+           Shaping.Text.Decode
+             (Text => Ranged_Text,
+              Output => Decoded,
+              Clusters => Decoded_Clusters,
+              Count => Decoded_Count);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+                 "utf-16 ranged decode rejects out-of-bounds range");
+      end;
 
       Shaping.Internal.Glyph_Buffers.Clear (Buffer);
       Shaping.Buffers.Reset (Workspace);

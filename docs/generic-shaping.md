@@ -52,10 +52,11 @@ usable glyph sequence.  Successful results retain:
 ## Generic Pipeline
 
 `Shaping.Shaping.Shape_Bounded` decodes UTF-8, UTF-16, UTF-32, or caller-owned
-scalar views, consumes an operation budget per input scalar, maps each scalar
-through the immutable font service, and writes caller-owned glyph output
-storage.  Missing mappings are nonfatal and emit glyph ID zero with the source
-cluster preserved and the missing flag set.
+scalar views, applies any explicit decoded item range, consumes an operation
+budget per selected input scalar, maps each scalar through the immutable font
+service, and writes caller-owned glyph output storage.  Missing mappings are
+nonfatal and emit glyph ID zero with the source cluster preserved and the
+missing flag set.
 
 `Shaping.Shaping.Shape` uses owned result storage and returns an immutable
 result value.  Successful owned results record the generic pipeline operation

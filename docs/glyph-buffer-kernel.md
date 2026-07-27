@@ -26,6 +26,10 @@ with caller-supplied cluster IDs.  The shared `Shaping.Text.Decode` entry point
 returns decoded scalars and cluster IDs so bounded shaping can preserve opaque
 caller clusters instead of assuming byte or scalar indexes.
 
+Text views can also carry an explicit one-based decoded item range.  The shared
+decode path applies the range after deterministic decoding and before shaping,
+while preserving the selected source clusters.
+
 The decoders are deterministic and do not use platform text APIs.
 
 ## Workspace Accounting

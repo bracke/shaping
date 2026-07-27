@@ -557,6 +557,15 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-TEXT-ITEM-RANGES",
+      "description": "Text views carry explicit decoded item ranges used by bounded shaping",
+      "status": "foundation",
+      "public_api": ["Shaping.Text", "Shaping.Shaping"],
+      "implementation_packages": ["Shaping.Text", "Shaping.Shaping"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-SHAPE-MISSING-GLYPHS",
       "description": "Nonfatal missing nominal mappings with immutable missing-cluster access",
       "status": "foundation",
