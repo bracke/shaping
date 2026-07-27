@@ -153,4 +153,119 @@ package body Shaping.Features is
 
       return Results.Failure (Errors.Invalid_Argument);
    end Parse;
+
+   function Parse_Range
+     (Text          : String;
+      Tag           : out Tags.Feature_Tag;
+      Value         : out Feature_Value;
+      First_Cluster : out Cluster_ID;
+      Last_Cluster  : out Cluster_ID) return Results.Status
+   is
+      Raw_Tag : Tags.Tag_Value;
+      Tag_First : Positive;
+      Open_Bracket : Natural := 0;
+      Colon : Natural := 0;
+      Close_Bracket : Natural := 0;
+      Equals : Natural := 0;
+
+      function Parse_Cluster
+        (First : Positive;
+         Last  : Natural;
+         Value : out Cluster_ID) return Boolean;
+
+      function Parse_Cluster
+        (First : Positive;
+         Last  : Natural;
+         Value : out Cluster_ID) return Boolean
+      is
+      begin
+         Value := 0;
+         if Last < First then
+            return False;
+         end if;
+
+         for Index in First .. Last loop
+            if Text (Index) not in '0' .. '9' then
+               return False;
+            end if;
+
+            if Value > (Cluster_ID'Last - 9) / 10 then
+               return False;
+            end if;
+
+            Value :=
+              Value * 10
+              + Cluster_ID (Character'Pos (Text (Index)) - Character'Pos ('0'));
+         end loop;
+
+         return True;
+      end Parse_Cluster;
+   begin
+      Tag := Tags.Feature_Liga;
+      Value := 0;
+      First_Cluster := 0;
+      Last_Cluster := 0;
+
+      if Text'Length < 9 then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      if Text (Text'First) in '+' | '-' then
+         Tag_First := Text'First + 1;
+         Value := (if Text (Text'First) = '+' then 1 else 0);
+      else
+         Tag_First := Text'First;
+      end if;
+
+      if Tag_First + 3 > Text'Last
+        or else not Tags.Try_Parse (Text (Tag_First .. Tag_First + 3), Raw_Tag)
+      then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Open_Bracket := Tag_First + 4;
+      if Open_Bracket > Text'Last or else Text (Open_Bracket) /= '[' then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      for Index in Open_Bracket + 1 .. Text'Last loop
+         if Text (Index) = ':' and then Colon = 0 then
+            Colon := Index;
+         elsif Text (Index) = ']' and then Close_Bracket = 0 then
+            Close_Bracket := Index;
+         elsif Text (Index) = '=' and then Equals = 0 then
+            Equals := Index;
+         end if;
+      end loop;
+
+      if Colon = 0
+        or else Close_Bracket = 0
+        or else Colon > Close_Bracket
+      then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      if not Parse_Cluster (Open_Bracket + 1, Colon - 1, First_Cluster)
+        or else not Parse_Cluster (Colon + 1, Close_Bracket - 1, Last_Cluster)
+        or else First_Cluster > Last_Cluster
+      then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      if Text (Text'First) not in '+' | '-' then
+         if Equals /= Close_Bracket + 1
+           or else Equals /= Text'Last - 1
+           or else Text (Text'Last) not in '0' .. '9'
+         then
+            return Results.Failure (Errors.Invalid_Argument);
+         end if;
+
+         Value := Feature_Value (Character'Pos (Text (Text'Last)) - Character'Pos ('0'));
+      elsif Close_Bracket /= Text'Last or else Equals /= 0 then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Tag := Tags.Feature_Tag (Raw_Tag);
+      return Results.Success;
+   end Parse_Range;
 end Shaping.Features;

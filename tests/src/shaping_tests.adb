@@ -3279,6 +3279,8 @@ begin
       Service_Font : Shaping.Fonts.Font;
       Feature_Tag : Shaping.Tags.Feature_Tag;
       Feature_Value : Shaping.Features.Feature_Value;
+      Feature_First : Shaping.Cluster_ID;
+      Feature_Last : Shaping.Cluster_ID;
       Feature_Set : Shaping.Features.Feature_Set;
       Updated_Features : Shaping.Features.Feature_Set;
       Ranged_Features : Shaping.Features.Feature_Set;
@@ -3329,6 +3331,40 @@ begin
       Status := Shaping.Features.Parse ("liga=true", Feature_Tag, Feature_Value);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
               "feature parser rejects malformed value");
+      Status :=
+        Shaping.Features.Parse_Range
+          ("liga[2:5]=0", Feature_Tag, Feature_Value, Feature_First, Feature_Last);
+      Assert (Shaping.Results.Is_Success (Status), "feature range assignment parses");
+      Assert (Feature_Tag = Shaping.Tags.Feature_Liga, "feature range assignment tag");
+      Assert (Feature_Value = 0, "feature range assignment value");
+      Assert (Feature_First = 2, "feature range assignment first");
+      Assert (Feature_Last = 5, "feature range assignment last");
+      Status :=
+        Shaping.Features.Parse_Range
+          ("+rlig[7:9]", Feature_Tag, Feature_Value, Feature_First, Feature_Last);
+      Assert (Shaping.Results.Is_Success (Status), "feature range enable parses");
+      Assert (Feature_Tag = Shaping.Tags.Feature_Rlig, "feature range enable tag");
+      Assert (Feature_Value = 1, "feature range enable value");
+      Status :=
+        Shaping.Features.Parse_Range
+          ("-rlig[7:9]", Feature_Tag, Feature_Value, Feature_First, Feature_Last);
+      Assert (Shaping.Results.Is_Success (Status), "feature range disable parses");
+      Assert (Feature_Value = 0, "feature range disable value");
+      Status :=
+        Shaping.Features.Parse_Range
+          ("liga[5:2]=1", Feature_Tag, Feature_Value, Feature_First, Feature_Last);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "feature range parser rejects reversed bounds");
+      Status :=
+        Shaping.Features.Parse_Range
+          ("liga[2:x]=1", Feature_Tag, Feature_Value, Feature_First, Feature_Last);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "feature range parser rejects malformed bound");
+      Status :=
+        Shaping.Features.Parse_Range
+          ("liga[2:5]=true", Feature_Tag, Feature_Value, Feature_First, Feature_Last);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "feature range parser rejects malformed value");
       Feature_Set := Shaping.Features.Empty;
       Status :=
         Shaping.Features.Include

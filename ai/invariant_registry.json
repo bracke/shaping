@@ -552,7 +552,7 @@
     },
     {
       "id": "INV-FEATURE-RANGE-001",
-      "statement": "Feature ranges reject reversed clusters and replace exact duplicate ranges.",
+      "statement": "Feature ranges and ranged feature strings reject malformed or reversed clusters.",
       "enforcing_package": "Shaping.Features",
       "aunit_coverage": ["Generic_Shaping_Tests"],
       "proof_coverage": "planned",

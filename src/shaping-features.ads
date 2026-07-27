@@ -92,6 +92,20 @@ is
       Tag   : out Tags.Feature_Tag;
       Value : out Feature_Value) return Results.Status;
 
+   --  Parse a strict ranged feature string.
+   --  @param Text Feature text in tag[first:last]=value, +tag[first:last], or -tag[first:last] form.
+   --  @param Tag Parsed feature tag.
+   --  @param Value Parsed feature value.
+   --  @param First_Cluster Parsed first cluster.
+   --  @param Last_Cluster Parsed last cluster.
+   --  @return Success or invalid-argument failure.
+   function Parse_Range
+     (Text          : String;
+      Tag           : out Tags.Feature_Tag;
+      Value         : out Feature_Value;
+      First_Cluster : out Cluster_ID;
+      Last_Cluster  : out Cluster_ID) return Results.Status;
+
 private
    type Feature_Entry is record
       Tag : Tags.Feature_Tag := Tags.Feature_Liga;

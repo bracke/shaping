@@ -567,7 +567,7 @@
     },
     {
       "id": "CAP-FEATURE-RANGES",
-      "description": "Bounded feature entries with exact cluster ranges and deterministic replacement",
+      "description": "Bounded feature entries and strict feature-string parsing for cluster ranges",
       "status": "foundation",
       "public_api": ["Shaping.Features"],
       "implementation_packages": ["Shaping.Features"],
