@@ -37,6 +37,17 @@ The importer is allocation-free and returns explicit `Shaping.Results.Status`
 values. It is the checked ingestion boundary used before later semantic property
 models and generated lookup tables.
 
+## UnicodeData Importer
+
+`Shaping.Internal.Unicode_Data_Importer` imports `UnicodeData.txt` rows into a
+bounded source model. It validates scalar values, field counts, sorted unique
+records, general-category spans, canonical combining class bounds, and
+decomposition-field spans.
+
+The importer rejects surrogate scalar values, duplicate or unsorted records, and
+canonical combining classes outside the Unicode byte-sized range. Failures clear
+the output model and return structured status values.
+
 ## Property Generation Model
 
 `Shaping.Internal.Unicode_Property_Generation` lowers imported UCD ranges into
