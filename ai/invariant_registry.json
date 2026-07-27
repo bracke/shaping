@@ -630,6 +630,24 @@
       "proof_coverage": "planned",
       "release_gate": true,
       "failure_behavior": "invalid-text failure"
+    },
+    {
+      "id": "INV-QUALIFICATION-GATE-001",
+      "statement": "Release-check validates gate, capability closure, and qualification report metadata.",
+      "enforcing_package": "Shaping.Internal.Release_Qualification",
+      "aunit_coverage": ["Qualification_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "release gate failure"
+    },
+    {
+      "id": "INV-CAPABILITY-CLOSURE-001",
+      "statement": "Capability closure cannot report V1-qualified while incomplete capabilities remain.",
+      "enforcing_package": "Shaping.Internal.Release_Qualification",
+      "aunit_coverage": ["Qualification_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "not-qualified status"
     }
   ]
 }

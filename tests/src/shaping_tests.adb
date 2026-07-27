@@ -39,6 +39,7 @@ with Shaping.Internal.Lookup_Kernel;
 with Shaping.Internal.OpenType_Manifests;
 with Shaping.Internal.OpenType_Schemas;
 with Shaping.Internal.Operation_Budgets;
+with Shaping.Internal.Release_Qualification;
 with Shaping.Internal.SFNT_Serialization;
 with Shaping.Internal.Synthetic_SFNT;
 with Shaping.Internal.Unicode_Manifests;
@@ -87,6 +88,7 @@ procedure Shaping_Tests is
    use type Shaping.Internal.Definition_Lexer.Token_Kind;
    use type Shaping.Support_Level;
    use type Shaping.Subsetting.Glyph_ID_Policy;
+   use type Shaping.Internal.Release_Qualification.Qualification_Status;
    use type Shaping.Operation_Count;
    use type Shaping.OpenType.Variations.Design_Coordinate;
    use type Shaping.OpenType.Variations.Normalized_Coordinate;
@@ -2539,6 +2541,72 @@ begin
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
               "expected-difference registry rejects unclassified entry");
       Assert (Difference_Count = 0, "failed expected-difference count clears");
+   end;
+
+   declare
+      Good_Gate : aliased constant String :=
+        "{""schema_version"": 1,""id"": ""REL-GATE-V1"","
+        & """implemented_tool"": ""tools/bin/shaping_tool release-check"","
+        & """current_checks"": [""expected-difference registry validation""],"
+        & """mandatory_v1_checks"": [""GNATprove"",""mandatory V1 capability closure""]}";
+      Bad_Gate : aliased constant String :=
+        "{""schema_version"": 1,""id"": ""REL-GATE-V1""}";
+      Foundation_Capabilities : aliased constant String :=
+        "{""schema_version"": 1,""capabilities"": [{""v1_complete"": false}]}";
+      Complete_Capabilities : aliased constant String :=
+        "{""schema_version"": 1,""capabilities"": [{""v1_complete"": true}]}";
+      Broken_Capabilities : aliased constant String :=
+        "{""schema_version"": 1,""capability"": []}";
+      Good_Report : aliased constant String :=
+        "{""schema_version"": 1,""qualification_stage"": ""Stage 14"","
+        & """status"": ""foundation-qualified"",""v1_complete"": false,"
+        & """release_gate"": ""tools/bin/shaping_tool release-check""}";
+      Bad_Report : aliased constant String :=
+        "{""schema_version"": 1,""qualification_stage"": ""Stage 14"","
+        & """status"": ""v1-qualified"",""v1_complete"": true,"
+        & """release_gate"": ""tools/bin/shaping_tool release-check""}";
+      Qualification : Shaping.Internal.Release_Qualification.Qualification_Status;
+   begin
+      Status :=
+        Shaping.Internal.Release_Qualification.Validate_Release_Gate
+          (Good_Gate'Unchecked_Access);
+      Assert (Shaping.Results.Is_Success (Status), "release gate metadata validates");
+      Status :=
+        Shaping.Internal.Release_Qualification.Validate_Release_Gate
+          (Bad_Gate'Unchecked_Access);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "release gate metadata rejects missing checks");
+      Status :=
+        Shaping.Internal.Release_Qualification.Validate_Capability_Closure
+          (Foundation_Capabilities'Unchecked_Access, Qualification);
+      Assert (Shaping.Results.Is_Success (Status), "foundation capability closure validates");
+      Assert
+        (Qualification = Shaping.Internal.Release_Qualification.Foundation_Qualified,
+         "foundation capability status");
+      Status :=
+        Shaping.Internal.Release_Qualification.Validate_Capability_Closure
+          (Complete_Capabilities'Unchecked_Access, Qualification);
+      Assert (Shaping.Results.Is_Success (Status), "v1 capability closure validates");
+      Assert
+        (Qualification = Shaping.Internal.Release_Qualification.V1_Qualified,
+         "v1 capability status");
+      Status :=
+        Shaping.Internal.Release_Qualification.Validate_Capability_Closure
+          (Broken_Capabilities'Unchecked_Access, Qualification);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "capability closure rejects malformed matrix");
+      Assert
+        (Qualification = Shaping.Internal.Release_Qualification.Not_Qualified,
+         "failed capability status");
+      Status :=
+        Shaping.Internal.Release_Qualification.Validate_Qualification_Report
+          (Good_Report'Unchecked_Access);
+      Assert (Shaping.Results.Is_Success (Status), "qualification report validates");
+      Status :=
+        Shaping.Internal.Release_Qualification.Validate_Qualification_Report
+          (Bad_Report'Unchecked_Access);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "qualification report rejects unsupported completion claim");
    end;
 
    declare

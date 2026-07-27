@@ -31,6 +31,7 @@
 * `ai/dsl_schema_summary.json`: Shaping-DSL schema 1 summary.
 * `ai/platform_capability_matrix.json`: supported-platform capability matrix.
 * `ai/proof_manifest.json`: GNATprove release-gate proof target manifest.
+* `ai/qualification_report.json`: Stage 14 release-qualification report.
 * `ai/release_gate_manifest.json`: machine-readable release gate inventory.
 * `ai/source_provenance_manifest.json`: source and generated-output provenance
   inventory.
@@ -44,8 +45,8 @@
 * `tools/bin/shaping_tool smoke`: runs the explicit smoke check.
 * `tools/bin/shaping_tool release-check`: validates public smoke behavior, all
   checked-in `.shaping` definitions, required crate manifests, source-data
-  directories, documentation and metadata files, and the generated-source
-  directory contract.
+  directories, expected differences, release-qualification metadata,
+  documentation and metadata files, and the generated-source directory contract.
 
 ## Security Documentation
 
@@ -66,6 +67,8 @@
   foundation.
 * `docs/threat-model.md`: current threat model foundation.
 * `docs/unicode-data.md`: Unicode 17.0.0 data and generated-runtime boundary.
+* `docs/v1-qualification.md`: release-qualification boundary and current V1
+  status.
 * `docs/variable-fonts.md`: variable axis, `fvar`, and font coordinate
   foundation.
 * `docs/woff-woff2.md`: WOFF and WOFF2 container validation foundation.

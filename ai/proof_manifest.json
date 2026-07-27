@@ -12,7 +12,7 @@
   "tests_project_flow_pass": {
     "command": "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0",
     "status": "passed",
-    "analyzed_units": 118,
+    "analyzed_units": 119,
     "flow_checks": 159,
     "flow_checks_proved": 159
   },
@@ -233,6 +233,13 @@
       "assumptions": [],
       "unproved_checks": [],
       "justification": "Shape-result compatibility comparison and registry validation target"
+    },
+    {
+      "package": "Shaping.Internal.Release_Qualification",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Release gate and capability closure validation target"
     }
   ]
 }

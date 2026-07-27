@@ -12,6 +12,7 @@ with Shaping.Internal.Definition_Lexer;
 with Shaping.Internal.Definition_Parser;
 with Shaping.Internal.Definition_Semantics;
 with Shaping.Internal.OpenType_Manifests;
+with Shaping.Internal.Release_Qualification;
 with Shaping.Internal.Unicode_Manifests;
 with Shaping.Results;
 with Shaping.Tags;
@@ -38,6 +39,13 @@ procedure Shaping_Tool is
    function OpenType_Check return Boolean;
 
    function OpenType_Manifest_File_Check (Path : String) return Boolean;
+
+   function Qualification_Check return Boolean;
+
+   function Read_File
+     (Path   : String;
+      Buffer : in out String;
+      Last   : out Natural) return Boolean;
 
    function Smoke_Check return Boolean;
 
@@ -222,6 +230,44 @@ procedure Shaping_Tool is
       return False;
    end File_Contains;
 
+   function Read_File
+     (Path   : String;
+      Buffer : in out String;
+      Last   : out Natural) return Boolean
+   is
+      File : Ada.Text_IO.File_Type;
+      Line : String (1 .. 240);
+      Line_Last : Natural;
+   begin
+      Last := 0;
+      if not Ada.Directories.Exists (Path) then
+         return False;
+      end if;
+
+      Buffer := [others => Character'Val (0)];
+      Ada.Text_IO.Open
+        (File => File,
+         Mode => Ada.Text_IO.In_File,
+         Name => Path);
+
+      while not Ada.Text_IO.End_Of_File (File) loop
+         Ada.Text_IO.Get_Line (File, Line, Line_Last);
+         if Last + Line_Last + 1 > Buffer'Last then
+            Ada.Text_IO.Close (File);
+            Last := 0;
+            return False;
+         end if;
+
+         Buffer (Last + 1 .. Last + Line_Last) := Line (1 .. Line_Last);
+         Last := Last + Line_Last;
+         Last := Last + 1;
+         Buffer (Last) := Character'Val (10);
+      end loop;
+
+      Ada.Text_IO.Close (File);
+      return True;
+   end Read_File;
+
    function Manifest_Check return Boolean is
    begin
       return File_Contains ("alire.toml", "zlib = ""*""")
@@ -278,6 +324,7 @@ procedure Shaping_Tool is
         and then Ada.Directories.Exists ("docs/unicode-data.md")
         and then Ada.Directories.Exists ("docs/threat-model.md")
         and then Ada.Directories.Exists ("docs/variable-fonts.md")
+        and then Ada.Directories.Exists ("docs/v1-qualification.md")
         and then Ada.Directories.Exists ("docs/woff-woff2.md")
         and then Ada.Directories.Exists ("ai/api_manifest.json")
         and then Ada.Directories.Exists ("ai/package_map.json")
@@ -289,6 +336,7 @@ procedure Shaping_Tool is
         and then Ada.Directories.Exists ("ai/dsl_schema_summary.json")
         and then Ada.Directories.Exists ("ai/platform_capability_matrix.json")
         and then Ada.Directories.Exists ("ai/proof_manifest.json")
+        and then Ada.Directories.Exists ("ai/qualification_report.json")
         and then Ada.Directories.Exists ("ai/release_gate_manifest.json")
         and then Ada.Directories.Exists ("ai/source_provenance_manifest.json")
         and then Ada.Directories.Exists ("ai/standards_baseline.json")
@@ -298,34 +346,12 @@ procedure Shaping_Tool is
    end Metadata_Check;
 
    function Expected_Difference_Check return Boolean is
-      File : Ada.Text_IO.File_Type;
       Buffer : String (1 .. 4_096) := [others => Character'Val (0)];
-      Line : String (1 .. 240);
-      Line_Last : Natural;
       Last : Natural := 0;
    begin
-      if not Ada.Directories.Exists ("ai/expected_differences.json") then
+      if not Read_File ("ai/expected_differences.json", Buffer, Last) then
          return False;
       end if;
-
-      Ada.Text_IO.Open
-        (File => File,
-         Mode => Ada.Text_IO.In_File,
-         Name => "ai/expected_differences.json");
-
-      while not Ada.Text_IO.End_Of_File (File) loop
-         Ada.Text_IO.Get_Line (File, Line, Line_Last);
-         if Last + Line_Last + 1 > Buffer'Last then
-            Ada.Text_IO.Close (File);
-            return False;
-         end if;
-
-         Buffer (Last + 1 .. Last + Line_Last) := Line (1 .. Line_Last);
-         Last := Last + Line_Last;
-         Last := Last + 1;
-         Buffer (Last) := Character'Val (10);
-      end loop;
-      Ada.Text_IO.Close (File);
 
       declare
          Source : aliased constant String := Buffer (1 .. Last);
@@ -337,6 +363,45 @@ procedure Shaping_Tool is
          return Shaping.Results.Is_Success (Status);
       end;
    end Expected_Difference_Check;
+
+   function Qualification_Check return Boolean is
+      use type Shaping.Internal.Release_Qualification.Qualification_Status;
+
+      Gate_Buffer : String (1 .. 4_096) := [others => Character'Val (0)];
+      Capability_Buffer : String (1 .. 65_536) := [others => Character'Val (0)];
+      Report_Buffer : String (1 .. 4_096) := [others => Character'Val (0)];
+      Gate_Last : Natural := 0;
+      Capability_Last : Natural := 0;
+      Report_Last : Natural := 0;
+      Qualification : Shaping.Internal.Release_Qualification.Qualification_Status;
+   begin
+      if not Read_File ("ai/release_gate_manifest.json", Gate_Buffer, Gate_Last)
+        or else not Read_File ("ai/capability_matrix.json", Capability_Buffer, Capability_Last)
+        or else not Read_File ("ai/qualification_report.json", Report_Buffer, Report_Last)
+      then
+         return False;
+      end if;
+
+      declare
+         Gate_Source : aliased constant String := Gate_Buffer (1 .. Gate_Last);
+         Capability_Source : aliased constant String := Capability_Buffer (1 .. Capability_Last);
+         Report_Source : aliased constant String := Report_Buffer (1 .. Report_Last);
+         Gate_Status : constant Shaping.Results.Status :=
+           Shaping.Internal.Release_Qualification.Validate_Release_Gate
+             (Gate_Source'Unchecked_Access);
+         Capability_Status : constant Shaping.Results.Status :=
+           Shaping.Internal.Release_Qualification.Validate_Capability_Closure
+             (Capability_Source'Unchecked_Access, Qualification);
+         Report_Status : constant Shaping.Results.Status :=
+           Shaping.Internal.Release_Qualification.Validate_Qualification_Report
+             (Report_Source'Unchecked_Access);
+      begin
+         return Shaping.Results.Is_Success (Gate_Status)
+           and then Shaping.Results.Is_Success (Capability_Status)
+           and then Shaping.Results.Is_Success (Report_Status)
+           and then Qualification /= Shaping.Internal.Release_Qualification.Not_Qualified;
+      end;
+   end Qualification_Check;
 
    function OpenType_Check return Boolean is
    begin
@@ -496,6 +561,7 @@ begin
            and then OpenType_Check
            and then Unicode_Check
            and then Expected_Difference_Check
+           and then Qualification_Check
            and then Metadata_Check
          then Ada.Command_Line.Success
          else Ada.Command_Line.Failure);

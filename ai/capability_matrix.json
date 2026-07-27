@@ -167,6 +167,30 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-RELEASE-QUALIFICATION",
+      "description": "Ada release-gate and capability-closure validation for V1 qualification",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": [
+        "Shaping.Internal.Release_Qualification",
+        "shaping_tool"
+      ],
+      "tests": ["shaping_tests", "shaping_tool release-check"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-V1-QUALIFICATION-REPORT",
+      "description": "Machine-readable Stage 14 qualification report validation",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": [
+        "Shaping.Internal.Release_Qualification",
+        "shaping_tool"
+      ],
+      "tests": ["shaping_tests", "shaping_tool release-check"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-DSL-LEXER",
       "description": "Ada-like Shaping-DSL lexical scanner with source spans and reserved-word classification",
       "status": "foundation",

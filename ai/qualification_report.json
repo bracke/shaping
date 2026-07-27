@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "qualification_stage": "Stage 14",
+  "status": "foundation-qualified",
+  "v1_complete": false,
+  "release_gate": "tools/bin/shaping_tool release-check",
+  "reason": "Ada release-qualification checks are implemented; mandatory V1 capability closure remains incomplete.",
+  "validated_artifacts": [
+    "ai/release_gate_manifest.json",
+    "ai/capability_matrix.json",
+    "ai/expected_differences.json",
+    "ai/proof_manifest.json",
+    "docs/v1-qualification.md"
+  ]
+}
