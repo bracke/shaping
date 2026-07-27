@@ -13,6 +13,8 @@ is
 
    type Glyph_Array is array (Positive range <>) of Glyphs.Positioned_Glyph;
 
+   type Fingerprint_Bytes is array (Positive range 1 .. 32) of Byte;
+
    type Segment_Properties is record
       Text_Direction : Direction := Left_To_Right;
       Script : Scripts.Script_ID := Scripts.Unknown_Script;
@@ -109,6 +111,11 @@ is
    --  @return Compatibility profile, or Portable for failed results.
    function Compatibility_Profile (Result : Shape_Result) return Shaping.Compatibility_Profile;
 
+   --  Return the font fingerprint recorded for the result.
+   --  @param Result Result to inspect.
+   --  @return SHA-256 fingerprint bytes, or all zero bytes for failed results.
+   function Font_Fingerprint (Result : Shape_Result) return Fingerprint_Bytes;
+
    --  Return effective segment properties.
    --  @param Result Result to inspect.
    --  @return Effective segment properties.
@@ -133,6 +140,7 @@ is
       Count      : Natural;
       Operations : Shaping.Operation_Count := 0;
       Profile    : Standard.Shaping.Compatibility_Profile := Standard.Shaping.Portable;
+      Font_Fingerprint : Fingerprint_Bytes := [others => 0];
       Result     : out Shape_Result) return Results.Status;
 
    --  Build a successful result from caller-provided glyph and trace storage.
@@ -151,6 +159,7 @@ is
       Count      : Natural;
       Operations : Shaping.Operation_Count;
       Profile    : Standard.Shaping.Compatibility_Profile;
+      Font_Fingerprint : Fingerprint_Bytes;
       Trace      : Tracing.Trace_Buffer;
       Result     : out Shape_Result) return Results.Status;
 
@@ -166,6 +175,7 @@ private
       Trace : Tracing.Trace_Buffer;
       Pipeline : Scripts.Pipeline_Kind := Scripts.No_Pipeline;
       Profile : Standard.Shaping.Compatibility_Profile := Standard.Shaping.Portable;
+      Font_Fingerprint : Fingerprint_Bytes := [others => 0];
       Stored_Glyphs : Stored_Glyph_Array := [others => <>];
    end record;
 end Shaping.Shape_Results;

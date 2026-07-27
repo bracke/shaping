@@ -109,6 +109,7 @@ procedure Shaping_Tests is
    use type Shaping.Source_Index;
    use type Shaping.Scripts.Script_ID;
    use type Shaping.Scripts.Pipeline_Kind;
+   use type Shaping.Shape_Results.Fingerprint_Bytes;
    use type Shaping.Table_Length;
    use type Shaping.Table_Offset;
    use type Shaping.Table_Tag;
@@ -3327,6 +3328,8 @@ begin
       Trace_Options : Shaping.Shaping.Shape_Options;
       Cancellation : aliased Shaping.Shaping.Cancellation_Source;
       Shape_Result : Shaping.Shape_Results.Shape_Result;
+      Expected_Fingerprint : Shaping.Faces.Fingerprints.SHA256_Fingerprint;
+      Result_Fingerprint : Shaping.Shape_Results.Fingerprint_Bytes;
       Output : Shaping.Shape_Results.Glyph_Array (1 .. 2);
       One_Output : Shaping.Shape_Results.Glyph_Array (1 .. 1);
       Small_Output : Shaping.Shape_Results.Glyph_Array (1 .. 1);
@@ -3643,6 +3646,15 @@ begin
               "owned generic operation count");
       Assert (Shaping.Shape_Results.Trace_Count (Shape_Result) = 0,
               "owned generic tracing is opt-in");
+      Status :=
+        Shaping.Faces.Fingerprints.SHA256
+          (Shaping.Fonts.Source_Face (Service_Font), Expected_Fingerprint);
+      Assert (Shaping.Results.Is_Success (Status), "owned generic face fingerprint succeeds");
+      Result_Fingerprint := Shaping.Shape_Results.Font_Fingerprint (Shape_Result);
+      Assert
+        (Result_Fingerprint
+         = Shaping.Shape_Results.Fingerprint_Bytes (Expected_Fingerprint),
+         "owned generic result records font fingerprint");
       Assert (Shaping.Shape_Results.Glyph_At (Shape_Result, 1).ID = 37,
               "owned generic glyph value");
       Assert
@@ -3778,6 +3790,11 @@ begin
            (Shaping.Shape_Results.Failed (Shaping.Errors.Invalid_Text))
          = Shaping.Portable,
          "failed result compatibility profile defaults");
+      Assert
+        (Shaping.Shape_Results.Font_Fingerprint
+           (Shaping.Shape_Results.Failed (Shaping.Errors.Invalid_Text))
+         = [1 .. 32 => 0],
+         "failed result font fingerprint is zero");
 
       Options := Shaping.Shaping.With_Operation_Limit (Shaping.Shaping.Defaults, 1);
       Status :=

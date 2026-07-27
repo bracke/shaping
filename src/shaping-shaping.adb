@@ -1,4 +1,5 @@
 with Shaping.Errors;
+with Shaping.Faces.Fingerprints;
 with Shaping.Glyphs;
 with Shaping.Internal.Glyph_Buffers;
 with Shaping.Internal.Operation_Budgets;
@@ -143,6 +144,8 @@ package body Shaping.Shaping is
       Status : Results.Status;
       Result : Shape_Results.Shape_Result;
       Trace : Tracing.Trace_Buffer;
+      Face_Fingerprint : Faces.Fingerprints.SHA256_Fingerprint;
+      Result_Fingerprint : Shape_Results.Fingerprint_Bytes := [others => 0];
    begin
       Tracing.Reset (Trace);
       if Options.Trace_Mode /= Tracing.None then
@@ -169,6 +172,18 @@ package body Shaping.Shaping is
          return Shape_Results.Failed (Results.Code (Status));
       end if;
 
+      Status :=
+        Faces.Fingerprints.SHA256
+          (Item => Fonts.Source_Face (Font),
+           Value => Face_Fingerprint);
+      if not Results.Is_Success (Status) then
+         return Shape_Results.Failed (Results.Code (Status));
+      end if;
+
+      for Index in Result_Fingerprint'Range loop
+         Result_Fingerprint (Index) := Face_Fingerprint (Index);
+      end loop;
+
       if Options.Trace_Mode /= Tracing.None then
          Status :=
            Tracing.Append
@@ -187,6 +202,7 @@ package body Shaping.Shaping is
            Count => Count,
            Operations => Operation_Count (Count),
            Profile => Options.Profile,
+           Font_Fingerprint => Result_Fingerprint,
            Trace => Trace,
            Result => Result);
       if not Results.Is_Success (Status) then
