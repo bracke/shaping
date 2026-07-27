@@ -138,6 +138,18 @@ is
       Written  : out Natural;
       Required : out Natural) return Results.Status;
 
+   --  Canonically decompose a scalar run into caller-provided storage.
+   --  @param Input Input scalar run.
+   --  @param Output Caller-owned scalar storage.
+   --  @param Written Number of scalars written on success.
+   --  @param Required Required scalar capacity.
+   --  @return Success unless Output capacity is insufficient.
+   function Decompose_Canonical_Run
+     (Input    : Code_Point_Array;
+      Output   : in out Code_Point_Array;
+      Written  : out Natural;
+      Required : out Natural) return Results.Status;
+
    --  Compose one canonical scalar pair.
    --  @param First First scalar in the canonical pair.
    --  @param Second Second scalar in the canonical pair.

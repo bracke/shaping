@@ -155,6 +155,66 @@ package body Shaping.Unicode is
       return Results.Success;
    end Decompose_Canonical;
 
+   function Decompose_Canonical_Run
+     (Input    : Code_Point_Array;
+      Output   : in out Code_Point_Array;
+      Written  : out Natural;
+      Required : out Natural) return Results.Status
+   is
+      Local_Buffer : Code_Point_Array (1 .. 3);
+      Local_Written : Natural;
+      Local_Required : Natural;
+      Status : Results.Status;
+      Cursor : Natural;
+   begin
+      Written := 0;
+      Required := 0;
+
+      for Index in Input'Range loop
+         Status :=
+           Decompose_Canonical
+             (Input (Index),
+              Local_Buffer,
+              Local_Written,
+              Local_Required);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
+
+         Required := Required + Local_Required;
+      end loop;
+
+      if Output'Length < Required then
+         return Results.Failure (Errors.Capacity_Exceeded);
+      end if;
+
+      Cursor := Output'First;
+      for Index in Input'Range loop
+         Status :=
+           Decompose_Canonical
+             (Input (Index),
+              Local_Buffer,
+              Local_Written,
+              Local_Required);
+         if not Results.Is_Success (Status) then
+            Written := 0;
+            return Status;
+         end if;
+
+         for Item in 1 .. Local_Written loop
+            Output (Cursor) := Local_Buffer (Item);
+            Cursor := Cursor + 1;
+         end loop;
+      end loop;
+
+      Written := Required;
+      if Written > 1 then
+         Reorder_Canonical (Output (Output'First .. Output'First + Written - 1));
+      end if;
+
+      return Results.Success;
+   end Decompose_Canonical_Run;
+
    function Compose
      (First    : Code_Point;
       Second   : Code_Point;

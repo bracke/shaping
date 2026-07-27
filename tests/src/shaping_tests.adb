@@ -584,6 +584,7 @@ procedure Shaping_Tests is
    Hangul_Composed : Shaping.Code_Point;
    Unicode_Composed : Shaping.Code_Point;
    Decomposed : Shaping.Code_Point_Array (1 .. 3) := [others => 16#FFFF#];
+   Run_Decomposed : Shaping.Code_Point_Array (1 .. 5) := [others => 16#FFFF#];
    Small_Decomposed : Shaping.Code_Point_Array (1 .. 1) := [others => 16#FFFF#];
    Decomposed_Written : Natural;
    Decomposed_Required : Natural;
@@ -1210,6 +1211,51 @@ begin
    Assert
      (Small_Decomposed (Small_Decomposed'First) = 16#FFFF#,
       "unicode canonical scalar decomposition leaves small output unchanged");
+   declare
+      Source_Run : constant Shaping.Code_Point_Array :=
+        [1 => 16#0041#, 2 => 16#0301#, 3 => 16#0323#];
+   begin
+      Status :=
+        Shaping.Unicode.Decompose_Canonical_Run
+          (Source_Run, Run_Decomposed, Decomposed_Written, Decomposed_Required);
+      Assert (Shaping.Results.Is_Success (Status), "unicode canonical run decomposes");
+      Assert (Decomposed_Written = 3, "unicode canonical run decomposition written");
+      Assert (Decomposed_Required = 3, "unicode canonical run decomposition required");
+      Assert (Run_Decomposed (1) = 16#0041#, "unicode canonical run keeps starter");
+      Assert (Run_Decomposed (2) = 16#0323#, "unicode canonical run reorders lower class");
+      Assert (Run_Decomposed (3) = 16#0301#, "unicode canonical run reorders higher class");
+   end;
+   declare
+      Source_Run : constant Shaping.Code_Point_Array :=
+        [1 => 16#00C0#, 2 => 16#0323#];
+   begin
+      Status :=
+        Shaping.Unicode.Decompose_Canonical_Run
+          (Source_Run, Run_Decomposed, Decomposed_Written, Decomposed_Required);
+      Assert (Shaping.Results.Is_Success (Status), "unicode canonical mapped run decomposes");
+      Assert (Decomposed_Written = 3, "unicode canonical mapped run written");
+      Assert (Decomposed_Required = 3, "unicode canonical mapped run required");
+      Assert (Run_Decomposed (1) = 16#0041#, "unicode canonical mapped run base");
+      Assert (Run_Decomposed (2) = 16#0323#, "unicode canonical mapped run lower class");
+      Assert (Run_Decomposed (3) = 16#0300#, "unicode canonical mapped run higher class");
+   end;
+   Small_Decomposed := [others => 16#FFFF#];
+   declare
+      Source_Run : constant Shaping.Code_Point_Array :=
+        [1 => 16#00C0#];
+   begin
+      Status :=
+        Shaping.Unicode.Decompose_Canonical_Run
+          (Source_Run, Small_Decomposed, Decomposed_Written, Decomposed_Required);
+      Assert
+        (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+         "unicode canonical run decomposition rejects small output");
+      Assert (Decomposed_Written = 0, "unicode canonical run decomposition clears written");
+      Assert (Decomposed_Required = 2, "unicode canonical run decomposition reports required");
+      Assert
+        (Small_Decomposed (Small_Decomposed'First) = 16#FFFF#,
+         "unicode canonical run decomposition leaves small output unchanged");
+   end;
    declare
       Sequence : Shaping.Code_Point_Array :=
         [1 => 16#0041#, 2 => 16#0301#, 3 => 16#0323#];

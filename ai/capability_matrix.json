@@ -351,7 +351,7 @@
     },
     {
       "id": "CAP-UNICODE-NORMALIZATION",
-      "description": "Bounded canonical ordering, decomposition, composition, and Hangul primitives",
+      "description": "Bounded canonical scalar and run normalization primitives",
       "status": "foundation",
       "public_api": ["Shaping.Unicode"],
       "implementation_packages": [
