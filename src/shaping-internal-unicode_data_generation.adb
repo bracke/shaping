@@ -2,6 +2,8 @@ with Interfaces;
 with Shaping.Errors;
 
 package body Shaping.Internal.Unicode_Data_Generation is
+   use type Interfaces.Unsigned_32;
+
    function Empty_Model return Unicode_Record_Model;
 
    function Span_Equals
@@ -13,6 +15,22 @@ package body Shaping.Internal.Unicode_Data_Generation is
      (Source   : String;
       Span     : Unicode_Data_Importer.Source_Span;
       Category : out Shaping.Unicode.General_Category_Kind) return Boolean;
+
+   function Hex_Value
+     (Value : Character;
+      Digit : out Interfaces.Unsigned_32) return Boolean;
+
+   function Parse_Code
+     (Source : String;
+      First  : Natural;
+      Last   : Natural;
+      Value  : out Interfaces.Unsigned_32) return Results.Status;
+
+   function Parse_Decomposition
+     (Source  : String;
+      Span    : Unicode_Data_Importer.Source_Span;
+      Mapping : out Code_Point_Array;
+      Length  : out Natural) return Results.Status;
 
    function Empty_Model return Unicode_Record_Model is
    begin
@@ -76,6 +94,114 @@ package body Shaping.Internal.Unicode_Data_Generation is
       return True;
    end Resolve_Category;
 
+   function Hex_Value
+     (Value : Character;
+      Digit : out Interfaces.Unsigned_32) return Boolean
+   is
+   begin
+      Digit := 0;
+      if Value in '0' .. '9' then
+         Digit := Interfaces.Unsigned_32 (Character'Pos (Value) - Character'Pos ('0'));
+         return True;
+      elsif Value in 'A' .. 'F' then
+         Digit := Interfaces.Unsigned_32 (Character'Pos (Value) - Character'Pos ('A') + 10);
+         return True;
+      elsif Value in 'a' .. 'f' then
+         Digit := Interfaces.Unsigned_32 (Character'Pos (Value) - Character'Pos ('a') + 10);
+         return True;
+      end if;
+
+      return False;
+   end Hex_Value;
+
+   function Parse_Code
+     (Source : String;
+      First  : Natural;
+      Last   : Natural;
+      Value  : out Interfaces.Unsigned_32) return Results.Status
+   is
+      Digit : Interfaces.Unsigned_32;
+   begin
+      Value := 0;
+      if First > Last then
+         return Results.Failure (Errors.Invalid_Text);
+      end if;
+
+      for Index in First .. Last loop
+         if not Hex_Value (Source (Index), Digit) then
+            Value := 0;
+            return Results.Failure (Errors.Invalid_Text);
+         end if;
+
+         if Value > (16#10_FFFF# - Digit) / 16 then
+            Value := 0;
+            return Results.Failure (Errors.Arithmetic_Overflow);
+         end if;
+
+         Value := Value * 16 + Digit;
+      end loop;
+
+      if Value > 16#10_FFFF# or else Value in 16#D800# .. 16#DFFF# then
+         Value := 0;
+         return Results.Failure (Errors.Invalid_Text);
+      end if;
+
+      return Results.Success;
+   end Parse_Code;
+
+   function Parse_Decomposition
+     (Source  : String;
+      Span    : Unicode_Data_Importer.Source_Span;
+      Mapping : out Code_Point_Array;
+      Length  : out Natural) return Results.Status
+   is
+      First : Natural := Natural (Span.First);
+      Last : constant Natural := Natural (Span.Last);
+      Item_First : Natural;
+      Value : Interfaces.Unsigned_32;
+      Status : Results.Status;
+   begin
+      Mapping := [Mapping'Range => 0];
+      Length := 0;
+
+      if First = 0 or else Last < First then
+         return Results.Success;
+      end if;
+
+      if Source (First) = '<' then
+         return Results.Failure (Errors.Invalid_Text);
+      end if;
+
+      while First <= Last loop
+         Item_First := First;
+         while First <= Last and then Source (First) /= ' ' loop
+            First := First + 1;
+         end loop;
+
+         if Length = Mapping'Length then
+            Mapping := [Mapping'Range => 0];
+            Length := 0;
+            return Results.Failure (Errors.Capacity_Exceeded);
+         end if;
+
+         Status := Parse_Code (Source, Item_First, First - 1, Value);
+         if not Results.Is_Success (Status) then
+            Mapping := [Mapping'Range => 0];
+            Length := 0;
+            return Status;
+         end if;
+
+         Length := Length + 1;
+         Mapping (Mapping'First + Length - 1) := Code_Point (Value);
+
+         while First <= Last and then Source (First) = ' ' loop
+            First := First + 1;
+         end loop;
+      end loop;
+
+      return Results.Success;
+   end Parse_Decomposition;
+
    function Compile_Records
      (Source   : not null access constant String;
       Imported : Unicode_Data_Importer.Unicode_Data_File;
@@ -99,11 +225,41 @@ package body Shaping.Internal.Unicode_Data_Generation is
          Model.Records (Model.Total) :=
            (Code => Unicode_Data_Importer.Code (Imported, Index),
             Category => Category,
-            CCC => Unicode_Data_Importer.Canonical_Combining_Class (Imported, Index));
+            CCC => Unicode_Data_Importer.Canonical_Combining_Class (Imported, Index),
+            Decomposition_Length => 0,
+            Decomposition => [others => 0]);
       end loop;
 
       return Results.Success;
    end Compile_Records;
+
+   function Compile_Records_With_Decomposition
+     (Source   : not null access constant String;
+      Imported : Unicode_Data_Importer.Unicode_Data_File;
+      Model    : out Unicode_Record_Model) return Results.Status
+   is
+      Status : Results.Status;
+   begin
+      Status := Compile_Records (Source, Imported, Model);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      for Index in 1 .. Model.Total loop
+         Status :=
+           Parse_Decomposition
+             (Source.all,
+              Unicode_Data_Importer.Decomposition_Span (Imported, Index),
+              Model.Records (Index).Decomposition,
+              Model.Records (Index).Decomposition_Length);
+         if not Results.Is_Success (Status) then
+            Model := Empty_Model;
+            return Status;
+         end if;
+      end loop;
+
+      return Results.Success;
+   end Compile_Records_With_Decomposition;
 
    function Record_Count (Model : Unicode_Record_Model) return Natural is
    begin
@@ -150,7 +306,6 @@ package body Shaping.Internal.Unicode_Data_Generation is
      (Model : Unicode_Record_Model;
       Value : Code_Point) return Shaping.Unicode.General_Category_Kind
    is
-      use type Interfaces.Unsigned_32;
       Scalar : constant Interfaces.Unsigned_32 := Interfaces.Unsigned_32 (Value);
    begin
       for Index in 1 .. Model.Total loop
@@ -166,7 +321,6 @@ package body Shaping.Internal.Unicode_Data_Generation is
      (Model : Unicode_Record_Model;
       Value : Code_Point) return Natural
    is
-      use type Interfaces.Unsigned_32;
       Scalar : constant Interfaces.Unsigned_32 := Interfaces.Unsigned_32 (Value);
    begin
       for Index in 1 .. Model.Total loop
@@ -177,4 +331,31 @@ package body Shaping.Internal.Unicode_Data_Generation is
 
       return 0;
    end Canonical_Combining_Class_Of;
+
+   function Decomposition_Length
+     (Model : Unicode_Record_Model;
+      Index : Positive) return Natural
+   is
+   begin
+      if Index > Model.Total then
+         return 0;
+      end if;
+
+      return Model.Records (Index).Decomposition_Length;
+   end Decomposition_Length;
+
+   function Decomposition_Code
+     (Model : Unicode_Record_Model;
+      Index : Positive;
+      Item  : Positive) return Code_Point
+   is
+   begin
+      if Index > Model.Total
+        or else Item > Model.Records (Index).Decomposition_Length
+      then
+         return 0;
+      end if;
+
+      return Model.Records (Index).Decomposition (Item);
+   end Decomposition_Code;
 end Shaping.Internal.Unicode_Data_Generation;

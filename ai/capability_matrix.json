@@ -402,7 +402,17 @@
     },
     {
       "id": "CAP-UNICODE-DATA-GENERATION",
-      "description": "Typed generation model for UnicodeData.txt category and canonical combining class records",
+      "description": "Typed generation model for UnicodeData categories, CCC values, and canonical decompositions",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Internal.Unicode_Data_Generation"],
+      "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-UNICODE-DECOMPOSITION-GENERATION",
+      "description": "Validated canonical decomposition model for generated normalization tables",
       "status": "foundation",
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Unicode_Data_Generation"],

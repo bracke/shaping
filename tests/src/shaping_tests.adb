@@ -173,6 +173,8 @@ procedure Shaping_Tests is
      "0301;COMBINING ACUTE ACCENT;Mn;999;NSM;;;;;N;;;;;" & Character'Val (10);
    Unknown_Category_Unicode_Data_Source : aliased constant String :=
      "0041;LATIN CAPITAL LETTER A;XX;0;L;;;;;N;;;;0061;" & Character'Val (10);
+   Tagged_Decomposition_Unicode_Data_Source : aliased constant String :=
+     "00A0;NO-BREAK SPACE;Zs;0;CS;<noBreak> 0020;;;;N;;;;;" & Character'Val (10);
    Unicode_Property_Source : aliased constant String :=
      "# Scripts excerpt" & Character'Val (10)
      & "0041..005A ; Latin # L& [26] LATIN CAPITAL LETTER A..Z" & Character'Val (10)
@@ -1183,6 +1185,24 @@ begin
       = Shaping.Unicode.Other_Category,
       "unicode data generation model missing category lookup");
    Status :=
+     Shaping.Internal.Unicode_Data_Generation.Compile_Records_With_Decomposition
+       (Unicode_Data_Source'Unchecked_Access,
+        Unicode_Data,
+        Unicode_Data_Model);
+   Assert (Shaping.Results.Is_Success (Status), "unicode decomposition generation model compiles");
+   Assert
+     (Shaping.Internal.Unicode_Data_Generation.Decomposition_Length (Unicode_Data_Model, 2) = 2,
+      "unicode decomposition generation model length");
+   Assert
+     (Shaping.Internal.Unicode_Data_Generation.Decomposition_Code (Unicode_Data_Model, 2, 1) = 16#0041#,
+      "unicode decomposition generation model first scalar");
+   Assert
+     (Shaping.Internal.Unicode_Data_Generation.Decomposition_Code (Unicode_Data_Model, 2, 2) = 16#0300#,
+      "unicode decomposition generation model second scalar");
+   Assert
+     (Shaping.Internal.Unicode_Data_Generation.Decomposition_Code (Unicode_Data_Model, 2, 3) = 0,
+      "unicode decomposition generation model invalid scalar index");
+   Status :=
      Shaping.Internal.Unicode_Ada_Generator.Emit_Record_Body
        (Unicode_Data_Model,
         "Shaping.Generated.Test_Unicode_Data",
@@ -1251,6 +1271,21 @@ begin
    Assert
      (Shaping.Internal.Unicode_Data_Generation.Record_Count (Unicode_Data_Model) = 0,
       "failed unicode data generation model clears output");
+   Status :=
+     Shaping.Internal.Unicode_Data_Importer.Import
+       (Tagged_Decomposition_Unicode_Data_Source'Unchecked_Access, Unicode_Data);
+   Assert (Shaping.Results.Is_Success (Status), "unicode data imports tagged decomposition");
+   Status :=
+     Shaping.Internal.Unicode_Data_Generation.Compile_Records_With_Decomposition
+       (Tagged_Decomposition_Unicode_Data_Source'Unchecked_Access,
+        Unicode_Data,
+        Unicode_Data_Model);
+   Assert
+     (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+      "unicode decomposition generation rejects tagged mappings");
+   Assert
+     (Shaping.Internal.Unicode_Data_Generation.Record_Count (Unicode_Data_Model) = 0,
+      "failed unicode decomposition generation clears output");
    Status :=
      Shaping.Internal.Unicode_Property_Importer.Import
        (Unicode_Property_Source'Unchecked_Access, Unicode_Property_File);

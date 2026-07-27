@@ -56,6 +56,12 @@ and provides deterministic scalar lookup defaults for missing records.
 Unknown category abbreviations fail before any generated lookup table can be
 emitted.
 
+The same model can compile canonical decomposition mappings from the imported
+decomposition field. It accepts scalar-only canonical mappings, rejects
+compatibility-tagged mappings, bounds the mapping length, and clears the output
+model on failure. This forms the validated input boundary for generated
+normalization tables.
+
 ## Property Generation Model
 
 `Shaping.Internal.Unicode_Property_Generation` lowers imported UCD ranges into

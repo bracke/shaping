@@ -5,6 +5,7 @@ with Shaping.Unicode;
 package Shaping.Internal.Unicode_Data_Generation is
    Max_Compiled_Records : constant Positive :=
      Unicode_Data_Importer.Max_Records;
+   Max_Decomposition_Length : constant Positive := 4;
 
    type Unicode_Record_Model is private;
 
@@ -14,6 +15,16 @@ package Shaping.Internal.Unicode_Data_Generation is
    --  @param Model Typed UnicodeData generation model returned on success.
    --  @return Success unless a general-category abbreviation is unknown.
    function Compile_Records
+     (Source   : not null access constant String;
+      Imported : Unicode_Data_Importer.Unicode_Data_File;
+      Model    : out Unicode_Record_Model) return Results.Status;
+
+   --  Compile imported UnicodeData records and canonical decomposition mappings.
+   --  @param Source Source text used to import UnicodeData.txt records.
+   --  @param Imported Imported UnicodeData source model.
+   --  @param Model Typed UnicodeData generation model returned on success.
+   --  @return Success unless a category or decomposition mapping is invalid.
+   function Compile_Records_With_Decomposition
      (Source   : not null access constant String;
       Imported : Unicode_Data_Importer.Unicode_Data_File;
       Model    : out Unicode_Record_Model) return Results.Status;
@@ -63,12 +74,33 @@ package Shaping.Internal.Unicode_Data_Generation is
      (Model : Unicode_Record_Model;
       Value : Code_Point) return Natural;
 
+   --  Return the canonical decomposition mapping length for one record.
+   --  @param Model Typed UnicodeData model to inspect.
+   --  @param Index One-based record index.
+   --  @return Mapping length, or zero when no mapping or Index is invalid.
+   function Decomposition_Length
+     (Model : Unicode_Record_Model;
+      Index : Positive) return Natural;
+
+   --  Return one scalar from a record's canonical decomposition mapping.
+   --  @param Model Typed UnicodeData model to inspect.
+   --  @param Index One-based record index.
+   --  @param Item One-based decomposition item index.
+   --  @return Decomposition scalar, or zero when either index is invalid.
+   function Decomposition_Code
+     (Model : Unicode_Record_Model;
+      Index : Positive;
+      Item  : Positive) return Code_Point;
+
 private
    type Unicode_Record is record
       Code : Code_Point := 0;
       Category : Shaping.Unicode.General_Category_Kind :=
         Shaping.Unicode.Other_Category;
       CCC : Natural := 0;
+      Decomposition_Length : Natural := 0;
+      Decomposition : Code_Point_Array (1 .. Max_Decomposition_Length) :=
+        [others => 0];
    end record;
 
    type Unicode_Record_Array is array (Positive range 1 .. Max_Compiled_Records)
