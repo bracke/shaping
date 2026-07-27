@@ -12,6 +12,7 @@
     "Shaping.Features",
     "Shaping.Text",
     "Shaping.Buffers",
+    "Shaping.Compatibility",
     "Shaping.Faces",
     "Shaping.Faces.Fingerprints",
     "Shaping.Fonts",

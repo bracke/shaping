@@ -149,6 +149,24 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-COMPAT-COMPARISON",
+      "description": "Material shape-result comparison for pinned HarfBuzz compatibility",
+      "status": "foundation",
+      "public_api": ["Shaping.Compatibility"],
+      "implementation_packages": ["Shaping.Compatibility"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-COMPAT-EXPECTED-DIFFERENCES",
+      "description": "Expected-difference registry validation in release-check",
+      "status": "foundation",
+      "public_api": ["Shaping.Compatibility"],
+      "implementation_packages": ["Shaping.Compatibility", "shaping_tool"],
+      "tests": ["shaping_tests", "shaping_tool release-check"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-DSL-LEXER",
       "description": "Ada-like Shaping-DSL lexical scanner with source spans and reserved-word classification",
       "status": "foundation",

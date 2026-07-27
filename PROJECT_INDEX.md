@@ -27,6 +27,7 @@
 * `ai/capability_matrix.json`: current capability status records.
 * `ai/invariant_registry.json`: stable invariant records.
 * `ai/dependency_manifest.json`: dependency policy and crate dependency roles.
+* `ai/expected_differences.json`: pinned HarfBuzz expected-difference registry.
 * `ai/dsl_schema_summary.json`: Shaping-DSL schema 1 summary.
 * `ai/platform_capability_matrix.json`: supported-platform capability matrix.
 * `ai/proof_manifest.json`: GNATprove release-gate proof target manifest.
@@ -50,6 +51,8 @@
 
 * `SECURITY.md`: reporting and supported-release policy foundation.
 * `docs/color-fonts.md`: CPAL, COLR, SVG, and bitmap color inspection foundation.
+* `docs/compatibility.md`: HarfBuzz comparison and expected-difference
+  registry foundation.
 * `docs/complex-scripts.md`: complex-script support registry, pipeline, and
   category foundation.
 * `docs/face-font-model.md`: validated face and immutable font model

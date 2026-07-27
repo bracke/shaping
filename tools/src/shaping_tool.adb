@@ -2,6 +2,7 @@ with Ada.Command_Line;
 with Ada.Directories;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
+with Shaping.Compatibility;
 with Shaping.Diagnostics;
 with Shaping.Errors;
 with Shaping.Faces;
@@ -21,6 +22,8 @@ procedure Shaping_Tool is
    function Definition_Check return Boolean;
 
    function Definition_File_Check (Path : String) return Boolean;
+
+   function Expected_Difference_Check return Boolean;
 
    function Find_Unit_Name (Source : String) return Shaping.Internal.Definition_Parser.Source_Span;
 
@@ -264,6 +267,7 @@ procedure Shaping_Tool is
         and then Ada.Directories.Exists ("definitions")
         and then Ada.Directories.Exists ("docs/architecture.md")
         and then Ada.Directories.Exists ("docs/color-fonts.md")
+        and then Ada.Directories.Exists ("docs/compatibility.md")
         and then Ada.Directories.Exists ("docs/complex-scripts.md")
         and then Ada.Directories.Exists ("docs/face-font-model.md")
         and then Ada.Directories.Exists ("docs/generic-shaping.md")
@@ -281,6 +285,7 @@ procedure Shaping_Tool is
         and then Ada.Directories.Exists ("ai/capability_matrix.json")
         and then Ada.Directories.Exists ("ai/invariant_registry.json")
         and then Ada.Directories.Exists ("ai/dependency_manifest.json")
+        and then Ada.Directories.Exists ("ai/expected_differences.json")
         and then Ada.Directories.Exists ("ai/dsl_schema_summary.json")
         and then Ada.Directories.Exists ("ai/platform_capability_matrix.json")
         and then Ada.Directories.Exists ("ai/proof_manifest.json")
@@ -291,6 +296,47 @@ procedure Shaping_Tool is
         and then Ada.Directories.Exists ("ai/file_role_map.json")
         and then Ada.Directories.Exists ("generated/README.md");
    end Metadata_Check;
+
+   function Expected_Difference_Check return Boolean is
+      File : Ada.Text_IO.File_Type;
+      Buffer : String (1 .. 4_096) := [others => Character'Val (0)];
+      Line : String (1 .. 240);
+      Line_Last : Natural;
+      Last : Natural := 0;
+   begin
+      if not Ada.Directories.Exists ("ai/expected_differences.json") then
+         return False;
+      end if;
+
+      Ada.Text_IO.Open
+        (File => File,
+         Mode => Ada.Text_IO.In_File,
+         Name => "ai/expected_differences.json");
+
+      while not Ada.Text_IO.End_Of_File (File) loop
+         Ada.Text_IO.Get_Line (File, Line, Line_Last);
+         if Last + Line_Last + 1 > Buffer'Last then
+            Ada.Text_IO.Close (File);
+            return False;
+         end if;
+
+         Buffer (Last + 1 .. Last + Line_Last) := Line (1 .. Line_Last);
+         Last := Last + Line_Last;
+         Last := Last + 1;
+         Buffer (Last) := Character'Val (10);
+      end loop;
+      Ada.Text_IO.Close (File);
+
+      declare
+         Source : aliased constant String := Buffer (1 .. Last);
+         Difference_Count : Natural;
+         Status : constant Shaping.Results.Status :=
+           Shaping.Compatibility.Validate_Expected_Differences
+             (Source'Unchecked_Access, Difference_Count);
+      begin
+         return Shaping.Results.Is_Success (Status);
+      end;
+   end Expected_Difference_Check;
 
    function OpenType_Check return Boolean is
    begin
@@ -449,6 +495,7 @@ begin
            and then Definition_Check
            and then OpenType_Check
            and then Unicode_Check
+           and then Expected_Difference_Check
            and then Metadata_Check
          then Ada.Command_Line.Success
          else Ada.Command_Line.Failure);

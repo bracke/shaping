@@ -612,6 +612,24 @@
       "proof_coverage": "planned",
       "release_gate": true,
       "failure_behavior": "capacity failure with zero result output length"
+    },
+    {
+      "id": "INV-COMPAT-COMPARE-001",
+      "statement": "Compatibility comparison reports the first material shape-result difference deterministically.",
+      "enforcing_package": "Shaping.Compatibility",
+      "aunit_coverage": ["Compatibility_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "locale-neutral difference kind"
+    },
+    {
+      "id": "INV-COMPAT-REGISTRY-001",
+      "statement": "Expected-difference registry validation rejects unclassified or expired approvals.",
+      "enforcing_package": "Shaping.Compatibility",
+      "aunit_coverage": ["Compatibility_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "invalid-text failure"
     }
   ]
 }

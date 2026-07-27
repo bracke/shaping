@@ -8,6 +8,7 @@ with Shaping.Generated.OpenType_CPAL;
 with Shaping.Generated.OpenType_Head;
 with Shaping.Generated.OpenType_SVG;
 with Shaping.Buffers;
+with Shaping.Compatibility;
 with Shaping.Complex;
 with Shaping.Containers;
 with Shaping.Diagnostics;
@@ -63,6 +64,7 @@ procedure Shaping_Tests is
    use type Shaping.Byte_Count;
    use type Shaping.Code_Point;
    use type Shaping.Cluster_ID;
+   use type Shaping.Compatibility.Difference_Kind;
    use type Shaping.Complex.Arabic_Joining_Form;
    use type Shaping.Complex.Hangul_Category;
    use type Shaping.Complex.Indic_Category;
@@ -2444,6 +2446,99 @@ begin
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Resource_Limit_Exceeded,
               "bounded generic shaping honors operation limit");
       Assert (Output_Count = 0, "operation failure clears shaped count");
+   end;
+
+   declare
+      Properties : constant Shaping.Shape_Results.Segment_Properties :=
+        (Text_Direction => Shaping.Left_To_Right,
+         Script => Shaping.Scripts.Latin_Script,
+         Language => Shaping.Languages.Default_Language,
+         Bidi_Level => 0);
+      Reference_Glyphs : constant Shaping.Shape_Results.Glyph_Array :=
+        [1 => (ID => 37,
+               Cluster => 0,
+               X_Advance => 10,
+               Y_Advance => 0,
+               X_Offset => 0,
+               Y_Offset => 0,
+               Flags => <>),
+         2 => (ID => 38,
+               Cluster => 1,
+               X_Advance => 11,
+               Y_Advance => 0,
+               X_Offset => 0,
+               Y_Offset => 0,
+               Flags => <>)];
+      Different_Glyphs : constant Shaping.Shape_Results.Glyph_Array :=
+        [1 => (ID => 37,
+               Cluster => 0,
+               X_Advance => 10,
+               Y_Advance => 0,
+               X_Offset => 0,
+               Y_Offset => 0,
+               Flags => <>),
+         2 => (ID => 39,
+               Cluster => 1,
+               X_Advance => 11,
+               Y_Advance => 0,
+               X_Offset => 0,
+               Y_Offset => 0,
+               Flags => <>)];
+      Reference_Result : Shaping.Shape_Results.Shape_Result;
+      Same_Result : Shaping.Shape_Results.Shape_Result;
+      Different_Result : Shaping.Shape_Results.Shape_Result;
+      Comparison : Shaping.Compatibility.Comparison;
+      Registry_Source : aliased constant String :=
+        "{""schema_version"": 1,""harfbuzz_version"": ""14.2.1"","
+        & """approved_differences"": []}";
+      Bad_Registry_Source : aliased constant String :=
+        "{""schema_version"": 1,""harfbuzz_version"": ""14.2.1"","
+        & """approved_differences"": [{""stable_difference_id"": ""diff-1"","
+        & """approval_state"": ""Unclassified""}]}";
+      Difference_Count : Natural;
+   begin
+      Status :=
+        Shaping.Shape_Results.From_Glyphs
+          (Properties => Properties,
+           Features => Shaping.Features.Empty,
+           Glyphs => Reference_Glyphs,
+           Count => 2,
+           Result => Reference_Result);
+      Assert (Shaping.Results.Is_Success (Status), "compat reference result");
+      Status :=
+        Shaping.Shape_Results.From_Glyphs
+          (Properties => Properties,
+           Features => Shaping.Features.Empty,
+           Glyphs => Reference_Glyphs,
+           Count => 2,
+           Result => Same_Result);
+      Assert (Shaping.Results.Is_Success (Status), "compat same result");
+      Status :=
+        Shaping.Shape_Results.From_Glyphs
+          (Properties => Properties,
+           Features => Shaping.Features.Empty,
+           Glyphs => Different_Glyphs,
+           Count => 2,
+           Result => Different_Result);
+      Assert (Shaping.Results.Is_Success (Status), "compat different result");
+      Comparison := Shaping.Compatibility.Compare (Reference_Result, Same_Result);
+      Assert (Shaping.Compatibility.Is_Equivalent (Comparison), "compat equivalent result");
+      Comparison := Shaping.Compatibility.Compare (Reference_Result, Different_Result);
+      Assert (Shaping.Compatibility.Kind (Comparison) = Shaping.Compatibility.Glyph_ID_Difference,
+              "compat glyph difference kind");
+      Assert (Shaping.Compatibility.Glyph_Index (Comparison) = 2,
+              "compat glyph difference index");
+      Status :=
+        Shaping.Compatibility.Validate_Expected_Differences
+          (Registry_Source'Unchecked_Access, Difference_Count);
+      Assert (Shaping.Results.Is_Success (Status), "expected-difference registry validates");
+      Assert (Difference_Count = 0, "expected-difference empty count");
+      Status :=
+        Shaping.Compatibility.Validate_Expected_Differences
+          (Bad_Registry_Source'Unchecked_Access, Difference_Count);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "expected-difference registry rejects unclassified entry");
+      Assert (Difference_Count = 0, "failed expected-difference count clears");
    end;
 
    declare
