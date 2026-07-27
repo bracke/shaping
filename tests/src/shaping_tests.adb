@@ -55,6 +55,7 @@ with Shaping.Internal.Unicode_Property_Generation;
 with Shaping.Internal.Unicode_Property_Importer;
 with Shaping.Internal.Unicode_Set_Importer;
 with Shaping.Languages;
+with Shaping.OpenType;
 with Shaping.OpenType.Layout;
 with Shaping.OpenType.Metrics;
 with Shaping.OpenType.Names;
@@ -793,6 +794,21 @@ begin
      (not Shaping.OpenType.Layout.Is_Extension
         (Shaping.OpenType.Layout.Pair_Adjustment),
       "layout pair adjustment is not extension");
+   Assert
+     (not Shaping.OpenType.Is_Present (Shaping.OpenType.Absent),
+      "absent OpenType table is not present");
+   Assert
+     (Shaping.OpenType.Is_Present (Shaping.OpenType.Present_Raw),
+      "raw OpenType table is present");
+   Assert
+     (Shaping.OpenType.Needs_Validation (Shaping.OpenType.Present_Raw),
+      "raw OpenType table needs validation");
+   Assert
+     (Shaping.OpenType.Is_Usable (Shaping.OpenType.Validated),
+      "validated OpenType table is usable");
+   Assert
+     (Shaping.OpenType.Is_Usable (Shaping.OpenType.Preserved),
+      "preserved OpenType table is usable");
    Assert
      (Shaping.OpenType.Names.Is_Predefined
         (Shaping.OpenType.Names.PostScript_Name),

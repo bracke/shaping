@@ -812,6 +812,15 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-OPENTYPE-TABLE-STATUS",
+      "description": "Public OpenType table-status predicates for raw, validated, and preserved tables",
+      "status": "foundation",
+      "public_api": ["Shaping.OpenType"],
+      "implementation_packages": ["Shaping.OpenType"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-OPENTYPE-METRIC-TAXONOMY",
       "description": "Renderer-neutral metric records and metric-kind classification helpers",
       "status": "foundation",

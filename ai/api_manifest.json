@@ -27,7 +27,7 @@
     {"name": "Shaping.Containers", "role": "container format classification helpers"},
     {"name": "Shaping.Containers.WOFF", "role": "WOFF signature and structural status helpers"},
     {"name": "Shaping.Containers.WOFF2", "role": "WOFF2 signature and structural status helpers"},
-    {"name": "Shaping.OpenType", "role": "OpenType namespace reservation"},
+    {"name": "Shaping.OpenType", "role": "OpenType table status classification"},
     {"name": "Shaping.OpenType.Layout", "role": "public GSUB and GPOS lookup taxonomy"},
     {"name": "Shaping.OpenType.Metrics", "role": "renderer-neutral metric records and classification"},
     {"name": "Shaping.OpenType.Names", "role": "OpenType predefined and font-specific name IDs"},
