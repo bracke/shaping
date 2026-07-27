@@ -675,7 +675,7 @@
     },
     {
       "id": "CAP-SHAPE-TRACE-RESULTS",
-      "description": "Opt-in bounded trace event families copied into immutable shape results",
+      "description": "Opt-in bounded trace event families and stable event IDs copied into immutable shape results",
       "status": "foundation",
       "public_api": ["Shaping.Shaping", "Shaping.Shape_Results", "Shaping.Tracing"],
       "implementation_packages": ["Shaping.Shaping", "Shaping.Shape_Results", "Shaping.Tracing"],
@@ -799,7 +799,7 @@
     },
     {
       "id": "CAP-TRACE-BUFFER",
-      "description": "Bounded locale-neutral trace event-family storage without timestamps",
+      "description": "Bounded locale-neutral trace event-family and stable-ID storage without timestamps",
       "status": "foundation",
       "public_api": ["Shaping.Tracing"],
       "implementation_packages": ["Shaping.Tracing"],

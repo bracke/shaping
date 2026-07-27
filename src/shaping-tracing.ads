@@ -24,6 +24,8 @@ is
       WOFF_Reconstruction,
       Color_Traversal);
 
+   type Trace_Event_ID is new Natural;
+
    Max_Trace_Events : constant Positive := 256;
 
    type Trace_Buffer is private;
@@ -38,7 +40,8 @@ is
    --  @return Success or capacity failure.
    function Append
      (Buffer : in out Trace_Buffer;
-      Family : Trace_Event_Family) return Results.Status;
+      Family : Trace_Event_Family;
+      ID     : Trace_Event_ID := 0) return Results.Status;
 
    --  Return the number of stored trace events.
    --  @param Buffer Buffer to inspect.
@@ -53,11 +56,24 @@ is
      (Buffer : Trace_Buffer;
       Index  : Positive) return Trace_Event_Family;
 
+   --  Return a trace event stable identifier by one-based index.
+   --  @param Buffer Buffer to inspect.
+   --  @param Index One-based trace event index.
+   --  @return Stored event ID, or zero when out of range.
+   function ID_At
+     (Buffer : Trace_Buffer;
+      Index  : Positive) return Trace_Event_ID;
+
 private
-   type Trace_Event_Array is array (Positive range 1 .. Max_Trace_Events) of Trace_Event_Family;
+   type Trace_Event is record
+      ID : Trace_Event_ID := 0;
+      Family : Trace_Event_Family := Operation_Lifecycle;
+   end record;
+
+   type Trace_Event_Array is array (Positive range 1 .. Max_Trace_Events) of Trace_Event;
 
    type Trace_Buffer is record
       Total : Natural range 0 .. Max_Trace_Events := 0;
-      Events : Trace_Event_Array := [others => Operation_Lifecycle];
+      Events : Trace_Event_Array := [others => <>];
    end record;
 end Shaping.Tracing;

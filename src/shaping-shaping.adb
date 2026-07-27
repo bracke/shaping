@@ -22,6 +22,8 @@ package body Shaping.Shaping is
    Server_Operation_Limit : constant Operation_Count := 4_096;
    Bounded_Operation_Limit : constant Operation_Count := 1_024;
    Missing_Glyph_Diagnostic : constant Diagnostics.Diagnostic_ID := 3_001;
+   Trace_Shape_Start : constant Tracing.Trace_Event_ID := 4_001;
+   Trace_Shape_Resources : constant Tracing.Trace_Event_ID := 4_002;
 
    function Compute_Plan_Fingerprint
      (Font_Fingerprint : Shape_Results.Fingerprint_Bytes;
@@ -496,7 +498,8 @@ package body Shaping.Shaping is
          Status :=
            Tracing.Append
              (Buffer => Trace,
-              Family => Tracing.Operation_Lifecycle);
+              Family => Tracing.Operation_Lifecycle,
+              ID => Trace_Shape_Start);
          if not Results.Is_Success (Status) then
             return Shape_Results.Failed (Results.Code (Status));
          end if;
@@ -567,7 +570,8 @@ package body Shaping.Shaping is
          Status :=
            Tracing.Append
              (Buffer => Trace,
-              Family => Tracing.Resource_Accounting);
+              Family => Tracing.Resource_Accounting,
+              ID => Trace_Shape_Resources);
          if not Results.Is_Success (Status) then
             return Shape_Results.Failed (Results.Code (Status));
          end if;

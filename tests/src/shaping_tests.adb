@@ -119,6 +119,7 @@ procedure Shaping_Tests is
    use type Shaping.Table_Offset;
    use type Shaping.Table_Tag;
    use type Shaping.Text.Text_Encoding;
+   use type Shaping.Tracing.Trace_Event_ID;
    use type Shaping.Tracing.Trace_Event_Family;
    use type Shaping.Unicode.General_Category_Kind;
    use type Shaping.Unicode.Joining_Group_Kind;
@@ -4017,6 +4018,11 @@ begin
            (JSON_Output (1 .. JSON_Written),
             """diagnostic_count"":0"),
          "shape result json includes diagnostic count");
+      Assert
+        (Contains
+           (JSON_Output (1 .. JSON_Written),
+            """trace_ids"":[]"),
+         "shape result json includes trace ids");
       Status :=
         Shaping.Serialization.Serialize_Shape_Result
           (Result => Shape_Result,
@@ -4133,9 +4139,15 @@ begin
          = Shaping.Tracing.Operation_Lifecycle,
          "owned traced shaping lifecycle event");
       Assert
+        (Shaping.Shape_Results.Trace_ID_At (Shape_Result, 1) = 4_001,
+         "owned traced shaping lifecycle event id");
+      Assert
         (Shaping.Shape_Results.Trace_Family_At (Shape_Result, 2)
          = Shaping.Tracing.Resource_Accounting,
          "owned traced shaping resource event");
+      Assert
+        (Shaping.Shape_Results.Trace_ID_At (Shape_Result, 2) = 4_002,
+         "owned traced shaping resource event id");
       Trace_Options :=
         Shaping.Shaping.With_Compatibility_Profile
           (Trace_Options, Shaping.HarfBuzz);
@@ -4275,6 +4287,11 @@ begin
            (Shaping.Shape_Results.Failed (Shaping.Errors.Invalid_Text))
          = 0,
          "failed result trace count is zero");
+      Assert
+        (Shaping.Shape_Results.Trace_ID_At
+           (Shaping.Shape_Results.Failed (Shaping.Errors.Invalid_Text), 1)
+         = 0,
+         "failed result trace id is zero");
       Assert
         (Shaping.Shape_Results.Diagnostic_Count
            (Shaping.Shape_Results.Failed (Shaping.Errors.Invalid_Text))
@@ -4961,16 +4978,21 @@ begin
       Status :=
         Shaping.Tracing.Append
           (Buffer => Trace,
-           Family => Shaping.Tracing.Operation_Lifecycle);
+           Family => Shaping.Tracing.Operation_Lifecycle,
+           ID => 9_001);
       Assert (Shaping.Results.Is_Success (Status), "trace append succeeds");
       Status :=
         Shaping.Tracing.Append
           (Buffer => Trace,
-           Family => Shaping.Tracing.Buffer_Mutation);
+           Family => Shaping.Tracing.Buffer_Mutation,
+           ID => 9_002);
       Assert (Shaping.Results.Is_Success (Status), "trace mutation append succeeds");
       Assert (Shaping.Tracing.Count (Trace) = 2, "trace count is bounded");
       Assert (Shaping.Tracing.Family_At (Trace, 2) = Shaping.Tracing.Buffer_Mutation,
               "trace family is retained");
+      Assert (Shaping.Tracing.ID_At (Trace, 1) = 9_001, "trace id is retained");
+      Assert (Shaping.Tracing.ID_At (Trace, 2) = 9_002, "second trace id is retained");
+      Assert (Shaping.Tracing.ID_At (Trace, 3) = 0, "out-of-range trace id is zero");
       Shaping.Tracing.Reset (Trace);
       for Event_Index in 1 .. Shaping.Tracing.Max_Trace_Events loop
          Status :=

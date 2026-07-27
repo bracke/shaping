@@ -109,8 +109,8 @@ The synthetic glyph carries the mark cluster, is flagged synthetic and unsafe to
 break, and is capacity-checked before output is published.
 
 Tracing is opt-in through the shaping options.  Owned shape results copy bounded
-locale-neutral trace event families and expose no trace events when tracing is
-disabled or when shaping fails.
+locale-neutral trace event families with stable event IDs and expose no trace
+events when tracing is disabled or when shaping fails.
 
 Owned shape results also copy bounded locale-neutral diagnostics.  Missing
 glyph mappings are nonfatal, but emit a warning diagnostic with stable ID 3001

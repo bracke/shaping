@@ -118,6 +118,14 @@ is
      (Result : Shape_Result;
       Index  : Positive) return Tracing.Trace_Event_Family;
 
+   --  Return one trace event stable identifier stored in the result.
+   --  @param Result Result to inspect.
+   --  @param Index One-based trace event index.
+   --  @return Trace event ID, or zero when unavailable.
+   function Trace_ID_At
+     (Result : Shape_Result;
+      Index  : Positive) return Tracing.Trace_Event_ID;
+
    --  Return the number of diagnostics stored in the result.
    --  @param Result Result to inspect.
    --  @return Diagnostic count, zero for failed results.

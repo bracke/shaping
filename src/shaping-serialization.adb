@@ -192,6 +192,17 @@ package body Shaping.Serialization is
                Status);
          end loop;
          Put ("]", Status);
+         Put (",""trace_ids"":[", Status);
+         for Index in 1 .. Shape_Results.Trace_Count (Result) loop
+            if Index > 1 then
+               Put (",", Status);
+            end if;
+
+            Put_U64
+              (Interfaces.Unsigned_64 (Shape_Results.Trace_ID_At (Result, Index)),
+               Status);
+         end loop;
+         Put ("]", Status);
          Put (",""diagnostics"":[", Status);
          for Index in 1 .. Shape_Results.Diagnostic_Count (Result) loop
             if Index > 1 then

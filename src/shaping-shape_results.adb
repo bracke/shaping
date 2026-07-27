@@ -175,6 +175,18 @@ package body Shaping.Shape_Results is
       return Tracing.Family_At (Result.Trace, Index);
    end Trace_Family_At;
 
+   function Trace_ID_At
+     (Result : Shape_Result;
+      Index  : Positive) return Tracing.Trace_Event_ID
+   is
+   begin
+      if not Is_Success (Result) then
+         return 0;
+      end if;
+
+      return Tracing.ID_At (Result.Trace, Index);
+   end Trace_ID_At;
+
    function Diagnostic_Count (Result : Shape_Result) return Natural is
    begin
       if not Is_Success (Result) then

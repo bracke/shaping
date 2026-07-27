@@ -660,7 +660,7 @@
     },
     {
       "id": "INV-SHAPE-TRACE-001",
-      "statement": "Shape tracing is opt-in, bounded, and exposes no events for failed results.",
+      "statement": "Shape tracing is opt-in, bounded, carries stable event IDs, and exposes no failed-result events.",
       "enforcing_package": "Shaping.Shape_Results",
       "aunit_coverage": ["Generic_Shaping_Tests"],
       "proof_coverage": "planned",
