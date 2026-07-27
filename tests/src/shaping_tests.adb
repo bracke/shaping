@@ -3563,6 +3563,17 @@ begin
       Assert
         (Shaping.Shape_Results.Properties (Shape_Result).Script = Shaping.Scripts.Latin_Script,
          "owned generic result retains script");
+      Assert
+        (Shaping.Shape_Results.Selected_Pipeline (Shape_Result)
+         = Shaping.Scripts.Generic_OpenType,
+         "owned generic result selected pipeline");
+      Assert
+        (Shaping.Shape_Results.Selected_Script (Shape_Result) = Shaping.Scripts.Latin_Script,
+         "owned generic result selected script");
+      Assert
+        (Shaping.Shape_Results.Selected_Language (Shape_Result)
+         = Shaping.Languages.Default_Language,
+         "owned generic result selected language");
 
       Trace_Options :=
         Shaping.Shaping.With_Trace_Level
@@ -3653,6 +3664,11 @@ begin
            (Shaping.Shape_Results.Failed (Shaping.Errors.Invalid_Text))
          = 0,
          "failed result trace count is zero");
+      Assert
+        (Shaping.Shape_Results.Selected_Pipeline
+           (Shaping.Shape_Results.Failed (Shaping.Errors.Invalid_Text))
+         = Shaping.Scripts.No_Pipeline,
+         "failed result selected pipeline is empty");
 
       Options := Shaping.Shaping.With_Operation_Limit (Shaping.Shaping.Defaults, 1);
       Status :=

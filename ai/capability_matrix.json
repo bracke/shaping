@@ -611,6 +611,15 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-SHAPE-RESULT-METADATA",
+      "description": "Immutable shape results expose selected pipeline, script, and language metadata",
+      "status": "foundation",
+      "public_api": ["Shaping.Shape_Results"],
+      "implementation_packages": ["Shaping.Shape_Results", "Shaping.Scripts"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-GLYPH-BUFFER-KERNEL",
       "description": "Bounded atomic glyph-buffer mutation primitives with source provenance",
       "status": "foundation",

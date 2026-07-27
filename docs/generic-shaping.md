@@ -43,6 +43,8 @@ usable glyph sequence.  Successful results retain:
 * missing-glyph clusters;
 * operation count;
 * bounded trace events when tracing is enabled;
+* selected generated pipeline;
+* selected script and language context;
 * effective segment properties;
 * effective feature set.
 

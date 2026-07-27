@@ -11,6 +11,7 @@ package body Shaping.Shape_Results is
          Total => 0,
          Operations => 0,
          Trace => <>,
+         Pipeline => Scripts.No_Pipeline,
          Stored_Glyphs => [others => <>]);
    end Empty;
 
@@ -23,6 +24,7 @@ package body Shaping.Shape_Results is
          Total => 0,
          Operations => 0,
          Trace => <>,
+         Pipeline => Scripts.No_Pipeline,
          Stored_Glyphs => [others => <>]);
    end Failed;
 
@@ -125,6 +127,33 @@ package body Shaping.Shape_Results is
       return Tracing.Family_At (Result.Trace, Index);
    end Trace_Family_At;
 
+   function Selected_Pipeline (Result : Shape_Result) return Scripts.Pipeline_Kind is
+   begin
+      if not Is_Success (Result) then
+         return Scripts.No_Pipeline;
+      end if;
+
+      return Result.Pipeline;
+   end Selected_Pipeline;
+
+   function Selected_Script (Result : Shape_Result) return Scripts.Script_ID is
+   begin
+      if not Is_Success (Result) then
+         return Scripts.Unknown_Script;
+      end if;
+
+      return Result.Effective_Properties.Script;
+   end Selected_Script;
+
+   function Selected_Language (Result : Shape_Result) return Languages.Language_ID is
+   begin
+      if not Is_Success (Result) then
+         return Languages.Default_Language;
+      end if;
+
+      return Result.Effective_Properties.Language;
+   end Selected_Language;
+
    function Properties (Result : Shape_Result) return Segment_Properties is
    begin
       return Result.Effective_Properties;
@@ -154,6 +183,7 @@ package body Shaping.Shape_Results is
       Result := Empty (Properties, Features);
       Result.Total := Count;
       Result.Operations := Operations;
+      Result.Pipeline := Scripts.Pipeline (Properties.Script);
       for Index in 1 .. Count loop
          Result.Stored_Glyphs (Index) := Glyphs (Glyphs'First + Index - 1);
       end loop;

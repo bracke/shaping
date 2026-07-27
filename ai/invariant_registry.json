@@ -596,6 +596,15 @@
       "failure_behavior": "bounded trace result or structured failure"
     },
     {
+      "id": "INV-SHAPE-METADATA-001",
+      "statement": "Successful shape results expose selected pipeline, script, and language metadata.",
+      "enforcing_package": "Shaping.Shape_Results",
+      "aunit_coverage": ["Generic_Shaping_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "deterministic result metadata"
+    },
+    {
       "id": "INV-GLYPH-BUFFER-ATOMIC-001",
       "statement": "Range-changing glyph-buffer mutations preflight bounds and capacity before publishing.",
       "enforcing_package": "Shaping.Internal.Glyph_Buffers",

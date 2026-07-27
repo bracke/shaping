@@ -89,6 +89,21 @@ is
      (Result : Shape_Result;
       Index  : Positive) return Tracing.Trace_Event_Family;
 
+   --  Return the selected generated pipeline kind.
+   --  @param Result Result to inspect.
+   --  @return Selected pipeline, or No_Pipeline for failed results.
+   function Selected_Pipeline (Result : Shape_Result) return Scripts.Pipeline_Kind;
+
+   --  Return the selected primary script.
+   --  @param Result Result to inspect.
+   --  @return Selected script, or Unknown_Script for failed results.
+   function Selected_Script (Result : Shape_Result) return Scripts.Script_ID;
+
+   --  Return the selected language context.
+   --  @param Result Result to inspect.
+   --  @return Selected language, or Default_Language for failed results.
+   function Selected_Language (Result : Shape_Result) return Languages.Language_ID;
+
    --  Return effective segment properties.
    --  @param Result Result to inspect.
    --  @return Effective segment properties.
@@ -142,6 +157,7 @@ private
       Total : Natural range 0 .. Max_Result_Glyphs := 0;
       Operations : Shaping.Operation_Count := 0;
       Trace : Tracing.Trace_Buffer;
+      Pipeline : Scripts.Pipeline_Kind := Scripts.No_Pipeline;
       Stored_Glyphs : Stored_Glyph_Array := [others => <>];
    end record;
 end Shaping.Shape_Results;
