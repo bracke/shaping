@@ -5248,6 +5248,14 @@ begin
    Assert (Fingerprint /= [1 .. 32 => 0], "face fingerprint is nonzero");
    Assert (Shaping.Faces.Container (Face) = Shaping.Containers.SFNT_Format,
            "sfnt container format");
+   Assert (Shaping.Containers.Is_Raw_SFNT (Shaping.Faces.Container (Face)),
+           "sfnt container is raw sfnt");
+   Assert (not Shaping.Containers.Is_Web_Font (Shaping.Faces.Container (Face)),
+           "sfnt container is not web font");
+   Assert (Shaping.Containers.Is_Collection (Shaping.Containers.TTC_Format),
+           "ttc container is collection");
+   Assert (Shaping.Containers.Is_Web_Font (Shaping.Containers.WOFF2_Format),
+           "woff2 container is web font");
    Assert (not Shaping.Faces.Is_Collection (Face), "sfnt is not collection");
    Assert (Shaping.Faces.Face_Count (Face) = 1, "sfnt face count");
    Assert (Shaping.Faces.First_Table_Count (Face) = 1, "sfnt table count");

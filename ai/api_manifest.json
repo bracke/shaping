@@ -24,7 +24,7 @@
     {"name": "Shaping.Serialization", "role": "canonical shape-result JSON serialization"},
     {"name": "Shaping.Plans", "role": "immutable shaping plan identity foundation"},
     {"name": "Shaping.Text", "role": "text views, decoded scalar runs, replacement decoding, and clusters"},
-    {"name": "Shaping.Containers", "role": "container format classification"},
+    {"name": "Shaping.Containers", "role": "container format classification helpers"},
     {"name": "Shaping.Containers.WOFF", "role": "WOFF signature and structural status helpers"},
     {"name": "Shaping.Containers.WOFF2", "role": "WOFF2 signature and structural status helpers"},
     {"name": "Shaping.OpenType", "role": "OpenType namespace reservation"},

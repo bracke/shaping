@@ -41,6 +41,15 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-CONTAINER-FORMAT-HELPERS",
+      "description": "Public raw SFNT, collection, and web-font format classifiers",
+      "status": "foundation",
+      "public_api": ["Shaping.Containers"],
+      "implementation_packages": ["Shaping.Containers"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-BOUNDED-WRITERS",
       "description": "Bounded byte writers for deterministic big-endian serialization",
       "status": "foundation",

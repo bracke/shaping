@@ -35,6 +35,10 @@ Validated faces expose immutable table-directory metadata by face index, table
 index, and table tag. Public callers receive typed offsets, lengths, tags, and
 stored checksums; raw table directory parsing remains internal.
 
+The public `Shaping.Containers` package classifies raw SFNT, collection, and
+web-font container formats without requiring callers to inspect signatures or
+internal directory state.
+
 Validated table payload views provide relative byte and big-endian integer
 reads. A view is created only after the referenced table range is checked
 against the validated face source, and every relative read is bounded by the
