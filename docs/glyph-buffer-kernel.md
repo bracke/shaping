@@ -21,6 +21,11 @@ caller-owned scalar storage.  It rejects out-of-range values and surrogate code
 points before publishing output, reports capacity exhaustion explicitly, and
 clears the decoded count on failure.
 
+`Shaping.Text.From_Code_Points` accepts caller-supplied Unicode scalar values
+with caller-supplied cluster IDs.  The shared `Shaping.Text.Decode` entry point
+returns decoded scalars and cluster IDs so bounded shaping can preserve opaque
+caller clusters instead of assuming byte or scalar indexes.
+
 The decoders are deterministic and do not use platform text APIs.
 
 ## Workspace Accounting

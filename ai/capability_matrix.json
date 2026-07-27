@@ -548,6 +548,15 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-TEXT-SCALAR-CLUSTERS",
+      "description": "Caller-supplied Unicode scalar runs with opaque caller cluster IDs",
+      "status": "foundation",
+      "public_api": ["Shaping.Text", "Shaping.Shaping"],
+      "implementation_packages": ["Shaping.Text", "Shaping.Shaping"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-GLYPH-BUFFER-KERNEL",
       "description": "Bounded atomic glyph-buffer mutation primitives with source provenance",
       "status": "foundation",

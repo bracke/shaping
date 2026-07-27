@@ -87,6 +87,7 @@ package body Shaping.Shaping is
       pragma Unreferenced (Properties, Active_Features);
 
       Scalars : Code_Point_Array (1 .. Max_Input_Scalars);
+      Scalar_Clusters : Cluster_ID_Array (1 .. Max_Input_Scalars);
       Scalar_Count : Natural;
       Glyph_Buffer : Internal.Glyph_Buffers.Glyph_Buffer;
       Budget : Internal.Operation_Budgets.Operation_Budget :=
@@ -102,7 +103,12 @@ package body Shaping.Shaping is
          return Results.Failure (Errors.Capacity_Exceeded);
       end if;
 
-      Status := Text.Decode_UTF_8 (Input_Text, Scalars, Scalar_Count);
+      Status :=
+        Text.Decode
+          (Text => Input_Text,
+           Output => Scalars,
+           Clusters => Scalar_Clusters,
+           Count => Scalar_Count);
       if not Results.Is_Success (Status) then
          Count := 0;
          return Status;
@@ -137,7 +143,7 @@ package body Shaping.Shaping is
 
          Positioned :=
            (ID => Glyph_ID_Value,
-            Cluster => Cluster_ID (Index - 1),
+            Cluster => Scalar_Clusters (Index),
             X_Advance => 0,
             Y_Advance => 0,
             X_Offset => 0,

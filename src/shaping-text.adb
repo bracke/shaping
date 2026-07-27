@@ -19,6 +19,16 @@ package body Shaping.Text is
       return (Kind => UTF_32, UTF_32_Data => Data);
    end From_UTF_32;
 
+   function From_Code_Points
+     (Data     : not null Code_Point_Array_Access;
+      Clusters : not null Cluster_ID_Array_Access) return Text_View is
+   begin
+      return
+        (Kind => Code_Points,
+         Scalar_Data => Data,
+         Scalar_Clusters => Clusters);
+   end From_Code_Points;
+
    function Encoding (Text : Text_View) return Text_Encoding is
    begin
       return Text.Kind;
@@ -41,6 +51,12 @@ package body Shaping.Text is
             end if;
 
             return Byte_Count (Text.UTF_32_Data'Length * 4);
+         when Code_Points =>
+            if Text.Scalar_Data'Length > Natural (Byte_Count'Last / 4) then
+               return Byte_Count'Last;
+            end if;
+
+            return Byte_Count (Text.Scalar_Data'Length * 4);
       end case;
    end Byte_Length;
 
@@ -267,5 +283,56 @@ package body Shaping.Text is
 
       return Results.Success;
    end Decode_UTF_32;
+
+   function Decode
+     (Text     : Text_View;
+      Output   : in out Code_Point_Array;
+      Clusters : in out Cluster_ID_Array;
+      Count    : out Natural) return Results.Status
+   is
+      Status : Results.Status;
+   begin
+      Count := 0;
+      if Clusters'Length < Output'Length then
+         return Results.Failure (Errors.Capacity_Exceeded);
+      end if;
+
+      case Text.Kind is
+         when UTF_8 =>
+            Status := Decode_UTF_8 (Text, Output, Count);
+         when UTF_16 =>
+            Status := Decode_UTF_16 (Text, Output, Count);
+         when UTF_32 =>
+            Status := Decode_UTF_32 (Text, Output, Count);
+         when Code_Points =>
+            if Text.Scalar_Data'Length /= Text.Scalar_Clusters'Length then
+               return Results.Failure (Errors.Invalid_Argument);
+            end if;
+
+            if Text.Scalar_Data'Length > Output'Length then
+               return Results.Failure (Errors.Capacity_Exceeded);
+            end if;
+
+            for Index in Text.Scalar_Data'Range loop
+               Count := Count + 1;
+               Output (Output'First + Count - 1) := Text.Scalar_Data (Index);
+               Clusters (Clusters'First + Count - 1) :=
+                 Text.Scalar_Clusters (Text.Scalar_Clusters'First + Count - 1);
+            end loop;
+
+            return Results.Success;
+      end case;
+
+      if not Results.Is_Success (Status) then
+         Count := 0;
+         return Status;
+      end if;
+
+      for Index in 1 .. Count loop
+         Clusters (Clusters'First + Index - 1) := Cluster_ID (Index - 1);
+      end loop;
+
+      return Results.Success;
+   end Decode;
 
 end Shaping.Text;

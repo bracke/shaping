@@ -3,7 +3,7 @@ with Shaping.Results;
 package Shaping.Text
   with Pure
 is
-   type Text_Encoding is (UTF_8, UTF_16, UTF_32);
+   type Text_Encoding is (UTF_8, UTF_16, UTF_32, Code_Points);
 
    type Text_View is private;
 
@@ -23,6 +23,14 @@ is
    --  @return Text view. Data must outlive the view.
    function From_UTF_32
      (Data : not null UTF_32_Code_Unit_Array_Access) return Text_View;
+
+   --  Create a scalar text view over immutable caller-owned scalars and clusters.
+   --  @param Data Unicode scalar values.
+   --  @param Clusters Caller-owned source cluster IDs.
+   --  @return Text view. Data and Clusters must outlive the view.
+   function From_Code_Points
+     (Data     : not null Code_Point_Array_Access;
+      Clusters : not null Cluster_ID_Array_Access) return Text_View;
 
    --  Return the encoding used by a text view.
    --  @param Text Text view.
@@ -64,6 +72,18 @@ is
       Output : in out Code_Point_Array;
       Count  : out Natural) return Results.Status;
 
+   --  Decode any supported text view into caller-owned scalar and cluster storage.
+   --  @param Text Text view.
+   --  @param Output Caller-owned scalar output storage.
+   --  @param Clusters Caller-owned cluster output storage.
+   --  @param Count Number of decoded scalar values on success.
+   --  @return Success or a structured invalid-text/capacity failure.
+   function Decode
+     (Text     : Text_View;
+      Output   : in out Code_Point_Array;
+      Clusters : in out Cluster_ID_Array;
+      Count    : out Natural) return Results.Status;
+
 private
    type Text_View (Kind : Text_Encoding := UTF_8) is record
       case Kind is
@@ -73,6 +93,9 @@ private
             UTF_16_Data : UTF_16_Code_Unit_Array_Access;
          when UTF_32 =>
             UTF_32_Data : UTF_32_Code_Unit_Array_Access;
+         when Code_Points =>
+            Scalar_Data : Code_Point_Array_Access;
+            Scalar_Clusters : Cluster_ID_Array_Access;
       end case;
    end record;
 end Shaping.Text;

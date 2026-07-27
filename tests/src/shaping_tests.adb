@@ -3283,10 +3283,24 @@ begin
       Updated_Features : Shaping.Features.Feature_Set;
       Text_Data : aliased constant Shaping.Byte_Array := [1 => 16#41#, 2 => 16#42#];
       Invalid_Text_Data : aliased constant Shaping.Byte_Array := [1 => 16#C0#, 2 => 16#AF#];
+      Shape_UTF16_Data : aliased constant Shaping.UTF_16_Code_Unit_Array :=
+        [1 => 16#0041#, 2 => 16#0042#];
+      Shape_UTF32_Data : aliased constant Shaping.UTF_32_Code_Unit_Array :=
+        [1 => 16#0041#, 2 => 16#0042#];
+      Shape_Scalars : aliased constant Shaping.Code_Point_Array :=
+        [1 => 16#0041#, 2 => 16#0042#];
+      Shape_Clusters : aliased constant Shaping.Cluster_ID_Array := [1 => 42, 2 => 7];
       Text_View : constant Shaping.Text.Text_View :=
         Shaping.Text.From_UTF_8 (Text_Data'Unchecked_Access);
       Invalid_Text_View : constant Shaping.Text.Text_View :=
         Shaping.Text.From_UTF_8 (Invalid_Text_Data'Unchecked_Access);
+      Shape_UTF16_View : constant Shaping.Text.Text_View :=
+        Shaping.Text.From_UTF_16 (Shape_UTF16_Data'Unchecked_Access);
+      Shape_UTF32_View : constant Shaping.Text.Text_View :=
+        Shaping.Text.From_UTF_32 (Shape_UTF32_Data'Unchecked_Access);
+      Scalar_Text_View : constant Shaping.Text.Text_View :=
+        Shaping.Text.From_Code_Points
+          (Shape_Scalars'Unchecked_Access, Shape_Clusters'Unchecked_Access);
       Properties : constant Shaping.Shape_Results.Segment_Properties :=
         (Text_Direction => Shaping.Left_To_Right,
          Script => Shaping.Scripts.Latin_Script,
@@ -3343,6 +3357,50 @@ begin
       Assert (Output (2).Cluster = 1, "bounded generic second cluster");
       Assert (Shaping.Buffers.Mutation_Count (Workspace) = 2,
               "bounded generic mutation count");
+
+      Status :=
+        Shaping.Shaping.Shape_Bounded
+          (Font => Service_Font,
+           Input_Text => Shape_UTF16_View,
+           Properties => Properties,
+           Active_Features => Updated_Features,
+           Options => Options,
+           Workspace => Workspace,
+           Output => Output,
+           Count => Output_Count);
+      Assert (Shaping.Results.Is_Success (Status), "bounded utf-16 shaping succeeds");
+      Assert (Output (1).ID = 37, "bounded utf-16 first glyph");
+      Assert (Output (2).ID = 38, "bounded utf-16 second glyph");
+      Assert (Output (1).Cluster = 0, "bounded utf-16 first cluster");
+      Assert (Output (2).Cluster = 1, "bounded utf-16 second cluster");
+
+      Status :=
+        Shaping.Shaping.Shape_Bounded
+          (Font => Service_Font,
+           Input_Text => Shape_UTF32_View,
+           Properties => Properties,
+           Active_Features => Updated_Features,
+           Options => Options,
+           Workspace => Workspace,
+           Output => Output,
+           Count => Output_Count);
+      Assert (Shaping.Results.Is_Success (Status), "bounded utf-32 shaping succeeds");
+      Assert (Output (1).ID = 37, "bounded utf-32 first glyph");
+      Assert (Output (2).ID = 38, "bounded utf-32 second glyph");
+
+      Status :=
+        Shaping.Shaping.Shape_Bounded
+          (Font => Service_Font,
+           Input_Text => Scalar_Text_View,
+           Properties => Properties,
+           Active_Features => Updated_Features,
+           Options => Options,
+           Workspace => Workspace,
+           Output => Output,
+           Count => Output_Count);
+      Assert (Shaping.Results.Is_Success (Status), "bounded scalar shaping succeeds");
+      Assert (Output (1).Cluster = 42, "bounded scalar first cluster");
+      Assert (Output (2).Cluster = 7, "bounded scalar second cluster");
 
       Shape_Result :=
         Shaping.Shaping.Shape

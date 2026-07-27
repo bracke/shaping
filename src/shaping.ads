@@ -39,9 +39,17 @@ is
 
    type Code_Point_Array is array (Positive range <>) of Code_Point;
 
+   type Code_Point_Array_Access is access constant Code_Point_Array
+     with Storage_Size => 0;
+
    type Glyph_ID is new Interfaces.Unsigned_32;
    type Face_Index is new Interfaces.Unsigned_32;
    type Cluster_ID is new Interfaces.Unsigned_64;
+   type Cluster_ID_Array is array (Positive range <>) of Cluster_ID;
+
+   type Cluster_ID_Array_Access is access constant Cluster_ID_Array
+     with Storage_Size => 0;
+
    type Source_Index is new Interfaces.Unsigned_32;
    type Byte_Count is new Interfaces.Unsigned_32;
    type Font_Offset is new Interfaces.Unsigned_32;
