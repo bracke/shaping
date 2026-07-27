@@ -660,7 +660,7 @@
     },
     {
       "id": "INV-SHAPE-JSON-001",
-      "statement": "Shape-result JSON serialization is deterministic, bounded, and honors redaction.",
+      "statement": "Shape-result JSON serialization includes status, is bounded, and honors redaction.",
       "enforcing_package": "Shaping.Serialization",
       "aunit_coverage": ["Generic_Shaping_Tests"],
       "proof_coverage": "planned",

@@ -103,6 +103,11 @@ package body Shaping.Serialization is
       Written := 0;
       Put ("{""schema_version"":1,""kind"":""shape_result"",""success"":", Status);
       Put_Boolean (Shape_Results.Is_Success (Result), Status);
+      Put (",""error_code"":", Status);
+      Put_U64
+        (Interfaces.Unsigned_64
+           (Errors.Error_Code'Pos (Results.Code (Shape_Results.Status (Result)))),
+         Status);
       Put (",""glyph_count"":", Status);
       Put_U64 (Interfaces.Unsigned_64 (Shape_Results.Glyph_Count (Result)), Status);
       Put (",""operation_count"":", Status);

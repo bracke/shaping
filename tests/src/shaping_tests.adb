@@ -3337,11 +3337,13 @@ begin
       Second_JSON_Output : String (1 .. 2_048);
       Fingerprint_JSON_Output : String (1 .. 1_024);
       Redacted_JSON_Output : String (1 .. 512);
+      Failed_JSON_Output : String (1 .. 256);
       Small_JSON_Output : String (1 .. 16);
       JSON_Written : Natural;
       Second_JSON_Written : Natural;
       Fingerprint_JSON_Written : Natural;
       Redacted_JSON_Written : Natural;
+      Failed_JSON_Written : Natural;
       Output : Shaping.Shape_Results.Glyph_Array (1 .. 2);
       One_Output : Shaping.Shape_Results.Glyph_Array (1 .. 1);
       Small_Output : Shaping.Shape_Results.Glyph_Array (1 .. 1);
@@ -3872,6 +3874,14 @@ begin
            (Shaping.Shape_Results.Failed (Shaping.Errors.Invalid_Text))
          = [1 .. 32 => 0],
          "failed result plan fingerprint is zero");
+      Status :=
+        Shaping.Serialization.Serialize_Shape_Result
+          (Result => Shaping.Shape_Results.Failed (Shaping.Errors.Invalid_Text),
+           Policy => Shaping.Serialization.Redact_Content,
+           Output => Failed_JSON_Output,
+           Written => Failed_JSON_Written);
+      Assert (Shaping.Results.Is_Success (Status), "failed shape result json serializes");
+      Assert (Failed_JSON_Written > 0, "failed shape result json writes");
 
       Options := Shaping.Shaping.With_Operation_Limit (Shaping.Shaping.Defaults, 1);
       Status :=
