@@ -539,6 +539,15 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-TEXT-UTF32-DECODE",
+      "description": "Bounded deterministic UTF-32 decoding with scalar validation",
+      "status": "foundation",
+      "public_api": ["Shaping.Text"],
+      "implementation_packages": ["Shaping.Text"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-GLYPH-BUFFER-KERNEL",
       "description": "Bounded atomic glyph-buffer mutation primitives with source provenance",
       "status": "foundation",

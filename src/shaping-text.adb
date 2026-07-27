@@ -13,6 +13,12 @@ package body Shaping.Text is
       return (Kind => UTF_16, UTF_16_Data => Data);
    end From_UTF_16;
 
+   function From_UTF_32
+     (Data : not null UTF_32_Code_Unit_Array_Access) return Text_View is
+   begin
+      return (Kind => UTF_32, UTF_32_Data => Data);
+   end From_UTF_32;
+
    function Encoding (Text : Text_View) return Text_Encoding is
    begin
       return Text.Kind;
@@ -29,6 +35,12 @@ package body Shaping.Text is
             end if;
 
             return Byte_Count (Text.UTF_16_Data'Length * 2);
+         when UTF_32 =>
+            if Text.UTF_32_Data'Length > Natural (Byte_Count'Last / 4) then
+               return Byte_Count'Last;
+            end if;
+
+            return Byte_Count (Text.UTF_32_Data'Length * 4);
       end case;
    end Byte_Length;
 
@@ -221,5 +233,39 @@ package body Shaping.Text is
 
       return Results.Success;
    end Decode_UTF_16;
+
+   function Decode_UTF_32
+     (Text   : Text_View;
+      Output : in out Code_Point_Array;
+      Count  : out Natural) return Results.Status
+   is
+      Unit : UTF_32_Code_Unit;
+   begin
+      Count := 0;
+      if Text.Kind /= UTF_32 then
+         return Results.Failure (Errors.Invalid_Text);
+      end if;
+
+      if Text.UTF_32_Data'Length > Output'Length then
+         return Results.Failure (Errors.Capacity_Exceeded);
+      end if;
+
+      for Index in Text.UTF_32_Data'Range loop
+         Unit := Text.UTF_32_Data (Index);
+         if Unit > 16#10_FFFF#
+           or else Unit in 16#D800# .. 16#DFFF#
+         then
+            Count := 0;
+            return Results.Failure (Errors.Invalid_Text);
+         end if;
+      end loop;
+
+      for Index in Text.UTF_32_Data'Range loop
+         Count := Count + 1;
+         Output (Output'First + Count - 1) := Code_Point (Text.UTF_32_Data (Index));
+      end loop;
+
+      return Results.Success;
+   end Decode_UTF_32;
 
 end Shaping.Text;

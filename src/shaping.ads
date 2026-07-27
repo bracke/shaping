@@ -23,6 +23,15 @@ is
    type UTF_16_Code_Unit_Array_Access is access constant UTF_16_Code_Unit_Array
      with Storage_Size => 0;
 
+   type UTF_32_Code_Unit is mod 2 ** 32
+     with Size => 32;
+
+   type UTF_32_Code_Unit_Array is array (Positive range <>) of UTF_32_Code_Unit
+     with Pack;
+
+   type UTF_32_Code_Unit_Array_Access is access constant UTF_32_Code_Unit_Array
+     with Storage_Size => 0;
+
    type Code_Point is new Interfaces.Unsigned_32
      with Dynamic_Predicate =>
        Code_Point <= 16#10_FFFF#

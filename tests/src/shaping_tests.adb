@@ -3640,6 +3640,12 @@ begin
         [1 => 16#D83D#, 2 => 16#0041#];
       Invalid_Low_UTF16_Data : aliased constant Shaping.UTF_16_Code_Unit_Array :=
         [1 => 16#DE00#];
+      UTF32_Data : aliased constant Shaping.UTF_32_Code_Unit_Array :=
+        [1 => 16#0041#, 2 => 16#1F600#];
+      Invalid_Range_UTF32_Data : aliased constant Shaping.UTF_32_Code_Unit_Array :=
+        [1 => 16#11_0000#];
+      Invalid_Surrogate_UTF32_Data : aliased constant Shaping.UTF_32_Code_Unit_Array :=
+        [1 => 16#D800#];
       Text_View : constant Shaping.Text.Text_View :=
         Shaping.Text.From_UTF_8 (UTF8_Data'Unchecked_Access);
       Invalid_Text_View : constant Shaping.Text.Text_View :=
@@ -3652,6 +3658,12 @@ begin
         Shaping.Text.From_UTF_16 (Invalid_High_UTF16_Data'Unchecked_Access);
       Invalid_Low_UTF16_Text_View : constant Shaping.Text.Text_View :=
         Shaping.Text.From_UTF_16 (Invalid_Low_UTF16_Data'Unchecked_Access);
+      UTF32_Text_View : constant Shaping.Text.Text_View :=
+        Shaping.Text.From_UTF_32 (UTF32_Data'Unchecked_Access);
+      Invalid_Range_UTF32_Text_View : constant Shaping.Text.Text_View :=
+        Shaping.Text.From_UTF_32 (Invalid_Range_UTF32_Data'Unchecked_Access);
+      Invalid_Surrogate_UTF32_Text_View : constant Shaping.Text.Text_View :=
+        Shaping.Text.From_UTF_32 (Invalid_Surrogate_UTF32_Data'Unchecked_Access);
       Decoded : Shaping.Code_Point_Array (1 .. 3);
       Short_Decoded : Shaping.Code_Point_Array (1 .. 1);
       Decoded_Count : Natural;
@@ -3724,6 +3736,36 @@ begin
       Status := Shaping.Text.Decode_UTF_16 (Text_View, Decoded, Decoded_Count);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
               "utf-16 decoder rejects utf-8 view");
+      Assert (Shaping.Text.Encoding (UTF32_Text_View) = Shaping.Text.UTF_32,
+              "utf-32 view records encoding");
+      Assert (Shaping.Text.Byte_Length (UTF32_Text_View) = 8,
+              "utf-32 byte length");
+      Status := Shaping.Text.Decode_UTF_32 (UTF32_Text_View, Decoded, Decoded_Count);
+      Assert (Shaping.Results.Is_Success (Status), "utf-32 decode succeeds");
+      Assert (Decoded_Count = 2, "utf-32 decoded count");
+      Assert (Decoded (1) = 16#0041#, "utf-32 bmp scalar");
+      Assert (Decoded (2) = 16#1F600#, "utf-32 supplementary scalar");
+      Status :=
+        Shaping.Text.Decode_UTF_32
+          (Invalid_Range_UTF32_Text_View, Decoded, Decoded_Count);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "utf-32 rejects out-of-range scalar");
+      Assert (Decoded_Count = 0, "utf-32 range failure clears count");
+      Status :=
+        Shaping.Text.Decode_UTF_32
+          (Invalid_Surrogate_UTF32_Text_View, Decoded, Decoded_Count);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "utf-32 rejects surrogate scalar");
+      Assert (Decoded_Count = 0, "utf-32 surrogate failure clears count");
+      Status :=
+        Shaping.Text.Decode_UTF_32
+          (UTF32_Text_View, Short_Decoded, Decoded_Count);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "utf-32 capacity failure");
+      Assert (Decoded_Count = 0, "utf-32 capacity failure clears count");
+      Status := Shaping.Text.Decode_UTF_32 (Text_View, Decoded, Decoded_Count);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "utf-32 decoder rejects utf-8 view");
 
       Shaping.Internal.Glyph_Buffers.Clear (Buffer);
       Shaping.Buffers.Reset (Workspace);

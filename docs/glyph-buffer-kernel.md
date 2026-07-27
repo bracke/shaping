@@ -16,6 +16,11 @@ caller-owned scalar storage.  It validates surrogate pairs before publishing
 output, rejects unpaired surrogates, reports capacity exhaustion explicitly, and
 clears the decoded count on failure.
 
+`Shaping.Text.Decode_UTF_32` decodes one immutable UTF-32 text view into
+caller-owned scalar storage.  It rejects out-of-range values and surrogate code
+points before publishing output, reports capacity exhaustion explicitly, and
+clears the decoded count on failure.
+
 The decoders are deterministic and do not use platform text APIs.
 
 ## Workspace Accounting

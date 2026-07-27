@@ -3,7 +3,7 @@ with Shaping.Results;
 package Shaping.Text
   with Pure
 is
-   type Text_Encoding is (UTF_8, UTF_16);
+   type Text_Encoding is (UTF_8, UTF_16, UTF_32);
 
    type Text_View is private;
 
@@ -17,6 +17,12 @@ is
    --  @return Text view. Data must outlive the view.
    function From_UTF_16
      (Data : not null UTF_16_Code_Unit_Array_Access) return Text_View;
+
+   --  Create a UTF-32 text view over immutable caller-owned code units.
+   --  @param Data UTF-32 code units.
+   --  @return Text view. Data must outlive the view.
+   function From_UTF_32
+     (Data : not null UTF_32_Code_Unit_Array_Access) return Text_View;
 
    --  Return the encoding used by a text view.
    --  @param Text Text view.
@@ -48,6 +54,16 @@ is
       Output : in out Code_Point_Array;
       Count  : out Natural) return Results.Status;
 
+   --  Decode UTF-32 into caller-owned scalar storage.
+   --  @param Text UTF-32 text view.
+   --  @param Output Caller-owned scalar output storage.
+   --  @param Count Number of decoded scalar values on success.
+   --  @return Success or a structured invalid-text/capacity failure.
+   function Decode_UTF_32
+     (Text   : Text_View;
+      Output : in out Code_Point_Array;
+      Count  : out Natural) return Results.Status;
+
 private
    type Text_View (Kind : Text_Encoding := UTF_8) is record
       case Kind is
@@ -55,6 +71,8 @@ private
             UTF_8_Data : Byte_Array_Access;
          when UTF_16 =>
             UTF_16_Data : UTF_16_Code_Unit_Array_Access;
+         when UTF_32 =>
+            UTF_32_Data : UTF_32_Code_Unit_Array_Access;
       end case;
    end record;
 end Shaping.Text;
