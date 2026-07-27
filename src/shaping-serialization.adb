@@ -1,6 +1,7 @@
 with Interfaces;
 with Shaping.Diagnostics;
 with Shaping.Errors;
+with Shaping.Features;
 with Shaping.Glyphs;
 with Shaping.Scripts;
 with Shaping.Tags;
@@ -38,6 +39,10 @@ package body Shaping.Serialization is
 
       procedure Put_Diagnostic
         (Item   : Diagnostics.Diagnostic;
+         Status : in out Results.Status);
+
+      procedure Put_Feature_Set
+        (Set    : Features.Feature_Set;
          Status : in out Results.Status);
 
       procedure Put (Text : String; Status : in out Results.Status) is
@@ -149,9 +154,34 @@ package body Shaping.Serialization is
          Put ("}", Status);
       end Put_Diagnostic;
 
+      procedure Put_Feature_Set
+        (Set    : Features.Feature_Set;
+         Status : in out Results.Status)
+      is
+      begin
+         Put ("[", Status);
+         for Index in 1 .. Features.Count (Set) loop
+            if Index > 1 then
+               Put (",", Status);
+            end if;
+
+            Put ("{""tag_bytes"":", Status);
+            Put_Tag_Bytes (Tags.Tag_Value (Features.Tag_At (Set, Index)), Status);
+            Put (",""value"":", Status);
+            Put_I64 (Long_Long_Integer (Features.Value_At (Set, Index)), Status);
+            Put (",""first_cluster"":", Status);
+            Put_U64 (Interfaces.Unsigned_64 (Features.First_Cluster_At (Set, Index)), Status);
+            Put (",""last_cluster"":", Status);
+            Put_U64 (Interfaces.Unsigned_64 (Features.Last_Cluster_At (Set, Index)), Status);
+            Put ("}", Status);
+         end loop;
+         Put ("]", Status);
+      end Put_Feature_Set;
+
       Status : Results.Status := Results.Success;
       Glyph : Glyphs.Positioned_Glyph;
       Usage : Shape_Results.Resource_Usage;
+      Properties : Shape_Results.Segment_Properties;
    begin
       Written := 0;
       Put ("{""schema_version"":1,""kind"":""shape_result"",""success"":", Status);
@@ -186,6 +216,18 @@ package body Shaping.Serialization is
            (Standard.Shaping.Compatibility_Profile'Pos
               (Shape_Results.Compatibility_Profile (Result))),
          Status);
+      Properties := Shape_Results.Properties (Result);
+      Put (",""segment"":{""direction"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Standard.Shaping.Direction'Pos (Properties.Text_Direction)), Status);
+      Put (",""script"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Properties.Script), Status);
+      Put (",""language"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Properties.Language), Status);
+      Put (",""bidi_level"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Properties.Bidi_Level), Status);
+      Put ("}", Status);
+      Put (",""features"":", Status);
+      Put_Feature_Set (Shape_Results.Feature_Set (Result), Status);
 
       if Policy /= Redact_Content then
          Put (",""font_fingerprint"":", Status);

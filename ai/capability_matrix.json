@@ -698,10 +698,10 @@
     },
     {
       "id": "CAP-SHAPE-RESULT-METADATA",
-      "description": "Immutable shape results expose selected pipeline, script, and language metadata",
+      "description": "Shape results and JSON expose selected pipeline, segment, and feature metadata",
       "status": "foundation",
-      "public_api": ["Shaping.Shape_Results"],
-      "implementation_packages": ["Shaping.Shape_Results", "Shaping.Scripts"],
+      "public_api": ["Shaping.Shape_Results", "Shaping.Serialization"],
+      "implementation_packages": ["Shaping.Serialization", "Shaping.Shape_Results", "Shaping.Scripts"],
       "tests": ["shaping_tests"],
       "v1_complete": false
     },

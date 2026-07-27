@@ -127,9 +127,10 @@ caller-owned storage.  Field order is fixed, numeric values are locale-neutral,
 and resource usage plus diagnostic counts are always included.  In content mode,
 diagnostics are emitted as structured objects containing IDs, severity,
 subsystem, error code, optional table-tag bytes, and optional source ranges.
-Redaction policies can include full content, include font, plan, and text
-fingerprints only, or redact both glyph content and fingerprints.  Capacity
-failure clears the written count.
+Serialized results also include effective segment properties and normalized
+feature entries.  Redaction policies can include full content, include font,
+plan, and text fingerprints only, or redact both glyph content and fingerprints.
+Capacity failure clears the written count.
 
 ## Failure Model
 

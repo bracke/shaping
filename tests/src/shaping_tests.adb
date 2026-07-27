@@ -3393,11 +3393,11 @@ begin
       Text_Fingerprint : Shaping.Shape_Results.Fingerprint_Bytes;
       Usage : Shaping.Shape_Results.Resource_Usage;
       Missing_Record : Shaping.Shape_Results.Missing_Glyph_Record;
-      JSON_Output : String (1 .. 2_048);
-      Second_JSON_Output : String (1 .. 2_048);
-      Fingerprint_JSON_Output : String (1 .. 1_024);
-      Redacted_JSON_Output : String (1 .. 512);
-      Failed_JSON_Output : String (1 .. 512);
+      JSON_Output : String (1 .. 4_096);
+      Second_JSON_Output : String (1 .. 4_096);
+      Fingerprint_JSON_Output : String (1 .. 2_048);
+      Redacted_JSON_Output : String (1 .. 1_024);
+      Failed_JSON_Output : String (1 .. 1_024);
       Small_JSON_Output : String (1 .. 16);
       JSON_Written : Natural;
       Second_JSON_Written : Natural;
@@ -4055,6 +4055,16 @@ begin
            (JSON_Output (1 .. JSON_Written),
             """resource_usage"":{""operations"":2,""glyph_count"":2"),
          "shape result json includes resource usage");
+      Assert
+        (Contains
+           (JSON_Output (1 .. JSON_Written),
+            """segment"":{""direction"":0,""script"":1,""language"":0,""bidi_level"":0}"),
+         "shape result json includes segment properties");
+      Assert
+        (Contains
+           (JSON_Output (1 .. JSON_Written),
+            """features"":[{""tag_bytes"":[108,105,103,97],""value"":1"),
+         "shape result json includes feature set");
       Assert
         (Contains
            (JSON_Output (1 .. JSON_Written),
