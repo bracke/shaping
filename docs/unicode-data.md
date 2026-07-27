@@ -62,6 +62,16 @@ compatibility-tagged mappings, bounds the mapping length, and clears the output
 model on failure. This forms the validated input boundary for generated
 normalization tables.
 
+## Code Point Set Importer
+
+`Shaping.Internal.Unicode_Set_Importer` imports UCD code-point set files such as
+`CompositionExclusions.txt`. It accepts sorted scalar and range lines, strips
+comments, rejects malformed, surrogate, reversed, overlapping, or over-capacity
+input, and provides deterministic containment lookup.
+
+The importer supplies the checked ingestion boundary for composition-exclusion
+data used by generated canonical composition tables.
+
 ## Property Generation Model
 
 `Shaping.Internal.Unicode_Property_Generation` lowers imported UCD ranges into

@@ -50,6 +50,7 @@ with Shaping.Internal.Unicode_Data_Importer;
 with Shaping.Internal.Unicode_Manifests;
 with Shaping.Internal.Unicode_Property_Generation;
 with Shaping.Internal.Unicode_Property_Importer;
+with Shaping.Internal.Unicode_Set_Importer;
 with Shaping.Languages;
 with Shaping.OpenType.Variations;
 with Shaping.OpenType.Color;
@@ -175,6 +176,17 @@ procedure Shaping_Tests is
      "0041;LATIN CAPITAL LETTER A;XX;0;L;;;;;N;;;;0061;" & Character'Val (10);
    Tagged_Decomposition_Unicode_Data_Source : aliased constant String :=
      "00A0;NO-BREAK SPACE;Zs;0;CS;<noBreak> 0020;;;;N;;;;;" & Character'Val (10);
+   Unicode_Set_Source : aliased constant String :=
+     "# Composition exclusions excerpt" & Character'Val (10)
+     & "0340 # COMBINING GRAVE TONE MARK" & Character'Val (10)
+     & "0958..095F # DEVANAGARI LETTER QA..YYA" & Character'Val (10);
+   Reversed_Unicode_Set_Source : aliased constant String :=
+     "095F..0958" & Character'Val (10);
+   Overlap_Unicode_Set_Source : aliased constant String :=
+     "0340..0345" & Character'Val (10)
+     & "0344..0348" & Character'Val (10);
+   Surrogate_Unicode_Set_Source : aliased constant String :=
+     "D800" & Character'Val (10);
    Unicode_Property_Source : aliased constant String :=
      "# Scripts excerpt" & Character'Val (10)
      & "0041..005A ; Latin # L& [26] LATIN CAPITAL LETTER A..Z" & Character'Val (10)
@@ -560,6 +572,7 @@ procedure Shaping_Tests is
    Unicode_Manifest : Shaping.Internal.Unicode_Manifests.Manifest_Info;
    Unicode_Script_Model : Shaping.Internal.Unicode_Property_Generation.Script_Range_Model;
    Unicode_Property_File : Shaping.Internal.Unicode_Property_Importer.Property_Range_File;
+   Unicode_Set : Shaping.Internal.Unicode_Set_Importer.Code_Point_Set_File;
    Migration_Report : Shaping.Internal.Definition_Migration.Migration_Report;
    Lexer : Shaping.Internal.Definition_Lexer.Lexer_State :=
      Shaping.Internal.Definition_Lexer.Create (DSL_Source'Unchecked_Access);
@@ -1350,6 +1363,55 @@ begin
    Assert
      (Shaping.Internal.Unicode_Data_Generation.Record_Count (Unicode_Data_Model) = 0,
       "failed unicode decomposition generation clears output");
+   Status :=
+     Shaping.Internal.Unicode_Set_Importer.Import
+       (Unicode_Set_Source'Unchecked_Access, Unicode_Set);
+   Assert (Shaping.Results.Is_Success (Status), "unicode set source imports");
+   Assert
+     (Shaping.Internal.Unicode_Set_Importer.Range_Count (Unicode_Set) = 2,
+      "unicode set source range count");
+   Assert
+     (Shaping.Internal.Unicode_Set_Importer.First_Code (Unicode_Set, 1) = 16#0340#,
+      "unicode set source first scalar");
+   Assert
+     (Shaping.Internal.Unicode_Set_Importer.Last_Code (Unicode_Set, 2) = 16#095F#,
+      "unicode set source range end");
+   Assert
+     (Shaping.Internal.Unicode_Set_Importer.Contains (Unicode_Set, 16#095A#),
+      "unicode set source contains range scalar");
+   Assert
+     (not Shaping.Internal.Unicode_Set_Importer.Contains (Unicode_Set, 16#0960#),
+      "unicode set source rejects missing scalar");
+   Assert
+     (Shaping.Internal.Unicode_Set_Importer.First_Code (Unicode_Set, 3) = 0,
+      "unicode set source invalid index");
+   Status :=
+     Shaping.Internal.Unicode_Set_Importer.Import
+       (Reversed_Unicode_Set_Source'Unchecked_Access, Unicode_Set);
+   Assert
+     (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+      "unicode set source rejects reversed range");
+   Assert
+     (Shaping.Internal.Unicode_Set_Importer.Range_Count (Unicode_Set) = 0,
+      "failed unicode set source clears reversed output");
+   Status :=
+     Shaping.Internal.Unicode_Set_Importer.Import
+       (Overlap_Unicode_Set_Source'Unchecked_Access, Unicode_Set);
+   Assert
+     (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+      "unicode set source rejects overlap");
+   Assert
+     (Shaping.Internal.Unicode_Set_Importer.Range_Count (Unicode_Set) = 0,
+      "failed unicode set source clears overlap output");
+   Status :=
+     Shaping.Internal.Unicode_Set_Importer.Import
+       (Surrogate_Unicode_Set_Source'Unchecked_Access, Unicode_Set);
+   Assert
+     (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+      "unicode set source rejects surrogate");
+   Assert
+     (Shaping.Internal.Unicode_Set_Importer.Range_Count (Unicode_Set) = 0,
+      "failed unicode set source clears surrogate output");
    Status :=
      Shaping.Internal.Unicode_Property_Importer.Import
        (Unicode_Property_Source'Unchecked_Access, Unicode_Property_File);

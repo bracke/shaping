@@ -416,6 +416,15 @@
       "failure_behavior": "structured failure with cleared output"
     },
     {
+      "id": "INV-UNICODE-SET-IMPORT-001",
+      "statement": "Unicode set importing rejects malformed, surrogate, reversed, and overlapping ranges.",
+      "enforcing_package": "Shaping.Internal.Unicode_Set_Importer",
+      "aunit_coverage": ["Unicode_Importer_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure with cleared output"
+    },
+    {
       "id": "INV-UNICODE-PROPERTY-GENERATION-001",
       "statement": "Unicode property generation resolves property names before any generated table is emitted.",
       "enforcing_package": "Shaping.Internal.Unicode_Property_Generation",

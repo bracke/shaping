@@ -81,6 +81,13 @@
       "justification": "UnicodeData source import validation target"
     },
     {
+      "package": "Shaping.Internal.Unicode_Set_Importer",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Unicode code-point set import validation target"
+    },
+    {
       "package": "Shaping.Internal.Unicode_Data_Generation",
       "proof_level": "flow",
       "assumptions": [],

@@ -421,6 +421,16 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-UNICODE-SET-IMPORTER",
+      "description": "Ada importer for UCD code-point set files including composition exclusions",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Internal.Unicode_Set_Importer"],
+      "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-UNICODE-PROPERTY-GENERATION",
       "description": "Typed generation model for imported Unicode property ranges",
       "status": "foundation",
