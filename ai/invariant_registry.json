@@ -648,6 +648,15 @@
       "proof_coverage": "planned",
       "release_gate": true,
       "failure_behavior": "not-qualified status"
+    },
+    {
+      "id": "INV-RELEASE-METADATA-001",
+      "statement": "Release-check validates MIT license, dependency policy, and provenance metadata.",
+      "enforcing_package": "Shaping.Internal.Release_Metadata",
+      "aunit_coverage": ["Release_Metadata_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "release gate failure"
     }
   ]
 }

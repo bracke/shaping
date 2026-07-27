@@ -39,6 +39,7 @@ with Shaping.Internal.Lookup_Kernel;
 with Shaping.Internal.OpenType_Manifests;
 with Shaping.Internal.OpenType_Schemas;
 with Shaping.Internal.Operation_Budgets;
+with Shaping.Internal.Release_Metadata;
 with Shaping.Internal.Release_Qualification;
 with Shaping.Internal.SFNT_Serialization;
 with Shaping.Internal.Synthetic_SFNT;
@@ -2541,6 +2542,66 @@ begin
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
               "expected-difference registry rejects unclassified entry");
       Assert (Difference_Count = 0, "failed expected-difference count clears");
+   end;
+
+   declare
+      Good_Dependency_Manifest : aliased constant String :=
+        "{""schema_version"": 1,""build_system"": ""Alire"","
+        & """project_logic_language"": ""Ada"",""normal_build_runs_generators"": false,"
+        & """known_ada_crate_constraints_are_exact"": true,""dependencies"": ["
+        & """cryptolib"",""zlib"",""project_tools"",""i18n"",""aunit 26.0.0""],"
+        & """prohibited_dependencies"": [""HarfBuzz runtime dependency"","
+        & """non-Ada generator tooling"",""alternate compression library"","
+        & """alternate cryptographic hash library""]}";
+      Bad_Dependency_Manifest : aliased constant String :=
+        "{""schema_version"": 1,""build_system"": ""CMake""}";
+      Good_Provenance_Manifest : aliased constant String :=
+        "{""schema_version"": 1,""code_license"": ""MIT"","
+        & """cryptographic_hash_provider"": ""cryptolib"","
+        & """normal_build_downloads_sources"": false,"
+        & """upstream_sources_modified_in_place"": false,"
+        & """source_areas"": [""sources/upstream"","
+        & """sources/upstream/unicode-17.0.0.manifest"","
+        & """sources/upstream/opentype-1.9.1.manifest""],"
+        & """project_definitions"": [""definitions/schema1_foundation.shaping""],"
+        & """generated_outputs"": [""generated/README.md""],"
+        & """digest_status"": ""pending""}";
+      Bad_Provenance_Manifest : aliased constant String :=
+        "{""schema_version"": 1,""code_license"": ""unknown""}";
+      Good_License : aliased constant String :=
+        "MIT License" & Character'Val (10)
+        & "Permission is hereby granted" & Character'Val (10)
+        & "THE SOFTWARE IS PROVIDED ""AS IS""";
+      Bad_License : aliased constant String :=
+        "Proprietary";
+   begin
+      Status :=
+        Shaping.Internal.Release_Metadata.Validate_Dependency_Manifest
+          (Good_Dependency_Manifest'Unchecked_Access);
+      Assert (Shaping.Results.Is_Success (Status), "dependency manifest validates");
+      Status :=
+        Shaping.Internal.Release_Metadata.Validate_Dependency_Manifest
+          (Bad_Dependency_Manifest'Unchecked_Access);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "dependency manifest rejects wrong build policy");
+      Status :=
+        Shaping.Internal.Release_Metadata.Validate_Provenance_Manifest
+          (Good_Provenance_Manifest'Unchecked_Access);
+      Assert (Shaping.Results.Is_Success (Status), "provenance manifest validates");
+      Status :=
+        Shaping.Internal.Release_Metadata.Validate_Provenance_Manifest
+          (Bad_Provenance_Manifest'Unchecked_Access);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "provenance manifest rejects unknown license");
+      Status :=
+        Shaping.Internal.Release_Metadata.Validate_License_Text
+          (Good_License'Unchecked_Access);
+      Assert (Shaping.Results.Is_Success (Status), "MIT license validates");
+      Status :=
+        Shaping.Internal.Release_Metadata.Validate_License_Text
+          (Bad_License'Unchecked_Access);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "license text rejects missing MIT grant");
    end;
 
    declare

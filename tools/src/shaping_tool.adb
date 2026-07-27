@@ -12,6 +12,7 @@ with Shaping.Internal.Definition_Lexer;
 with Shaping.Internal.Definition_Parser;
 with Shaping.Internal.Definition_Semantics;
 with Shaping.Internal.OpenType_Manifests;
+with Shaping.Internal.Release_Metadata;
 with Shaping.Internal.Release_Qualification;
 with Shaping.Internal.Unicode_Manifests;
 with Shaping.Results;
@@ -41,6 +42,8 @@ procedure Shaping_Tool is
    function OpenType_Manifest_File_Check (Path : String) return Boolean;
 
    function Qualification_Check return Boolean;
+
+   function Release_Metadata_Check return Boolean;
 
    function Read_File
      (Path   : String;
@@ -319,6 +322,7 @@ procedure Shaping_Tool is
         and then Ada.Directories.Exists ("docs/generic-shaping.md")
         and then Ada.Directories.Exists ("docs/glyph-buffer-kernel.md")
         and then Ada.Directories.Exists ("docs/opentype-schema.md")
+        and then Ada.Directories.Exists ("docs/release-readiness.md")
         and then Ada.Directories.Exists ("docs/subsetting.md")
         and then Ada.Directories.Exists ("docs/shaping-dsl.md")
         and then Ada.Directories.Exists ("docs/unicode-data.md")
@@ -402,6 +406,42 @@ procedure Shaping_Tool is
            and then Qualification /= Shaping.Internal.Release_Qualification.Not_Qualified;
       end;
    end Qualification_Check;
+
+   function Release_Metadata_Check return Boolean is
+      License_Buffer : String (1 .. 4_096) := [others => Character'Val (0)];
+      Dependency_Buffer : String (1 .. 8_192) := [others => Character'Val (0)];
+      Provenance_Buffer : String (1 .. 16_384) := [others => Character'Val (0)];
+      License_Last : Natural := 0;
+      Dependency_Last : Natural := 0;
+      Provenance_Last : Natural := 0;
+   begin
+      if not Read_File ("LICENSE", License_Buffer, License_Last)
+        or else not Read_File ("ai/dependency_manifest.json", Dependency_Buffer, Dependency_Last)
+        or else not Read_File
+          ("ai/source_provenance_manifest.json", Provenance_Buffer, Provenance_Last)
+      then
+         return False;
+      end if;
+
+      declare
+         License_Source : aliased constant String := License_Buffer (1 .. License_Last);
+         Dependency_Source : aliased constant String := Dependency_Buffer (1 .. Dependency_Last);
+         Provenance_Source : aliased constant String := Provenance_Buffer (1 .. Provenance_Last);
+         License_Status : constant Shaping.Results.Status :=
+           Shaping.Internal.Release_Metadata.Validate_License_Text
+             (License_Source'Unchecked_Access);
+         Dependency_Status : constant Shaping.Results.Status :=
+           Shaping.Internal.Release_Metadata.Validate_Dependency_Manifest
+             (Dependency_Source'Unchecked_Access);
+         Provenance_Status : constant Shaping.Results.Status :=
+           Shaping.Internal.Release_Metadata.Validate_Provenance_Manifest
+             (Provenance_Source'Unchecked_Access);
+      begin
+         return Shaping.Results.Is_Success (License_Status)
+           and then Shaping.Results.Is_Success (Dependency_Status)
+           and then Shaping.Results.Is_Success (Provenance_Status);
+      end;
+   end Release_Metadata_Check;
 
    function OpenType_Check return Boolean is
    begin
@@ -562,6 +602,7 @@ begin
            and then Unicode_Check
            and then Expected_Difference_Check
            and then Qualification_Check
+           and then Release_Metadata_Check
            and then Metadata_Check
          then Ada.Command_Line.Success
          else Ada.Command_Line.Failure);

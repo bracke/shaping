@@ -191,6 +191,18 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-RELEASE-METADATA",
+      "description": "Ada validation of license, dependency, and provenance release metadata",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": [
+        "Shaping.Internal.Release_Metadata",
+        "shaping_tool"
+      ],
+      "tests": ["shaping_tests", "shaping_tool release-check"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-DSL-LEXER",
       "description": "Ada-like Shaping-DSL lexical scanner with source spans and reserved-word classification",
       "status": "foundation",

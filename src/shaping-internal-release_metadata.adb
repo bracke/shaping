@@ -1,0 +1,81 @@
+with Ada.Strings.Fixed;
+with Shaping.Errors;
+
+package body Shaping.Internal.Release_Metadata is
+
+   function Contains
+     (Source : String;
+      Needle : String) return Boolean;
+
+   function Contains
+     (Source : String;
+      Needle : String) return Boolean
+   is
+   begin
+      return Ada.Strings.Fixed.Index (Source, Needle) /= 0;
+   end Contains;
+
+   function Validate_Dependency_Manifest
+     (Source : not null access constant String) return Results.Status
+   is
+   begin
+      if Contains (Source.all, """schema_version"": 1")
+        and then Contains (Source.all, """build_system"": ""Alire""")
+        and then Contains (Source.all, """project_logic_language"": ""Ada""")
+        and then Contains (Source.all, """normal_build_runs_generators"": false")
+        and then Contains (Source.all, """known_ada_crate_constraints_are_exact"": true")
+        and then Contains (Source.all, """cryptolib""")
+        and then Contains (Source.all, """zlib""")
+        and then Contains (Source.all, """project_tools""")
+        and then Contains (Source.all, """i18n""")
+        and then Contains (Source.all, """aunit 26.0.0""")
+        and then Contains (Source.all, """HarfBuzz runtime dependency""")
+        and then Contains (Source.all, """non-Ada generator tooling""")
+        and then Contains (Source.all, """alternate compression library""")
+        and then Contains (Source.all, """alternate cryptographic hash library""")
+      then
+         return Results.Success;
+      end if;
+
+      return Results.Failure (Errors.Invalid_Text);
+   end Validate_Dependency_Manifest;
+
+   function Validate_Provenance_Manifest
+     (Source : not null access constant String) return Results.Status
+   is
+   begin
+      if Contains (Source.all, """schema_version"": 1")
+        and then Contains (Source.all, """code_license"": ""MIT""")
+        and then Contains (Source.all, """cryptographic_hash_provider"": ""cryptolib""")
+        and then Contains (Source.all, """normal_build_downloads_sources"": false")
+        and then Contains (Source.all, """upstream_sources_modified_in_place"": false")
+        and then Contains (Source.all, """source_areas""")
+        and then Contains (Source.all, """project_definitions""")
+        and then Contains (Source.all, """generated_outputs""")
+        and then Contains (Source.all, """sources/upstream""")
+        and then Contains (Source.all, """sources/upstream/unicode-17.0.0.manifest""")
+        and then Contains (Source.all, """sources/upstream/opentype-1.9.1.manifest""")
+        and then Contains (Source.all, """definitions/schema1_foundation.shaping""")
+        and then Contains (Source.all, """generated/README.md""")
+        and then Contains (Source.all, """digest_status""")
+      then
+         return Results.Success;
+      end if;
+
+      return Results.Failure (Errors.Invalid_Text);
+   end Validate_Provenance_Manifest;
+
+   function Validate_License_Text
+     (Source : not null access constant String) return Results.Status
+   is
+   begin
+      if Contains (Source.all, "MIT License")
+        and then Contains (Source.all, "Permission is hereby granted")
+        and then Contains (Source.all, "THE SOFTWARE IS PROVIDED ""AS IS""")
+      then
+         return Results.Success;
+      end if;
+
+      return Results.Failure (Errors.Invalid_Text);
+   end Validate_License_Text;
+end Shaping.Internal.Release_Metadata;
