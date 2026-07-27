@@ -45,6 +45,7 @@ with Shaping.Internal.Release_Qualification;
 with Shaping.Internal.SFNT_Serialization;
 with Shaping.Internal.Synthetic_SFNT;
 with Shaping.Internal.Unicode_Ada_Generator;
+with Shaping.Internal.Unicode_Composition_Generation;
 with Shaping.Internal.Unicode_Data_Generation;
 with Shaping.Internal.Unicode_Data_Importer;
 with Shaping.Internal.Unicode_Manifests;
@@ -180,6 +181,10 @@ procedure Shaping_Tests is
      "# Composition exclusions excerpt" & Character'Val (10)
      & "0340 # COMBINING GRAVE TONE MARK" & Character'Val (10)
      & "0958..095F # DEVANAGARI LETTER QA..YYA" & Character'Val (10);
+   Empty_Unicode_Set_Source : aliased constant String :=
+     "# no composition exclusions" & Character'Val (10);
+   Unicode_Composition_Exclusion_Source : aliased constant String :=
+     "00C0 # LATIN CAPITAL LETTER A WITH GRAVE" & Character'Val (10);
    Reversed_Unicode_Set_Source : aliased constant String :=
      "095F..0958" & Character'Val (10);
    Overlap_Unicode_Set_Source : aliased constant String :=
@@ -551,6 +556,7 @@ procedure Shaping_Tests is
    Hangul_Third : Shaping.Code_Point;
    Hangul_Length : Natural;
    Hangul_Composed : Shaping.Code_Point;
+   Unicode_Composed : Shaping.Code_Point;
    Face : Shaping.Faces.Face;
    View_Face : Shaping.Faces.Face;
    Font : Shaping.Fonts.Font;
@@ -568,6 +574,7 @@ procedure Shaping_Tests is
    Head_Field : Shaping.Internal.OpenType_Schemas.Field_Definition;
    OpenType_Manifest : Shaping.Internal.OpenType_Manifests.Manifest_Info;
    Unicode_Data : Shaping.Internal.Unicode_Data_Importer.Unicode_Data_File;
+   Unicode_Compositions : Shaping.Internal.Unicode_Composition_Generation.Composition_Model;
    Unicode_Data_Model : Shaping.Internal.Unicode_Data_Generation.Unicode_Record_Model;
    Unicode_Manifest : Shaping.Internal.Unicode_Manifests.Manifest_Info;
    Unicode_Script_Model : Shaping.Internal.Unicode_Property_Generation.Script_Range_Model;
@@ -1252,6 +1259,51 @@ begin
    Assert
      (Shaping.Internal.Unicode_Data_Generation.Decomposition_Code (Unicode_Data_Model, 2, 3) = 0,
       "unicode decomposition generation model invalid scalar index");
+   Status :=
+     Shaping.Internal.Unicode_Set_Importer.Import
+       (Empty_Unicode_Set_Source'Unchecked_Access, Unicode_Set);
+   Assert (Shaping.Results.Is_Success (Status), "empty unicode set source imports");
+   Status :=
+     Shaping.Internal.Unicode_Composition_Generation.Compile_Compositions
+       (Unicode_Data_Model,
+        Unicode_Set,
+        Unicode_Compositions);
+   Assert (Shaping.Results.Is_Success (Status), "unicode composition generation compiles");
+   Assert
+     (Shaping.Internal.Unicode_Composition_Generation.Composition_Count (Unicode_Compositions) = 1,
+      "unicode composition generation count");
+   Assert
+     (Shaping.Internal.Unicode_Composition_Generation.First_Code (Unicode_Compositions, 1) = 16#0041#,
+      "unicode composition generation first scalar");
+   Assert
+     (Shaping.Internal.Unicode_Composition_Generation.Second_Code (Unicode_Compositions, 1) = 16#0300#,
+      "unicode composition generation second scalar");
+   Assert
+     (Shaping.Internal.Unicode_Composition_Generation.Composed_Code (Unicode_Compositions, 1) = 16#00C0#,
+      "unicode composition generation composed scalar");
+   Assert
+     (Shaping.Internal.Unicode_Composition_Generation.Compose
+        (Unicode_Compositions, 16#0041#, 16#0300#, Unicode_Composed),
+      "unicode composition generation lookup");
+   Assert (Unicode_Composed = 16#00C0#, "unicode composition generation lookup value");
+   Assert
+     (not Shaping.Internal.Unicode_Composition_Generation.Compose
+        (Unicode_Compositions, 16#0042#, 16#0300#, Unicode_Composed),
+      "unicode composition generation missing lookup");
+   Assert (Unicode_Composed = 0, "unicode composition generation clears missing lookup");
+   Status :=
+     Shaping.Internal.Unicode_Set_Importer.Import
+       (Unicode_Composition_Exclusion_Source'Unchecked_Access, Unicode_Set);
+   Assert (Shaping.Results.Is_Success (Status), "unicode composition exclusion source imports");
+   Status :=
+     Shaping.Internal.Unicode_Composition_Generation.Compile_Compositions
+       (Unicode_Data_Model,
+        Unicode_Set,
+        Unicode_Compositions);
+   Assert (Shaping.Results.Is_Success (Status), "unicode excluded composition generation compiles");
+   Assert
+     (Shaping.Internal.Unicode_Composition_Generation.Composition_Count (Unicode_Compositions) = 0,
+      "unicode composition generation honors exclusions");
    Status :=
      Shaping.Internal.Unicode_Ada_Generator.Emit_Decomposition_Body
        (Unicode_Data_Model,

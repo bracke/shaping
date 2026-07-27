@@ -88,6 +88,13 @@
       "justification": "Unicode code-point set import validation target"
     },
     {
+      "package": "Shaping.Internal.Unicode_Composition_Generation",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Unicode canonical composition generation target"
+    },
+    {
       "package": "Shaping.Internal.Unicode_Data_Generation",
       "proof_level": "flow",
       "assumptions": [],

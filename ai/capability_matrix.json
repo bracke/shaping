@@ -431,6 +431,16 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-UNICODE-COMPOSITION-GENERATION",
+      "description": "Canonical composition generation model honoring composition exclusions",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Internal.Unicode_Composition_Generation"],
+      "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-UNICODE-PROPERTY-GENERATION",
       "description": "Typed generation model for imported Unicode property ranges",
       "status": "foundation",

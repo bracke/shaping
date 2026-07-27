@@ -72,6 +72,13 @@ input, and provides deterministic containment lookup.
 The importer supplies the checked ingestion boundary for composition-exclusion
 data used by generated canonical composition tables.
 
+## Composition Generation Model
+
+`Shaping.Internal.Unicode_Composition_Generation` compiles canonical composition
+pairs from typed UnicodeData decompositions and imported composition exclusions.
+Only two-scalar canonical decompositions are published, and excluded composed
+scalars are omitted before generated composition lookup tables are emitted.
+
 ## Property Generation Model
 
 `Shaping.Internal.Unicode_Property_Generation` lowers imported UCD ranges into
