@@ -94,6 +94,11 @@ select a drop policy that removes droppable default-ignorables before glyph
 mapping while preserving variation selectors, ZWJ, and ZWNJ so shaping controls
 are not discarded merely because they are default-ignorable.
 
+Broken leading mark clusters are preserved by default.  A dotted-circle policy
+can insert a synthetic dotted-circle glyph before an initial nonspacing mark.
+The synthetic glyph carries the mark cluster, is flagged synthetic and unsafe to
+break, and is capacity-checked before output is published.
+
 Tracing is opt-in through the shaping options.  Owned shape results copy bounded
 locale-neutral trace event families and expose no trace events when tracing is
 disabled or when shaping fails.

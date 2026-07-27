@@ -14,6 +14,7 @@ package body Shaping.Shaping is
    use type Fonts.Mapping_Status;
    use type Interfaces.Unsigned_64;
    use type Tracing.Trace_Level;
+   use type Unicode.General_Category_Kind;
 
    Max_Input_Scalars : constant Positive := 256;
    Desktop_Operation_Limit : constant Operation_Count := 8_192;
@@ -223,7 +224,8 @@ package body Shaping.Shaping is
          Trace_Mode => Tracing.None,
          Profile => Standard.Shaping.Portable,
          Invalid_Policy => Reject_Invalid_Text,
-         Default_Ignorable_Mode => Preserve_Default_Ignorables);
+         Default_Ignorable_Mode => Preserve_Default_Ignorables,
+         Dotted_Circle_Mode => Preserve_Broken_Clusters);
    end Defaults;
 
    function With_Cluster_Level
@@ -238,7 +240,8 @@ package body Shaping.Shaping is
          Trace_Mode => Options.Trace_Mode,
          Profile => Options.Profile,
          Invalid_Policy => Options.Invalid_Policy,
-         Default_Ignorable_Mode => Options.Default_Ignorable_Mode);
+         Default_Ignorable_Mode => Options.Default_Ignorable_Mode,
+         Dotted_Circle_Mode => Options.Dotted_Circle_Mode);
    end With_Cluster_Level;
 
    function With_Operation_Limit
@@ -253,7 +256,8 @@ package body Shaping.Shaping is
          Trace_Mode => Options.Trace_Mode,
          Profile => Options.Profile,
          Invalid_Policy => Options.Invalid_Policy,
-         Default_Ignorable_Mode => Options.Default_Ignorable_Mode);
+         Default_Ignorable_Mode => Options.Default_Ignorable_Mode,
+         Dotted_Circle_Mode => Options.Dotted_Circle_Mode);
    end With_Operation_Limit;
 
    function With_Resource_Limit_Profile
@@ -278,7 +282,8 @@ package body Shaping.Shaping is
          Trace_Mode => Options.Trace_Mode,
          Profile => Options.Profile,
          Invalid_Policy => Options.Invalid_Policy,
-         Default_Ignorable_Mode => Options.Default_Ignorable_Mode);
+         Default_Ignorable_Mode => Options.Default_Ignorable_Mode,
+         Dotted_Circle_Mode => Options.Dotted_Circle_Mode);
    end With_Resource_Limit_Profile;
 
    function Operation_Limit (Options : Shape_Options) return Operation_Count is
@@ -298,7 +303,8 @@ package body Shaping.Shaping is
          Trace_Mode => Level,
          Profile => Options.Profile,
          Invalid_Policy => Options.Invalid_Policy,
-         Default_Ignorable_Mode => Options.Default_Ignorable_Mode);
+         Default_Ignorable_Mode => Options.Default_Ignorable_Mode,
+         Dotted_Circle_Mode => Options.Dotted_Circle_Mode);
    end With_Trace_Level;
 
    function With_Compatibility_Profile
@@ -313,7 +319,8 @@ package body Shaping.Shaping is
          Trace_Mode => Options.Trace_Mode,
          Profile => Profile,
          Invalid_Policy => Options.Invalid_Policy,
-         Default_Ignorable_Mode => Options.Default_Ignorable_Mode);
+         Default_Ignorable_Mode => Options.Default_Ignorable_Mode,
+         Dotted_Circle_Mode => Options.Dotted_Circle_Mode);
    end With_Compatibility_Profile;
 
    function With_Invalid_Text_Policy
@@ -328,7 +335,8 @@ package body Shaping.Shaping is
          Trace_Mode => Options.Trace_Mode,
          Profile => Options.Profile,
          Invalid_Policy => Policy,
-         Default_Ignorable_Mode => Options.Default_Ignorable_Mode);
+         Default_Ignorable_Mode => Options.Default_Ignorable_Mode,
+         Dotted_Circle_Mode => Options.Dotted_Circle_Mode);
    end With_Invalid_Text_Policy;
 
    function Invalid_Text_Handling (Options : Shape_Options) return Invalid_Text_Policy is
@@ -348,7 +356,8 @@ package body Shaping.Shaping is
          Trace_Mode => Options.Trace_Mode,
          Profile => Options.Profile,
          Invalid_Policy => Options.Invalid_Policy,
-         Default_Ignorable_Mode => Policy);
+         Default_Ignorable_Mode => Policy,
+         Dotted_Circle_Mode => Options.Dotted_Circle_Mode);
    end With_Default_Ignorable_Policy;
 
    function Default_Ignorable_Handling
@@ -357,6 +366,27 @@ package body Shaping.Shaping is
    begin
       return Options.Default_Ignorable_Mode;
    end Default_Ignorable_Handling;
+
+   function With_Dotted_Circle_Policy
+     (Options : Shape_Options;
+      Policy  : Dotted_Circle_Policy) return Shape_Options
+   is
+   begin
+      return
+        (Cluster_Mode => Options.Cluster_Mode,
+         Maximum_Operations => Options.Maximum_Operations,
+         Cancellation => Options.Cancellation,
+         Trace_Mode => Options.Trace_Mode,
+         Profile => Options.Profile,
+         Invalid_Policy => Options.Invalid_Policy,
+         Default_Ignorable_Mode => Options.Default_Ignorable_Mode,
+         Dotted_Circle_Mode => Policy);
+   end With_Dotted_Circle_Policy;
+
+   function Dotted_Circle_Handling (Options : Shape_Options) return Dotted_Circle_Policy is
+   begin
+      return Options.Dotted_Circle_Mode;
+   end Dotted_Circle_Handling;
 
    procedure Cancel (Source : in out Cancellation_Source) is
    begin
@@ -385,7 +415,8 @@ package body Shaping.Shaping is
          Trace_Mode => Options.Trace_Mode,
          Profile => Options.Profile,
          Invalid_Policy => Options.Invalid_Policy,
-         Default_Ignorable_Mode => Options.Default_Ignorable_Mode);
+         Default_Ignorable_Mode => Options.Default_Ignorable_Mode,
+         Dotted_Circle_Mode => Options.Dotted_Circle_Mode);
    end With_Cancellation_Source;
 
    function Shape
@@ -520,6 +551,7 @@ package body Shaping.Shaping is
       Glyph_ID_Value : Glyph_ID;
       Positioned : Glyphs.Positioned_Glyph;
       Is_Missing : Boolean;
+      Insert_Dotted_Circle : Boolean := False;
    begin
       Count := 0;
       Buffers.Reset (Workspace);
@@ -558,13 +590,50 @@ package body Shaping.Shaping is
          Clusters => Scalar_Clusters,
          Count => Scalar_Count,
          Drop_Default_Ignorable_Items => Options.Default_Ignorable_Mode = Drop_Default_Ignorables);
+      Insert_Dotted_Circle :=
+        Options.Dotted_Circle_Mode = Insert_Dotted_Circle_For_Broken_Clusters
+        and then Scalar_Count > 0
+        and then Unicode.Category_Of (Scalars (Scalars'First)) = Unicode.Nonspacing_Mark;
 
-      if Scalar_Count > Output'Length then
+      if Scalar_Count + (if Insert_Dotted_Circle then 1 else 0) > Output'Length then
          Count := 0;
          return Results.Failure (Errors.Capacity_Exceeded);
       end if;
 
       Internal.Glyph_Buffers.Clear (Glyph_Buffer);
+      if Insert_Dotted_Circle then
+         Status := Internal.Operation_Budgets.Consume (Budget);
+         if not Results.Is_Success (Status) then
+            Count := 0;
+            return Status;
+         end if;
+
+         Positioned :=
+           (ID => 0,
+            Cluster => Scalar_Clusters (Scalar_Clusters'First),
+            X_Advance => 0,
+            Y_Advance => 0,
+            X_Offset => 0,
+            Y_Offset => 0,
+            Flags =>
+              (Unsafe_To_Break => True,
+               Unsafe_To_Concatenate => False,
+               Safe_To_Insert_Tatweel => False,
+               Synthetic => True,
+               Missing => True));
+         Status :=
+           Internal.Glyph_Buffers.Append
+             (Buffer => Glyph_Buffer,
+              Glyph => Positioned,
+              First_Source => 1,
+              Last_Source => 1,
+              Workspace => Workspace);
+         if not Results.Is_Success (Status) then
+            Count := 0;
+            return Status;
+         end if;
+      end if;
+
       for Index in 1 .. Scalar_Count loop
          if Options.Cancellation /= null
            and then Options.Cancellation.Cancelled

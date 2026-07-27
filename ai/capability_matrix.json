@@ -566,6 +566,15 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-SHAPE-DOTTED-CIRCLE-POLICY",
+      "description": "Bounded synthetic dotted-circle insertion for leading broken mark clusters",
+      "status": "foundation",
+      "public_api": ["Shaping.Shaping", "Shaping.Glyphs"],
+      "implementation_packages": ["Shaping.Shaping", "Shaping.Internal.Glyph_Buffers"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-TEXT-SCALAR-CLUSTERS",
       "description": "Caller-supplied Unicode scalar runs with opaque caller cluster IDs",
       "status": "foundation",

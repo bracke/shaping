@@ -17,6 +17,9 @@ is
    type Default_Ignorable_Policy is
      (Preserve_Default_Ignorables, Drop_Default_Ignorables);
 
+   type Dotted_Circle_Policy is
+     (Preserve_Broken_Clusters, Insert_Dotted_Circle_For_Broken_Clusters);
+
    type Cancellation_Source is limited private;
 
    type Cancellation_Source_Access is access constant Cancellation_Source
@@ -100,6 +103,19 @@ is
    function Default_Ignorable_Handling
      (Options : Shape_Options) return Default_Ignorable_Policy;
 
+   --  Return options with a different dotted-circle insertion policy.
+   --  @param Options Options to copy.
+   --  @param Policy Dotted-circle policy to apply.
+   --  @return Updated options.
+   function With_Dotted_Circle_Policy
+     (Options : Shape_Options;
+      Policy  : Dotted_Circle_Policy) return Shape_Options;
+
+   --  Return the effective dotted-circle insertion policy.
+   --  @param Options Options to inspect.
+   --  @return Effective dotted-circle policy.
+   function Dotted_Circle_Handling (Options : Shape_Options) return Dotted_Circle_Policy;
+
    --  Mark a caller-owned cancellation source as cancelled.
    --  @param Source Cancellation source to update.
    procedure Cancel (Source : in out Cancellation_Source);
@@ -168,5 +184,6 @@ private
       Profile : Standard.Shaping.Compatibility_Profile := Standard.Shaping.Portable;
       Invalid_Policy : Invalid_Text_Policy := Reject_Invalid_Text;
       Default_Ignorable_Mode : Default_Ignorable_Policy := Preserve_Default_Ignorables;
+      Dotted_Circle_Mode : Dotted_Circle_Policy := Preserve_Broken_Clusters;
    end record;
 end Shaping.Shaping;

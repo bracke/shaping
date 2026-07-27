@@ -551,6 +551,15 @@
       "failure_behavior": "structured capacity failure or filtered shaping"
     },
     {
+      "id": "INV-SHAPE-DOTTED-001",
+      "statement": "Synthetic dotted-circle insertion is preflighted and marks the inserted glyph synthetic.",
+      "enforcing_package": "Shaping.Shaping",
+      "aunit_coverage": ["Generic_Shaping_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured capacity or budget failure"
+    },
+    {
       "id": "INV-TEXT-CLUSTER-001",
       "statement": "Caller-supplied scalar clusters are preserved through bounded generic shaping.",
       "enforcing_package": "Shaping.Shaping",

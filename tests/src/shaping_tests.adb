@@ -95,6 +95,7 @@ procedure Shaping_Tests is
    use type Shaping.Glyph_ID;
    use type Shaping.Internal.Glyph_Buffers.Feature_Mask;
    use type Shaping.Shaping.Default_Ignorable_Policy;
+   use type Shaping.Shaping.Dotted_Circle_Policy;
    use type Shaping.Shaping.Invalid_Text_Policy;
    use type Shaping.Languages.Language_ID;
    use type Shaping.Internal.Definition_Lexer.Source_Position;
@@ -3322,6 +3323,7 @@ begin
       Text_Data : aliased constant Shaping.Byte_Array := [1 => 16#41#, 2 => 16#42#];
       Invalid_Text_Data : aliased constant Shaping.Byte_Array := [1 => 16#C0#, 2 => 16#AF#];
       Missing_Text_Data : aliased constant Shaping.Byte_Array := [1 => 16#43#];
+      Mark_Text_Data : aliased constant Shaping.Byte_Array := [1 => 16#CC#, 2 => 16#81#];
       Soft_Hyphen_Text_Data : aliased constant Shaping.Byte_Array :=
         [1 => 16#41#, 2 => 16#C2#, 3 => 16#AD#, 4 => 16#42#];
       ZWJ_Text_Data : aliased constant Shaping.Byte_Array :=
@@ -3343,6 +3345,8 @@ begin
         Shaping.Text.From_UTF_8 (Invalid_Text_Data'Unchecked_Access);
       Missing_Text_View : constant Shaping.Text.Text_View :=
         Shaping.Text.From_UTF_8 (Missing_Text_Data'Unchecked_Access);
+      Mark_Text_View : constant Shaping.Text.Text_View :=
+        Shaping.Text.From_UTF_8 (Mark_Text_Data'Unchecked_Access);
       Soft_Hyphen_Text_View : constant Shaping.Text.Text_View :=
         Shaping.Text.From_UTF_8 (Soft_Hyphen_Text_Data'Unchecked_Access);
       ZWJ_Text_View : constant Shaping.Text.Text_View :=
@@ -3368,6 +3372,7 @@ begin
       Trace_Options : Shaping.Shaping.Shape_Options;
       Replacement_Options : Shaping.Shaping.Shape_Options;
       Default_Ignorable_Options : Shaping.Shaping.Shape_Options;
+      Dotted_Circle_Options : Shaping.Shaping.Shape_Options;
       Cancellation : aliased Shaping.Shaping.Cancellation_Source;
       Shape_Result : Shaping.Shape_Results.Shape_Result;
       Second_Shape_Result : Shaping.Shape_Results.Shape_Result;
@@ -3593,6 +3598,45 @@ begin
       Assert (Output (2).Cluster = 1, "bounded generic second cluster");
       Assert (Shaping.Buffers.Mutation_Count (Workspace) = 2,
               "bounded generic mutation count");
+      Status :=
+        Shaping.Shaping.Shape_Bounded
+          (Font => Service_Font,
+           Input_Text => Mark_Text_View,
+           Properties => Properties,
+           Active_Features => Updated_Features,
+           Options => Options,
+           Workspace => Workspace,
+           Output => One_Output,
+           Count => Output_Count);
+      Assert (Shaping.Results.Is_Success (Status),
+              "bounded generic shaping preserves broken mark by default");
+      Assert (Output_Count = 1, "broken mark default glyph count");
+      Assert (One_Output (1).Flags.Missing, "broken mark default missing glyph");
+      Assert (not One_Output (1).Flags.Synthetic, "broken mark default is not synthetic");
+      Dotted_Circle_Options :=
+        Shaping.Shaping.With_Dotted_Circle_Policy
+          (Options, Shaping.Shaping.Insert_Dotted_Circle_For_Broken_Clusters);
+      Assert
+        (Shaping.Shaping.Dotted_Circle_Handling (Dotted_Circle_Options)
+         = Shaping.Shaping.Insert_Dotted_Circle_For_Broken_Clusters,
+         "dotted-circle policy is recorded");
+      Status :=
+        Shaping.Shaping.Shape_Bounded
+          (Font => Service_Font,
+           Input_Text => Mark_Text_View,
+           Properties => Properties,
+           Active_Features => Updated_Features,
+           Options => Dotted_Circle_Options,
+           Workspace => Workspace,
+           Output => Output,
+           Count => Output_Count);
+      Assert (Shaping.Results.Is_Success (Status),
+              "bounded generic shaping inserts dotted circle");
+      Assert (Output_Count = 2, "dotted-circle insertion glyph count");
+      Assert (Output (1).Flags.Synthetic, "dotted-circle glyph is synthetic");
+      Assert (Output (1).Flags.Unsafe_To_Break, "dotted-circle glyph is unsafe to break");
+      Assert (Output (1).Cluster = 0, "dotted-circle glyph cluster");
+      Assert (Output (2).Flags.Missing, "dotted-circle mark remains mapped");
       Status :=
         Shaping.Shaping.Shape_Bounded
           (Font => Service_Font,
