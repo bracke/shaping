@@ -129,6 +129,8 @@ package body Shaping.Serialization is
          Put_Hex (Shape_Results.Font_Fingerprint (Result), Status);
          Put (",""plan_fingerprint"":", Status);
          Put_Hex (Shape_Results.Plan_Fingerprint (Result), Status);
+         Put (",""text_fingerprint"":", Status);
+         Put_Hex (Shape_Results.Text_Fingerprint (Result), Status);
       end if;
 
       if Policy = Include_Content then

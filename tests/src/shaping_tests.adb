@@ -3333,6 +3333,7 @@ begin
       Expected_Fingerprint : Shaping.Faces.Fingerprints.SHA256_Fingerprint;
       Result_Fingerprint : Shaping.Shape_Results.Fingerprint_Bytes;
       Plan_Fingerprint : Shaping.Shape_Results.Fingerprint_Bytes;
+      Text_Fingerprint : Shaping.Shape_Results.Fingerprint_Bytes;
       JSON_Output : String (1 .. 2_048);
       Second_JSON_Output : String (1 .. 2_048);
       Fingerprint_JSON_Output : String (1 .. 1_024);
@@ -3671,6 +3672,8 @@ begin
          "owned generic result records font fingerprint");
       Plan_Fingerprint := Shaping.Shape_Results.Plan_Fingerprint (Shape_Result);
       Assert (Plan_Fingerprint /= [1 .. 32 => 0], "owned generic plan fingerprint is nonzero");
+      Text_Fingerprint := Shaping.Shape_Results.Text_Fingerprint (Shape_Result);
+      Assert (Text_Fingerprint /= [1 .. 32 => 0], "owned generic text fingerprint is nonzero");
       Second_Shape_Result :=
         Shaping.Shaping.Shape
           (Font => Service_Font,
@@ -3681,6 +3684,9 @@ begin
       Assert
         (Shaping.Shape_Results.Plan_Fingerprint (Second_Shape_Result) = Plan_Fingerprint,
          "owned generic plan fingerprint is deterministic");
+      Assert
+        (Shaping.Shape_Results.Text_Fingerprint (Second_Shape_Result) = Text_Fingerprint,
+         "owned generic text fingerprint is deterministic");
       Status :=
         Shaping.Serialization.Serialize_Shape_Result
           (Result => Shape_Result,
@@ -3874,6 +3880,11 @@ begin
            (Shaping.Shape_Results.Failed (Shaping.Errors.Invalid_Text))
          = [1 .. 32 => 0],
          "failed result plan fingerprint is zero");
+      Assert
+        (Shaping.Shape_Results.Text_Fingerprint
+           (Shaping.Shape_Results.Failed (Shaping.Errors.Invalid_Text))
+         = [1 .. 32 => 0],
+         "failed result text fingerprint is zero");
       Status :=
         Shaping.Serialization.Serialize_Shape_Result
           (Result => Shaping.Shape_Results.Failed (Shaping.Errors.Invalid_Text),

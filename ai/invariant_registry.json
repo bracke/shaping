@@ -659,6 +659,15 @@
       "failure_behavior": "structured failure or deterministic fingerprint"
     },
     {
+      "id": "INV-SHAPE-TEXT-FINGERPRINT-001",
+      "statement": "Owned shape results carry deterministic text fingerprints computed through cryptolib.",
+      "enforcing_package": "Shaping.Shaping",
+      "aunit_coverage": ["Generic_Shaping_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure or deterministic fingerprint"
+    },
+    {
       "id": "INV-SHAPE-JSON-001",
       "statement": "Shape-result JSON serialization includes status, is bounded, and honors redaction.",
       "enforcing_package": "Shaping.Serialization",

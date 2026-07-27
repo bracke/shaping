@@ -678,6 +678,15 @@
       "v1_complete": false
     },
     {
+      "id": "CAP-SHAPE-TEXT-FINGERPRINT",
+      "description": "Owned shape results carry cryptolib-backed decoded text fingerprints",
+      "status": "foundation",
+      "public_api": ["Shaping.Shape_Results"],
+      "implementation_packages": ["Shaping.Shaping", "Shaping.Shape_Results"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
       "id": "CAP-SHAPE-RESULT-JSON",
       "description": "Bounded canonical JSON serialization for shape results with redaction policies",
       "status": "foundation",

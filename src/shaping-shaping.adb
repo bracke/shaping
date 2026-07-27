@@ -26,6 +26,10 @@ package body Shaping.Shaping is
       Profile          : Standard.Shaping.Compatibility_Profile)
       return Shape_Results.Fingerprint_Bytes;
 
+   function Compute_Text_Fingerprint
+     (Input_Text : Text.Text_View;
+      Value      : out Shape_Results.Fingerprint_Bytes) return Results.Status;
+
    function Compute_Plan_Fingerprint
      (Font_Fingerprint : Shape_Results.Fingerprint_Bytes;
       Properties       : Shape_Results.Segment_Properties;
@@ -94,6 +98,64 @@ package body Shaping.Shaping is
 
       return Result;
    end Compute_Plan_Fingerprint;
+
+   function Compute_Text_Fingerprint
+     (Input_Text : Text.Text_View;
+      Value      : out Shape_Results.Fingerprint_Bytes) return Results.Status
+   is
+      Context : CryptoLib.Hashes.SHA256_Context;
+      Digest : CryptoLib.Hashes.SHA256_Digest;
+      One : Ada.Streams.Stream_Element_Array (1 .. 1);
+      Scalars : Code_Point_Array (1 .. Max_Input_Scalars);
+      Clusters : Cluster_ID_Array (1 .. Max_Input_Scalars);
+      Count : Natural;
+      Status : Results.Status;
+
+      procedure Add_Byte (Item : Byte);
+
+      procedure Add_U64 (Item : Interfaces.Unsigned_64);
+
+      procedure Add_Byte (Item : Byte) is
+      begin
+         One (1) := Ada.Streams.Stream_Element (Item);
+         CryptoLib.Hashes.Update (Context, One);
+      end Add_Byte;
+
+      procedure Add_U64 (Item : Interfaces.Unsigned_64) is
+      begin
+         for Shift in reverse 0 .. 7 loop
+            Add_Byte
+              (Byte
+                 (Interfaces.Shift_Right (Item, Shift * 8)
+                  and Interfaces.Unsigned_64 (16#FF#)));
+         end loop;
+      end Add_U64;
+   begin
+      Value := [others => 0];
+      Status :=
+        Text.Decode
+          (Text => Input_Text,
+           Output => Scalars,
+           Clusters => Clusters,
+           Count => Count);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      CryptoLib.Hashes.Initialize_SHA256 (Context);
+      Add_U64 (Interfaces.Unsigned_64 (Count));
+      for Index in 1 .. Count loop
+         Add_U64 (Interfaces.Unsigned_64 (Scalars (Index)));
+         Add_U64 (Interfaces.Unsigned_64 (Clusters (Index)));
+      end loop;
+
+      Digest := CryptoLib.Hashes.Finalize (Context);
+      for Index in Value'Range loop
+         Value (Index) := Byte (Digest (Index));
+      end loop;
+
+      return Results.Success;
+   end Compute_Text_Fingerprint;
 
    function Defaults return Shape_Options is
    begin
@@ -229,6 +291,7 @@ package body Shaping.Shaping is
       Face_Fingerprint : Faces.Fingerprints.SHA256_Fingerprint;
       Result_Fingerprint : Shape_Results.Fingerprint_Bytes := [others => 0];
       Plan_Fingerprint : Shape_Results.Fingerprint_Bytes := [others => 0];
+      Text_Fingerprint : Shape_Results.Fingerprint_Bytes := [others => 0];
    begin
       Tracing.Reset (Trace);
       if Options.Trace_Mode /= Tracing.None then
@@ -251,6 +314,14 @@ package body Shaping.Shaping is
            Workspace => Workspace,
            Output => Glyphs,
            Count => Count);
+      if not Results.Is_Success (Status) then
+         return Shape_Results.Failed (Results.Code (Status));
+      end if;
+
+      Status :=
+        Compute_Text_Fingerprint
+          (Input_Text => Input_Text,
+           Value => Text_Fingerprint);
       if not Results.Is_Success (Status) then
          return Shape_Results.Failed (Results.Code (Status));
       end if;
@@ -293,6 +364,7 @@ package body Shaping.Shaping is
            Profile => Options.Profile,
            Font_Fingerprint => Result_Fingerprint,
            Plan_Fingerprint => Plan_Fingerprint,
+           Text_Fingerprint => Text_Fingerprint,
            Trace => Trace,
            Result => Result);
       if not Results.Is_Success (Status) then
