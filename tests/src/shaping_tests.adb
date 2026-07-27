@@ -3299,6 +3299,9 @@ begin
       Text_View : constant Shaping.Text.Text_View :=
         Shaping.Text.From_UTF_8 (Text_Data'Unchecked_Access);
       Ranged_Text_View : Shaping.Text.Text_View;
+      Context_Text_View : Shaping.Text.Text_View;
+      Next_Context_Text_View : Shaping.Text.Text_View;
+      Bad_Context_Text_View : Shaping.Text.Text_View;
       Invalid_Text_View : constant Shaping.Text.Text_View :=
         Shaping.Text.From_UTF_8 (Invalid_Text_Data'Unchecked_Access);
       Missing_Text_View : constant Shaping.Text.Text_View :=
@@ -3523,6 +3526,42 @@ begin
       Assert (Output_Count = 1, "bounded ranged shaping count");
       Assert (Output (1).ID = 38, "bounded ranged shaping glyph");
       Assert (Output (1).Cluster = 1, "bounded ranged shaping cluster");
+      Status :=
+        Shaping.Text.With_Context_Range
+          (Ranged_Text_View, 1, 2, Context_Text_View);
+      Assert (Shaping.Results.Is_Success (Status), "text context range attaches");
+      Assert (Shaping.Text.Has_Context_Range (Context_Text_View),
+              "text context range is present");
+      Assert (Shaping.Text.Context_First (Context_Text_View) = 1,
+              "text context range first");
+      Assert (Shaping.Text.Context_Last (Context_Text_View) = 2,
+              "text context range last");
+      Status :=
+        Shaping.Text.With_Context_Range
+          (Ranged_Text_View, 2, 1, Bad_Context_Text_View);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "text context range rejects reversed bounds");
+      Assert (not Shaping.Text.Has_Context_Range (Bad_Context_Text_View),
+              "failed reversed context range clears context");
+      Status :=
+        Shaping.Text.With_Context_Range
+          (Ranged_Text_View, 1, 1, Bad_Context_Text_View);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "text context range must contain item range");
+      Assert (not Shaping.Text.Has_Context_Range (Bad_Context_Text_View),
+              "failed contained context range clears context");
+      Status :=
+        Shaping.Text.With_Item_Range
+          (Context_Text_View, 1, 1, Next_Context_Text_View);
+      Assert (Shaping.Results.Is_Success (Status), "text item range remains inside context");
+      Context_Text_View := Next_Context_Text_View;
+      Status :=
+        Shaping.Text.With_Item_Range
+          (Context_Text_View, 1, 3, Bad_Context_Text_View);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "text item range must stay inside context");
+      Assert (Shaping.Text.Has_Context_Range (Bad_Context_Text_View),
+              "failed item range preserves existing context");
 
       Status :=
         Shaping.Shaping.Shape_Bounded

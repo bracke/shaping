@@ -551,6 +551,15 @@
       "failure_behavior": "structured failure"
     },
     {
+      "id": "INV-TEXT-CONTEXT-001",
+      "statement": "Explicit context ranges reject reversed bounds and must contain item ranges.",
+      "enforcing_package": "Shaping.Text",
+      "aunit_coverage": ["Generic_Shaping_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "structured failure"
+    },
+    {
       "id": "INV-SHAPE-MISSING-001",
       "statement": "Missing nominal mappings remain successful and expose their source clusters.",
       "enforcing_package": "Shaping.Shape_Results",

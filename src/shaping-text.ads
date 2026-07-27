@@ -59,6 +59,33 @@ is
    --  @return Last item, or zero when no range is present.
    function Item_Last (Text : Text_View) return Source_Index;
 
+   --  Return a text view with an explicit decoded surrounding context range.
+   --  @param Text Text view to copy.
+   --  @param First_Source One-based first decoded context item.
+   --  @param Last_Source One-based last decoded context item.
+   --  @param Result Updated text view when successful.
+   --  @return Success or invalid-argument failure for invalid ranges.
+   function With_Context_Range
+     (Text         : Text_View;
+      First_Source : Source_Index;
+      Last_Source  : Source_Index;
+      Result       : out Text_View) return Results.Status;
+
+   --  Return whether a text view has an explicit surrounding context range.
+   --  @param Text Text view to inspect.
+   --  @return True when a context range is present.
+   function Has_Context_Range (Text : Text_View) return Boolean;
+
+   --  Return the first item in the explicit decoded context range.
+   --  @param Text Text view to inspect.
+   --  @return First context item, or zero when no range is present.
+   function Context_First (Text : Text_View) return Source_Index;
+
+   --  Return the last item in the explicit decoded context range.
+   --  @param Text Text view to inspect.
+   --  @return Last context item, or zero when no range is present.
+   function Context_Last (Text : Text_View) return Source_Index;
+
    --  Return the encoding used by a text view.
    --  @param Text Text view.
    --  @return Text encoding.
@@ -116,6 +143,9 @@ private
       Has_Range : Boolean := False;
       Range_First : Source_Index := 0;
       Range_Last : Source_Index := 0;
+      Has_Context : Boolean := False;
+      Context_Range_First : Source_Index := 0;
+      Context_Range_Last : Source_Index := 0;
       case Kind is
          when UTF_8 =>
             UTF_8_Data : Byte_Array_Access;

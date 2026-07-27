@@ -9,6 +9,9 @@ package body Shaping.Text is
          Has_Range => False,
          Range_First => 0,
          Range_Last => 0,
+         Has_Context => False,
+         Context_Range_First => 0,
+         Context_Range_Last => 0,
          UTF_8_Data => Data);
    end From_UTF_8;
 
@@ -20,6 +23,9 @@ package body Shaping.Text is
          Has_Range => False,
          Range_First => 0,
          Range_Last => 0,
+         Has_Context => False,
+         Context_Range_First => 0,
+         Context_Range_Last => 0,
          UTF_16_Data => Data);
    end From_UTF_16;
 
@@ -31,6 +37,9 @@ package body Shaping.Text is
          Has_Range => False,
          Range_First => 0,
          Range_Last => 0,
+         Has_Context => False,
+         Context_Range_First => 0,
+         Context_Range_Last => 0,
          UTF_32_Data => Data);
    end From_UTF_32;
 
@@ -43,6 +52,9 @@ package body Shaping.Text is
          Has_Range => False,
          Range_First => 0,
          Range_Last => 0,
+         Has_Context => False,
+         Context_Range_First => 0,
+         Context_Range_Last => 0,
          Scalar_Data => Data,
          Scalar_Clusters => Clusters);
    end From_Code_Points;
@@ -63,6 +75,15 @@ package body Shaping.Text is
       Result.Has_Range := True;
       Result.Range_First := First_Source;
       Result.Range_Last := Last_Source;
+      if Result.Has_Context
+        and then
+          (Result.Context_Range_First > First_Source
+           or else Result.Context_Range_Last < Last_Source)
+      then
+         Result := Text;
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
       return Results.Success;
    end With_Item_Range;
 
@@ -88,6 +109,55 @@ package body Shaping.Text is
 
       return Text.Range_Last;
    end Item_Last;
+
+   function With_Context_Range
+     (Text         : Text_View;
+      First_Source : Source_Index;
+      Last_Source  : Source_Index;
+      Result       : out Text_View) return Results.Status
+   is
+   begin
+      Result := Text;
+      if First_Source = 0 or else First_Source > Last_Source then
+         Result := Text;
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      if Text.Has_Range
+        and then (First_Source > Text.Range_First or else Last_Source < Text.Range_Last)
+      then
+         Result := Text;
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Result.Has_Context := True;
+      Result.Context_Range_First := First_Source;
+      Result.Context_Range_Last := Last_Source;
+      return Results.Success;
+   end With_Context_Range;
+
+   function Has_Context_Range (Text : Text_View) return Boolean is
+   begin
+      return Text.Has_Context;
+   end Has_Context_Range;
+
+   function Context_First (Text : Text_View) return Source_Index is
+   begin
+      if not Text.Has_Context then
+         return 0;
+      end if;
+
+      return Text.Context_Range_First;
+   end Context_First;
+
+   function Context_Last (Text : Text_View) return Source_Index is
+   begin
+      if not Text.Has_Context then
+         return 0;
+      end if;
+
+      return Text.Context_Range_Last;
+   end Context_Last;
 
    function Encoding (Text : Text_View) return Text_Encoding is
    begin
