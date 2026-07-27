@@ -398,6 +398,15 @@
       "failure_behavior": "structured failure with cleared output"
     },
     {
+      "id": "INV-UNICODE-ADA-GENERATION-001",
+      "statement": "Unicode Ada generation is deterministic and preflights output capacity.",
+      "enforcing_package": "Shaping.Internal.Unicode_Ada_Generator",
+      "aunit_coverage": ["Unicode_Generation_Tests"],
+      "proof_coverage": "planned",
+      "release_gate": true,
+      "failure_behavior": "capacity failure without partial output"
+    },
+    {
       "id": "INV-OPENTYPE-SCHEMA-001",
       "statement": "Compiled OpenType schemas reject overlapping fields and invalid traversal policy.",
       "enforcing_package": "Shaping.Internal.OpenType_Schemas",

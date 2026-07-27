@@ -48,3 +48,14 @@ range order, and provides a total lookup that returns
 Unknown script names fail with structured status and clear the output model. This
 keeps generated Unicode tables downstream of validated, typed data rather than
 partially parsed source text.
+
+## Ada Generation
+
+`Shaping.Internal.Unicode_Ada_Generator` emits deterministic Ada source from the
+typed Unicode generation model. The foundation emitter writes script lookup
+package bodies into caller-provided storage, preflights capacity, and leaves the
+output buffer unchanged on capacity failure.
+
+Generated output includes the generator header, schema version, Unicode source
+version, manifest-digest policy, and reproduction command required by the
+project generated-code policy.
