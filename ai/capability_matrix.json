@@ -69,7 +69,7 @@
     },
     {
       "id": "CAP-WOFF-CONTAINER",
-      "description": "WOFF header and table directory validation through the face path",
+      "description": "WOFF header validation plus public signature and status helpers",
       "status": "foundation",
       "public_api": ["Shaping.Faces", "Shaping.Containers.WOFF"],
       "implementation_packages": ["Shaping.Internal.SFNT", "Shaping.Containers.WOFF"],
@@ -78,7 +78,7 @@
     },
     {
       "id": "CAP-WOFF2-CONTAINER",
-      "description": "WOFF2 header, Base128 directory, and known-tag validation through the face path",
+      "description": "WOFF2 directory validation plus public signature and status helpers",
       "status": "foundation",
       "public_api": ["Shaping.Faces", "Shaping.Containers.WOFF2"],
       "implementation_packages": ["Shaping.Internal.SFNT", "Shaping.Containers.WOFF2"],

@@ -3,4 +3,21 @@ package Shaping.Containers.WOFF2
 is
    type WOFF2_Status is
      (Not_Inspected, Structurally_Valid, Structurally_Invalid);
+
+   Signature : constant Table_Tag := 16#774F_4632#;
+
+   --  Return True when validation has inspected the WOFF2 container.
+   --  @param Status WOFF2 status to classify.
+   --  @return True when Status is not Not_Inspected.
+   function Is_Inspected (Status : WOFF2_Status) return Boolean;
+
+   --  Return True when validation accepted the WOFF2 structure.
+   --  @param Status WOFF2 status to classify.
+   --  @return True when Status is Structurally_Valid.
+   function Is_Valid (Status : WOFF2_Status) return Boolean;
+
+   --  Return True when validation rejected the WOFF2 structure.
+   --  @param Status WOFF2 status to classify.
+   --  @return True when Status is Structurally_Invalid.
+   function Is_Invalid (Status : WOFF2_Status) return Boolean;
 end Shaping.Containers.WOFF2;

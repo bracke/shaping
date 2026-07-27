@@ -23,6 +23,9 @@ Uncompressed WOFF table payloads are exposed through ordinary immutable
 container bytes until reconstruction support is added behind the same validated
 boundary.
 
+`Shaping.Containers.WOFF` exposes the public WOFF signature and status
+predicates for inspected, valid, and invalid structural states.
+
 ## WOFF2
 
 `Shaping.Internal.SFNT` recognizes WOFF2 signatures and validates:
@@ -42,3 +45,6 @@ The WOFF2 reader exposes deterministic table metadata and known-tag expansion.
 Transformed-table reconstruction and Brotli decompression remain isolated
 behind the container boundary so later decompression work cannot bypass
 directory validation.
+
+`Shaping.Containers.WOFF2` exposes the public WOFF2 signature and status
+predicates for inspected, valid, and invalid structural states.

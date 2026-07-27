@@ -11,6 +11,8 @@ with Shaping.Buffers;
 with Shaping.Compatibility;
 with Shaping.Complex;
 with Shaping.Containers;
+with Shaping.Containers.WOFF;
+with Shaping.Containers.WOFF2;
 with Shaping.Diagnostics;
 with Shaping.Errors;
 with Shaping.Faces;
@@ -74,6 +76,8 @@ procedure Shaping_Tests is
    use AUnit.Assertions;
    use type Interfaces.Unsigned_32;
    use type Shaping.Containers.Container_Format;
+   use type Shaping.Containers.WOFF.WOFF_Status;
+   use type Shaping.Containers.WOFF2.WOFF2_Status;
    use type Shaping.Byte;
    use type Shaping.Byte_Count;
    use type Shaping.Code_Point;
@@ -5250,6 +5254,18 @@ begin
    Status := Shaping.Faces.Table_Count (Face, 0, Count);
    Assert (Shaping.Results.Is_Success (Status), "public table count succeeds");
    Assert (Count = 1, "public table count");
+   Assert (not Shaping.Containers.WOFF.Is_Inspected (Shaping.Containers.WOFF.Not_Inspected),
+           "WOFF not-inspected status is not inspected");
+   Assert (Shaping.Containers.WOFF.Is_Valid (Shaping.Containers.WOFF.Structurally_Valid),
+           "WOFF valid status is valid");
+   Assert (Shaping.Containers.WOFF.Is_Invalid (Shaping.Containers.WOFF.Structurally_Invalid),
+           "WOFF invalid status is invalid");
+   Assert (not Shaping.Containers.WOFF2.Is_Inspected (Shaping.Containers.WOFF2.Not_Inspected),
+           "WOFF2 not-inspected status is not inspected");
+   Assert (Shaping.Containers.WOFF2.Is_Valid (Shaping.Containers.WOFF2.Structurally_Valid),
+           "WOFF2 valid status is valid");
+   Assert (Shaping.Containers.WOFF2.Is_Invalid (Shaping.Containers.WOFF2.Structurally_Invalid),
+           "WOFF2 invalid status is invalid");
 
    declare
       Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
