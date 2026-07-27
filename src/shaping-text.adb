@@ -4,12 +4,32 @@ package body Shaping.Text is
 
    function From_UTF_8 (Data : not null Byte_Array_Access) return Text_View is
    begin
-      return (Data => Data);
+      return (Kind => UTF_8, UTF_8_Data => Data);
    end From_UTF_8;
+
+   function From_UTF_16
+     (Data : not null UTF_16_Code_Unit_Array_Access) return Text_View is
+   begin
+      return (Kind => UTF_16, UTF_16_Data => Data);
+   end From_UTF_16;
+
+   function Encoding (Text : Text_View) return Text_Encoding is
+   begin
+      return Text.Kind;
+   end Encoding;
 
    function Byte_Length (Text : Text_View) return Byte_Count is
    begin
-      return Byte_Count (Text.Data'Length);
+      case Text.Kind is
+         when UTF_8 =>
+            return Byte_Count (Text.UTF_8_Data'Length);
+         when UTF_16 =>
+            if Text.UTF_16_Data'Length > Natural (Byte_Count'Last / 2) then
+               return Byte_Count'Last;
+            end if;
+
+            return Byte_Count (Text.UTF_16_Data'Length * 2);
+      end case;
    end Byte_Length;
 
    function Decode_UTF_8
@@ -17,7 +37,7 @@ package body Shaping.Text is
       Output : in out Code_Point_Array;
       Count  : out Natural) return Results.Status
    is
-      Index : Positive := Text.Data'First;
+      Index : Positive;
       Written : Natural := 0;
 
       function Has_Continuation (At_Index : Positive) return Boolean;
@@ -30,13 +50,13 @@ package body Shaping.Text is
 
       function Has_Continuation (At_Index : Positive) return Boolean is
       begin
-         return At_Index in Text.Data'Range
-           and then Text.Data (At_Index) in 16#80# .. 16#BF#;
+         return At_Index in Text.UTF_8_Data'Range
+           and then Text.UTF_8_Data (At_Index) in 16#80# .. 16#BF#;
       end Has_Continuation;
 
       function Continuation_Value (At_Index : Positive) return Code_Point is
       begin
-         return Code_Point (Text.Data (At_Index) and 16#3F#);
+         return Code_Point (Text.UTF_8_Data (At_Index) and 16#3F#);
       end Continuation_Value;
 
       procedure Store
@@ -59,8 +79,13 @@ package body Shaping.Text is
       Value : Code_Point;
    begin
       Count := 0;
-      while Index <= Text.Data'Last loop
-         Lead := Text.Data (Index);
+      if Text.Kind /= UTF_8 then
+         return Results.Failure (Errors.Invalid_Text);
+      end if;
+
+      Index := Text.UTF_8_Data'First;
+      while Index <= Text.UTF_8_Data'Last loop
+         Lead := Text.UTF_8_Data (Index);
          if Lead <= 16#7F# then
             Store (Code_Point (Lead), Status);
             if not Results.Is_Success (Status) then
@@ -82,8 +107,8 @@ package body Shaping.Text is
            and then Has_Continuation (Index + 1)
            and then Has_Continuation (Index + 2)
          then
-            if (Lead = 16#E0# and then Text.Data (Index + 1) < 16#A0#)
-              or else (Lead = 16#ED# and then Text.Data (Index + 1) >= 16#A0#)
+            if (Lead = 16#E0# and then Text.UTF_8_Data (Index + 1) < 16#A0#)
+              or else (Lead = 16#ED# and then Text.UTF_8_Data (Index + 1) >= 16#A0#)
             then
                Count := 0;
                return Results.Failure (Errors.Invalid_Text);
@@ -103,8 +128,8 @@ package body Shaping.Text is
            and then Has_Continuation (Index + 2)
            and then Has_Continuation (Index + 3)
          then
-            if (Lead = 16#F0# and then Text.Data (Index + 1) < 16#90#)
-              or else (Lead = 16#F4# and then Text.Data (Index + 1) > 16#8F#)
+            if (Lead = 16#F0# and then Text.UTF_8_Data (Index + 1) < 16#90#)
+              or else (Lead = 16#F4# and then Text.UTF_8_Data (Index + 1) > 16#8F#)
             then
                Count := 0;
                return Results.Failure (Errors.Invalid_Text);
@@ -129,5 +154,72 @@ package body Shaping.Text is
       Count := Written;
       return Results.Success;
    end Decode_UTF_8;
+
+   function Decode_UTF_16
+     (Text   : Text_View;
+      Output : in out Code_Point_Array;
+      Count  : out Natural) return Results.Status
+   is
+      Required : Natural := 0;
+      Index : Positive;
+
+      function Is_High_Surrogate (Unit : UTF_16_Code_Unit) return Boolean is
+        (Unit in 16#D800# .. 16#DBFF#);
+
+      function Is_Low_Surrogate (Unit : UTF_16_Code_Unit) return Boolean is
+        (Unit in 16#DC00# .. 16#DFFF#);
+
+      function Scalar_From_Pair
+        (High : UTF_16_Code_Unit;
+         Low  : UTF_16_Code_Unit) return Code_Point is
+        (16#1_0000#
+         + Code_Point (High - 16#D800#) * 2 ** 10
+         + Code_Point (Low - 16#DC00#));
+   begin
+      Count := 0;
+      if Text.Kind /= UTF_16 then
+         return Results.Failure (Errors.Invalid_Text);
+      end if;
+
+      Index := Text.UTF_16_Data'First;
+      while Index <= Text.UTF_16_Data'Last loop
+         if Is_High_Surrogate (Text.UTF_16_Data (Index)) then
+            if Index = Text.UTF_16_Data'Last
+              or else not Is_Low_Surrogate (Text.UTF_16_Data (Index + 1))
+            then
+               return Results.Failure (Errors.Invalid_Text);
+            end if;
+
+            Index := Index + 2;
+         elsif Is_Low_Surrogate (Text.UTF_16_Data (Index)) then
+            return Results.Failure (Errors.Invalid_Text);
+         else
+            Index := Index + 1;
+         end if;
+
+         Required := Required + 1;
+      end loop;
+
+      if Required > Output'Length then
+         return Results.Failure (Errors.Capacity_Exceeded);
+      end if;
+
+      Index := Text.UTF_16_Data'First;
+      while Index <= Text.UTF_16_Data'Last loop
+         Count := Count + 1;
+         if Is_High_Surrogate (Text.UTF_16_Data (Index)) then
+            Output (Output'First + Count - 1) :=
+              Scalar_From_Pair
+                (High => Text.UTF_16_Data (Index),
+                 Low  => Text.UTF_16_Data (Index + 1));
+            Index := Index + 2;
+         else
+            Output (Output'First + Count - 1) := Code_Point (Text.UTF_16_Data (Index));
+            Index := Index + 1;
+         end if;
+      end loop;
+
+      return Results.Success;
+   end Decode_UTF_16;
 
 end Shaping.Text;

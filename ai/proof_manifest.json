@@ -155,7 +155,7 @@
       "proof_level": "flow",
       "assumptions": [],
       "unproved_checks": [],
-      "justification": "UTF-8 decoding bounds and failure-state target"
+      "justification": "UTF-8 and UTF-16 decoding bounds and failure-state target"
     },
     {
       "package": "Shaping.Internal.Glyph_Buffers",

@@ -3,12 +3,25 @@ with Shaping.Results;
 package Shaping.Text
   with Pure
 is
+   type Text_Encoding is (UTF_8, UTF_16);
+
    type Text_View is private;
 
    --  Create a UTF-8 text view over immutable caller-owned bytes.
    --  @param Data UTF-8 bytes.
    --  @return Text view. Data must outlive the view.
    function From_UTF_8 (Data : not null Byte_Array_Access) return Text_View;
+
+   --  Create a UTF-16 text view over immutable caller-owned code units.
+   --  @param Data UTF-16 code units.
+   --  @return Text view. Data must outlive the view.
+   function From_UTF_16
+     (Data : not null UTF_16_Code_Unit_Array_Access) return Text_View;
+
+   --  Return the encoding used by a text view.
+   --  @param Text Text view.
+   --  @return Text encoding.
+   function Encoding (Text : Text_View) return Text_Encoding;
 
    --  Return the number of source bytes in a text view.
    --  @param Text Text view.
@@ -25,8 +38,23 @@ is
       Output : in out Code_Point_Array;
       Count  : out Natural) return Results.Status;
 
+   --  Decode UTF-16 into caller-owned scalar storage.
+   --  @param Text UTF-16 text view.
+   --  @param Output Caller-owned scalar output storage.
+   --  @param Count Number of decoded scalar values on success.
+   --  @return Success or a structured invalid-text/capacity failure.
+   function Decode_UTF_16
+     (Text   : Text_View;
+      Output : in out Code_Point_Array;
+      Count  : out Natural) return Results.Status;
+
 private
-   type Text_View is record
-      Data : Byte_Array_Access;
+   type Text_View (Kind : Text_Encoding := UTF_8) is record
+      case Kind is
+         when UTF_8 =>
+            UTF_8_Data : Byte_Array_Access;
+         when UTF_16 =>
+            UTF_16_Data : UTF_16_Code_Unit_Array_Access;
+      end case;
    end record;
 end Shaping.Text;

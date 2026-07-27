@@ -111,6 +111,7 @@ procedure Shaping_Tests is
    use type Shaping.Table_Length;
    use type Shaping.Table_Offset;
    use type Shaping.Table_Tag;
+   use type Shaping.Text.Text_Encoding;
    use type Shaping.Tracing.Trace_Event_Family;
    use type Shaping.Unicode.General_Category_Kind;
    use type Shaping.Unicode.Joining_Group_Kind;
@@ -3633,12 +3634,24 @@ begin
         [1 => 16#C0#, 2 => 16#AF#];
       Short_UTF8_Data : aliased constant Shaping.Byte_Array :=
         [1 => 16#41#, 2 => 16#42#];
+      UTF16_Data : aliased constant Shaping.UTF_16_Code_Unit_Array :=
+        [1 => 16#0041#, 2 => 16#D83D#, 3 => 16#DE00#];
+      Invalid_High_UTF16_Data : aliased constant Shaping.UTF_16_Code_Unit_Array :=
+        [1 => 16#D83D#, 2 => 16#0041#];
+      Invalid_Low_UTF16_Data : aliased constant Shaping.UTF_16_Code_Unit_Array :=
+        [1 => 16#DE00#];
       Text_View : constant Shaping.Text.Text_View :=
         Shaping.Text.From_UTF_8 (UTF8_Data'Unchecked_Access);
       Invalid_Text_View : constant Shaping.Text.Text_View :=
         Shaping.Text.From_UTF_8 (Invalid_UTF8_Data'Unchecked_Access);
       Short_Text_View : constant Shaping.Text.Text_View :=
         Shaping.Text.From_UTF_8 (Short_UTF8_Data'Unchecked_Access);
+      UTF16_Text_View : constant Shaping.Text.Text_View :=
+        Shaping.Text.From_UTF_16 (UTF16_Data'Unchecked_Access);
+      Invalid_High_UTF16_Text_View : constant Shaping.Text.Text_View :=
+        Shaping.Text.From_UTF_16 (Invalid_High_UTF16_Data'Unchecked_Access);
+      Invalid_Low_UTF16_Text_View : constant Shaping.Text.Text_View :=
+        Shaping.Text.From_UTF_16 (Invalid_Low_UTF16_Data'Unchecked_Access);
       Decoded : Shaping.Code_Point_Array (1 .. 3);
       Short_Decoded : Shaping.Code_Point_Array (1 .. 1);
       Decoded_Count : Natural;
@@ -3678,6 +3691,39 @@ begin
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
               "utf-8 capacity failure");
       Assert (Decoded_Count = 0, "utf-8 capacity failure clears count");
+      Assert (Shaping.Text.Encoding (UTF16_Text_View) = Shaping.Text.UTF_16,
+              "utf-16 view records encoding");
+      Assert (Shaping.Text.Byte_Length (UTF16_Text_View) = 6,
+              "utf-16 byte length");
+      Status := Shaping.Text.Decode_UTF_16 (UTF16_Text_View, Decoded, Decoded_Count);
+      Assert (Shaping.Results.Is_Success (Status), "utf-16 decode succeeds");
+      Assert (Decoded_Count = 2, "utf-16 decoded count");
+      Assert (Decoded (1) = 16#0041#, "utf-16 bmp scalar");
+      Assert (Decoded (2) = 16#1F600#, "utf-16 surrogate pair scalar");
+      Status :=
+        Shaping.Text.Decode_UTF_16
+          (Invalid_High_UTF16_Text_View, Decoded, Decoded_Count);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "utf-16 rejects unpaired high surrogate");
+      Assert (Decoded_Count = 0, "utf-16 high-surrogate failure clears count");
+      Status :=
+        Shaping.Text.Decode_UTF_16
+          (Invalid_Low_UTF16_Text_View, Decoded, Decoded_Count);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "utf-16 rejects unpaired low surrogate");
+      Assert (Decoded_Count = 0, "utf-16 low-surrogate failure clears count");
+      Status :=
+        Shaping.Text.Decode_UTF_16
+          (UTF16_Text_View, Short_Decoded, Decoded_Count);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "utf-16 capacity failure");
+      Assert (Decoded_Count = 0, "utf-16 capacity failure clears count");
+      Status := Shaping.Text.Decode_UTF_8 (UTF16_Text_View, Decoded, Decoded_Count);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "utf-8 decoder rejects utf-16 view");
+      Status := Shaping.Text.Decode_UTF_16 (Text_View, Decoded, Decoded_Count);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "utf-16 decoder rejects utf-8 view");
 
       Shaping.Internal.Glyph_Buffers.Clear (Buffer);
       Shaping.Buffers.Reset (Workspace);

@@ -395,7 +395,7 @@
     },
     {
       "id": "CAP-UNICODE-DATA-IMPORTER",
-      "description": "Ada importer for UnicodeData.txt scalar records, categories, CCC values, and decomposition spans",
+      "description": "Ada importer for UnicodeData.txt scalars, categories, combining classes, and decompositions",
       "status": "foundation",
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Unicode_Data_Importer"],
@@ -523,6 +523,15 @@
     {
       "id": "CAP-TEXT-UTF8-DECODE",
       "description": "Bounded deterministic UTF-8 decoding into caller-owned scalar storage",
+      "status": "foundation",
+      "public_api": ["Shaping.Text"],
+      "implementation_packages": ["Shaping.Text"],
+      "tests": ["shaping_tests"],
+      "v1_complete": false
+    },
+    {
+      "id": "CAP-TEXT-UTF16-DECODE",
+      "description": "Bounded deterministic UTF-16 decoding with surrogate validation",
       "status": "foundation",
       "public_api": ["Shaping.Text"],
       "implementation_packages": ["Shaping.Text"],

@@ -11,7 +11,12 @@ caller-owned scalar storage.  It rejects malformed and overlong byte sequences,
 rejects surrogate encodings, reports capacity exhaustion explicitly, and clears
 the decoded count on failure.
 
-The decoder is deterministic and does not use platform text APIs.
+`Shaping.Text.Decode_UTF_16` decodes one immutable UTF-16 text view into
+caller-owned scalar storage.  It validates surrogate pairs before publishing
+output, rejects unpaired surrogates, reports capacity exhaustion explicitly, and
+clears the decoded count on failure.
+
+The decoders are deterministic and do not use platform text APIs.
 
 ## Workspace Accounting
 

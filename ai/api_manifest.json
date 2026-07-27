@@ -21,7 +21,7 @@
     {"name": "Shaping.Shape_Results", "role": "immutable shape result values"},
     {"name": "Shaping.Shaping", "role": "public generic shaping operations"},
     {"name": "Shaping.Plans", "role": "immutable shaping plan identity foundation"},
-    {"name": "Shaping.Text", "role": "text views and bounded UTF-8 decoding"},
+    {"name": "Shaping.Text", "role": "text views and bounded UTF-8/UTF-16 decoding"},
     {"name": "Shaping.Containers", "role": "container format classification"},
     {"name": "Shaping.Containers.WOFF", "role": "WOFF container status values"},
     {"name": "Shaping.Containers.WOFF2", "role": "WOFF2 container status values"},
