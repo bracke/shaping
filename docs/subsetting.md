@@ -10,6 +10,7 @@ Stage 12 adds the first bounded public subsetting API.
 * requested glyph retention;
 * requested table retention;
 * requested variation-axis retention;
+* requested named-instance retention;
 * reusable subset workspace accounting;
 * caller-owned SFNT output storage;
 * immutable subset results;
@@ -27,9 +28,10 @@ A successful subset result guarantees that the bytes written to caller storage
 can be reopened by `shaping`.  Capacity or validation failures leave the result
 unsuccessful and report zero output length.
 
-Variation axis selections are stored in the request and copied into successful
-results so later variable subsetting closure can retain, drop, pin, or restrict
-axes without changing the public request/result ownership model.
+Variation axis and named-instance selections are stored in the request and
+copied into successful results so later variable subsetting closure can retain,
+drop, pin, or restrict axes and instances without changing the public
+request/result ownership model.
 
 This stage establishes the ownership, bounded output, deterministic
 serialization, and result contracts.  Later passes will add full outline,

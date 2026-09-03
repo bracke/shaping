@@ -38,6 +38,11 @@ package body Shaping.Subsetting is
       Tag     : Tags.Axis_Tag) return Boolean
      with SPARK_Mode;
 
+   function Contains_Named_Instance
+     (Request  : Subset_Request;
+      Instance : Fonts.Named_Instance_ID) return Boolean
+     with SPARK_Mode;
+
    function Aligned_Length (Length : Byte_Count) return Byte_Count;
 
    function Rank_Index
@@ -117,6 +122,22 @@ package body Shaping.Subsetting is
 
       return False;
    end Contains_Axis;
+
+   function Contains_Named_Instance
+     (Request  : Subset_Request;
+      Instance : Fonts.Named_Instance_ID) return Boolean
+     with SPARK_Mode
+   is
+      use type Fonts.Named_Instance_ID;
+   begin
+      for Index in 1 .. Request.Named_Instance_Count loop
+         if Request.Named_Instances (Index) = Instance then
+            return True;
+         end if;
+      end loop;
+
+      return False;
+   end Contains_Named_Instance;
 
    function Aligned_Length (Length : Byte_Count) return Byte_Count is
       Remainder : constant Byte_Count := Length mod 4;
@@ -252,7 +273,9 @@ package body Shaping.Subsetting is
               Tables => [others => Tags.Table_GDEF],
               Table_Count => 0,
               Axes => [others => [others => 0]],
-              Axis_Count => 0);
+              Axis_Count => 0,
+              Named_Instances => [others => Fonts.No_Named_Instance],
+              Named_Instance_Count => 0);
    end Defaults;
 
    function With_Glyph_ID_Policy
@@ -388,6 +411,49 @@ package body Shaping.Subsetting is
       Status := Results.Success;
    end Include_Axis_Checked;
 
+   function Include_Named_Instance
+     (Request  : Subset_Request;
+      Instance : Fonts.Named_Instance_ID;
+      Result   : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Include_Named_Instance_Checked (Request, Instance, Result, Status);
+      return Status;
+   end Include_Named_Instance;
+
+   procedure Include_Named_Instance_Checked
+     (Request  : Subset_Request;
+      Instance : Fonts.Named_Instance_ID;
+      Result   : out Subset_Request;
+      Status   : out Results.Status)
+     with SPARK_Mode
+   is
+      use type Fonts.Named_Instance_ID;
+   begin
+      Result := Request;
+      if Instance = Fonts.No_Named_Instance then
+         Status := Results.Failure (Errors.Invalid_Argument);
+         return;
+      end if;
+
+      if Contains_Named_Instance (Request, Instance) then
+         Status := Results.Success;
+         return;
+      end if;
+
+      if Request.Named_Instance_Count = Max_Subset_Named_Instances then
+         Result := Request;
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
+      end if;
+
+      Result.Named_Instance_Count := Request.Named_Instance_Count + 1;
+      Result.Named_Instances (Result.Named_Instance_Count) := Instance;
+      Status := Results.Success;
+   end Include_Named_Instance_Checked;
+
    procedure Reset (Workspace : out Subset_Workspace)
      with SPARK_Mode
    is
@@ -429,6 +495,8 @@ package body Shaping.Subsetting is
                  Glyph_Count => 0,
                  Axes => [others => [others => 0]],
                  Axis_Count => 0,
+                 Named_Instances => [others => Fonts.No_Named_Instance],
+                 Named_Instance_Count => 0,
                  Policy => Request.Glyph_Policy,
                  Face => Faces.Empty);
       Reset (Workspace);
@@ -607,6 +675,11 @@ package body Shaping.Subsetting is
          Result.Axes (Index) := Request.Axes (Index);
       end loop;
 
+      Result.Named_Instance_Count := Request.Named_Instance_Count;
+      for Index in 1 .. Request.Named_Instance_Count loop
+         Result.Named_Instances (Index) := Request.Named_Instances (Index);
+      end loop;
+
       return Results.Success;
    end Subset_To_SFNT;
 
@@ -650,6 +723,26 @@ package body Shaping.Subsetting is
 
       return Result.Axes (Index);
    end Retained_Axis;
+
+   function Retained_Named_Instance_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode
+   is
+   begin
+      return Result.Named_Instance_Count;
+   end Retained_Named_Instance_Count;
+
+   function Retained_Named_Instance
+     (Result : Subset_Result;
+      Index  : Positive) return Fonts.Named_Instance_ID
+     with SPARK_Mode
+   is
+   begin
+      if Index > Result.Named_Instance_Count then
+         return Fonts.No_Named_Instance;
+      end if;
+
+      return Result.Named_Instances (Index);
+   end Retained_Named_Instance;
 
    function Reopened_Face (Result : Subset_Result) return Faces.Face
      with SPARK_Mode => Off

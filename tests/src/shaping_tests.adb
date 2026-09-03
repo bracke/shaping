@@ -6631,6 +6631,7 @@ begin
       Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
       Updated_Request : Shaping.Subsetting.Subset_Request;
       Axis_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
+      Instance_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
       Workspace : Shaping.Subsetting.Subset_Workspace;
       Subset_Result : Shaping.Subsetting.Subset_Result;
       Subset_Face : Shaping.Faces.Face;
@@ -6687,6 +6688,44 @@ begin
            Result => Updated_Request);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
               "subset axis include capacity failure");
+      Status :=
+        Shaping.Subsetting.Include_Named_Instance
+          (Request => Request,
+           Instance => Shaping.Fonts.No_Named_Instance,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "subset rejects empty named instance");
+      Status :=
+        Shaping.Subsetting.Include_Named_Instance
+          (Request => Request,
+           Instance => 2,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "subset named instance include");
+      Request := Updated_Request;
+      Status :=
+        Shaping.Subsetting.Include_Named_Instance
+          (Request => Request,
+           Instance => 2,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "subset duplicate named instance include");
+      Request := Updated_Request;
+      for Instance_Index in 1 .. Shaping.Subsetting.Max_Subset_Named_Instances loop
+         Status :=
+           Shaping.Subsetting.Include_Named_Instance
+             (Request => Instance_Request,
+              Instance => Shaping.Fonts.Named_Instance_ID (Instance_Index),
+              Result => Updated_Request);
+         Assert (Shaping.Results.Is_Success (Status), "subset named instance request fills");
+         Instance_Request := Updated_Request;
+      end loop;
+      Status :=
+        Shaping.Subsetting.Include_Named_Instance
+          (Request => Instance_Request,
+           Instance => Shaping.Fonts.Named_Instance_ID
+             (Shaping.Subsetting.Max_Subset_Named_Instances + 1),
+           Result => Updated_Request);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "subset named instance capacity failure");
 
       Status :=
         Shaping.Subsetting.Subset_To_SFNT
@@ -6710,6 +6749,14 @@ begin
         (Shaping.Subsetting.Retained_Axis (Subset_Result, 2)
          = Shaping.Tags.Axis_Tag'([others => 0]),
          "subset out-of-range axis is zero");
+      Assert (Shaping.Subsetting.Retained_Named_Instance_Count (Subset_Result) = 1,
+              "subset retained named instance count");
+      Assert (Shaping.Subsetting.Retained_Named_Instance (Subset_Result, 1) = 2,
+              "subset retained named instance value");
+      Assert
+        (Shaping.Subsetting.Retained_Named_Instance (Subset_Result, 2)
+         = Shaping.Fonts.No_Named_Instance,
+         "subset out-of-range named instance is empty");
       Subset_Face := Shaping.Subsetting.Reopened_Face (Subset_Result);
       Assert (Shaping.Faces.Is_Valid (Subset_Face), "subset output reopens");
       Assert (Shaping.Faces.First_Table_Count (Subset_Face) = 1,

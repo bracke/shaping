@@ -1,4 +1,5 @@
 with Shaping.Faces;
+with Shaping.Fonts;
 with Shaping.Results;
 with Shaping.Tags;
 
@@ -6,6 +7,7 @@ package Shaping.Subsetting is
    Max_Subset_Tables : constant Positive := 64;
    Max_Subset_Glyphs : constant Positive := 256;
    Max_Subset_Axes : constant Positive := 32;
+   Max_Subset_Named_Instances : constant Positive := 32;
 
    type Output_Buffer_Access is access all Byte_Array
      with Storage_Size => 0;
@@ -112,6 +114,29 @@ package Shaping.Subsetting is
       Status  : out Results.Status)
      with SPARK_Mode;
 
+   --  Add one named instance to a subset request.
+   --  @param Request Existing request.
+   --  @param Instance Named instance identifier to retain.
+   --  @param Result Updated request when successful.
+   --  @return Success unless Instance is empty or request capacity is exhausted.
+   function Include_Named_Instance
+     (Request  : Subset_Request;
+      Instance : Fonts.Named_Instance_ID;
+      Result   : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off;
+
+   --  Add one named instance through a SPARK-compatible procedure profile.
+   --  @param Request Existing request.
+   --  @param Instance Named instance identifier to retain.
+   --  @param Result Updated request when successful.
+   --  @param Status Success unless Instance is empty or request capacity is exhausted.
+   procedure Include_Named_Instance_Checked
+     (Request  : Subset_Request;
+      Instance : Fonts.Named_Instance_ID;
+      Result   : out Subset_Request;
+      Status   : out Results.Status)
+     with SPARK_Mode;
+
    --  Reset reusable subset workspace storage.
    --  @param Workspace Workspace to reset.
    procedure Reset (Workspace : out Subset_Workspace)
@@ -165,6 +190,21 @@ package Shaping.Subsetting is
       Index  : Positive) return Tags.Axis_Tag
      with SPARK_Mode;
 
+   --  Return the number of retained named instances.
+   --  @param Result Subset result to inspect.
+   --  @return Retained named-instance count.
+   function Retained_Named_Instance_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode;
+
+   --  Return one retained named instance.
+   --  @param Result Subset result to inspect.
+   --  @param Index One-based named-instance index.
+   --  @return Named instance identifier, or No_Named_Instance when out of range.
+   function Retained_Named_Instance
+     (Result : Subset_Result;
+      Index  : Positive) return Fonts.Named_Instance_ID
+     with SPARK_Mode;
+
    --  Return the reopened subset face.
    --  @param Result Subset result to inspect.
    --  @return Valid reopened face on success, otherwise an invalid face.
@@ -198,6 +238,8 @@ private
    type Glyph_Array is array (Positive range 1 .. Max_Subset_Glyphs) of Glyph_ID;
    type Tag_Array is array (Positive range 1 .. Max_Subset_Tables) of Tags.Table_Tag;
    type Axis_Array is array (Positive range 1 .. Max_Subset_Axes) of Tags.Axis_Tag;
+   type Named_Instance_Array is array
+     (Positive range 1 .. Max_Subset_Named_Instances) of Fonts.Named_Instance_ID;
 
    type Subset_Request is record
       Glyph_Policy : Glyph_ID_Policy := Retain_Original_Glyph_IDs;
@@ -208,6 +250,8 @@ private
       Table_Count : Natural range 0 .. Max_Subset_Tables := 0;
       Axes : Axis_Array := [others => [others => 0]];
       Axis_Count : Natural range 0 .. Max_Subset_Axes := 0;
+      Named_Instances : Named_Instance_Array := [others => Fonts.No_Named_Instance];
+      Named_Instance_Count : Natural range 0 .. Max_Subset_Named_Instances := 0;
    end record;
 
    type Subset_Workspace is record
@@ -223,6 +267,8 @@ private
       Glyph_Count : Natural range 0 .. Max_Subset_Glyphs := 0;
       Axes : Axis_Array := [others => [others => 0]];
       Axis_Count : Natural range 0 .. Max_Subset_Axes := 0;
+      Named_Instances : Named_Instance_Array := [others => Fonts.No_Named_Instance];
+      Named_Instance_Count : Natural range 0 .. Max_Subset_Named_Instances := 0;
       Policy : Glyph_ID_Policy := Retain_Original_Glyph_IDs;
       Face : Faces.Face := Faces.Empty;
    end record;
