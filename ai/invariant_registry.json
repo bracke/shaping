@@ -911,6 +911,15 @@
       "failure_behavior": "capacity failure with cleared result"
     },
     {
+      "id": "INV-HVAR-VVAR-NO-PARTIAL-001",
+      "statement": "Generated HVAR and VVAR parsing publishes no offsets until all Offset32 fields validate.",
+      "enforcing_package": "Shaping.Generated.OpenType_Hvar/Shaping.Generated.OpenType_Vvar",
+      "aunit_coverage": ["Variable_Font_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "malformed-font failure with cleared output"
+    },
+    {
       "id": "INV-FONT-VARIATION-001",
       "statement": "Font variation coordinate updates are functional and inspectable by one-based index.",
       "enforcing_package": "Shaping.Fonts",

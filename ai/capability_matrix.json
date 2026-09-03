@@ -2388,6 +2388,38 @@
       }
     },
     {
+      "id": "CAP-OPENTYPE-HVAR-VVAR-CODECS",
+      "description": "Generated OpenType 1.9.1 HVAR and VVAR directory readers",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": [
+        "Shaping.Generated.OpenType_Hvar",
+        "Shaping.Generated.OpenType_Vvar"
+      ],
+      "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
+      "tests": ["shaping_tests", "shaping_tool release-check"],
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "generated/shaping-generated-opentype_hvar.ads",
+          "generated/shaping-generated-opentype_hvar.adb",
+          "generated/shaping-generated-opentype_vvar.ads",
+          "generated/shaping-generated-opentype_vvar.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": [
+          "docs/variable-fonts.md",
+          "generated/README.md"
+        ],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
+    },
+    {
       "id": "CAP-FONT-VARIATION-COORDINATES",
       "description": "Immutable font variation coordinate storage and public lookup",
       "status": "foundation",

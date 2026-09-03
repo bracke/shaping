@@ -4,7 +4,9 @@ with AUnit.Assertions;
 with Interfaces;
 with Shaping.Generated.OpenType_Avar;
 with Shaping.Generated.OpenType_Fvar;
+with Shaping.Generated.OpenType_Hvar;
 with Shaping.Generated.OpenType_Mvar;
+with Shaping.Generated.OpenType_Vvar;
 with Shaping.Generated.OpenType_COLR;
 with Shaping.Generated.OpenType_CPAL;
 with Shaping.Generated.OpenType_Head;
@@ -984,6 +986,12 @@ begin
       Broken_Mvar_Data : aliased Shaping.Byte_Array := [1 .. 20 => 0];
       Mvar_Table : Shaping.Generated.OpenType_Mvar.Mvar_Table;
       Mvar_Record : Shaping.Generated.OpenType_Mvar.Mvar_Value_Record;
+      Hvar_Data : aliased Shaping.Byte_Array := [1 .. 20 => 0];
+      Broken_Hvar_Data : aliased Shaping.Byte_Array := [1 .. 20 => 0];
+      Hvar_Table : Shaping.Generated.OpenType_Hvar.Hvar_Table;
+      Vvar_Data : aliased Shaping.Byte_Array := [1 .. 24 => 0];
+      Broken_Vvar_Data : aliased Shaping.Byte_Array := [1 .. 24 => 0];
+      Vvar_Table : Shaping.Generated.OpenType_Vvar.Vvar_Table;
       Region : constant Shaping.OpenType.Variations.Variation_Region :=
         (Axis_Tag => Shaping.Tags.Axis_Tag (Shaping.Tags.Make ('w', 'g', 'h', 't')),
          Start_Coordinate => 0,
@@ -1407,6 +1415,92 @@ begin
               "generated mvar rejects short record size");
       Assert (Shaping.Generated.OpenType_Mvar.Value_Record_Count (Mvar_Table) = 0,
               "failed generated mvar clears output");
+
+      declare
+         Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
+           Shaping.Internal.Byte_Writers.Create (Hvar_Data'Unchecked_Access);
+      begin
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "hvar major");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "hvar minor");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 20);
+         Assert (Shaping.Results.Is_Success (Status), "hvar item store offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "hvar advance width offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "hvar left side bearing offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "hvar right side bearing offset");
+         Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 20, "hvar fixture length");
+      end;
+
+      Status :=
+        Shaping.Generated.OpenType_Hvar.Read
+          (View => Shaping.Internal.Byte_Views.Borrow (Hvar_Data'Unchecked_Access),
+           Table => Hvar_Table);
+      Assert (Shaping.Results.Is_Success (Status), "generated hvar reads");
+      Assert
+        (Shaping.Generated.OpenType_Hvar.Item_Variation_Store_Offset (Hvar_Table) = 20,
+         "generated hvar item store offset");
+      Assert
+        (Shaping.Generated.OpenType_Hvar.Advance_Width_Mapping_Offset (Hvar_Table) = 0,
+         "generated hvar advance width offset");
+      Broken_Hvar_Data := Hvar_Data;
+      Broken_Hvar_Data (8) := 21;
+      Status :=
+        Shaping.Generated.OpenType_Hvar.Read
+          (View => Shaping.Internal.Byte_Views.Borrow (Broken_Hvar_Data'Unchecked_Access),
+           Table => Hvar_Table);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+              "generated hvar rejects out-of-bounds offset");
+      Assert
+        (Shaping.Generated.OpenType_Hvar.Item_Variation_Store_Offset (Hvar_Table) = 0,
+         "failed generated hvar clears output");
+
+      declare
+         Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
+           Shaping.Internal.Byte_Writers.Create (Vvar_Data'Unchecked_Access);
+      begin
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "vvar major");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "vvar minor");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 24);
+         Assert (Shaping.Results.Is_Success (Status), "vvar item store offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "vvar advance height offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "vvar top side bearing offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "vvar bottom side bearing offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "vvar vertical origin offset");
+         Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 24, "vvar fixture length");
+      end;
+
+      Status :=
+        Shaping.Generated.OpenType_Vvar.Read
+          (View => Shaping.Internal.Byte_Views.Borrow (Vvar_Data'Unchecked_Access),
+           Table => Vvar_Table);
+      Assert (Shaping.Results.Is_Success (Status), "generated vvar reads");
+      Assert
+        (Shaping.Generated.OpenType_Vvar.Item_Variation_Store_Offset (Vvar_Table) = 24,
+         "generated vvar item store offset");
+      Assert
+        (Shaping.Generated.OpenType_Vvar.Vertical_Origin_Mapping_Offset (Vvar_Table) = 0,
+         "generated vvar vertical origin offset");
+      Broken_Vvar_Data := Vvar_Data;
+      Broken_Vvar_Data (8) := 25;
+      Status :=
+        Shaping.Generated.OpenType_Vvar.Read
+          (View => Shaping.Internal.Byte_Views.Borrow (Broken_Vvar_Data'Unchecked_Access),
+           Table => Vvar_Table);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+              "generated vvar rejects out-of-bounds offset");
+      Assert
+        (Shaping.Generated.OpenType_Vvar.Item_Variation_Store_Offset (Vvar_Table) = 0,
+         "failed generated vvar clears output");
    end;
 
    declare
