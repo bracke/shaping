@@ -17,6 +17,7 @@ coordinates.
 * deterministic fixed-point variation adjustment evaluation.
 * bounded `avar`-style segment maps over normalized coordinates.
 * bounded delta-set index maps for HVAR/VVAR-style metric variation references.
+* bounded feature variation condition sets over normalized axis coordinates.
 
 Normalization uses integer arithmetic only.  Host floating-point behavior does
 not affect results.
@@ -98,8 +99,8 @@ service values except for the field being replaced.
 
 ## Current Scope
 
-This stage does not yet implement feature variations, variable color paints,
-static instancing, or variable subsetting.  Those build on the named-instance,
-axis, normalized-coordinate, axis-map, delta-set index map, variation-store,
-MVAR value-record, HVAR/VVAR directory, and gvar header boundary established
-here.
+This stage does not yet implement feature variation substitution records,
+variable color paints, static instancing, or variable subsetting.  Those build
+on the named-instance, axis, normalized-coordinate, axis-map, delta-set index
+map, feature variation condition, variation-store, MVAR value-record,
+HVAR/VVAR directory, and gvar header boundary established here.

@@ -1019,6 +1019,9 @@ begin
       Delta_Map : Shaping.OpenType.Variations.Delta_Set_Index_Map;
       Next_Delta_Map : Shaping.OpenType.Variations.Delta_Set_Index_Map;
       Delta_Index : Shaping.OpenType.Variations.Delta_Set_Index;
+      Condition_Set : Shaping.OpenType.Variations.Feature_Variation_Condition_Set;
+      Next_Condition_Set : Shaping.OpenType.Variations.Feature_Variation_Condition_Set;
+      Condition : Shaping.OpenType.Variations.Feature_Variation_Condition;
    begin
       Status := Shaping.OpenType.Variations.Validate_Axis (Axis);
       Assert (Shaping.Results.Is_Success (Status), "variation axis validates");
@@ -1248,6 +1251,69 @@ begin
               "delta-set index map rejects over-capacity entry");
       Assert (Shaping.OpenType.Variations.Delta_Set_Index_Count (Next_Delta_Map) = 0,
               "delta-set index map capacity failure clears result");
+      Condition :=
+        (Axis_Tag => Shaping.Tags.Axis_Tag (Shaping.Tags.Make ('w', 'g', 'h', 't')),
+         Minimum => 0,
+         Maximum => 16#4000#);
+      Status := Shaping.OpenType.Variations.Validate_Feature_Variation_Condition (Condition);
+      Assert (Shaping.Results.Is_Success (Status), "feature variation condition validates");
+      Assert
+        (Shaping.OpenType.Variations.Matches_Feature_Variation_Condition
+           (Condition => Condition,
+            Axis_Tag => Shaping.Tags.Axis_Tag (Shaping.Tags.Make ('w', 'g', 'h', 't')),
+            Coordinate => 16#2000#),
+         "feature variation condition matches");
+      Assert
+        (not Shaping.OpenType.Variations.Matches_Feature_Variation_Condition
+           (Condition => Condition,
+            Axis_Tag => Shaping.Tags.Axis_Tag (Shaping.Tags.Make ('w', 'd', 't', 'h')),
+            Coordinate => 16#2000#),
+         "feature variation condition rejects other axis");
+      Condition_Set := Shaping.OpenType.Variations.Empty_Feature_Variation_Condition_Set;
+      Status :=
+        Shaping.OpenType.Variations.Include_Feature_Variation_Condition
+          (Conditions => Condition_Set,
+           Condition => Condition,
+           Result => Next_Condition_Set);
+      Assert (Shaping.Results.Is_Success (Status), "feature variation condition include");
+      Condition_Set := Next_Condition_Set;
+      Assert
+        (Shaping.OpenType.Variations.Feature_Variation_Condition_Count (Condition_Set) = 1,
+         "feature variation condition count");
+      Condition := Shaping.OpenType.Variations.Feature_Variation_Condition_At (Condition_Set, 1);
+      Assert (Condition.Maximum = 16#4000#, "feature variation condition retained");
+      Status :=
+        Shaping.OpenType.Variations.Include_Feature_Variation_Condition
+          (Conditions => Condition_Set,
+           Condition =>
+             (Axis_Tag => Shaping.Tags.Axis_Tag (Shaping.Tags.Make ('b', 'a', 'd', ' ')),
+              Minimum => 16#4000#,
+              Maximum => 0),
+           Result => Next_Condition_Set);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "feature variation condition rejects invalid range");
+      Assert
+        (Shaping.OpenType.Variations.Feature_Variation_Condition_Count (Next_Condition_Set) = 0,
+         "invalid feature variation condition clears result");
+      for Condition_Index in 2 .. Shaping.OpenType.Variations.Max_Feature_Variation_Conditions loop
+         Status :=
+           Shaping.OpenType.Variations.Include_Feature_Variation_Condition
+             (Conditions => Condition_Set,
+              Condition => Condition,
+              Result => Next_Condition_Set);
+         Assert (Shaping.Results.Is_Success (Status), "feature variation condition set fills");
+         Condition_Set := Next_Condition_Set;
+      end loop;
+      Status :=
+        Shaping.OpenType.Variations.Include_Feature_Variation_Condition
+          (Conditions => Condition_Set,
+           Condition => Condition,
+           Result => Next_Condition_Set);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "feature variation condition set rejects over-capacity condition");
+      Assert
+        (Shaping.OpenType.Variations.Feature_Variation_Condition_Count (Next_Condition_Set) = 0,
+         "feature variation condition capacity failure clears result");
 
       declare
          Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=

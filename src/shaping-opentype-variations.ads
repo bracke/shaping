@@ -11,6 +11,7 @@ is
    Max_Variation_Regions : constant Positive := 16;
    Max_Axis_Map_Points : constant Positive := 16;
    Max_Delta_Set_Index_Map_Entries : constant Positive := 64;
+   Max_Feature_Variation_Conditions : constant Positive := 16;
 
    type Axis_Record is record
       Tag : Tags.Axis_Tag := [others => 0];
@@ -42,6 +43,14 @@ is
    end record;
 
    type Delta_Set_Index_Map is private;
+
+   type Feature_Variation_Condition is record
+      Axis_Tag : Tags.Axis_Tag := [others => 0];
+      Minimum : Normalized_Coordinate := Normalized_Coordinate'First;
+      Maximum : Normalized_Coordinate := Normalized_Coordinate'Last;
+   end record;
+
+   type Feature_Variation_Condition_Set is private;
 
    --  Validate axis bounds.
    --  @param Axis Axis record to validate.
@@ -253,6 +262,62 @@ is
       Result : out Delta_Set_Index_Map;
       Status : out Results.Status);
 
+   --  Validate one feature variation condition.
+   --  @param Condition Condition to validate.
+   --  @return Success when minimum is not greater than maximum.
+   function Validate_Feature_Variation_Condition
+     (Condition : Feature_Variation_Condition) return Results.Status;
+
+   --  Return an empty feature variation condition set.
+   --  @return Empty condition set.
+   function Empty_Feature_Variation_Condition_Set return Feature_Variation_Condition_Set;
+
+   --  Return the number of feature variation conditions.
+   --  @param Conditions Condition set to inspect.
+   --  @return Stored condition count.
+   function Feature_Variation_Condition_Count
+     (Conditions : Feature_Variation_Condition_Set) return Natural;
+
+   --  Return one feature variation condition.
+   --  @param Conditions Condition set to inspect.
+   --  @param Index One-based condition index.
+   --  @return Stored condition, or a full-range zero-axis condition when out of range.
+   function Feature_Variation_Condition_At
+     (Conditions : Feature_Variation_Condition_Set;
+      Index      : Positive) return Feature_Variation_Condition;
+
+   --  Add one condition to a bounded feature variation condition set.
+   --  @param Conditions Condition set to update.
+   --  @param Condition Condition to append.
+   --  @param Result Updated condition set.
+   --  @return Success or structured validation/capacity failure.
+   function Include_Feature_Variation_Condition
+     (Conditions : Feature_Variation_Condition_Set;
+      Condition  : Feature_Variation_Condition;
+      Result     : out Feature_Variation_Condition_Set) return Results.Status
+      with SPARK_Mode => Off;
+
+   --  Checked procedure form of Include_Feature_Variation_Condition.
+   --  @param Conditions Condition set to update.
+   --  @param Condition Condition to append.
+   --  @param Result Updated condition set.
+   --  @param Status Success or structured validation/capacity failure.
+   procedure Include_Feature_Variation_Condition_Checked
+     (Conditions : Feature_Variation_Condition_Set;
+      Condition  : Feature_Variation_Condition;
+      Result     : out Feature_Variation_Condition_Set;
+      Status     : out Results.Status);
+
+   --  Return whether one coordinate satisfies a feature variation condition.
+   --  @param Condition Condition to test.
+   --  @param Axis_Tag Coordinate axis tag.
+   --  @param Coordinate Normalized coordinate.
+   --  @return True when the axis matches and coordinate is within the condition range.
+   function Matches_Feature_Variation_Condition
+     (Condition  : Feature_Variation_Condition;
+      Axis_Tag   : Tags.Axis_Tag;
+      Coordinate : Normalized_Coordinate) return Boolean;
+
 private
    type Variation_Region_Array is array (Positive range 1 .. Max_Variation_Regions)
      of Variation_Region;
@@ -276,5 +341,13 @@ private
    type Delta_Set_Index_Map is record
       Entries : Delta_Set_Index_Array := [others => <>];
       Total : Natural range 0 .. Max_Delta_Set_Index_Map_Entries := 0;
+   end record;
+
+   type Feature_Variation_Condition_Array is array
+     (Positive range 1 .. Max_Feature_Variation_Conditions) of Feature_Variation_Condition;
+
+   type Feature_Variation_Condition_Set is record
+      Conditions : Feature_Variation_Condition_Array := [others => <>];
+      Total : Natural range 0 .. Max_Feature_Variation_Conditions := 0;
    end record;
 end Shaping.OpenType.Variations;

@@ -20,6 +20,11 @@ is
      ((Outer_Index => 0,
        Inner_Index => 0));
 
+   function Empty_Feature_Variation_Condition return Feature_Variation_Condition is
+     ((Axis_Tag => [others => 0],
+       Minimum => Normalized_Coordinate'First,
+       Maximum => Normalized_Coordinate'Last));
+
    procedure Region_Scalar_Checked
      (Region     : Variation_Region;
       Coordinate : Normalized_Coordinate;
@@ -506,4 +511,93 @@ is
       Result.Entries (Result.Total) := Value;
       Status := Results.Success;
    end Include_Delta_Set_Index_Checked;
+
+   function Validate_Feature_Variation_Condition
+     (Condition : Feature_Variation_Condition) return Results.Status
+   is
+   begin
+      if Condition.Minimum > Condition.Maximum then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      return Results.Success;
+   end Validate_Feature_Variation_Condition;
+
+   function Empty_Feature_Variation_Condition_Set return Feature_Variation_Condition_Set is
+   begin
+      return (Conditions => [others => Empty_Feature_Variation_Condition], Total => 0);
+   end Empty_Feature_Variation_Condition_Set;
+
+   function Feature_Variation_Condition_Count
+     (Conditions : Feature_Variation_Condition_Set) return Natural
+   is
+   begin
+      return Conditions.Total;
+   end Feature_Variation_Condition_Count;
+
+   function Feature_Variation_Condition_At
+     (Conditions : Feature_Variation_Condition_Set;
+      Index      : Positive) return Feature_Variation_Condition
+   is
+   begin
+      if Index > Conditions.Total then
+         return Empty_Feature_Variation_Condition;
+      end if;
+
+      return Conditions.Conditions (Index);
+   end Feature_Variation_Condition_At;
+
+   function Include_Feature_Variation_Condition
+     (Conditions : Feature_Variation_Condition_Set;
+      Condition  : Feature_Variation_Condition;
+      Result     : out Feature_Variation_Condition_Set) return Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Include_Feature_Variation_Condition_Checked
+        (Conditions => Conditions,
+         Condition => Condition,
+         Result => Result,
+         Status => Status);
+      return Status;
+   end Include_Feature_Variation_Condition;
+
+   procedure Include_Feature_Variation_Condition_Checked
+     (Conditions : Feature_Variation_Condition_Set;
+      Condition  : Feature_Variation_Condition;
+      Result     : out Feature_Variation_Condition_Set;
+      Status     : out Results.Status)
+   is
+   begin
+      Result := Conditions;
+      Status := Validate_Feature_Variation_Condition (Condition);
+      if not Results.Is_Success (Status) then
+         Result := Empty_Feature_Variation_Condition_Set;
+         return;
+      end if;
+
+      if Conditions.Total = Max_Feature_Variation_Conditions then
+         Result := Empty_Feature_Variation_Condition_Set;
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
+      end if;
+
+      Result.Total := Conditions.Total + 1;
+      Result.Conditions (Result.Total) := Condition;
+      Status := Results.Success;
+   end Include_Feature_Variation_Condition_Checked;
+
+   function Matches_Feature_Variation_Condition
+     (Condition  : Feature_Variation_Condition;
+      Axis_Tag   : Tags.Axis_Tag;
+      Coordinate : Normalized_Coordinate) return Boolean
+   is
+      use type Tags.Axis_Tag;
+   begin
+      return
+        Condition.Axis_Tag = Axis_Tag
+        and then Coordinate >= Condition.Minimum
+        and then Coordinate <= Condition.Maximum;
+   end Matches_Feature_Variation_Condition;
 end Shaping.OpenType.Variations;
