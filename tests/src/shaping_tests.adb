@@ -7346,6 +7346,36 @@ begin
       Assert
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """code_point_ranges"":[{""first"":65,""last"":65}"),
          "subset result json code point ranges");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """axes"":[[119,103,104,116]]"),
+         "subset result json axes");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """named_instances"":[2]"),
+         "subset result json named instances");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """axis_pins"":[{""tag_bytes"":[119,100,116,104]"),
+         "subset result json axis pins");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """coordinate"":131072"),
+         "subset result json axis pin coordinate");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """palettes"":[3]"),
+         "subset result json palettes");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """features"":[{""tag_bytes"":[108,105,103,97]"),
+         "subset result json features");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """scripts"":[4]"),
+         "subset result json scripts");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """languages"":[0]"),
+         "subset result json languages");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """names"":[4]"),
+         "subset result json names");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """dependencies"":[{""kind"":3,""identifier"":7}]"),
+         "subset result json dependencies");
       Status :=
         Shaping.Subsetting.Serialize_Result
           (Result => Subset_Result,

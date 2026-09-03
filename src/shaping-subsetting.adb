@@ -2055,6 +2055,8 @@ package body Shaping.Subsetting is
 
       procedure Put_U64 (Value : Interfaces.Unsigned_64; Status : in out Results.Status);
 
+      procedure Put_I64 (Value : Long_Long_Integer; Status : in out Results.Status);
+
       procedure Put_Tag_Bytes
         (Value  : Tags.Tag_Value;
          Status : in out Results.Status);
@@ -2098,6 +2100,16 @@ package body Shaping.Subsetting is
 
          Put (Buffer (First .. Buffer'Last), Status);
       end Put_U64;
+
+      procedure Put_I64 (Value : Long_Long_Integer; Status : in out Results.Status) is
+      begin
+         if Value < 0 then
+            Put ("-", Status);
+            Put_U64 (Interfaces.Unsigned_64 (-Value), Status);
+         else
+            Put_U64 (Interfaces.Unsigned_64 (Value), Status);
+         end if;
+      end Put_I64;
 
       procedure Put_Tag_Bytes
         (Value  : Tags.Tag_Value;
@@ -2191,6 +2203,105 @@ package body Shaping.Subsetting is
          Put_U64 (Interfaces.Unsigned_64 (Result.Code_Point_Ranges (Index).First), Status);
          Put (",""last"":", Status);
          Put_U64 (Interfaces.Unsigned_64 (Result.Code_Point_Ranges (Index).Last), Status);
+         Put ("}", Status);
+      end loop;
+      Put ("]", Status);
+      Put (",""axes"":[", Status);
+      for Index in 1 .. Result.Axis_Count loop
+         if Index > 1 then
+            Put (",", Status);
+         end if;
+
+         Put_Tag_Bytes (Tags.Tag_Value (Result.Axes (Index)), Status);
+      end loop;
+      Put ("]", Status);
+      Put (",""named_instances"":[", Status);
+      for Index in 1 .. Result.Named_Instance_Count loop
+         if Index > 1 then
+            Put (",", Status);
+         end if;
+
+         Put_U64 (Interfaces.Unsigned_64 (Result.Named_Instances (Index)), Status);
+      end loop;
+      Put ("]", Status);
+      Put (",""axis_pins"":[", Status);
+      for Index in 1 .. Result.Axis_Pin_Count loop
+         if Index > 1 then
+            Put (",", Status);
+         end if;
+
+         Put ("{""tag_bytes"":", Status);
+         Put_Tag_Bytes (Tags.Tag_Value (Result.Axis_Pins (Index).Tag), Status);
+         Put (",""coordinate"":", Status);
+         Put_I64 (Long_Long_Integer (Result.Axis_Pins (Index).Coordinate), Status);
+         Put ("}", Status);
+      end loop;
+      Put ("]", Status);
+      Put (",""palettes"":[", Status);
+      for Index in 1 .. Result.Palette_Count loop
+         if Index > 1 then
+            Put (",", Status);
+         end if;
+
+         Put_U64 (Interfaces.Unsigned_64 (Result.Palettes (Index)), Status);
+      end loop;
+      Put ("]", Status);
+      Put (",""features"":[", Status);
+      for Index in 1 .. Features.Count (Result.Feature_Selections) loop
+         if Index > 1 then
+            Put (",", Status);
+         end if;
+
+         Put ("{""tag_bytes"":", Status);
+         Put_Tag_Bytes (Tags.Tag_Value (Features.Tag_At (Result.Feature_Selections, Index)), Status);
+         Put (",""value"":", Status);
+         Put_I64 (Long_Long_Integer (Features.Value_At (Result.Feature_Selections, Index)), Status);
+         Put (",""first_cluster"":", Status);
+         Put_U64
+           (Interfaces.Unsigned_64 (Features.First_Cluster_At (Result.Feature_Selections, Index)), Status);
+         Put (",""last_cluster"":", Status);
+         Put_U64
+           (Interfaces.Unsigned_64 (Features.Last_Cluster_At (Result.Feature_Selections, Index)), Status);
+         Put ("}", Status);
+      end loop;
+      Put ("]", Status);
+      Put (",""scripts"":[", Status);
+      for Index in 1 .. Result.Script_Count loop
+         if Index > 1 then
+            Put (",", Status);
+         end if;
+
+         Put_U64 (Interfaces.Unsigned_64 (Result.Script_Selections (Index)), Status);
+      end loop;
+      Put ("]", Status);
+      Put (",""languages"":[", Status);
+      for Index in 1 .. Result.Language_Count loop
+         if Index > 1 then
+            Put (",", Status);
+         end if;
+
+         Put_U64 (Interfaces.Unsigned_64 (Result.Language_Selections (Index)), Status);
+      end loop;
+      Put ("]", Status);
+      Put (",""names"":[", Status);
+      for Index in 1 .. Result.Name_Count loop
+         if Index > 1 then
+            Put (",", Status);
+         end if;
+
+         Put_U64 (Interfaces.Unsigned_64 (Result.Names (Index)), Status);
+      end loop;
+      Put ("]", Status);
+      Put (",""dependencies"":[", Status);
+      for Index in 1 .. Result.Dependency_Count loop
+         if Index > 1 then
+            Put (",", Status);
+         end if;
+
+         Put ("{""kind"":", Status);
+         Put_U64 (Interfaces.Unsigned_64 (Dependency_Kind'Pos (Result.Dependencies (Index).Kind)), Status);
+         Put (",""identifier"":", Status);
+         Put_U64 (Interfaces.Unsigned_64 (Result.Dependencies (Index).Identifier), Status);
          Put ("}", Status);
       end loop;
       Put ("]", Status);
