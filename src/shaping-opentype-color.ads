@@ -62,6 +62,11 @@ is
       Flags : Natural := 0;
    end record;
 
+   type Bitmap_Payload_Range is record
+      Offset : Table_Offset := 0;
+      Length : Table_Length := 0;
+   end record;
+
    --  Return whether a palette index denotes application foreground color.
    --  @param Palette Palette index to inspect.
    --  @return True for the foreground sentinel.

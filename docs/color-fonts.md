@@ -72,6 +72,10 @@ through the same checked byte-view boundary.  It validates table version,
 bounded strike count, strike offset array bounds, and every strike offset before
 publishing ppem, ppi, and table flags.
 
+`Shaping.Generated.OpenType_CBDT` validates the CBDT version and exposes the
+post-header bitmap data as an immutable opaque payload range.  It does not
+decode PNG, JPEG, TIFF, or raw bitmap payload bytes.
+
 `Shaping.OpenType.Color` defines renderer-neutral bitmap strike metadata for
 CBDT/CBLC and sbix inspection APIs.  Bitmap payload decoding remains outside
 the shaping core; generated table readers expose immutable payload metadata

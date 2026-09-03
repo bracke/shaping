@@ -606,6 +606,13 @@
       "justification": "Generated sbix strike bounds and no-partial-output target"
     },
     {
+      "package": "Shaping.Generated.OpenType_CBDT",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Generated CBDT payload range and no-partial-output target"
+    },
+    {
       "package": "Shaping.Subsetting",
       "proof_level": "flow",
       "assumptions": [

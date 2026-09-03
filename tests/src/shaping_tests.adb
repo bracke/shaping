@@ -3,6 +3,7 @@ with Ada.Text_IO;
 with AUnit.Assertions;
 with Interfaces;
 with Shaping.Generated.OpenType_Avar;
+with Shaping.Generated.OpenType_CBDT;
 with Shaping.Generated.OpenType_CBLC;
 with Shaping.Generated.OpenType_Fvar;
 with Shaping.Generated.OpenType_Gvar;
@@ -1651,6 +1652,10 @@ begin
       Sbix_Data : aliased Shaping.Byte_Array := [1 .. 16 => 0];
       Broken_Sbix_Data : aliased Shaping.Byte_Array := [1 .. 16 => 0];
       Sbix_Table : Shaping.Generated.OpenType_Sbix.Sbix_Table;
+      CBDT_Data : aliased Shaping.Byte_Array := [1 .. 8 => 0];
+      Broken_CBDT_Data : aliased Shaping.Byte_Array := [1 .. 8 => 0];
+      CBDT_Table : Shaping.Generated.OpenType_CBDT.CBDT_Table;
+      Payload_Range : Shaping.OpenType.Color.Bitmap_Payload_Range;
       Strike : Shaping.OpenType.Color.Bitmap_Strike;
       SVG_Data : aliased Shaping.Byte_Array := [1 .. 32 => 0];
       Broken_SVG_Data : aliased Shaping.Byte_Array := [1 .. 32 => 0];
@@ -1975,6 +1980,39 @@ begin
               "generated sbix rejects out-of-bounds strike offset");
       Assert (Shaping.Generated.OpenType_Sbix.Strike_Count (Sbix_Table) = 0,
               "failed generated sbix clears output");
+
+      declare
+         Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
+           Shaping.Internal.Byte_Writers.Create (CBDT_Data'Unchecked_Access);
+      begin
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 3);
+         Assert (Shaping.Results.Is_Success (Status), "cbdt major");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "cbdt minor");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#0102_0304#);
+         Assert (Shaping.Results.Is_Success (Status), "cbdt opaque payload");
+         Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 8, "cbdt fixture length");
+      end;
+
+      Status :=
+        Shaping.Generated.OpenType_CBDT.Read
+          (View => Shaping.Internal.Byte_Views.Borrow (CBDT_Data'Unchecked_Access),
+           Table => CBDT_Table);
+      Assert (Shaping.Results.Is_Success (Status), "generated cbdt reads");
+      Payload_Range := Shaping.Generated.OpenType_CBDT.Payload (CBDT_Table);
+      Assert (Payload_Range.Offset = 4, "generated cbdt payload offset");
+      Assert (Payload_Range.Length = 4, "generated cbdt payload length");
+      Broken_CBDT_Data := CBDT_Data;
+      Broken_CBDT_Data (1) := 0;
+      Broken_CBDT_Data (2) := 2;
+      Status :=
+        Shaping.Generated.OpenType_CBDT.Read
+          (View => Shaping.Internal.Byte_Views.Borrow (Broken_CBDT_Data'Unchecked_Access),
+           Table => CBDT_Table);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+              "generated cbdt rejects unsupported version");
+      Payload_Range := Shaping.Generated.OpenType_CBDT.Payload (CBDT_Table);
+      Assert (Payload_Range.Length = 0, "failed generated cbdt clears output");
 
       declare
          Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
