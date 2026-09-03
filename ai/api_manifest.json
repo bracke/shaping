@@ -33,7 +33,7 @@
     {"name": "Shaping.OpenType.Names", "role": "OpenType predefined and font-specific name IDs"},
     {"name": "Shaping.OpenType.Color", "role": "color-font semantic values"},
     {"name": "Shaping.OpenType.Variations", "role": "variable-font axis normalization"},
-    {"name": "Shaping.Subsetting", "role": "bounded subsetting requests, axis and instance selections, and results"}
+    {"name": "Shaping.Subsetting", "role": "bounded subsetting requests, variable selections, and results"}
   ],
   "private_patterns": [
     "Shaping.Internal",

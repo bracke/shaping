@@ -8,6 +8,7 @@ package Shaping.Subsetting is
    Max_Subset_Glyphs : constant Positive := 256;
    Max_Subset_Axes : constant Positive := 32;
    Max_Subset_Named_Instances : constant Positive := 32;
+   Max_Subset_Axis_Pins : constant Positive := 32;
 
    type Output_Buffer_Access is access all Byte_Array
      with Storage_Size => 0;
@@ -17,6 +18,11 @@ package Shaping.Subsetting is
 
    type Table_Retention_Policy is
      (Retain_All_Tables, Retain_Requested_Tables);
+
+   type Axis_Pin is record
+      Tag : Tags.Axis_Tag := [others => 0];
+      Coordinate : Variation_Coordinate := 0;
+   end record;
 
    type Subset_Request is private;
    type Subset_Workspace is private;
@@ -137,6 +143,29 @@ package Shaping.Subsetting is
       Status   : out Results.Status)
      with SPARK_Mode;
 
+   --  Add or replace one pinned variation axis coordinate in a subset request.
+   --  @param Request Existing request.
+   --  @param Pin Axis pin to retain.
+   --  @param Result Updated request when successful.
+   --  @return Success unless Pin has an empty tag or request capacity is exhausted.
+   function Include_Axis_Pin
+     (Request : Subset_Request;
+      Pin     : Axis_Pin;
+      Result  : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off;
+
+   --  Add or replace one axis pin through a SPARK-compatible procedure profile.
+   --  @param Request Existing request.
+   --  @param Pin Axis pin to retain.
+   --  @param Result Updated request when successful.
+   --  @param Status Success unless Pin has an empty tag or request capacity is exhausted.
+   procedure Include_Axis_Pin_Checked
+     (Request : Subset_Request;
+      Pin     : Axis_Pin;
+      Result  : out Subset_Request;
+      Status  : out Results.Status)
+     with SPARK_Mode;
+
    --  Reset reusable subset workspace storage.
    --  @param Workspace Workspace to reset.
    procedure Reset (Workspace : out Subset_Workspace)
@@ -205,6 +234,21 @@ package Shaping.Subsetting is
       Index  : Positive) return Fonts.Named_Instance_ID
      with SPARK_Mode;
 
+   --  Return the number of retained pinned axis coordinates.
+   --  @param Result Subset result to inspect.
+   --  @return Retained axis pin count.
+   function Retained_Axis_Pin_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode;
+
+   --  Return one retained axis pin.
+   --  @param Result Subset result to inspect.
+   --  @param Index One-based axis pin index.
+   --  @return Axis pin, or a zero pin when out of range.
+   function Retained_Axis_Pin
+     (Result : Subset_Result;
+      Index  : Positive) return Axis_Pin
+     with SPARK_Mode;
+
    --  Return the reopened subset face.
    --  @param Result Subset result to inspect.
    --  @return Valid reopened face on success, otherwise an invalid face.
@@ -240,6 +284,7 @@ private
    type Axis_Array is array (Positive range 1 .. Max_Subset_Axes) of Tags.Axis_Tag;
    type Named_Instance_Array is array
      (Positive range 1 .. Max_Subset_Named_Instances) of Fonts.Named_Instance_ID;
+   type Axis_Pin_Array is array (Positive range 1 .. Max_Subset_Axis_Pins) of Axis_Pin;
 
    type Subset_Request is record
       Glyph_Policy : Glyph_ID_Policy := Retain_Original_Glyph_IDs;
@@ -252,6 +297,8 @@ private
       Axis_Count : Natural range 0 .. Max_Subset_Axes := 0;
       Named_Instances : Named_Instance_Array := [others => Fonts.No_Named_Instance];
       Named_Instance_Count : Natural range 0 .. Max_Subset_Named_Instances := 0;
+      Axis_Pins : Axis_Pin_Array := [others => <>];
+      Axis_Pin_Count : Natural range 0 .. Max_Subset_Axis_Pins := 0;
    end record;
 
    type Subset_Workspace is record
@@ -269,6 +316,8 @@ private
       Axis_Count : Natural range 0 .. Max_Subset_Axes := 0;
       Named_Instances : Named_Instance_Array := [others => Fonts.No_Named_Instance];
       Named_Instance_Count : Natural range 0 .. Max_Subset_Named_Instances := 0;
+      Axis_Pins : Axis_Pin_Array := [others => <>];
+      Axis_Pin_Count : Natural range 0 .. Max_Subset_Axis_Pins := 0;
       Policy : Glyph_ID_Policy := Retain_Original_Glyph_IDs;
       Face : Faces.Face := Faces.Empty;
    end record;

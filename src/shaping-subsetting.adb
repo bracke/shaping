@@ -275,7 +275,9 @@ package body Shaping.Subsetting is
               Axes => [others => [others => 0]],
               Axis_Count => 0,
               Named_Instances => [others => Fonts.No_Named_Instance],
-              Named_Instance_Count => 0);
+              Named_Instance_Count => 0,
+              Axis_Pins => [others => <>],
+              Axis_Pin_Count => 0);
    end Defaults;
 
    function With_Glyph_ID_Policy
@@ -454,6 +456,52 @@ package body Shaping.Subsetting is
       Status := Results.Success;
    end Include_Named_Instance_Checked;
 
+   function Include_Axis_Pin
+     (Request : Subset_Request;
+      Pin     : Axis_Pin;
+      Result  : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Include_Axis_Pin_Checked (Request, Pin, Result, Status);
+      return Status;
+   end Include_Axis_Pin;
+
+   procedure Include_Axis_Pin_Checked
+     (Request : Subset_Request;
+      Pin     : Axis_Pin;
+      Result  : out Subset_Request;
+      Status  : out Results.Status)
+     with SPARK_Mode
+   is
+      use type Tags.Axis_Tag;
+   begin
+      Result := Request;
+      if Pin.Tag = Tags.Axis_Tag'([others => 0]) then
+         Status := Results.Failure (Errors.Invalid_Argument);
+         return;
+      end if;
+
+      for Index in 1 .. Request.Axis_Pin_Count loop
+         if Request.Axis_Pins (Index).Tag = Pin.Tag then
+            Result.Axis_Pins (Index) := Pin;
+            Status := Results.Success;
+            return;
+         end if;
+      end loop;
+
+      if Request.Axis_Pin_Count = Max_Subset_Axis_Pins then
+         Result := Request;
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
+      end if;
+
+      Result.Axis_Pin_Count := Request.Axis_Pin_Count + 1;
+      Result.Axis_Pins (Result.Axis_Pin_Count) := Pin;
+      Status := Results.Success;
+   end Include_Axis_Pin_Checked;
+
    procedure Reset (Workspace : out Subset_Workspace)
      with SPARK_Mode
    is
@@ -497,6 +545,8 @@ package body Shaping.Subsetting is
                  Axis_Count => 0,
                  Named_Instances => [others => Fonts.No_Named_Instance],
                  Named_Instance_Count => 0,
+                 Axis_Pins => [others => <>],
+                 Axis_Pin_Count => 0,
                  Policy => Request.Glyph_Policy,
                  Face => Faces.Empty);
       Reset (Workspace);
@@ -680,6 +730,11 @@ package body Shaping.Subsetting is
          Result.Named_Instances (Index) := Request.Named_Instances (Index);
       end loop;
 
+      Result.Axis_Pin_Count := Request.Axis_Pin_Count;
+      for Index in 1 .. Request.Axis_Pin_Count loop
+         Result.Axis_Pins (Index) := Request.Axis_Pins (Index);
+      end loop;
+
       return Results.Success;
    end Subset_To_SFNT;
 
@@ -743,6 +798,26 @@ package body Shaping.Subsetting is
 
       return Result.Named_Instances (Index);
    end Retained_Named_Instance;
+
+   function Retained_Axis_Pin_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode
+   is
+   begin
+      return Result.Axis_Pin_Count;
+   end Retained_Axis_Pin_Count;
+
+   function Retained_Axis_Pin
+     (Result : Subset_Result;
+      Index  : Positive) return Axis_Pin
+     with SPARK_Mode
+   is
+   begin
+      if Index > Result.Axis_Pin_Count then
+         return (Tag => [others => 0], Coordinate => 0);
+      end if;
+
+      return Result.Axis_Pins (Index);
+   end Retained_Axis_Pin;
 
    function Reopened_Face (Result : Subset_Result) return Faces.Face
      with SPARK_Mode => Off

@@ -6632,9 +6632,11 @@ begin
       Updated_Request : Shaping.Subsetting.Subset_Request;
       Axis_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
       Instance_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
+      Pin_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
       Workspace : Shaping.Subsetting.Subset_Workspace;
       Subset_Result : Shaping.Subsetting.Subset_Result;
       Subset_Face : Shaping.Faces.Face;
+      Axis_Pin : Shaping.Subsetting.Axis_Pin;
    begin
       Status :=
         Shaping.Subsetting.Include_Glyph
@@ -6726,6 +6728,56 @@ begin
            Result => Updated_Request);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
               "subset named instance capacity failure");
+      Status :=
+        Shaping.Subsetting.Include_Axis_Pin
+          (Request => Request,
+           Pin => (Tag => Shaping.Tags.Axis_Tag'([others => 0]), Coordinate => 0),
+           Result => Updated_Request);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "subset rejects empty axis pin");
+      Status :=
+        Shaping.Subsetting.Include_Axis_Pin
+          (Request => Request,
+           Pin =>
+             (Tag => Shaping.Tags.Axis_Tag (Shaping.Tags.Make ('w', 'd', 't', 'h')),
+              Coordinate => 16#0001_0000#),
+           Result => Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "subset axis pin include");
+      Request := Updated_Request;
+      Status :=
+        Shaping.Subsetting.Include_Axis_Pin
+          (Request => Request,
+           Pin =>
+             (Tag => Shaping.Tags.Axis_Tag (Shaping.Tags.Make ('w', 'd', 't', 'h')),
+              Coordinate => 16#0002_0000#),
+           Result => Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "subset duplicate axis pin replaces");
+      Request := Updated_Request;
+      for Pin_Index in 1 .. Shaping.Subsetting.Max_Subset_Axis_Pins loop
+         Status :=
+           Shaping.Subsetting.Include_Axis_Pin
+             (Request => Pin_Request,
+              Pin =>
+                (Tag => Shaping.Tags.Axis_Tag
+                   (Shaping.Tags.Make
+                      ('p',
+                       Character'Val (64 + Pin_Index / 16),
+                       Character'Val (64 + Pin_Index mod 16),
+                       'x')),
+                 Coordinate => Shaping.Variation_Coordinate (Pin_Index)),
+              Result => Updated_Request);
+         Assert (Shaping.Results.Is_Success (Status), "subset axis pin request fills");
+         Pin_Request := Updated_Request;
+      end loop;
+      Status :=
+        Shaping.Subsetting.Include_Axis_Pin
+          (Request => Pin_Request,
+           Pin =>
+             (Tag => Shaping.Tags.Axis_Tag (Shaping.Tags.Make ('o', 'v', 'r', 'p')),
+              Coordinate => 0),
+           Result => Updated_Request);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "subset axis pin capacity failure");
 
       Status :=
         Shaping.Subsetting.Subset_To_SFNT
@@ -6757,6 +6809,16 @@ begin
         (Shaping.Subsetting.Retained_Named_Instance (Subset_Result, 2)
          = Shaping.Fonts.No_Named_Instance,
          "subset out-of-range named instance is empty");
+      Assert (Shaping.Subsetting.Retained_Axis_Pin_Count (Subset_Result) = 1,
+              "subset retained axis pin count");
+      Axis_Pin := Shaping.Subsetting.Retained_Axis_Pin (Subset_Result, 1);
+      Assert
+        (Axis_Pin.Tag = Shaping.Tags.Axis_Tag (Shaping.Tags.Make ('w', 'd', 't', 'h')),
+         "subset retained axis pin tag");
+      Assert (Axis_Pin.Coordinate = 16#0002_0000#, "subset retained axis pin coordinate");
+      Axis_Pin := Shaping.Subsetting.Retained_Axis_Pin (Subset_Result, 2);
+      Assert (Axis_Pin.Tag = Shaping.Tags.Axis_Tag'([others => 0]),
+              "subset out-of-range axis pin is zero");
       Subset_Face := Shaping.Subsetting.Reopened_Face (Subset_Result);
       Assert (Shaping.Faces.Is_Valid (Subset_Face), "subset output reopens");
       Assert (Shaping.Faces.First_Table_Count (Subset_Face) = 1,
