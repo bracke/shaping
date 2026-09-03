@@ -2336,6 +2336,35 @@
       }
     },
     {
+      "id": "CAP-OPENTYPE-MVAR-CODEC",
+      "description": "Generated OpenType 1.9.1 MVAR table reader and value-record validator",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Generated.OpenType_Mvar"],
+      "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
+      "tests": ["shaping_tests", "shaping_tool release-check"],
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "generated/shaping-generated-opentype_mvar.ads",
+          "generated/shaping-generated-opentype_mvar.adb",
+          "src/shaping-tags.ads"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": [
+          "docs/variable-fonts.md",
+          "generated/README.md",
+          "ai/api_manifest.json"
+        ],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
+    },
+    {
       "id": "CAP-FONT-VARIATION-COORDINATES",
       "description": "Immutable font variation coordinate storage and public lookup",
       "status": "foundation",

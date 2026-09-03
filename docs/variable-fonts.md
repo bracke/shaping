@@ -1,8 +1,8 @@
 # Variable Fonts
 
 Stage 9 establishes the first variable-font foundation.  It provides
-deterministic axis math, generated-style `fvar` and `avar` readers, and public
-inspection of immutable font variation coordinates.
+deterministic axis math, generated-style `fvar`, `avar`, and `MVAR` readers,
+and public inspection of immutable font variation coordinates.
 
 ## Axis Coordinates
 
@@ -46,6 +46,20 @@ maps through checked byte views.  It validates:
 
 Parsed axis maps are published only after every segment map validates.
 
+## MVAR Foundation
+
+`Shaping.Generated.OpenType_Mvar` reads OpenType 1.9.1 `MVAR` value records and
+their item-variation-store offset through checked byte views.  It validates:
+
+* table version;
+* value-record size;
+* bounded value-record count;
+* table bounds;
+* item variation store offset bounds.
+
+The generated reader exposes strongly typed variation value tags and publishes
+no value records until full validation succeeds.
+
 ## Font Integration
 
 `Shaping.Fonts` stores immutable variation coordinate sets and named-instance
@@ -55,7 +69,7 @@ service values except for the field being replaced.
 
 ## Current Scope
 
-This stage does not yet implement generated `gvar`, HVAR/VVAR/MVAR table
-codecs, feature variations, variable color paints, static instancing, or
-variable subsetting.  Those build on the named-instance, axis,
-normalized-coordinate, axis-map, and variation-store boundary established here.
+This stage does not yet implement generated `gvar`, HVAR/VVAR table codecs,
+feature variations, variable color paints, static instancing, or variable
+subsetting.  Those build on the named-instance, axis, normalized-coordinate,
+axis-map, variation-store, and MVAR value-record boundary established here.

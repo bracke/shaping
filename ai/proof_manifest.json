@@ -536,6 +536,13 @@
       "justification": "Generated avar table bounds and no-partial-output target"
     },
     {
+      "package": "Shaping.Generated.OpenType_Mvar",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Generated MVAR table bounds and no-partial-output target"
+    },
+    {
       "package": "Shaping.OpenType.Color",
       "proof_level": "flow",
       "assumptions": [],

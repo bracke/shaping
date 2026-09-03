@@ -893,6 +893,15 @@
       "failure_behavior": "malformed-font failure with cleared output"
     },
     {
+      "id": "INV-MVAR-NO-PARTIAL-001",
+      "statement": "Generated MVAR parsing publishes no value records until full validation succeeds.",
+      "enforcing_package": "Shaping.Generated.OpenType_Mvar",
+      "aunit_coverage": ["Variable_Font_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "malformed-font failure with cleared output"
+    },
+    {
       "id": "INV-FONT-VARIATION-001",
       "statement": "Font variation coordinate updates are functional and inspectable by one-based index.",
       "enforcing_package": "Shaping.Fonts",

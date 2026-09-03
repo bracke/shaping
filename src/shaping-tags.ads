@@ -8,6 +8,7 @@ is
    type Feature_Tag is new Tag_Value;
    type Axis_Tag is new Tag_Value;
    type Baseline_Tag is new Tag_Value;
+   type Variation_Value_Tag is new Tag_Value;
 
    --  Construct a four-byte tag from exactly four bytes.
    --  @param A First byte.

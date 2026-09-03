@@ -4,6 +4,7 @@ with AUnit.Assertions;
 with Interfaces;
 with Shaping.Generated.OpenType_Avar;
 with Shaping.Generated.OpenType_Fvar;
+with Shaping.Generated.OpenType_Mvar;
 with Shaping.Generated.OpenType_COLR;
 with Shaping.Generated.OpenType_CPAL;
 with Shaping.Generated.OpenType_Head;
@@ -101,6 +102,7 @@ procedure Shaping_Tests is
    use type Shaping.Fonts.Mapping_Status;
    use type Shaping.Fonts.Named_Instance_ID;
    use type Shaping.Features.Feature_Value;
+   use type Shaping.Tags.Variation_Value_Tag;
    use type Shaping.Tags.Feature_Tag;
    use type Shaping.Tags.Table_Tag;
    use type Shaping.Tags.Axis_Tag;
@@ -978,6 +980,10 @@ begin
       Avar_Data : aliased Shaping.Byte_Array := [1 .. 22 => 0];
       Broken_Avar_Data : aliased Shaping.Byte_Array := [1 .. 22 => 0];
       Avar_Table : Shaping.Generated.OpenType_Avar.Avar_Table;
+      Mvar_Data : aliased Shaping.Byte_Array := [1 .. 20 => 0];
+      Broken_Mvar_Data : aliased Shaping.Byte_Array := [1 .. 20 => 0];
+      Mvar_Table : Shaping.Generated.OpenType_Mvar.Mvar_Table;
+      Mvar_Record : Shaping.Generated.OpenType_Mvar.Mvar_Value_Record;
       Region : constant Shaping.OpenType.Variations.Variation_Region :=
         (Axis_Tag => Shaping.Tags.Axis_Tag (Shaping.Tags.Make ('w', 'g', 'h', 't')),
          Start_Coordinate => 0,
@@ -1311,6 +1317,60 @@ begin
               "generated avar rejects unsorted map");
       Assert (Shaping.Generated.OpenType_Avar.Axis_Count (Avar_Table) = 0,
               "failed generated avar clears output");
+
+      declare
+         Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
+           Shaping.Internal.Byte_Writers.Create (Mvar_Data'Unchecked_Access);
+      begin
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "mvar major");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "mvar minor");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "mvar reserved");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 8);
+         Assert (Shaping.Results.Is_Success (Status), "mvar value record size");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "mvar value record count");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 20);
+         Assert (Shaping.Results.Is_Success (Status), "mvar item store offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#6861_7363#);
+         Assert (Shaping.Results.Is_Success (Status), "mvar value tag");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 2);
+         Assert (Shaping.Results.Is_Success (Status), "mvar outer index");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 3);
+         Assert (Shaping.Results.Is_Success (Status), "mvar inner index");
+         Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 20, "mvar fixture length");
+      end;
+
+      Status :=
+        Shaping.Generated.OpenType_Mvar.Read
+          (View => Shaping.Internal.Byte_Views.Borrow (Mvar_Data'Unchecked_Access),
+           Table => Mvar_Table);
+      Assert (Shaping.Results.Is_Success (Status), "generated mvar reads");
+      Assert (Shaping.Generated.OpenType_Mvar.Value_Record_Count (Mvar_Table) = 1,
+              "generated mvar value count");
+      Assert
+        (Shaping.Generated.OpenType_Mvar.Item_Variation_Store_Offset (Mvar_Table) = 20,
+         "generated mvar item store offset");
+      Mvar_Record := Shaping.Generated.OpenType_Mvar.Value_Record (Mvar_Table, 1);
+      Assert
+        (Mvar_Record.Value_Tag
+         = Shaping.Tags.Variation_Value_Tag (Shaping.Tags.Make ('h', 'a', 's', 'c')),
+         "generated mvar value tag");
+      Assert (Mvar_Record.Delta_Set_Outer_Index = 2, "generated mvar outer index");
+      Assert (Mvar_Record.Delta_Set_Inner_Index = 3, "generated mvar inner index");
+
+      Broken_Mvar_Data := Mvar_Data;
+      Broken_Mvar_Data (8) := 7;
+      Status :=
+        Shaping.Generated.OpenType_Mvar.Read
+          (View => Shaping.Internal.Byte_Views.Borrow (Broken_Mvar_Data'Unchecked_Access),
+           Table => Mvar_Table);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+              "generated mvar rejects short record size");
+      Assert (Shaping.Generated.OpenType_Mvar.Value_Record_Count (Mvar_Table) = 0,
+              "failed generated mvar clears output");
    end;
 
    declare
