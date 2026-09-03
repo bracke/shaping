@@ -4,7 +4,9 @@
 --  Input manifest digest: pending cryptolib release-tool validation.
 --  Reproduction command: tools/bin/shaping_tool release-check.
 
-package body Shaping.Generated.Unicode_Data is
+package body Shaping.Generated.Unicode_Data
+  with SPARK_Mode
+is
 
    function Category_Of
      (Value : Code_Point) return Shaping.Unicode.General_Category_Kind
@@ -266,29 +268,41 @@ package body Shaping.Generated.Unicode_Data is
       return 0;
    end Decomposition_Code;
 
+   procedure Compose_Checked
+     (First    : Code_Point;
+      Second   : Code_Point;
+      Composed : out Code_Point;
+      Found    : out Boolean)
+   is
+   begin
+      Composed := 0;
+      Found := False;
+
+      if First = 16#0041# and then Second = 16#0300# then
+         Composed := 16#00C0#;
+         Found := True;
+      elsif First = 16#0041# and then Second = 16#0301# then
+         Composed := 16#00C1#;
+         Found := True;
+      elsif First = 16#0045# and then Second = 16#0300# then
+         Composed := 16#00C8#;
+         Found := True;
+      elsif First = 16#0045# and then Second = 16#0301# then
+         Composed := 16#00C9#;
+         Found := True;
+      end if;
+   end Compose_Checked;
+
    function Compose
      (First    : Code_Point;
       Second   : Code_Point;
       Composed : out Code_Point) return Boolean
+      with SPARK_Mode => Off
    is
+      Found : Boolean;
    begin
-      Composed := 0;
-
-      if First = 16#0041# and then Second = 16#0300# then
-         Composed := 16#00C0#;
-         return True;
-      elsif First = 16#0041# and then Second = 16#0301# then
-         Composed := 16#00C1#;
-         return True;
-      elsif First = 16#0045# and then Second = 16#0300# then
-         Composed := 16#00C8#;
-         return True;
-      elsif First = 16#0045# and then Second = 16#0301# then
-         Composed := 16#00C9#;
-         return True;
-      end if;
-
-      return False;
+      Compose_Checked (First, Second, Composed, Found);
+      return Found;
    end Compose;
 
 end Shaping.Generated.Unicode_Data;

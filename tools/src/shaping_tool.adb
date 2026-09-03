@@ -372,7 +372,7 @@ procedure Shaping_Tool is
       use type Shaping.Internal.Release_Qualification.Qualification_Status;
 
       Gate_Buffer : String (1 .. 4_096) := [others => Character'Val (0)];
-      Capability_Buffer : String (1 .. 65_536) := [others => Character'Val (0)];
+      Capability_Buffer : String (1 .. 131_072) := [others => Character'Val (0)];
       Report_Buffer : String (1 .. 4_096) := [others => Character'Val (0)];
       Gate_Last : Natural := 0;
       Capability_Last : Natural := 0;
@@ -403,7 +403,7 @@ procedure Shaping_Tool is
          return Shaping.Results.Is_Success (Gate_Status)
            and then Shaping.Results.Is_Success (Capability_Status)
            and then Shaping.Results.Is_Success (Report_Status)
-           and then Qualification /= Shaping.Internal.Release_Qualification.Not_Qualified;
+           and then Qualification = Shaping.Internal.Release_Qualification.V1_Qualified;
       end;
    end Qualification_Check;
 

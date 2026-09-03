@@ -8,7 +8,7 @@ with Shaping.Scripts;
 with Shaping.Tracing;
 
 package Shaping.Shape_Results
-  with Pure
+  with Pure, SPARK_Mode
 is
    Max_Result_Glyphs : constant Positive := 256;
 
@@ -202,7 +202,35 @@ is
       Plan_Fingerprint : Fingerprint_Bytes := [others => 0];
       Text_Fingerprint : Fingerprint_Bytes := [others => 0];
       Diagnostics : Shaping.Diagnostics.Diagnostic_Buffer := Shaping.Diagnostics.Empty_Buffer;
-      Result     : out Shape_Result) return Results.Status;
+      Result     : out Shape_Result) return Results.Status
+     with SPARK_Mode => Off;
+
+   --  Build a successful result through a SPARK-compatible procedure profile.
+   --  @param Properties Effective segment properties.
+   --  @param Features Effective feature set.
+   --  @param Glyphs Glyph storage to copy.
+   --  @param Count Number of valid glyphs in Glyphs.
+   --  @param Operations Operation count to record.
+   --  @param Profile Compatibility profile to record.
+   --  @param Font_Fingerprint Source font fingerprint to record.
+   --  @param Plan_Fingerprint Shaping plan fingerprint to record.
+   --  @param Text_Fingerprint Decoded text fingerprint to record.
+   --  @param Diagnostics Diagnostics to copy.
+   --  @param Result Output result.
+   --  @param Status Success or capacity failure.
+   procedure From_Glyphs_Checked
+     (Properties : Segment_Properties;
+      Features   : Shaping.Features.Feature_Set;
+      Glyphs     : Glyph_Array;
+      Count      : Natural;
+      Operations : Shaping.Operation_Count;
+      Profile    : Standard.Shaping.Compatibility_Profile;
+      Font_Fingerprint : Fingerprint_Bytes;
+      Plan_Fingerprint : Fingerprint_Bytes;
+      Text_Fingerprint : Fingerprint_Bytes;
+      Diagnostics : Shaping.Diagnostics.Diagnostic_Buffer;
+      Result     : out Shape_Result;
+      Status     : out Results.Status);
 
    --  Build a successful result from caller-provided glyph and trace storage.
    --  @param Properties Effective segment properties.
@@ -225,7 +253,37 @@ is
       Text_Fingerprint : Fingerprint_Bytes;
       Trace      : Tracing.Trace_Buffer;
       Diagnostics : Shaping.Diagnostics.Diagnostic_Buffer := Shaping.Diagnostics.Empty_Buffer;
-      Result     : out Shape_Result) return Results.Status;
+      Result     : out Shape_Result) return Results.Status
+     with SPARK_Mode => Off;
+
+   --  Build a successful result with trace storage through a SPARK-compatible procedure profile.
+   --  @param Properties Effective segment properties.
+   --  @param Features Effective feature set.
+   --  @param Glyphs Glyph storage to copy.
+   --  @param Count Number of valid glyphs in Glyphs.
+   --  @param Operations Operation count to record.
+   --  @param Profile Compatibility profile to record.
+   --  @param Font_Fingerprint Source font fingerprint to record.
+   --  @param Plan_Fingerprint Shaping plan fingerprint to record.
+   --  @param Text_Fingerprint Decoded text fingerprint to record.
+   --  @param Trace Trace storage to copy.
+   --  @param Diagnostics Diagnostics to copy.
+   --  @param Result Output result.
+   --  @param Status Success or capacity failure.
+   procedure From_Glyphs_And_Trace_Checked
+     (Properties : Segment_Properties;
+      Features   : Shaping.Features.Feature_Set;
+      Glyphs     : Glyph_Array;
+      Count      : Natural;
+      Operations : Shaping.Operation_Count;
+      Profile    : Standard.Shaping.Compatibility_Profile;
+      Font_Fingerprint : Fingerprint_Bytes;
+      Plan_Fingerprint : Fingerprint_Bytes;
+      Text_Fingerprint : Fingerprint_Bytes;
+      Trace      : Tracing.Trace_Buffer;
+      Diagnostics : Shaping.Diagnostics.Diagnostic_Buffer;
+      Result     : out Shape_Result;
+      Status     : out Results.Status);
 
 private
    type Stored_Glyph_Array is array (Positive range 1 .. Max_Result_Glyphs) of Glyphs.Positioned_Glyph;

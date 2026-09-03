@@ -1,6 +1,8 @@
 with Shaping.Results;
 
-package Shaping.Internal.OpenType_Manifests is
+package Shaping.Internal.OpenType_Manifests
+  with SPARK_Mode
+is
    Max_Registries : constant Positive := 16;
    Max_Tables : constant Positive := 64;
 
@@ -12,7 +14,13 @@ package Shaping.Internal.OpenType_Manifests is
    --  @return Success when required pinned fields and inventories are present.
    function Validate
      (Source : not null access constant String;
-      Info   : out Manifest_Info) return Results.Status;
+      Info   : out Manifest_Info) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Validate_Checked
+     (Source : not null access constant String;
+      Info   : out Manifest_Info;
+      Status : out Results.Status);
 
    --  Return the number of listed OpenType registries.
    --  @param Info Manifest summary to inspect.
@@ -26,7 +34,7 @@ package Shaping.Internal.OpenType_Manifests is
 
 private
    type Manifest_Info is record
-      Registries : Natural := 0;
-      Tables : Natural := 0;
+      Registries : Natural range 0 .. Max_Registries := 0;
+      Tables : Natural range 0 .. Max_Tables := 0;
    end record;
 end Shaping.Internal.OpenType_Manifests;

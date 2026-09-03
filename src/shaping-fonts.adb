@@ -52,7 +52,9 @@ package body Shaping.Fonts is
       return Item.Y_Scale;
    end Y_Scale;
 
-   function Empty_Variations return Variation_Set is
+   function Empty_Variations return Variation_Set
+      with SPARK_Mode
+   is
    begin
       return (Entries => [others => <>], Total => 0);
    end Empty_Variations;
@@ -62,6 +64,21 @@ package body Shaping.Fonts is
       Tag        : Tags.Axis_Tag;
       Coordinate : Variation_Coordinate;
       Result     : out Variation_Set) return Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Include_Checked (Item, Tag, Coordinate, Result, Status);
+      return Status;
+   end Include;
+
+   procedure Include_Checked
+     (Item       : Variation_Set;
+      Tag        : Tags.Axis_Tag;
+      Coordinate : Variation_Coordinate;
+      Result     : out Variation_Set;
+      Status     : out Results.Status)
+      with SPARK_Mode
    is
    begin
       Result := Item;
@@ -69,21 +86,25 @@ package body Shaping.Fonts is
       for Index in 1 .. Result.Total loop
          if Result.Entries (Index).Tag = Tag then
             Result.Entries (Index).Coordinate := Coordinate;
-            return Results.Success;
+            Status := Results.Success;
+            return;
          end if;
       end loop;
 
       if Result.Total = Max_Variation_Coordinates then
          Result := Empty_Variations;
-         return Results.Failure (Errors.Capacity_Exceeded);
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
       end if;
 
       Result.Total := Result.Total + 1;
       Result.Entries (Result.Total) := (Tag => Tag, Coordinate => Coordinate);
-      return Results.Success;
-   end Include;
+      Status := Results.Success;
+   end Include_Checked;
 
-   function Variation_Count (Item : Variation_Set) return Natural is
+   function Variation_Count (Item : Variation_Set) return Natural
+      with SPARK_Mode
+   is
    begin
       return Item.Total;
    end Variation_Count;
@@ -91,6 +112,7 @@ package body Shaping.Fonts is
    function Variation_Tag
      (Item  : Variation_Set;
       Index : Positive) return Tags.Axis_Tag
+      with SPARK_Mode
    is
    begin
       if Index > Item.Total then
@@ -103,6 +125,7 @@ package body Shaping.Fonts is
    function Variation_Coordinate_At
      (Item  : Variation_Set;
       Index : Positive) return Variation_Coordinate
+      with SPARK_Mode
    is
    begin
       if Index > Item.Total then

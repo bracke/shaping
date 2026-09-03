@@ -9,7 +9,7 @@ with Shaping.OpenType.Color;
 with Shaping.Results;
 
 package Shaping.Generated.OpenType_COLR
-  with Pure
+  with Pure, SPARK_Mode
 is
    Max_Base_Glyphs : constant Positive := 128;
    Max_Layers : constant Positive := 256;
@@ -23,7 +23,17 @@ is
    --  @return Success unless the table is malformed or unsupported.
    function Read
      (View  : Shaping.Internal.Byte_Views.Byte_View;
-      Table : out COLR_Table) return Shaping.Results.Status;
+      Table : out COLR_Table) return Shaping.Results.Status
+      with SPARK_Mode => Off;
+
+   --  Checked procedure form of Read for SPARK flow analysis.
+   --  @param View Table bytes.
+   --  @param Table Parsed table model returned on success.
+   --  @param Status Success unless the table is malformed or unsupported.
+   procedure Read_Checked
+     (View   : Shaping.Internal.Byte_Views.Byte_View;
+      Table  : out COLR_Table;
+      Status : out Shaping.Results.Status);
 
    --  Return the number of base glyph records.
    --  @param Table Parsed COLR table.

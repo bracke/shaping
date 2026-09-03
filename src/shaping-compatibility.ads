@@ -1,7 +1,9 @@
 with Shaping.Results;
 with Shaping.Shape_Results;
 
-package Shaping.Compatibility is
+package Shaping.Compatibility
+  with SPARK_Mode
+is
    type Difference_Kind is
      (Equivalent,
       Result_Status_Difference,
@@ -19,7 +21,8 @@ package Shaping.Compatibility is
    --  @return Comparison summary with first material difference.
    function Compare
      (Expected : Shape_Results.Shape_Result;
-      Actual   : Shape_Results.Shape_Result) return Comparison;
+      Actual   : Shape_Results.Shape_Result) return Comparison
+      with SPARK_Mode => Off;
 
    --  Return the material difference kind.
    --  @param Item Comparison result.
@@ -42,7 +45,13 @@ package Shaping.Compatibility is
    --  @return Success unless required schema, version, or approval rules fail.
    function Validate_Expected_Differences
      (Source           : not null access constant String;
-      Difference_Count : out Natural) return Results.Status;
+      Difference_Count : out Natural) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Validate_Expected_Differences_Checked
+     (Source           : not null access constant String;
+      Difference_Count : out Natural;
+      Status           : out Results.Status);
 
 private
    type Comparison is record

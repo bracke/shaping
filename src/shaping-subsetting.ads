@@ -21,7 +21,8 @@ package Shaping.Subsetting is
 
    --  Return a default subset request.
    --  @return Request retaining original glyph IDs and all validated tables.
-   function Defaults return Subset_Request;
+   function Defaults return Subset_Request
+     with SPARK_Mode;
 
    --  Return a request with a different glyph-ID policy.
    --  @param Request Existing request.
@@ -29,7 +30,8 @@ package Shaping.Subsetting is
    --  @return Updated request.
    function With_Glyph_ID_Policy
      (Request : Subset_Request;
-      Policy  : Glyph_ID_Policy) return Subset_Request;
+      Policy  : Glyph_ID_Policy) return Subset_Request
+     with SPARK_Mode;
 
    --  Return a request with a different table-retention policy.
    --  @param Request Existing request.
@@ -37,7 +39,8 @@ package Shaping.Subsetting is
    --  @return Updated request.
    function With_Table_Retention
      (Request : Subset_Request;
-      Policy  : Table_Retention_Policy) return Subset_Request;
+      Policy  : Table_Retention_Policy) return Subset_Request
+     with SPARK_Mode;
 
    --  Add one glyph to a subset request.
    --  @param Request Existing request.
@@ -47,7 +50,20 @@ package Shaping.Subsetting is
    function Include_Glyph
      (Request : Subset_Request;
       Glyph   : Glyph_ID;
-      Result  : out Subset_Request) return Results.Status;
+      Result  : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off;
+
+   --  Add one glyph to a subset request through a SPARK-compatible procedure profile.
+   --  @param Request Existing request.
+   --  @param Glyph Glyph ID to retain.
+   --  @param Result Updated request when successful.
+   --  @param Status Success unless request capacity is exhausted.
+   procedure Include_Glyph_Checked
+     (Request : Subset_Request;
+      Glyph   : Glyph_ID;
+      Result  : out Subset_Request;
+      Status  : out Results.Status)
+     with SPARK_Mode;
 
    --  Add one table tag to a subset request.
    --  @param Request Existing request.
@@ -57,11 +73,25 @@ package Shaping.Subsetting is
    function Include_Table
      (Request : Subset_Request;
       Tag     : Tags.Table_Tag;
-      Result  : out Subset_Request) return Results.Status;
+      Result  : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off;
+
+   --  Add one table tag to a subset request through a SPARK-compatible procedure profile.
+   --  @param Request Existing request.
+   --  @param Tag Table tag to retain.
+   --  @param Result Updated request when successful.
+   --  @param Status Success unless request capacity is exhausted.
+   procedure Include_Table_Checked
+     (Request : Subset_Request;
+      Tag     : Tags.Table_Tag;
+      Result  : out Subset_Request;
+      Status  : out Results.Status)
+     with SPARK_Mode;
 
    --  Reset reusable subset workspace storage.
    --  @param Workspace Workspace to reset.
-   procedure Reset (Workspace : in out Subset_Workspace);
+   procedure Reset (Workspace : out Subset_Workspace)
+     with SPARK_Mode;
 
    --  Create a deterministic SFNT subset in caller-provided storage.
    --  @param Source Validated source face.
@@ -75,27 +105,32 @@ package Shaping.Subsetting is
       Request   : Subset_Request;
       Workspace : in out Subset_Workspace;
       Output    : not null Output_Buffer_Access;
-      Result    : out Subset_Result) return Results.Status;
+      Result    : out Subset_Result) return Results.Status
+     with SPARK_Mode => Off;
 
    --  Return whether a subset result is successful.
    --  @param Result Subset result to inspect.
    --  @return True when Result contains validated output.
-   function Is_Success (Result : Subset_Result) return Boolean;
+   function Is_Success (Result : Subset_Result) return Boolean
+     with SPARK_Mode;
 
    --  Return the subset output length.
    --  @param Result Subset result to inspect.
    --  @return Number of output bytes written.
-   function Output_Length (Result : Subset_Result) return Byte_Count;
+   function Output_Length (Result : Subset_Result) return Byte_Count
+     with SPARK_Mode;
 
    --  Return the number of retained table records.
    --  @param Result Subset result to inspect.
    --  @return Retained table count.
-   function Retained_Table_Count (Result : Subset_Result) return Natural;
+   function Retained_Table_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode;
 
    --  Return the reopened subset face.
    --  @param Result Subset result to inspect.
    --  @return Valid reopened face on success, otherwise an invalid face.
-   function Reopened_Face (Result : Subset_Result) return Faces.Face;
+   function Reopened_Face (Result : Subset_Result) return Faces.Face
+     with SPARK_Mode => Off;
 
    --  Map an original glyph ID to its subset glyph ID.
    --  @param Result Subset result to inspect.
@@ -105,7 +140,20 @@ package Shaping.Subsetting is
    function Old_To_New_Glyph
      (Result    : Subset_Result;
       Old_Glyph : Glyph_ID;
-      New_Glyph : out Glyph_ID) return Results.Status;
+      New_Glyph : out Glyph_ID) return Results.Status
+     with SPARK_Mode => Off;
+
+   --  Map an original glyph ID to its subset glyph ID through a SPARK-compatible procedure profile.
+   --  @param Result Subset result to inspect.
+   --  @param Old_Glyph Original glyph ID.
+   --  @param New_Glyph Subset glyph ID when retained.
+   --  @param Status Success when Old_Glyph is retained.
+   procedure Old_To_New_Glyph_Checked
+     (Result    : Subset_Result;
+      Old_Glyph : Glyph_ID;
+      New_Glyph : out Glyph_ID;
+      Status    : out Results.Status)
+     with SPARK_Mode;
 
 private
    type Glyph_Array is array (Positive range 1 .. Max_Subset_Glyphs) of Glyph_ID;

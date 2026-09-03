@@ -1,7 +1,8 @@
-with Ada.Strings.Fixed;
 with Shaping.Errors;
 
-package body Shaping.Internal.OpenType_Manifests is
+package body Shaping.Internal.OpenType_Manifests
+  with SPARK_Mode
+is
 
    type Section_Kind is (No_Section, Registry_Section, Table_Section);
 
@@ -19,7 +20,17 @@ package body Shaping.Internal.OpenType_Manifests is
       Needle : String) return Boolean
    is
    begin
-      return Ada.Strings.Fixed.Index (Source, Needle) /= 0;
+      if Needle'Length > Source'Length then
+         return False;
+      end if;
+
+      for Start in Source'First .. Source'Last - Needle'Length + 1 loop
+         if Source (Start .. Start + Needle'Length - 1) = Needle then
+            return True;
+         end if;
+      end loop;
+
+      return False;
    end Contains;
 
    procedure Count_Lists
@@ -54,9 +65,17 @@ package body Shaping.Internal.OpenType_Manifests is
             elsif Line'Length >= 4 and then Line (Line'First .. Line'First + 3) = "  - " then
                case Section is
                   when Registry_Section =>
-                     Registries := Registries + 1;
+                     if Registries < Max_Registries then
+                        Registries := Registries + 1;
+                     else
+                        Registries := Max_Registries + 1;
+                     end if;
                   when Table_Section =>
-                     Tables := Tables + 1;
+                     if Tables < Max_Tables then
+                        Tables := Tables + 1;
+                     else
+                        Tables := Max_Tables + 1;
+                     end if;
                   when No_Section =>
                      null;
                end case;
@@ -70,6 +89,18 @@ package body Shaping.Internal.OpenType_Manifests is
    function Validate
      (Source : not null access constant String;
       Info   : out Manifest_Info) return Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Validate_Checked (Source, Info, Status);
+      return Status;
+   end Validate;
+
+   procedure Validate_Checked
+     (Source : not null access constant String;
+      Info   : out Manifest_Info;
+      Status : out Results.Status)
    is
       Registries : Natural;
       Tables : Natural;
@@ -82,7 +113,8 @@ package body Shaping.Internal.OpenType_Manifests is
         or else Tables = 0
         or else Tables > Max_Tables
       then
-         return Results.Failure (Errors.Invalid_Text);
+         Status := Results.Failure (Errors.Invalid_Text);
+         return;
       end if;
 
       if not Contains (Source.all, "version: 1.9.1")
@@ -91,12 +123,13 @@ package body Shaping.Internal.OpenType_Manifests is
         or else not Contains (Source.all, "upstream-files-modified-in-place: false")
         or else not Contains (Source.all, "standards-update-tooling: Ada")
       then
-         return Results.Failure (Errors.Invalid_Text);
+         Status := Results.Failure (Errors.Invalid_Text);
+         return;
       end if;
 
       Info := (Registries => Registries, Tables => Tables);
-      return Results.Success;
-   end Validate;
+      Status := Results.Success;
+   end Validate_Checked;
 
    function Registry_Count (Info : Manifest_Info) return Natural is
    begin

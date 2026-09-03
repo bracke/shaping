@@ -1,4 +1,6 @@
-package body Shaping.OpenType.Layout is
+package body Shaping.OpenType.Layout
+  with SPARK_Mode
+is
    function Is_Substitution (Kind : Lookup_Kind) return Boolean is
    begin
       return Kind in Single_Substitution .. Extension_Substitution;

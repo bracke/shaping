@@ -1,7 +1,8 @@
-with Ada.Strings.Fixed;
 with Shaping.Errors;
 
-package body Shaping.Internal.Unicode_Manifests is
+package body Shaping.Internal.Unicode_Manifests
+  with SPARK_Mode
+is
 
    function Contains
      (Source : String;
@@ -14,7 +15,17 @@ package body Shaping.Internal.Unicode_Manifests is
       Needle : String) return Boolean
    is
    begin
-      return Ada.Strings.Fixed.Index (Source, Needle) /= 0;
+      if Needle'Length > Source'Length then
+         return False;
+      end if;
+
+      for Start in Source'First .. Source'Last - Needle'Length + 1 loop
+         if Source (Start .. Start + Needle'Length - 1) = Needle then
+            return True;
+         end if;
+      end loop;
+
+      return False;
    end Contains;
 
    function Count_Files (Source : String) return Natural is
@@ -26,7 +37,11 @@ package body Shaping.Internal.Unicode_Manifests is
            and then Index + 3 <= Source'Last
            and then Source (Index .. Index + 3) = "  - "
          then
-            Count := Count + 1;
+            if Count < Max_Files then
+               Count := Count + 1;
+            else
+               Count := Max_Files + 1;
+            end if;
          end if;
 
          At_Line_Start := Source (Index) = Character'Val (10);
@@ -38,13 +53,26 @@ package body Shaping.Internal.Unicode_Manifests is
    function Validate
      (Source : not null access constant String;
       Info   : out Manifest_Info) return Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Validate_Checked (Source, Info, Status);
+      return Status;
+   end Validate;
+
+   procedure Validate_Checked
+     (Source : not null access constant String;
+      Info   : out Manifest_Info;
+      Status : out Results.Status)
    is
       Files : constant Natural := Count_Files (Source.all);
    begin
       Info := (Files => 0);
 
       if Files = 0 or else Files > Max_Files then
-         return Results.Failure (Errors.Invalid_Text);
+         Status := Results.Failure (Errors.Invalid_Text);
+         return;
       end if;
 
       if not Contains (Source.all, "version: 17.0.0")
@@ -53,12 +81,13 @@ package body Shaping.Internal.Unicode_Manifests is
         or else not Contains (Source.all, "upstream-files-modified-in-place: false")
         or else not Contains (Source.all, "standards-update-tooling: Ada")
       then
-         return Results.Failure (Errors.Invalid_Text);
+         Status := Results.Failure (Errors.Invalid_Text);
+         return;
       end if;
 
       Info := (Files => Files);
-      return Results.Success;
-   end Validate;
+      Status := Results.Success;
+   end Validate_Checked;
 
    function File_Count (Info : Manifest_Info) return Natural is
    begin

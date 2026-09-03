@@ -1,5 +1,5 @@
 package Shaping.Errors
-  with Pure
+  with Pure, SPARK_Mode
 is
    type Error_Code is
      (Ok,

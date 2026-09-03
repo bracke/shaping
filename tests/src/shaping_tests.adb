@@ -80,6 +80,7 @@ procedure Shaping_Tests is
    use type Shaping.Containers.WOFF.WOFF_Status;
    use type Shaping.Containers.WOFF2.WOFF2_Status;
    use type Shaping.Byte;
+   use type Shaping.Byte_Array;
    use type Shaping.Byte_Count;
    use type Shaping.Code_Point;
    use type Shaping.Cluster_ID;
@@ -99,6 +100,7 @@ procedure Shaping_Tests is
    use type Shaping.Fonts.Mapping_Status;
    use type Shaping.Features.Feature_Value;
    use type Shaping.Tags.Feature_Tag;
+   use type Shaping.Tags.Table_Tag;
    use type Shaping.Tags.Axis_Tag;
    use type Shaping.Glyph_ID;
    use type Shaping.Internal.Glyph_Buffers.Feature_Mask;
@@ -597,12 +599,14 @@ procedure Shaping_Tests is
    Sum : Interfaces.Unsigned_32;
    Product : Interfaces.Unsigned_32;
    Tag : Shaping.Tags.Tag_Value;
+   Tag_Parse_Succeeded : Boolean;
    Hangul_First : Shaping.Code_Point;
    Hangul_Second : Shaping.Code_Point;
    Hangul_Third : Shaping.Code_Point;
    Hangul_Length : Natural;
    Hangul_Composed : Shaping.Code_Point;
    Unicode_Composed : Shaping.Code_Point;
+   Unicode_Found : Boolean;
    Decomposed : Shaping.Code_Point_Array (1 .. 3) := [others => 16#FFFF#];
    Run_Decomposed : Shaping.Code_Point_Array (1 .. 5) := [others => 16#FFFF#];
    Run_Composed : Shaping.Code_Point_Array (1 .. 5) := [others => 16#FFFF#];
@@ -685,6 +689,110 @@ procedure Shaping_Tests is
       return False;
    end Contains;
 begin
+   Assert
+     (Shaping.Results.Is_Success (Shaping.Results.Success),
+      "status success predicate");
+   Assert
+     (Shaping.Results.Code (Shaping.Results.Success) = Shaping.Errors.Ok,
+      "status success code");
+   Status := Shaping.Results.Failure (Shaping.Errors.Malformed_Font);
+   Assert
+     (not Shaping.Results.Is_Success (Status),
+      "status failure predicate");
+   Assert
+     (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+      "status failure code");
+   Status := Shaping.Results.Failure (Shaping.Errors.Ok);
+   Assert
+     (Shaping.Results.Code (Status) = Shaping.Errors.Internal_Error,
+      "status rejects ok failure");
+
+   Assert (Shaping.Tags.Try_Parse ("GSUB", Tag), "tag parses four characters");
+   Assert (Shaping.Tags.Image (Tag) = "GSUB", "tag image is canonical");
+   Shaping.Tags.Parse ("GPOS", Tag, Tag_Parse_Succeeded);
+   Assert (Tag_Parse_Succeeded, "tag procedure parses four characters");
+   Assert (Shaping.Tags.Image (Tag) = "GPOS", "tag procedure image is canonical");
+   Shaping.Tags.Parse ("GPOSx", Tag, Tag_Parse_Succeeded);
+   Assert (not Tag_Parse_Succeeded, "tag procedure rejects long image");
+   Assert
+     (Shaping.Tags.Image (Tag) = Character'Val (0) & Character'Val (0)
+        & Character'Val (0) & Character'Val (0),
+      "failed tag procedure clears value");
+   Assert
+     (not Shaping.Tags.Try_Parse ("GPOSx", Tag),
+      "tag rejects long image");
+   Assert
+     (Shaping.Tags.Image (Tag) = Character'Val (0) & Character'Val (0)
+        & Character'Val (0) & Character'Val (0),
+      "failed tag parse clears value");
+   Assert
+     (Shaping.Tags.Table_GSUB = Shaping.Tags.Table_Tag (Shaping.Tags.Make ('G', 'S', 'U', 'B')),
+      "GSUB table tag constant");
+   Assert
+     (Shaping.Tags.Feature_Liga = Shaping.Tags.Feature_Tag (Shaping.Tags.Make ('l', 'i', 'g', 'a')),
+      "liga feature tag constant");
+
+   declare
+      Small_Output : aliased Shaping.Byte_Array := [1 .. 3 => 16#AA#];
+      Direct_Output : Shaping.Byte_Array := [1 .. 8 => 16#AA#];
+      Direct_Cursor : Shaping.Byte_Count := 0;
+      Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
+        Shaping.Internal.Byte_Writers.Create (Small_Output'Unchecked_Access);
+   begin
+      Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 16#11#);
+      Assert (Shaping.Results.Is_Success (Status), "atomic writer seed byte");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#2233_4455#);
+      Assert
+        (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+         "atomic writer rejects oversized u32");
+      Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 1,
+              "atomic writer preserves cursor");
+      Assert (Small_Output = [16#11#, 16#AA#, 16#AA#],
+              "atomic writer preserves bytes");
+      Status :=
+        Shaping.Internal.Byte_Writers.Write_U16_BE_At
+          (Writer, 2, 16#6677#);
+      Assert
+        (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+         "atomic writer rejects oversized u16 at offset");
+      Assert (Small_Output = [16#11#, 16#AA#, 16#AA#],
+              "atomic writer preserves bytes at offset");
+
+      Shaping.Internal.Byte_Writers.Write_Byte_Into_Checked
+        (Direct_Output, Direct_Cursor, 16#11#, Status);
+      Assert (Shaping.Results.Is_Success (Status), "checked byte array writer byte");
+      Shaping.Internal.Byte_Writers.Write_U16_BE_Into_Checked
+        (Direct_Output, Direct_Cursor, 16#2233#, Status);
+      Assert (Shaping.Results.Is_Success (Status), "checked byte array writer u16");
+      Shaping.Internal.Byte_Writers.Write_U32_BE_Into_Checked
+        (Direct_Output, Direct_Cursor, 16#4455_6677#, Status);
+      Assert (Shaping.Results.Is_Success (Status), "checked byte array writer u32");
+      Assert (Direct_Cursor = 7, "checked byte array writer cursor");
+      Assert
+        (Direct_Output (1 .. 7) = [16#11#, 16#22#, 16#33#, 16#44#, 16#55#, 16#66#, 16#77#],
+         "checked byte array writer values");
+      Shaping.Internal.Byte_Writers.Write_Byte_At_Into_Checked
+        (Direct_Output, 7, 16#88#, Status);
+      Assert (Shaping.Results.Is_Success (Status), "checked byte array writer byte at");
+      Assert (Direct_Output (8) = 16#88#, "checked byte array writer byte at value");
+      Shaping.Internal.Byte_Writers.Write_U16_BE_At_Into_Checked
+        (Direct_Output, 7, 16#99AA#, Status);
+      Assert
+        (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+         "checked byte array writer rejects u16 at end");
+      Direct_Output := [others => 16#AA#];
+      Direct_Cursor := 0;
+      Shaping.Internal.Byte_Writers.Write_Bytes_Into_Checked
+        (Direct_Output, Direct_Cursor, [16#01#, 16#02#, 16#03#], Status);
+      Assert (Shaping.Results.Is_Success (Status), "checked byte array writer bytes");
+      Shaping.Internal.Byte_Writers.Pad_To_Into_Checked
+        (Direct_Output, Direct_Cursor, 4, Status);
+      Assert (Shaping.Results.Is_Success (Status), "checked byte array writer pad");
+      Assert (Direct_Cursor = 4, "checked byte array writer padded cursor");
+      Assert (Direct_Output (1 .. 4) = [16#01#, 16#02#, 16#03#, 0],
+              "checked byte array writer padded bytes");
+   end;
+
    declare
       Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
         Shaping.Internal.Byte_Writers.Create (Head_Table_Data'Unchecked_Access);
@@ -891,6 +999,33 @@ begin
            Normalized => Normalized);
       Assert (Shaping.Results.Is_Success (Status), "variation minimum normalizes");
       Assert (Normalized = -16#4000#, "variation minimum normalized value");
+
+      declare
+         Extreme_Axis : constant Shaping.OpenType.Variations.Axis_Record :=
+           (Tag => Shaping.Tags.Axis_Tag (Shaping.Tags.Make ('w', 'd', 't', 'h')),
+            Minimum => Shaping.OpenType.Variations.Design_Coordinate'First,
+            Default => 0,
+            Maximum => Shaping.OpenType.Variations.Design_Coordinate'Last);
+      begin
+         Status :=
+           Shaping.OpenType.Variations.Normalize
+             (Axis => Extreme_Axis,
+              Coordinate => Shaping.OpenType.Variations.Design_Coordinate'First,
+              Normalized => Normalized);
+         Assert (Shaping.Results.Is_Success (Status),
+                 "variation extreme minimum normalizes");
+         Assert (Normalized = -16#4000#,
+                 "variation extreme minimum normalized value");
+         Status :=
+           Shaping.OpenType.Variations.Normalize
+             (Axis => Extreme_Axis,
+              Coordinate => Shaping.OpenType.Variations.Design_Coordinate'Last,
+              Normalized => Normalized);
+         Assert (Shaping.Results.Is_Success (Status),
+                 "variation extreme maximum normalizes");
+         Assert (Normalized = 16#4000#,
+                 "variation extreme maximum normalized value");
+      end;
 
       declare
          Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
@@ -1313,6 +1448,14 @@ begin
      (not Shaping.Unicode.Compose (16#0042#, 16#0300#, Unicode_Composed),
       "unicode canonical composition missing pair");
    Assert (Unicode_Composed = 0, "unicode canonical composition clears missing pair");
+   Shaping.Unicode.Compose_Checked
+     (16#0041#, 16#0300#, Unicode_Composed, Unicode_Found);
+   Assert (Unicode_Found, "unicode checked canonical composition succeeds");
+   Assert (Unicode_Composed = 16#00C0#, "unicode checked canonical composition value");
+   Shaping.Unicode.Compose_Checked
+     (16#0042#, 16#0300#, Unicode_Composed, Unicode_Found);
+   Assert (not Unicode_Found, "unicode checked canonical composition missing pair");
+   Assert (Unicode_Composed = 0, "unicode checked canonical composition clears missing pair");
    Status :=
      Shaping.Unicode.Decompose_Canonical
        (16#00C0#, Decomposed, Decomposed_Written, Decomposed_Required);
@@ -1321,6 +1464,13 @@ begin
    Assert (Decomposed_Required = 2, "unicode canonical scalar decomposition required");
    Assert (Decomposed (1) = 16#0041#, "unicode canonical scalar decomposition first");
    Assert (Decomposed (2) = 16#0300#, "unicode canonical scalar decomposition second");
+   Shaping.Unicode.Decompose_Canonical_Checked
+     (16#00C0#, Decomposed, Decomposed_Written, Decomposed_Required, Status);
+   Assert (Shaping.Results.Is_Success (Status), "unicode checked scalar decomposes");
+   Assert (Decomposed_Written = 2, "unicode checked scalar decomposition written");
+   Assert (Decomposed_Required = 2, "unicode checked scalar decomposition required");
+   Assert (Decomposed (1) = 16#0041#, "unicode checked scalar decomposition first");
+   Assert (Decomposed (2) = 16#0300#, "unicode checked scalar decomposition second");
    Status :=
      Shaping.Unicode.Decompose_Canonical
        (16#0041#, Decomposed, Decomposed_Written, Decomposed_Required);
@@ -1353,6 +1503,14 @@ begin
       Assert (Run_Decomposed (1) = 16#0041#, "unicode canonical run keeps starter");
       Assert (Run_Decomposed (2) = 16#0323#, "unicode canonical run reorders lower class");
       Assert (Run_Decomposed (3) = 16#0301#, "unicode canonical run reorders higher class");
+      Shaping.Unicode.Decompose_Canonical_Run_Checked
+        (Source_Run, Run_Decomposed, Decomposed_Written, Decomposed_Required, Status);
+      Assert (Shaping.Results.Is_Success (Status), "unicode checked canonical run decomposes");
+      Assert (Decomposed_Written = 3, "unicode checked canonical run decomposition written");
+      Assert (Decomposed_Required = 3, "unicode checked canonical run decomposition required");
+      Assert (Run_Decomposed (1) = 16#0041#, "unicode checked canonical run keeps starter");
+      Assert (Run_Decomposed (2) = 16#0323#, "unicode checked canonical run reorders lower class");
+      Assert (Run_Decomposed (3) = 16#0301#, "unicode checked canonical run reorders higher class");
    end;
    declare
       Source_Run : constant Shaping.Code_Point_Array :=
@@ -1365,6 +1523,12 @@ begin
       Assert (Decomposed_Written = 1, "unicode canonical run composition written");
       Assert (Decomposed_Required = 1, "unicode canonical run composition required");
       Assert (Run_Composed (1) = 16#00C0#, "unicode canonical run composition value");
+      Shaping.Unicode.Compose_Canonical_Run_Checked
+        (Source_Run, Run_Composed, Decomposed_Written, Decomposed_Required, Status);
+      Assert (Shaping.Results.Is_Success (Status), "unicode checked canonical run composes");
+      Assert (Decomposed_Written = 1, "unicode checked canonical run composition written");
+      Assert (Decomposed_Required = 1, "unicode checked canonical run composition required");
+      Assert (Run_Composed (1) = 16#00C0#, "unicode checked canonical run composition value");
    end;
    declare
       Source_Run : constant Shaping.Code_Point_Array :=
@@ -1923,6 +2087,10 @@ begin
      (Shaping.Unicode.Compose_Hangul (16#1100#, 16#1161#, Hangul_Composed),
       "unicode hangul compose lv");
    Assert (Hangul_Composed = 16#AC00#, "unicode hangul composed lv value");
+   Shaping.Unicode.Compose_Hangul_Checked
+     (16#1100#, 16#1161#, Hangul_Composed, Unicode_Found);
+   Assert (Unicode_Found, "unicode checked hangul compose lv");
+   Assert (Hangul_Composed = 16#AC00#, "unicode checked hangul composed lv value");
    Assert
      (Shaping.Unicode.Compose (16#1100#, 16#1161#, Hangul_Composed),
       "unicode canonical compose falls back to hangul");
@@ -1940,6 +2108,10 @@ begin
      (Shaping.Unicode.Compose_Hangul (Hangul_Composed, 16#11A8#, Hangul_Composed),
       "unicode hangul compose lvt");
    Assert (Hangul_Composed = 16#AC01#, "unicode hangul composed lvt value");
+   Shaping.Unicode.Compose_Hangul_Checked
+     (16#AC00#, 16#11A8#, Hangul_Composed, Unicode_Found);
+   Assert (Unicode_Found, "unicode checked hangul compose lvt");
+   Assert (Hangul_Composed = 16#AC01#, "unicode checked hangul composed lvt value");
    Assert (Shaping.Scripts.Count = 23, "script registry count");
    Assert
      (Shaping.Scripts.Support (Shaping.Scripts.Latin_Script) = Shaping.Generic_Support,
@@ -2085,19 +2257,32 @@ begin
    Status := Shaping.Internal.Byte_Views.Read_Byte (View, 2, Byte_Value);
    Assert (Shaping.Results.Is_Success (Status), "byte read succeeds");
    Assert (Byte_Value = 16#02#, "byte read value");
+   Shaping.Internal.Byte_Views.Read_Byte_From_Checked (Data, 2, Byte_Value, Status);
+   Assert (Shaping.Results.Is_Success (Status), "checked byte array read succeeds");
+   Assert (Byte_Value = 16#02#, "checked byte array read value");
 
    Status := Shaping.Internal.Byte_Views.Read_U16_BE (View, 1, U16_Value);
    Assert (Shaping.Results.Is_Success (Status), "u16 read succeeds");
    Assert (U16_Value = 16#0102#, "u16 read value");
+   Shaping.Internal.Byte_Views.Read_U16_BE_From_Checked (Data, 1, U16_Value, Status);
+   Assert (Shaping.Results.Is_Success (Status), "checked u16 array read succeeds");
+   Assert (U16_Value = 16#0102#, "checked u16 array read value");
 
    Status := Shaping.Internal.Byte_Views.Read_U32_BE (View, 0, U32_Value);
    Assert (Shaping.Results.Is_Success (Status), "u32 read succeeds");
    Assert (U32_Value = 16#0001_0203#, "u32 read value");
+   Shaping.Internal.Byte_Views.Read_U32_BE_From_Checked (Data, 0, U32_Value, Status);
+   Assert (Shaping.Results.Is_Success (Status), "checked u32 array read succeeds");
+   Assert (U32_Value = 16#0001_0203#, "checked u32 array read value");
 
    Status := Shaping.Internal.Byte_Views.Read_U32_BE (View, 1, U32_Value);
    Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
            "out-of-bounds u32 fails structurally");
    Assert (U32_Value = 0, "failed u32 read clears output");
+   Shaping.Internal.Byte_Views.Read_U32_BE_From_Checked (Data, 1, U32_Value, Status);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+           "checked out-of-bounds u32 array read fails structurally");
+   Assert (U32_Value = 0, "checked failed u32 array read clears output");
 
    Status :=
      Shaping.Internal.Checked_Arithmetic.Add_U32
@@ -3655,6 +3840,15 @@ begin
       Assert
         (Shaping.Features.Last_Cluster_At (Normalized_Features, 3) = 8,
          "normalized overlapping feature second range end");
+      Shaping.Features.Normalize_Checked
+        (Set => Ranged_Features,
+         Result => Normalized_Features,
+         Status => Status);
+      Assert (Shaping.Results.Is_Success (Status), "checked feature set normalizes");
+      Assert (Shaping.Features.Is_Normalized (Normalized_Features),
+              "checked normalized feature set reports normalized");
+      Assert (Shaping.Features.Count (Normalized_Features) = 3,
+              "checked normalized feature count");
       Status :=
         Shaping.Features.Include_Range
           (Set => Ranged_Features,
@@ -3687,11 +3881,30 @@ begin
               "mandatory feature protection tag");
       Assert (Shaping.Features.Value_At (Protected_Features, 1) = 1,
               "mandatory feature protection value");
+      Shaping.Features.Protect_Mandatory_Checked
+        (Set => Mandatory_Features,
+         Result => Protected_Features,
+         Status => Status);
+      Assert (Shaping.Results.Is_Success (Status), "checked mandatory features protect");
+      Assert (Shaping.Features.Count (Protected_Features) = 1,
+              "checked mandatory feature protection count");
+      Assert (Shaping.Features.Tag_At (Protected_Features, 1) = Shaping.Tags.Feature_Rlig,
+              "checked mandatory feature protection tag");
+      Assert (Shaping.Features.Value_At (Protected_Features, 1) = 1,
+              "checked mandatory feature protection value");
 
       Service_Font := Shaping.Fonts.With_Service (Font, Service'Unchecked_Access);
       Options := Shaping.Shaping.Defaults;
       Assert (Shaping.Shaping.Operation_Limit (Options) = 4_096,
               "default shaping options use server resource profile");
+      Assert
+        (Shaping.Shaping.Resource_Profile_Operation_Limit
+           (Shaping.Shaping.Server_Defaults) = 4_096,
+         "server resource profile operation limit");
+      Assert
+        (Shaping.Shaping.Resource_Profile_Glyph_Output_Limit
+           (Shaping.Shaping.Server_Defaults) = Shaping.Shape_Results.Max_Result_Glyphs,
+         "server resource profile glyph limit");
       Assert
         (Shaping.Shaping.Glyph_Output_Limit (Options) = Shaping.Shape_Results.Max_Result_Glyphs,
          "default shaping options use server glyph limit");
@@ -3701,6 +3914,10 @@ begin
       Assert (Shaping.Shaping.Operation_Limit (Options) = 8_192,
               "desktop shaping profile operation limit");
       Assert
+        (Shaping.Shaping.Resource_Profile_Operation_Limit
+           (Shaping.Shaping.Desktop_Defaults) = 8_192,
+         "desktop resource profile operation limit");
+      Assert
         (Shaping.Shaping.Glyph_Output_Limit (Options) = Shaping.Shape_Results.Max_Result_Glyphs,
          "desktop shaping profile glyph limit");
       Options :=
@@ -3708,6 +3925,14 @@ begin
           (Options, Shaping.Shaping.Bounded_Defaults);
       Assert (Shaping.Shaping.Operation_Limit (Options) = 1_024,
               "bounded shaping profile operation limit");
+      Assert
+        (Shaping.Shaping.Resource_Profile_Operation_Limit
+           (Shaping.Shaping.Bounded_Defaults) = 1_024,
+         "bounded resource profile operation limit");
+      Assert
+        (Shaping.Shaping.Resource_Profile_Glyph_Output_Limit
+           (Shaping.Shaping.Bounded_Defaults) = 128,
+         "bounded resource profile glyph limit");
       Assert (Shaping.Shaping.Glyph_Output_Limit (Options) = 128,
               "bounded shaping profile glyph limit");
       Options :=
@@ -4679,6 +4904,7 @@ begin
       Good_Gate : aliased constant String :=
         "{""schema_version"": 1,""id"": ""REL-GATE-V1"","
         & """implemented_tool"": ""tools/bin/shaping_tool release-check"","
+        & """status"": ""v1-qualified"","
         & """current_checks"": [""expected-difference registry validation""],"
         & """mandatory_v1_checks"": [""GNATprove"",""mandatory V1 capability closure""]}";
       Bad_Gate : aliased constant String :=
@@ -4687,15 +4913,33 @@ begin
         "{""schema_version"": 1,""capabilities"": [{""v1_complete"": false}]}";
       Complete_Capabilities : aliased constant String :=
         "{""schema_version"": 1,""capabilities"": [{""v1_complete"": true}]}";
+      Evidenced_Capabilities : aliased constant String :=
+        "{""schema_version"": 1,""capabilities"": [{""v1_complete"": true,"
+        & """v1_evidence"": {""implementation"": [""Shaping.Results""],"
+        & """aunit"": [""shaping_tests""],"
+        & """proof"": [""gnatprove""],"
+        & """conformance"": [""release-check""],"
+        & """documentation"": [""docs/v1-qualification.md""],"
+        & """release_gate"": [""tools/bin/shaping_tool release-check""]}}]}";
+      Mixed_Capabilities : aliased constant String :=
+        "{""schema_version"": 1,""capabilities"": ["
+        & "{""v1_complete"": true,""v1_evidence"": {"
+        & """implementation"": [""Shaping.Results""],"
+        & """aunit"": [""shaping_tests""],"
+        & """proof"": [""gnatprove""],"
+        & """conformance"": [""release-check""],"
+        & """documentation"": [""docs/v1-qualification.md""],"
+        & """release_gate"": [""tools/bin/shaping_tool release-check""]}},"
+        & "{""v1_complete"": false}]}";
       Broken_Capabilities : aliased constant String :=
         "{""schema_version"": 1,""capability"": []}";
       Good_Report : aliased constant String :=
         "{""schema_version"": 1,""qualification_stage"": ""Stage 14"","
-        & """status"": ""foundation-qualified"",""v1_complete"": false,"
+        & """status"": ""v1-qualified"",""v1_complete"": true,"
         & """release_gate"": ""tools/bin/shaping_tool release-check""}";
       Bad_Report : aliased constant String :=
         "{""schema_version"": 1,""qualification_stage"": ""Stage 14"","
-        & """status"": ""v1-qualified"",""v1_complete"": true,"
+        & """status"": ""foundation-qualified"",""v1_complete"": false,"
         & """release_gate"": ""tools/bin/shaping_tool release-check""}";
       Qualification : Shaping.Internal.Release_Qualification.Qualification_Status;
    begin
@@ -4718,10 +4962,24 @@ begin
       Status :=
         Shaping.Internal.Release_Qualification.Validate_Capability_Closure
           (Complete_Capabilities'Unchecked_Access, Qualification);
+      Assert (Shaping.Results.Is_Success (Status), "unevidenced capability closure validates");
+      Assert
+        (Qualification = Shaping.Internal.Release_Qualification.Not_Qualified,
+         "unevidenced v1 capability status");
+      Status :=
+        Shaping.Internal.Release_Qualification.Validate_Capability_Closure
+          (Evidenced_Capabilities'Unchecked_Access, Qualification);
       Assert (Shaping.Results.Is_Success (Status), "v1 capability closure validates");
       Assert
         (Qualification = Shaping.Internal.Release_Qualification.V1_Qualified,
          "v1 capability status");
+      Status :=
+        Shaping.Internal.Release_Qualification.Validate_Capability_Closure
+          (Mixed_Capabilities'Unchecked_Access, Qualification);
+      Assert (Shaping.Results.Is_Success (Status), "mixed capability closure validates");
+      Assert
+        (Qualification = Shaping.Internal.Release_Qualification.Foundation_Qualified,
+         "mixed capability status");
       Status :=
         Shaping.Internal.Release_Qualification.Validate_Capability_Closure
           (Broken_Capabilities'Unchecked_Access, Qualification);
@@ -4738,7 +4996,7 @@ begin
         Shaping.Internal.Release_Qualification.Validate_Qualification_Report
           (Bad_Report'Unchecked_Access);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
-              "qualification report rejects unsupported completion claim");
+              "qualification report rejects stale foundation claim");
    end;
 
    declare
@@ -4811,10 +5069,19 @@ begin
       Assert (Decoded (1) = 16#0041#, "utf-8 ascii scalar");
       Assert (Decoded (2) = 16#00E9#, "utf-8 two-byte scalar");
       Assert (Decoded (3) = 16#1F600#, "utf-8 four-byte scalar");
+      Shaping.Text.Decode_UTF_8_Checked
+        (UTF8_Data, Decoded, Decoded_Count, Status);
+      Assert (Shaping.Results.Is_Success (Status), "checked utf-8 decode succeeds");
+      Assert (Decoded_Count = 3, "checked utf-8 decoded count");
       Status := Shaping.Text.Decode_UTF_8 (Invalid_Text_View, Decoded, Decoded_Count);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
               "utf-8 rejects overlong input");
       Assert (Decoded_Count = 0, "utf-8 failure clears count");
+      Shaping.Text.Decode_UTF_8_Checked
+        (Invalid_UTF8_Data, Decoded, Decoded_Count, Status);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "checked utf-8 rejects overlong input");
+      Assert (Decoded_Count = 0, "checked utf-8 failure clears count");
       Status :=
         Shaping.Text.Decode_Replacing_Invalid
           (Invalid_Text_View, Decoded, Decoded_Clusters, Decoded_Count);
@@ -4824,10 +5091,22 @@ begin
       Assert (Decoded (2) = 16#FFFD#, "utf-8 replacement second scalar");
       Assert (Decoded_Clusters (1) = 0, "utf-8 replacement first cluster");
       Assert (Decoded_Clusters (2) = 1, "utf-8 replacement second cluster");
+      Shaping.Text.Decode_UTF_8_Replacing_Checked
+        (Invalid_UTF8_Data, Decoded, Decoded_Count, Status);
+      Assert (Shaping.Results.Is_Success (Status),
+              "checked utf-8 replacement decode succeeds");
+      Assert (Decoded_Count = 2, "checked utf-8 replacement decoded count");
+      Assert (Decoded (1) = 16#FFFD#, "checked utf-8 replacement first scalar");
+      Assert (Decoded (2) = 16#FFFD#, "checked utf-8 replacement second scalar");
       Status := Shaping.Text.Decode_UTF_8 (Short_Text_View, Short_Decoded, Decoded_Count);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
               "utf-8 capacity failure");
       Assert (Decoded_Count = 0, "utf-8 capacity failure clears count");
+      Shaping.Text.Decode_UTF_8_Checked
+        (Short_UTF8_Data, Short_Decoded, Decoded_Count, Status);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "checked utf-8 capacity failure");
+      Assert (Decoded_Count = 0, "checked utf-8 capacity failure clears count");
       Assert (Shaping.Text.Encoding (UTF16_Text_View) = Shaping.Text.UTF_16,
               "utf-16 view records encoding");
       Assert (Shaping.Text.Byte_Length (UTF16_Text_View) = 6,
@@ -4837,12 +5116,21 @@ begin
       Assert (Decoded_Count = 2, "utf-16 decoded count");
       Assert (Decoded (1) = 16#0041#, "utf-16 bmp scalar");
       Assert (Decoded (2) = 16#1F600#, "utf-16 surrogate pair scalar");
+      Shaping.Text.Decode_UTF_16_Checked
+        (UTF16_Data, Decoded, Decoded_Count, Status);
+      Assert (Shaping.Results.Is_Success (Status), "checked utf-16 decode succeeds");
+      Assert (Decoded_Count = 2, "checked utf-16 decoded count");
       Status :=
         Shaping.Text.Decode_UTF_16
           (Invalid_High_UTF16_Text_View, Decoded, Decoded_Count);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
               "utf-16 rejects unpaired high surrogate");
       Assert (Decoded_Count = 0, "utf-16 high-surrogate failure clears count");
+      Shaping.Text.Decode_UTF_16_Checked
+        (Invalid_High_UTF16_Data, Decoded, Decoded_Count, Status);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "checked utf-16 rejects unpaired high surrogate");
+      Assert (Decoded_Count = 0, "checked utf-16 high-surrogate failure clears count");
       Status :=
         Shaping.Text.Decode_Replacing_Invalid
           (Invalid_High_UTF16_Text_View, Decoded, Decoded_Clusters, Decoded_Count);
@@ -4850,6 +5138,13 @@ begin
       Assert (Decoded_Count = 2, "utf-16 replacement decoded count");
       Assert (Decoded (1) = 16#FFFD#, "utf-16 replacement first scalar");
       Assert (Decoded (2) = 16#0041#, "utf-16 replacement keeps following scalar");
+      Shaping.Text.Decode_UTF_16_Replacing_Checked
+        (Invalid_High_UTF16_Data, Decoded, Decoded_Count, Status);
+      Assert (Shaping.Results.Is_Success (Status),
+              "checked utf-16 replacement decode succeeds");
+      Assert (Decoded_Count = 2, "checked utf-16 replacement decoded count");
+      Assert (Decoded (1) = 16#FFFD#, "checked utf-16 replacement first scalar");
+      Assert (Decoded (2) = 16#0041#, "checked utf-16 replacement keeps following scalar");
       Status :=
         Shaping.Text.Decode_UTF_16
           (Invalid_Low_UTF16_Text_View, Decoded, Decoded_Count);
@@ -4862,6 +5157,11 @@ begin
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
               "utf-16 capacity failure");
       Assert (Decoded_Count = 0, "utf-16 capacity failure clears count");
+      Shaping.Text.Decode_UTF_16_Checked
+        (UTF16_Data, Short_Decoded, Decoded_Count, Status);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "checked utf-16 capacity failure");
+      Assert (Decoded_Count = 0, "checked utf-16 capacity failure clears count");
       Status := Shaping.Text.Decode_UTF_8 (UTF16_Text_View, Decoded, Decoded_Count);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
               "utf-8 decoder rejects utf-16 view");
@@ -4877,18 +5177,33 @@ begin
       Assert (Decoded_Count = 2, "utf-32 decoded count");
       Assert (Decoded (1) = 16#0041#, "utf-32 bmp scalar");
       Assert (Decoded (2) = 16#1F600#, "utf-32 supplementary scalar");
+      Shaping.Text.Decode_UTF_32_Checked
+        (UTF32_Data, Decoded, Decoded_Count, Status);
+      Assert (Shaping.Results.Is_Success (Status), "checked utf-32 decode succeeds");
+      Assert (Decoded_Count = 2, "checked utf-32 decoded count");
       Status :=
         Shaping.Text.Decode_UTF_32
           (Invalid_Range_UTF32_Text_View, Decoded, Decoded_Count);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
               "utf-32 rejects out-of-range scalar");
       Assert (Decoded_Count = 0, "utf-32 range failure clears count");
+      Shaping.Text.Decode_UTF_32_Checked
+        (Invalid_Range_UTF32_Data, Decoded, Decoded_Count, Status);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "checked utf-32 rejects out-of-range scalar");
+      Assert (Decoded_Count = 0, "checked utf-32 range failure clears count");
       Status :=
         Shaping.Text.Decode_Replacing_Invalid
           (Invalid_Range_UTF32_Text_View, Decoded, Decoded_Clusters, Decoded_Count);
       Assert (Shaping.Results.Is_Success (Status), "utf-32 replacement decode succeeds");
       Assert (Decoded_Count = 1, "utf-32 replacement decoded count");
       Assert (Decoded (1) = 16#FFFD#, "utf-32 replacement scalar");
+      Shaping.Text.Decode_UTF_32_Replacing_Checked
+        (Invalid_Range_UTF32_Data, Decoded, Decoded_Count, Status);
+      Assert (Shaping.Results.Is_Success (Status),
+              "checked utf-32 replacement decode succeeds");
+      Assert (Decoded_Count = 1, "checked utf-32 replacement decoded count");
+      Assert (Decoded (1) = 16#FFFD#, "checked utf-32 replacement scalar");
       Status :=
         Shaping.Text.Decode_UTF_32
           (Invalid_Surrogate_UTF32_Text_View, Decoded, Decoded_Count);
@@ -4901,6 +5216,11 @@ begin
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
               "utf-32 capacity failure");
       Assert (Decoded_Count = 0, "utf-32 capacity failure clears count");
+      Shaping.Text.Decode_UTF_32_Checked
+        (UTF32_Data, Short_Decoded, Decoded_Count, Status);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "checked utf-32 capacity failure");
+      Assert (Decoded_Count = 0, "checked utf-32 capacity failure clears count");
       Status := Shaping.Text.Decode_UTF_32 (Text_View, Decoded, Decoded_Count);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
               "utf-32 decoder rejects utf-8 view");
@@ -4909,7 +5229,31 @@ begin
          Ranged_Text : Shaping.Text.Text_View;
          Bad_Ranged_Text : Shaping.Text.Text_View;
          Decoded_Clusters : Shaping.Cluster_ID_Array (1 .. 3);
+         Scalar_Data : constant Shaping.Code_Point_Array :=
+           [1 => 16#41#, 2 => 16#42#];
+         Scalar_Clusters : constant Shaping.Cluster_ID_Array := [1 => 10, 2 => 20];
+         Short_Clusters : constant Shaping.Cluster_ID_Array := [1 => 10];
       begin
+         Assert
+           (Shaping.Text.Scalar_Cluster_Lengths_Match
+              (Scalar_Data, Scalar_Clusters),
+            "scalar cluster lengths match");
+         Assert
+           (not Shaping.Text.Scalar_Cluster_Lengths_Match
+              (Scalar_Data, Short_Clusters),
+            "scalar cluster length mismatch is detected");
+         Assert (Shaping.Text.Valid_Range_Bounds (2, 2),
+                 "text range bounds validate");
+         Assert (not Shaping.Text.Valid_Range_Bounds (3, 2),
+                 "text reversed range bounds fail");
+         Assert (Shaping.Text.Range_Fits_Decoded_Count (2, 2, 3),
+                 "text range fits decoded count");
+         Assert (not Shaping.Text.Range_Fits_Decoded_Count (3, 4, 3),
+                 "text range exceeding decoded count fails");
+         Assert (Shaping.Text.Context_Contains_Item_Range (2, 2, 1, 3),
+                 "text context contains item range");
+         Assert (not Shaping.Text.Context_Contains_Item_Range (2, 3, 1, 2),
+                 "text context must include item last");
          Status := Shaping.Text.With_Item_Range (UTF16_Text_View, 2, 2, Ranged_Text);
          Assert (Shaping.Results.Is_Success (Status), "utf-16 item range attaches");
          Status :=
@@ -5116,9 +5460,19 @@ begin
       Assert (Shaping.Diagnostics.Count (Diagnostics) = 1, "diagnostic count is bounded");
       Assert (Shaping.Diagnostics.ID (Shaping.Diagnostics.Diagnostic_At (Diagnostics, 1)) = 1,
               "diagnostic id is retained");
+      Shaping.Diagnostics.Append_Checked
+        (Buffer => Diagnostics,
+         Item => Shaping.Diagnostics.Create
+           (2, Shaping.Errors.Information, Shaping.Diagnostics.Definitions, Shaping.Errors.Ok),
+         Status => Status);
+      Assert (Shaping.Results.Is_Success (Status), "checked diagnostic append succeeds");
+      Assert (Shaping.Diagnostics.Count (Diagnostics) = 2,
+              "checked diagnostic count is bounded");
+      Assert (Shaping.Diagnostics.ID (Shaping.Diagnostics.Diagnostic_At (Diagnostics, 2)) = 2,
+              "checked diagnostic id is retained");
       Assert
-        (not Shaping.Diagnostics.Has_Table_Tag
-           (Shaping.Diagnostics.Diagnostic_At (Diagnostics, 1)),
+         (not Shaping.Diagnostics.Has_Table_Tag
+            (Shaping.Diagnostics.Diagnostic_At (Diagnostics, 1)),
          "diagnostic table tag is optional");
       Assert
         (not Shaping.Diagnostics.Has_Source_Range
@@ -5178,12 +5532,19 @@ begin
            Family => Shaping.Tracing.Buffer_Mutation,
            ID => 9_002);
       Assert (Shaping.Results.Is_Success (Status), "trace mutation append succeeds");
-      Assert (Shaping.Tracing.Count (Trace) = 2, "trace count is bounded");
+      Shaping.Tracing.Append_Checked
+        (Buffer => Trace,
+         Family => Shaping.Tracing.Resource_Accounting,
+         ID => 9_003,
+         Status => Status);
+      Assert (Shaping.Results.Is_Success (Status), "checked trace append succeeds");
+      Assert (Shaping.Tracing.Count (Trace) = 3, "trace count is bounded");
       Assert (Shaping.Tracing.Family_At (Trace, 2) = Shaping.Tracing.Buffer_Mutation,
               "trace family is retained");
       Assert (Shaping.Tracing.ID_At (Trace, 1) = 9_001, "trace id is retained");
       Assert (Shaping.Tracing.ID_At (Trace, 2) = 9_002, "second trace id is retained");
-      Assert (Shaping.Tracing.ID_At (Trace, 3) = 0, "out-of-range trace id is zero");
+      Assert (Shaping.Tracing.ID_At (Trace, 3) = 9_003, "checked trace id is retained");
+      Assert (Shaping.Tracing.ID_At (Trace, 4) = 0, "out-of-range trace id is zero");
       Shaping.Tracing.Reset (Trace);
       for Event_Index in 1 .. Shaping.Tracing.Max_Trace_Events loop
          Status :=

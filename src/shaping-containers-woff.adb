@@ -1,4 +1,6 @@
-package body Shaping.Containers.WOFF is
+package body Shaping.Containers.WOFF
+  with SPARK_Mode
+is
    function Is_Inspected (Status : WOFF_Status) return Boolean is
    begin
       return Status /= Not_Inspected;

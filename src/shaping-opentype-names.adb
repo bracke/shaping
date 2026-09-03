@@ -1,4 +1,6 @@
-package body Shaping.OpenType.Names is
+package body Shaping.OpenType.Names
+  with SPARK_Mode
+is
    function Is_Predefined (ID : Name_ID) return Boolean is
    begin
       return ID in

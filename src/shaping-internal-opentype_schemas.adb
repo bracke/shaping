@@ -1,7 +1,10 @@
 with Shaping.Errors;
 
-package body Shaping.Internal.OpenType_Schemas is
+package body Shaping.Internal.OpenType_Schemas
+  with SPARK_Mode
+is
    use type Interfaces.Unsigned_32;
+   use type Interfaces.Unsigned_64;
 
    function Empty_Field return Field_Definition;
 
@@ -26,34 +29,61 @@ package body Shaping.Internal.OpenType_Schemas is
      (Left  : Field_Definition;
       Right : Field_Definition) return Boolean
    is
-      Left_End : Table_Offset;
-      Right_End : Table_Offset;
+      Left_Start : constant Interfaces.Unsigned_64 :=
+        Interfaces.Unsigned_64 (Left.Offset);
+      Right_Start : constant Interfaces.Unsigned_64 :=
+        Interfaces.Unsigned_64 (Right.Offset);
+      Left_End : Interfaces.Unsigned_64;
+      Right_End : Interfaces.Unsigned_64;
    begin
       if Left.Size = 0 or else Right.Size = 0 then
          return False;
       end if;
 
-      Left_End := Left.Offset + Table_Offset (Left.Size) - 1;
-      Right_End := Right.Offset + Table_Offset (Right.Size) - 1;
-      return Left.Offset <= Right_End and then Right.Offset <= Left_End;
+      Left_End := Left_Start + Interfaces.Unsigned_64 (Left.Size) - 1;
+      Right_End := Right_Start + Interfaces.Unsigned_64 (Right.Size) - 1;
+      return Left_Start <= Right_End and then Right_Start <= Left_End;
    end Overlaps;
 
    function Build
      (Tag    : Table_Tag;
       Fields : Field_Definition_Array;
       Schema : out Compiled_Table_Schema) return Results.Status
+      with SPARK_Mode => Off
    is
-      Field_End : Table_Length;
+      Status : Results.Status;
+   begin
+      Build_Checked (Tag, Fields, Schema, Status);
+      return Status;
+   end Build;
+
+   procedure Build_Checked
+     (Tag    : Table_Tag;
+      Fields : Field_Definition_Array;
+      Schema : out Compiled_Table_Schema;
+      Status : out Results.Status)
+   is
+      Field_End : Interfaces.Unsigned_64;
    begin
       Schema := (Table => 0, Fields => [others => Empty_Field], Total => 0, Minimum => 0);
 
       if Tag = 0 or else Fields'Length = 0 or else Fields'Length > Max_Fields then
-         return Results.Failure (Errors.Invalid_Argument);
+         Status := Results.Failure (Errors.Invalid_Argument);
+         return;
       end if;
 
       for Index in Fields'Range loop
          if Fields (Index).Stable_ID = 0 or else Fields (Index).Size = 0 then
-            return Results.Failure (Errors.Invalid_Argument);
+            Status := Results.Failure (Errors.Invalid_Argument);
+            return;
+         end if;
+
+         Field_End :=
+           Interfaces.Unsigned_64 (Fields (Index).Offset)
+           + Interfaces.Unsigned_64 (Fields (Index).Size);
+         if Field_End > Interfaces.Unsigned_64 (Table_Length'Last) then
+            Status := Results.Failure (Errors.Invalid_Argument);
+            return;
          end if;
 
          if Fields (Index).Ownership = No_Offset
@@ -61,13 +91,15 @@ package body Shaping.Internal.OpenType_Schemas is
              (Fields (Index).Cycle_Behavior /= No_Cycles
               or else Fields (Index).Traversal_Bound /= 0)
          then
-            return Results.Failure (Errors.Invalid_Argument);
+            Status := Results.Failure (Errors.Invalid_Argument);
+            return;
          end if;
 
          if Fields (Index).Ownership /= No_Offset
            and then Fields (Index).Traversal_Bound = 0
          then
-            return Results.Failure (Errors.Invalid_Argument);
+            Status := Results.Failure (Errors.Invalid_Argument);
+            return;
          end if;
 
          if Schema.Total > 0 then
@@ -77,14 +109,14 @@ package body Shaping.Internal.OpenType_Schemas is
                              Fields => [others => Empty_Field],
                              Total => 0,
                              Minimum => 0);
-                  return Results.Failure (Errors.Invalid_Argument);
+                  Status := Results.Failure (Errors.Invalid_Argument);
+                  return;
                end if;
             end loop;
          end if;
 
-         Field_End := Table_Length (Fields (Index).Offset) + Fields (Index).Size;
-         if Field_End > Schema.Minimum then
-            Schema.Minimum := Field_End;
+         if Table_Length (Field_End) > Schema.Minimum then
+            Schema.Minimum := Table_Length (Field_End);
          end if;
 
          Schema.Total := Schema.Total + 1;
@@ -92,8 +124,8 @@ package body Shaping.Internal.OpenType_Schemas is
       end loop;
 
       Schema.Table := Tag;
-      return Results.Success;
-   end Build;
+      Status := Results.Success;
+   end Build_Checked;
 
    function Tag (Schema : Compiled_Table_Schema) return Table_Tag is
    begin

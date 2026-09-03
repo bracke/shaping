@@ -96,6 +96,120 @@ is
    --  @return Byte count.
    function Byte_Length (Text : Text_View) return Byte_Count;
 
+   --  Return whether caller-owned scalar and cluster arrays can be paired.
+   --  @param Data Unicode scalar values.
+   --  @param Clusters Caller-owned source cluster IDs.
+   --  @return True when both arrays expose the same number of entries.
+   function Scalar_Cluster_Lengths_Match
+     (Data     : Code_Point_Array;
+      Clusters : Cluster_ID_Array) return Boolean
+      with SPARK_Mode;
+
+   --  Return whether explicit decoded item-range bounds are structurally valid.
+   --  @param First_Source One-based first decoded item.
+   --  @param Last_Source One-based last decoded item.
+   --  @return True when the bounds are nonzero and ordered.
+   function Valid_Range_Bounds
+     (First_Source : Source_Index;
+      Last_Source  : Source_Index) return Boolean
+      with SPARK_Mode;
+
+   --  Return whether explicit item-range bounds fit a decoded item count.
+   --  @param First_Source One-based first decoded item.
+   --  @param Last_Source One-based last decoded item.
+   --  @param Decoded_Count Number of decoded source items.
+   --  @return True when bounds are structurally valid and within count.
+   function Range_Fits_Decoded_Count
+     (First_Source  : Source_Index;
+      Last_Source   : Source_Index;
+      Decoded_Count : Natural) return Boolean
+      with SPARK_Mode;
+
+   --  Return whether a context range contains an item range.
+   --  @param Item_First One-based first decoded item.
+   --  @param Item_Last One-based last decoded item.
+   --  @param Context_First One-based first context item.
+   --  @param Context_Last One-based last context item.
+   --  @return True when both ranges are valid and context contains item bounds.
+   function Context_Contains_Item_Range
+     (Item_First    : Source_Index;
+      Item_Last     : Source_Index;
+      Context_First : Source_Index;
+      Context_Last  : Source_Index) return Boolean
+      with SPARK_Mode;
+
+   --  Decode UTF-8 bytes through a SPARK-compatible checked profile.
+   --  @param Data UTF-8 bytes.
+   --  @param Output Caller-owned scalar output storage.
+   --  @param Count Number of decoded scalar values on success.
+   --  @param Status Success or a structured invalid-text/capacity failure.
+   procedure Decode_UTF_8_Checked
+     (Data   : Byte_Array;
+      Output : in out Code_Point_Array;
+      Count  : out Natural;
+      Status : out Results.Status)
+      with SPARK_Mode;
+
+   --  Decode UTF-16 code units through a SPARK-compatible checked profile.
+   --  @param Data UTF-16 code units.
+   --  @param Output Caller-owned scalar output storage.
+   --  @param Count Number of decoded scalar values on success.
+   --  @param Status Success or a structured invalid-text/capacity failure.
+   procedure Decode_UTF_16_Checked
+     (Data   : UTF_16_Code_Unit_Array;
+      Output : in out Code_Point_Array;
+      Count  : out Natural;
+      Status : out Results.Status)
+      with SPARK_Mode;
+
+   --  Decode UTF-32 code units through a SPARK-compatible checked profile.
+   --  @param Data UTF-32 code units.
+   --  @param Output Caller-owned scalar output storage.
+   --  @param Count Number of decoded scalar values on success.
+   --  @param Status Success or a structured invalid-text/capacity failure.
+   procedure Decode_UTF_32_Checked
+     (Data   : UTF_32_Code_Unit_Array;
+      Output : in out Code_Point_Array;
+      Count  : out Natural;
+      Status : out Results.Status)
+      with SPARK_Mode;
+
+   --  Decode UTF-8 bytes, replacing malformed source units with U+FFFD.
+   --  @param Data UTF-8 bytes.
+   --  @param Output Caller-owned scalar output storage.
+   --  @param Count Number of decoded scalar values on success.
+   --  @param Status Success or capacity failure.
+   procedure Decode_UTF_8_Replacing_Checked
+     (Data   : Byte_Array;
+      Output : in out Code_Point_Array;
+      Count  : out Natural;
+      Status : out Results.Status)
+      with SPARK_Mode;
+
+   --  Decode UTF-16 code units, replacing malformed surrogates with U+FFFD.
+   --  @param Data UTF-16 code units.
+   --  @param Output Caller-owned scalar output storage.
+   --  @param Count Number of decoded scalar values on success.
+   --  @param Status Success or capacity failure.
+   procedure Decode_UTF_16_Replacing_Checked
+     (Data   : UTF_16_Code_Unit_Array;
+      Output : in out Code_Point_Array;
+      Count  : out Natural;
+      Status : out Results.Status)
+      with SPARK_Mode;
+
+   --  Decode UTF-32 code units, replacing invalid scalar values with U+FFFD.
+   --  @param Data UTF-32 code units.
+   --  @param Output Caller-owned scalar output storage.
+   --  @param Count Number of decoded scalar values on success.
+   --  @param Status Success or capacity failure.
+   procedure Decode_UTF_32_Replacing_Checked
+     (Data   : UTF_32_Code_Unit_Array;
+      Output : in out Code_Point_Array;
+      Count  : out Natural;
+      Status : out Results.Status)
+      with SPARK_Mode;
+
    --  Decode UTF-8 into caller-owned scalar storage.
    --  @param Text UTF-8 text view.
    --  @param Output Caller-owned scalar output storage.

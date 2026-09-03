@@ -2,7 +2,9 @@ with Interfaces;
 with Shaping.Errors;
 with Shaping.Unicode;
 
-package body Shaping.Internal.Unicode_Ada_Generator is
+package body Shaping.Internal.Unicode_Ada_Generator
+  with SPARK_Mode
+is
    use type Interfaces.Unsigned_32;
 
    LF : constant Character := Character'Val (10);
@@ -363,6 +365,7 @@ package body Shaping.Internal.Unicode_Ada_Generator is
       Count : Natural := 1;
    begin
       while Remaining >= 10 loop
+         pragma Loop_Variant (Decreases => Remaining);
          Remaining := Remaining / 10;
          Count := Count + 1;
       end loop;
@@ -426,6 +429,20 @@ package body Shaping.Internal.Unicode_Ada_Generator is
       Package_Name : String;
       Output       : in out String;
       Written      : out Natural) return Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Emit_Script_Body_Checked (Model, Package_Name, Output, Written, Status);
+      return Status;
+   end Emit_Script_Body;
+
+   procedure Emit_Script_Body_Checked
+     (Model        : Unicode_Property_Generation.Script_Range_Model;
+      Package_Name : String;
+      Output       : in out String;
+      Written      : out Natural;
+      Status       : out Results.Status)
    is
       Needed : Natural;
       Cursor : Natural := Output'First;
@@ -433,12 +450,14 @@ package body Shaping.Internal.Unicode_Ada_Generator is
    begin
       Written := 0;
       if Package_Name'Length = 0 then
-         return Results.Failure (Errors.Invalid_Text);
+         Status := Results.Failure (Errors.Invalid_Text);
+         return;
       end if;
 
       Needed := Required_Length (Model, Package_Name);
       if Output'Length < Needed then
-         return Results.Failure (Errors.Capacity_Exceeded);
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
       end if;
 
       Count := Unicode_Property_Generation.Script_Range_Count (Model);
@@ -502,15 +521,30 @@ package body Shaping.Internal.Unicode_Ada_Generator is
 
       Write_Text ("   end Script_Of;" & LF & LF, Output, Cursor);
       Write_Text ("end " & Package_Name & ";" & LF, Output, Cursor);
+      pragma Assert (Cursor = Output'First + Needed);
       Written := Needed;
-      return Results.Success;
-   end Emit_Script_Body;
+      Status := Results.Success;
+   end Emit_Script_Body_Checked;
 
    function Emit_Record_Body
      (Model        : Unicode_Data_Generation.Unicode_Record_Model;
       Package_Name : String;
       Output       : in out String;
       Written      : out Natural) return Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Emit_Record_Body_Checked (Model, Package_Name, Output, Written, Status);
+      return Status;
+   end Emit_Record_Body;
+
+   procedure Emit_Record_Body_Checked
+     (Model        : Unicode_Data_Generation.Unicode_Record_Model;
+      Package_Name : String;
+      Output       : in out String;
+      Written      : out Natural;
+      Status       : out Results.Status)
    is
       Needed : Natural;
       Cursor : Natural := Output'First;
@@ -518,12 +552,14 @@ package body Shaping.Internal.Unicode_Ada_Generator is
    begin
       Written := 0;
       if Package_Name'Length = 0 then
-         return Results.Failure (Errors.Invalid_Text);
+         Status := Results.Failure (Errors.Invalid_Text);
+         return;
       end if;
 
       Needed := Required_Record_Length (Model, Package_Name);
       if Output'Length < Needed then
-         return Results.Failure (Errors.Capacity_Exceeded);
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
       end if;
 
       Count := Unicode_Data_Generation.Record_Count (Model);
@@ -603,15 +639,30 @@ package body Shaping.Internal.Unicode_Ada_Generator is
 
       Write_Text ("   end Canonical_Combining_Class;" & LF & LF, Output, Cursor);
       Write_Text ("end " & Package_Name & ";" & LF, Output, Cursor);
+      pragma Assert (Cursor = Output'First + Needed);
       Written := Needed;
-      return Results.Success;
-   end Emit_Record_Body;
+      Status := Results.Success;
+   end Emit_Record_Body_Checked;
 
    function Emit_Decomposition_Body
      (Model        : Unicode_Data_Generation.Unicode_Record_Model;
       Package_Name : String;
       Output       : in out String;
       Written      : out Natural) return Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Emit_Decomposition_Body_Checked (Model, Package_Name, Output, Written, Status);
+      return Status;
+   end Emit_Decomposition_Body;
+
+   procedure Emit_Decomposition_Body_Checked
+     (Model        : Unicode_Data_Generation.Unicode_Record_Model;
+      Package_Name : String;
+      Output       : in out String;
+      Written      : out Natural;
+      Status       : out Results.Status)
    is
       Needed : Natural;
       Cursor : Natural := Output'First;
@@ -620,12 +671,14 @@ package body Shaping.Internal.Unicode_Ada_Generator is
    begin
       Written := 0;
       if Package_Name'Length = 0 then
-         return Results.Failure (Errors.Invalid_Text);
+         Status := Results.Failure (Errors.Invalid_Text);
+         return;
       end if;
 
       Needed := Required_Decomposition_Length (Model, Package_Name);
       if Output'Length < Needed then
-         return Results.Failure (Errors.Capacity_Exceeded);
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
       end if;
 
       Count := Unicode_Data_Generation.Record_Count (Model);
@@ -693,15 +746,30 @@ package body Shaping.Internal.Unicode_Ada_Generator is
       Write_Text ("      return 0;" & LF, Output, Cursor);
       Write_Text ("   end Decomposition_Code;" & LF & LF, Output, Cursor);
       Write_Text ("end " & Package_Name & ";" & LF, Output, Cursor);
+      pragma Assert (Cursor = Output'First + Needed);
       Written := Needed;
-      return Results.Success;
-   end Emit_Decomposition_Body;
+      Status := Results.Success;
+   end Emit_Decomposition_Body_Checked;
 
    function Emit_Composition_Body
      (Model        : Unicode_Composition_Generation.Composition_Model;
       Package_Name : String;
       Output       : in out String;
       Written      : out Natural) return Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Emit_Composition_Body_Checked (Model, Package_Name, Output, Written, Status);
+      return Status;
+   end Emit_Composition_Body;
+
+   procedure Emit_Composition_Body_Checked
+     (Model        : Unicode_Composition_Generation.Composition_Model;
+      Package_Name : String;
+      Output       : in out String;
+      Written      : out Natural;
+      Status       : out Results.Status)
    is
       Needed : Natural;
       Cursor : Natural := Output'First;
@@ -709,12 +777,14 @@ package body Shaping.Internal.Unicode_Ada_Generator is
    begin
       Written := 0;
       if Package_Name'Length = 0 then
-         return Results.Failure (Errors.Invalid_Text);
+         Status := Results.Failure (Errors.Invalid_Text);
+         return;
       end if;
 
       Needed := Required_Composition_Length (Model, Package_Name);
       if Output'Length < Needed then
-         return Results.Failure (Errors.Capacity_Exceeded);
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
       end if;
 
       Count := Unicode_Composition_Generation.Composition_Count (Model);
@@ -758,7 +828,8 @@ package body Shaping.Internal.Unicode_Ada_Generator is
       Write_Text ("      return False;" & LF, Output, Cursor);
       Write_Text ("   end Compose;" & LF & LF, Output, Cursor);
       Write_Text ("end " & Package_Name & ";" & LF, Output, Cursor);
+      pragma Assert (Cursor = Output'First + Needed);
       Written := Needed;
-      return Results.Success;
-   end Emit_Composition_Body;
+      Status := Results.Success;
+   end Emit_Composition_Body_Checked;
 end Shaping.Internal.Unicode_Ada_Generator;

@@ -1,7 +1,7 @@
 with Shaping.Results;
 
 package Shaping.Internal.Definition_Generated_Verifier
-  with Pure
+  with Pure, SPARK_Mode
 is
    --  Verify a generated Ada package specification skeleton.
    --  @param Text Generated Ada source text to verify.

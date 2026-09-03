@@ -1,4 +1,6 @@
-package body Shaping.Plans is
+package body Shaping.Plans
+  with SPARK_Mode
+is
 
    function Create
      (Font            : Fonts.Font;

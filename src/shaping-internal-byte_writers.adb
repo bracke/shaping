@@ -3,37 +3,45 @@ with Shaping.Errors;
 package body Shaping.Internal.Byte_Writers is
    use type Interfaces.Unsigned_32;
 
-   function Has_Capacity
-     (Writer : Byte_Writer;
-      Count  : Shaping.Byte_Count) return Boolean;
-
-   function Has_Bytes_At
-     (Writer : Byte_Writer;
+   procedure Set_Byte_At
+     (Data   : in out Shaping.Byte_Array;
       Offset : Shaping.Byte_Count;
-      Count  : Shaping.Byte_Count) return Boolean;
+      Value  : Shaping.Byte)
+      with SPARK_Mode;
 
-   function Has_Capacity
-     (Writer : Byte_Writer;
+   function Has_Capacity_In
+     (Data   : Shaping.Byte_Array;
+      Cursor : Shaping.Byte_Count;
       Count  : Shaping.Byte_Count) return Boolean
+      with SPARK_Mode
    is
-      Capacity : constant Shaping.Byte_Count :=
-        Shaping.Byte_Count (Writer.Data'Length);
+      Capacity : constant Shaping.Byte_Count := Shaping.Byte_Count (Data'Length);
    begin
-      return Writer.Cursor <= Capacity
-        and then Count <= Capacity - Writer.Cursor;
-   end Has_Capacity;
+      return Cursor <= Capacity
+        and then Count <= Capacity - Cursor;
+   end Has_Capacity_In;
 
-   function Has_Bytes_At
-     (Writer : Byte_Writer;
+   function Has_Bytes_At_In
+     (Data   : Shaping.Byte_Array;
       Offset : Shaping.Byte_Count;
       Count  : Shaping.Byte_Count) return Boolean
+      with SPARK_Mode
    is
-      Capacity : constant Shaping.Byte_Count :=
-        Shaping.Byte_Count (Writer.Data'Length);
+      Capacity : constant Shaping.Byte_Count := Shaping.Byte_Count (Data'Length);
    begin
       return Offset <= Capacity
         and then Count <= Capacity - Offset;
-   end Has_Bytes_At;
+   end Has_Bytes_At_In;
+
+   procedure Set_Byte_At
+     (Data   : in out Shaping.Byte_Array;
+      Offset : Shaping.Byte_Count;
+      Value  : Shaping.Byte)
+      with SPARK_Mode
+   is
+   begin
+      Data (Data'First + Natural (Offset)) := Value;
+   end Set_Byte_At;
 
    function Create (Data : not null Writable_Byte_Array_Access) return Byte_Writer is
    begin
@@ -48,166 +56,371 @@ package body Shaping.Internal.Byte_Writers is
    function Write_Byte
      (Writer : in out Byte_Writer;
       Value  : Shaping.Byte) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Write_Byte_Checked (Writer, Value, Status);
+      return Status;
+   end Write_Byte;
+
+   procedure Write_Byte_Checked
+     (Writer : in out Byte_Writer;
+      Value  : Shaping.Byte;
+      Status : out Results.Status)
    is
    begin
-      if not Has_Capacity (Writer, 1) then
-         return Results.Failure (Errors.Capacity_Exceeded);
+      Write_Byte_Into_Checked (Writer.Data.all, Writer.Cursor, Value, Status);
+   end Write_Byte_Checked;
+
+   procedure Write_Byte_Into_Checked
+     (Data   : in out Shaping.Byte_Array;
+      Cursor : in out Shaping.Byte_Count;
+      Value  : Shaping.Byte;
+      Status : out Results.Status)
+      with SPARK_Mode
+   is
+   begin
+      if not Has_Capacity_In (Data, Cursor, 1) then
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
       end if;
 
-      Writer.Data (Writer.Data'First + Natural (Writer.Cursor)) := Value;
-      Writer.Cursor := Writer.Cursor + 1;
-      return Results.Success;
-   end Write_Byte;
+      Set_Byte_At (Data, Cursor, Value);
+      Cursor := Cursor + 1;
+      Status := Results.Success;
+   end Write_Byte_Into_Checked;
 
    function Write_U16_BE
      (Writer : in out Byte_Writer;
       Value  : Natural) return Results.Status
+     with SPARK_Mode => Off
    is
       Status : Results.Status;
    begin
-      if Value > 16#FFFF# then
-         return Results.Failure (Errors.Invalid_Argument);
-      end if;
-
-      Status := Write_Byte (Writer, Shaping.Byte (Value / 16#100#));
-      if not Results.Is_Success (Status) then
-         return Status;
-      end if;
-
-      return Write_Byte (Writer, Shaping.Byte (Value mod 16#100#));
+      Write_U16_BE_Checked (Writer, Value, Status);
+      return Status;
    end Write_U16_BE;
+
+   procedure Write_U16_BE_Checked
+     (Writer : in out Byte_Writer;
+      Value  : Natural;
+      Status : out Results.Status)
+   is
+   begin
+      Write_U16_BE_Into_Checked (Writer.Data.all, Writer.Cursor, Value, Status);
+   end Write_U16_BE_Checked;
+
+   procedure Write_U16_BE_Into_Checked
+     (Data   : in out Shaping.Byte_Array;
+      Cursor : in out Shaping.Byte_Count;
+      Value  : Natural;
+      Status : out Results.Status)
+      with SPARK_Mode
+   is
+   begin
+      if Value > 16#FFFF# then
+         Status := Results.Failure (Errors.Invalid_Argument);
+         return;
+      end if;
+      if not Has_Capacity_In (Data, Cursor, 2) then
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
+      end if;
+
+      Write_Byte_Into_Checked (Data, Cursor, Shaping.Byte (Value / 16#100#), Status);
+      if not Results.Is_Success (Status) then
+         return;
+      end if;
+
+      Write_Byte_Into_Checked (Data, Cursor, Shaping.Byte (Value mod 16#100#), Status);
+   end Write_U16_BE_Into_Checked;
 
    function Write_U32_BE
      (Writer : in out Byte_Writer;
       Value  : Interfaces.Unsigned_32) return Results.Status
+     with SPARK_Mode => Off
    is
       Status : Results.Status;
    begin
-      Status :=
-        Write_Byte
-          (Writer, Shaping.Byte ((Value / 16#01_00_00_00#) mod 16#100#));
-      if not Results.Is_Success (Status) then
-         return Status;
-      end if;
-
-      Status :=
-        Write_Byte
-          (Writer, Shaping.Byte ((Value / 16#00_01_00_00#) mod 16#100#));
-      if not Results.Is_Success (Status) then
-         return Status;
-      end if;
-
-      Status :=
-        Write_Byte
-          (Writer, Shaping.Byte ((Value / 16#00_00_01_00#) mod 16#100#));
-      if not Results.Is_Success (Status) then
-         return Status;
-      end if;
-
-      return Write_Byte (Writer, Shaping.Byte (Value mod 16#100#));
+      Write_U32_BE_Checked (Writer, Value, Status);
+      return Status;
    end Write_U32_BE;
+
+   procedure Write_U32_BE_Checked
+     (Writer : in out Byte_Writer;
+      Value  : Interfaces.Unsigned_32;
+      Status : out Results.Status)
+   is
+   begin
+      Write_U32_BE_Into_Checked (Writer.Data.all, Writer.Cursor, Value, Status);
+   end Write_U32_BE_Checked;
+
+   procedure Write_U32_BE_Into_Checked
+     (Data   : in out Shaping.Byte_Array;
+      Cursor : in out Shaping.Byte_Count;
+      Value  : Interfaces.Unsigned_32;
+      Status : out Results.Status)
+      with SPARK_Mode
+   is
+   begin
+      if not Has_Capacity_In (Data, Cursor, 4) then
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
+      end if;
+
+      Write_Byte_Into_Checked
+          (Data, Cursor, Shaping.Byte ((Value / 16#01_00_00_00#) mod 16#100#), Status);
+      if not Results.Is_Success (Status) then
+         return;
+      end if;
+
+      Write_Byte_Into_Checked
+          (Data, Cursor, Shaping.Byte ((Value / 16#00_01_00_00#) mod 16#100#), Status);
+      if not Results.Is_Success (Status) then
+         return;
+      end if;
+
+      Write_Byte_Into_Checked
+          (Data, Cursor, Shaping.Byte ((Value / 16#00_00_01_00#) mod 16#100#), Status);
+      if not Results.Is_Success (Status) then
+         return;
+      end if;
+
+      Write_Byte_Into_Checked (Data, Cursor, Shaping.Byte (Value mod 16#100#), Status);
+   end Write_U32_BE_Into_Checked;
 
    function Write_Byte_At
      (Writer : Byte_Writer;
       Offset : Shaping.Byte_Count;
       Value  : Shaping.Byte) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Write_Byte_At_Checked (Writer, Offset, Value, Status);
+      return Status;
+   end Write_Byte_At;
+
+   procedure Write_Byte_At_Checked
+     (Writer : Byte_Writer;
+      Offset : Shaping.Byte_Count;
+      Value  : Shaping.Byte;
+      Status : out Results.Status)
    is
    begin
-      if not Has_Bytes_At (Writer, Offset, 1) then
-         return Results.Failure (Errors.Capacity_Exceeded);
+      Write_Byte_At_Into_Checked (Writer.Data.all, Offset, Value, Status);
+   end Write_Byte_At_Checked;
+
+   procedure Write_Byte_At_Into_Checked
+     (Data   : in out Shaping.Byte_Array;
+      Offset : Shaping.Byte_Count;
+      Value  : Shaping.Byte;
+      Status : out Results.Status)
+      with SPARK_Mode
+   is
+   begin
+      if not Has_Bytes_At_In (Data, Offset, 1) then
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
       end if;
 
-      Writer.Data (Writer.Data'First + Natural (Offset)) := Value;
-      return Results.Success;
-   end Write_Byte_At;
+      Set_Byte_At (Data, Offset, Value);
+      Status := Results.Success;
+   end Write_Byte_At_Into_Checked;
 
    function Write_U16_BE_At
      (Writer : Byte_Writer;
       Offset : Shaping.Byte_Count;
       Value  : Natural) return Results.Status
+     with SPARK_Mode => Off
    is
       Status : Results.Status;
    begin
-      if Value > 16#FFFF# then
-         return Results.Failure (Errors.Invalid_Argument);
-      end if;
-
-      Status := Write_Byte_At (Writer, Offset, Shaping.Byte (Value / 16#100#));
-      if not Results.Is_Success (Status) then
-         return Status;
-      end if;
-
-      return Write_Byte_At
-        (Writer, Offset + 1, Shaping.Byte (Value mod 16#100#));
+      Write_U16_BE_At_Checked (Writer, Offset, Value, Status);
+      return Status;
    end Write_U16_BE_At;
+
+   procedure Write_U16_BE_At_Checked
+     (Writer : Byte_Writer;
+      Offset : Shaping.Byte_Count;
+      Value  : Natural;
+      Status : out Results.Status)
+   is
+   begin
+      Write_U16_BE_At_Into_Checked (Writer.Data.all, Offset, Value, Status);
+   end Write_U16_BE_At_Checked;
+
+   procedure Write_U16_BE_At_Into_Checked
+     (Data   : in out Shaping.Byte_Array;
+      Offset : Shaping.Byte_Count;
+      Value  : Natural;
+      Status : out Results.Status)
+      with SPARK_Mode
+   is
+   begin
+      if Value > 16#FFFF# then
+         Status := Results.Failure (Errors.Invalid_Argument);
+         return;
+      end if;
+      if not Has_Bytes_At_In (Data, Offset, 2) then
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
+      end if;
+
+      Write_Byte_At_Into_Checked
+        (Data, Offset, Shaping.Byte (Value / 16#100#), Status);
+      if not Results.Is_Success (Status) then
+         return;
+      end if;
+
+      Write_Byte_At_Into_Checked
+        (Data, Offset + 1, Shaping.Byte (Value mod 16#100#), Status);
+   end Write_U16_BE_At_Into_Checked;
 
    function Write_U32_BE_At
      (Writer : Byte_Writer;
       Offset : Shaping.Byte_Count;
       Value  : Interfaces.Unsigned_32) return Results.Status
+     with SPARK_Mode => Off
    is
       Status : Results.Status;
    begin
-      Status := Write_Byte_At
-        (Writer,
-         Offset,
-         Shaping.Byte ((Value / 16#01_00_00_00#) mod 16#100#));
-      if not Results.Is_Success (Status) then
-         return Status;
-      end if;
-
-      Status := Write_Byte_At
-        (Writer,
-         Offset + 1,
-         Shaping.Byte ((Value / 16#00_01_00_00#) mod 16#100#));
-      if not Results.Is_Success (Status) then
-         return Status;
-      end if;
-
-      Status := Write_Byte_At
-        (Writer,
-         Offset + 2,
-         Shaping.Byte ((Value / 16#00_00_01_00#) mod 16#100#));
-      if not Results.Is_Success (Status) then
-         return Status;
-      end if;
-
-      return Write_Byte_At
-        (Writer, Offset + 3, Shaping.Byte (Value mod 16#100#));
+      Write_U32_BE_At_Checked (Writer, Offset, Value, Status);
+      return Status;
    end Write_U32_BE_At;
+
+   procedure Write_U32_BE_At_Checked
+     (Writer : Byte_Writer;
+      Offset : Shaping.Byte_Count;
+      Value  : Interfaces.Unsigned_32;
+      Status : out Results.Status)
+   is
+   begin
+      Write_U32_BE_At_Into_Checked (Writer.Data.all, Offset, Value, Status);
+   end Write_U32_BE_At_Checked;
+
+   procedure Write_U32_BE_At_Into_Checked
+     (Data   : in out Shaping.Byte_Array;
+      Offset : Shaping.Byte_Count;
+      Value  : Interfaces.Unsigned_32;
+      Status : out Results.Status)
+      with SPARK_Mode
+   is
+   begin
+      if not Has_Bytes_At_In (Data, Offset, 4) then
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
+      end if;
+
+      Write_Byte_At_Into_Checked
+        (Data,
+         Offset,
+         Shaping.Byte ((Value / 16#01_00_00_00#) mod 16#100#),
+         Status);
+      if not Results.Is_Success (Status) then
+         return;
+      end if;
+
+      Write_Byte_At_Into_Checked
+        (Data,
+         Offset + 1,
+         Shaping.Byte ((Value / 16#00_01_00_00#) mod 16#100#),
+         Status);
+      if not Results.Is_Success (Status) then
+         return;
+      end if;
+
+      Write_Byte_At_Into_Checked
+        (Data,
+         Offset + 2,
+         Shaping.Byte ((Value / 16#00_00_01_00#) mod 16#100#),
+         Status);
+      if not Results.Is_Success (Status) then
+         return;
+      end if;
+
+      Write_Byte_At_Into_Checked
+        (Data, Offset + 3, Shaping.Byte (Value mod 16#100#), Status);
+   end Write_U32_BE_At_Into_Checked;
 
    function Write_Bytes
      (Writer : in out Byte_Writer;
       Data   : Shaping.Byte_Array) return Results.Status
+     with SPARK_Mode => Off
    is
       Status : Results.Status;
    begin
-      if not Has_Capacity (Writer, Shaping.Byte_Count (Data'Length)) then
-         return Results.Failure (Errors.Capacity_Exceeded);
+      Write_Bytes_Checked (Writer, Data, Status);
+      return Status;
+   end Write_Bytes;
+
+   procedure Write_Bytes_Checked
+     (Writer : in out Byte_Writer;
+      Data   : Shaping.Byte_Array;
+      Status : out Results.Status)
+   is
+   begin
+      Write_Bytes_Into_Checked (Writer.Data.all, Writer.Cursor, Data, Status);
+   end Write_Bytes_Checked;
+
+   procedure Write_Bytes_Into_Checked
+     (Output : in out Shaping.Byte_Array;
+      Cursor : in out Shaping.Byte_Count;
+      Data   : Shaping.Byte_Array;
+      Status : out Results.Status)
+      with SPARK_Mode
+   is
+   begin
+      if not Has_Capacity_In (Output, Cursor, Shaping.Byte_Count (Data'Length)) then
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
       end if;
 
       for Value of Data loop
-         Status := Write_Byte (Writer, Value);
+         Write_Byte_Into_Checked (Output, Cursor, Value, Status);
          pragma Assert (Results.Is_Success (Status));
       end loop;
 
-      return Results.Success;
-   end Write_Bytes;
+      Status := Results.Success;
+   end Write_Bytes_Into_Checked;
 
    function Pad_To
      (Writer    : in out Byte_Writer;
       Alignment : Positive) return Results.Status
+     with SPARK_Mode => Off
    is
       Status : Results.Status;
    begin
-      while Natural (Writer.Cursor) mod Alignment /= 0 loop
-         Status := Write_Byte (Writer, 0);
+      Pad_To_Checked (Writer, Alignment, Status);
+      return Status;
+   end Pad_To;
+
+   procedure Pad_To_Checked
+     (Writer    : in out Byte_Writer;
+      Alignment : Positive;
+      Status    : out Results.Status)
+   is
+   begin
+      Pad_To_Into_Checked (Writer.Data.all, Writer.Cursor, Alignment, Status);
+   end Pad_To_Checked;
+
+   procedure Pad_To_Into_Checked
+     (Data      : in out Shaping.Byte_Array;
+      Cursor    : in out Shaping.Byte_Count;
+      Alignment : Positive;
+      Status    : out Results.Status)
+      with SPARK_Mode
+   is
+   begin
+      while Natural (Cursor) mod Alignment /= 0 loop
+         Write_Byte_Into_Checked (Data, Cursor, 0, Status);
          if not Results.Is_Success (Status) then
-            return Status;
+            return;
          end if;
       end loop;
 
-      return Results.Success;
-   end Pad_To;
+      Status := Results.Success;
+   end Pad_To_Into_Checked;
 
 end Shaping.Internal.Byte_Writers;

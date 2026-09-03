@@ -1,7 +1,7 @@
 with Interfaces;
 
 package Shaping.OpenType.Color
-  with Pure
+  with Pure, SPARK_Mode
 is
    type Color_Format is
      (COLR_V0, COLR_V1, CPAL, CBDT_CBLC, Sbix, SVG);

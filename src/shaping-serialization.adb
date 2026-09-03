@@ -7,7 +7,9 @@ with Shaping.Scripts;
 with Shaping.Tags;
 with Shaping.Tracing;
 
-package body Shaping.Serialization is
+package body Shaping.Serialization
+  with SPARK_Mode
+is
    use type Interfaces.Unsigned_64;
 
    function Serialize_Shape_Result
@@ -15,6 +17,20 @@ package body Shaping.Serialization is
       Policy  : Redaction_Policy;
       Output  : in out String;
       Written : out Natural) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Serialize_Shape_Result_Checked (Result, Policy, Output, Written, Status);
+      return Status;
+   end Serialize_Shape_Result;
+
+   procedure Serialize_Shape_Result_Checked
+     (Result  : Shape_Results.Shape_Result;
+      Policy  : Redaction_Policy;
+      Output  : in out String;
+      Written : out Natural;
+      Status  : out Results.Status)
    is
       Cursor : Natural := 0;
 
@@ -52,7 +68,6 @@ package body Shaping.Serialization is
          end if;
 
          if not Has_Capacity (Text'Length) then
-            Written := 0;
             Status := Results.Failure (Errors.Capacity_Exceeded);
             return;
          end if;
@@ -69,7 +84,7 @@ package body Shaping.Serialization is
       end Put_Boolean;
 
       procedure Put_U64 (Value : Interfaces.Unsigned_64; Status : in out Results.Status) is
-         Buffer : String (1 .. 20);
+         Buffer : String (1 .. 20) := [others => '0'];
          First : Positive := Buffer'Last;
          Current : Interfaces.Unsigned_64 := Value;
       begin
@@ -178,12 +193,11 @@ package body Shaping.Serialization is
          Put ("]", Status);
       end Put_Feature_Set;
 
-      Status : Results.Status := Results.Success;
       Glyph : Glyphs.Positioned_Glyph;
       Usage : Shape_Results.Resource_Usage;
       Properties : Shape_Results.Segment_Properties;
    begin
-      Written := 0;
+      Status := Results.Success;
       Put ("{""schema_version"":1,""kind"":""shape_result"",""success"":", Status);
       Put_Boolean (Shape_Results.Is_Success (Result), Status);
       Put (",""error_code"":", Status);
@@ -310,11 +324,11 @@ package body Shaping.Serialization is
       Put ("}", Status);
       if not Results.Is_Success (Status) then
          Written := 0;
-         return Status;
+         return;
       end if;
 
       Written := Cursor;
-      return Results.Success;
-   end Serialize_Shape_Result;
+      Status := Results.Success;
+   end Serialize_Shape_Result_Checked;
 
 end Shaping.Serialization;

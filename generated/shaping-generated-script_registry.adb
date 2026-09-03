@@ -4,7 +4,9 @@
 --  Input manifest digest: pending cryptolib release-tool validation.
 --  Reproduction command: tools/bin/shaping_tool release-check.
 
-package body Shaping.Generated.Script_Registry is
+package body Shaping.Generated.Script_Registry
+  with SPARK_Mode
+is
 
    function Support (Script : Natural) return Support_Level is
    begin

@@ -13,5 +13,13 @@ is
    function Compile
      (Unit        : Definition_Semantics.Semantic_Unit;
       Table_Index : Positive;
-      Schema      : out OpenType_Schemas.Compiled_Table_Schema) return Results.Status;
+      Schema      : out OpenType_Schemas.Compiled_Table_Schema) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Compile_Checked
+     (Unit        : Definition_Semantics.Semantic_Unit;
+      Table_Index : Positive;
+      Schema      : out OpenType_Schemas.Compiled_Table_Schema;
+      Status      : out Results.Status)
+      with SPARK_Mode;
 end Shaping.Internal.Definition_Table_Schemas;

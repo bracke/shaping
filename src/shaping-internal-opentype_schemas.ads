@@ -2,7 +2,7 @@ with Interfaces;
 with Shaping.Results;
 
 package Shaping.Internal.OpenType_Schemas
-  with Pure
+  with Pure, SPARK_Mode
 is
    Max_Fields : constant Positive := 32;
 
@@ -47,7 +47,14 @@ is
    function Build
      (Tag    : Table_Tag;
       Fields : Field_Definition_Array;
-      Schema : out Compiled_Table_Schema) return Results.Status;
+      Schema : out Compiled_Table_Schema) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Build_Checked
+     (Tag    : Table_Tag;
+      Fields : Field_Definition_Array;
+      Schema : out Compiled_Table_Schema;
+      Status : out Results.Status);
 
    --  Return the table tag for a compiled schema.
    --  @param Schema Compiled schema to inspect.
@@ -78,7 +85,7 @@ private
    type Compiled_Table_Schema is record
       Table : Table_Tag := 0;
       Fields : Field_Array := [others => <>];
-      Total : Natural := 0;
+      Total : Natural range 0 .. Max_Fields := 0;
       Minimum : Table_Length := 0;
    end record;
 end Shaping.Internal.OpenType_Schemas;

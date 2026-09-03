@@ -1,7 +1,7 @@
 with Shaping.Errors;
 
 package Shaping.Results
-  with Pure
+  with Pure, SPARK_Mode
 is
    type Status is private;
 

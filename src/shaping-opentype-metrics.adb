@@ -1,4 +1,6 @@
-package body Shaping.OpenType.Metrics is
+package body Shaping.OpenType.Metrics
+  with SPARK_Mode
+is
    function Zero return Metric_Record is
    begin
       return

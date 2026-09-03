@@ -1,4 +1,6 @@
-package body Shaping.Shape_Results is
+package body Shaping.Shape_Results
+  with SPARK_Mode
+is
    function Empty
      (Properties : Segment_Properties;
       Features   : Shaping.Features.Feature_Set) return Shape_Result
@@ -293,13 +295,45 @@ package body Shaping.Shape_Results is
       Text_Fingerprint : Fingerprint_Bytes := [others => 0];
       Diagnostics : Shaping.Diagnostics.Diagnostic_Buffer := Shaping.Diagnostics.Empty_Buffer;
       Result     : out Shape_Result) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      From_Glyphs_Checked
+        (Properties => Properties,
+         Features => Features,
+         Glyphs => Glyphs,
+         Count => Count,
+         Operations => Operations,
+         Profile => Profile,
+         Font_Fingerprint => Font_Fingerprint,
+         Plan_Fingerprint => Plan_Fingerprint,
+         Text_Fingerprint => Text_Fingerprint,
+         Diagnostics => Diagnostics,
+         Result => Result,
+         Status => Status);
+      return Status;
+   end From_Glyphs;
+
+   procedure From_Glyphs_Checked
+     (Properties : Segment_Properties;
+      Features   : Shaping.Features.Feature_Set;
+      Glyphs     : Glyph_Array;
+      Count      : Natural;
+      Operations : Shaping.Operation_Count;
+      Profile    : Standard.Shaping.Compatibility_Profile;
+      Font_Fingerprint : Fingerprint_Bytes;
+      Plan_Fingerprint : Fingerprint_Bytes;
+      Text_Fingerprint : Fingerprint_Bytes;
+      Diagnostics : Shaping.Diagnostics.Diagnostic_Buffer;
+      Result     : out Shape_Result;
+      Status     : out Results.Status)
    is
    begin
-      Result := Failed (Errors.Internal_Error);
-
       if Count > Glyphs'Length or else Count > Max_Result_Glyphs then
          Result := Failed (Errors.Capacity_Exceeded);
-         return Results.Failure (Errors.Capacity_Exceeded);
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
       end if;
 
       Result := Empty (Properties, Features);
@@ -315,8 +349,8 @@ package body Shaping.Shape_Results is
          Result.Stored_Glyphs (Index) := Glyphs (Glyphs'First + Index - 1);
       end loop;
 
-      return Results.Success;
-   end From_Glyphs;
+      Status := Results.Success;
+   end From_Glyphs_Checked;
 
    function From_Glyphs_And_Trace
      (Properties : Segment_Properties;
@@ -331,27 +365,61 @@ package body Shaping.Shape_Results is
       Trace      : Tracing.Trace_Buffer;
       Diagnostics : Shaping.Diagnostics.Diagnostic_Buffer := Shaping.Diagnostics.Empty_Buffer;
       Result     : out Shape_Result) return Results.Status
+     with SPARK_Mode => Off
    is
       Status : Results.Status;
    begin
-      Status :=
-        From_Glyphs
-          (Properties => Properties,
-           Features => Features,
-           Glyphs => Glyphs,
-           Count => Count,
-           Operations => Operations,
-           Profile => Profile,
-           Font_Fingerprint => Font_Fingerprint,
-           Plan_Fingerprint => Plan_Fingerprint,
-           Text_Fingerprint => Text_Fingerprint,
-           Diagnostics => Diagnostics,
-           Result => Result);
+      From_Glyphs_And_Trace_Checked
+        (Properties => Properties,
+         Features => Features,
+         Glyphs => Glyphs,
+         Count => Count,
+         Operations => Operations,
+         Profile => Profile,
+         Font_Fingerprint => Font_Fingerprint,
+         Plan_Fingerprint => Plan_Fingerprint,
+         Text_Fingerprint => Text_Fingerprint,
+         Trace => Trace,
+         Diagnostics => Diagnostics,
+         Result => Result,
+         Status => Status);
+      return Status;
+   end From_Glyphs_And_Trace;
+
+   procedure From_Glyphs_And_Trace_Checked
+     (Properties : Segment_Properties;
+      Features   : Shaping.Features.Feature_Set;
+      Glyphs     : Glyph_Array;
+      Count      : Natural;
+      Operations : Shaping.Operation_Count;
+      Profile    : Standard.Shaping.Compatibility_Profile;
+      Font_Fingerprint : Fingerprint_Bytes;
+      Plan_Fingerprint : Fingerprint_Bytes;
+      Text_Fingerprint : Fingerprint_Bytes;
+      Trace      : Tracing.Trace_Buffer;
+      Diagnostics : Shaping.Diagnostics.Diagnostic_Buffer;
+      Result     : out Shape_Result;
+      Status     : out Results.Status)
+   is
+   begin
+      From_Glyphs_Checked
+        (Properties => Properties,
+         Features => Features,
+         Glyphs => Glyphs,
+         Count => Count,
+         Operations => Operations,
+         Profile => Profile,
+         Font_Fingerprint => Font_Fingerprint,
+         Plan_Fingerprint => Plan_Fingerprint,
+         Text_Fingerprint => Text_Fingerprint,
+         Diagnostics => Diagnostics,
+         Result => Result,
+         Status => Status);
       if not Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
       Result.Trace := Trace;
-      return Results.Success;
-   end From_Glyphs_And_Trace;
+      Status := Results.Success;
+   end From_Glyphs_And_Trace_Checked;
 end Shaping.Shape_Results;

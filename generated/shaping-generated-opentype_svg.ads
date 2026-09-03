@@ -9,7 +9,7 @@ with Shaping.OpenType.Color;
 with Shaping.Results;
 
 package Shaping.Generated.OpenType_SVG
-  with Pure
+  with Pure, SPARK_Mode
 is
    Max_Documents : constant Positive := 128;
 
@@ -21,7 +21,17 @@ is
    --  @return Success unless the table is malformed.
    function Read
      (View  : Shaping.Internal.Byte_Views.Byte_View;
-      Table : out SVG_Table) return Shaping.Results.Status;
+      Table : out SVG_Table) return Shaping.Results.Status
+      with SPARK_Mode => Off;
+
+   --  Checked procedure form of Read for SPARK flow analysis.
+   --  @param View Table bytes.
+   --  @param Table Parsed table model returned on success.
+   --  @param Status Success unless the table is malformed.
+   procedure Read_Checked
+     (View   : Shaping.Internal.Byte_Views.Byte_View;
+      Table  : out SVG_Table;
+      Status : out Shaping.Results.Status);
 
    --  Return the number of SVG document records.
    --  @param Table Parsed SVG table.

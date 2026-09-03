@@ -1,4 +1,6 @@
-package body Shaping.Buffers is
+package body Shaping.Buffers
+  with SPARK_Mode
+is
 
    function Mutation_Count (Workspace : Shape_Workspace) return Operation_Count is
    begin
@@ -12,7 +14,7 @@ package body Shaping.Buffers is
       end if;
    end Record_Mutation;
 
-   procedure Reset (Workspace : in out Shape_Workspace) is
+   procedure Reset (Workspace : out Shape_Workspace) is
    begin
       Workspace.Mutations := 0;
    end Reset;

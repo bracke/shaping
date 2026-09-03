@@ -1,7 +1,8 @@
-with Ada.Strings.Fixed;
 with Shaping.Errors;
 
-package body Shaping.Internal.Release_Metadata is
+package body Shaping.Internal.Release_Metadata
+  with SPARK_Mode
+is
 
    function Contains
      (Source : String;
@@ -12,7 +13,17 @@ package body Shaping.Internal.Release_Metadata is
       Needle : String) return Boolean
    is
    begin
-      return Ada.Strings.Fixed.Index (Source, Needle) /= 0;
+      if Needle'Length > Source'Length then
+         return False;
+      end if;
+
+      for Start in Source'First .. Source'Last - Needle'Length + 1 loop
+         if Source (Start .. Start + Needle'Length - 1) = Needle then
+            return True;
+         end if;
+      end loop;
+
+      return False;
    end Contains;
 
    function Validate_Dependency_Manifest

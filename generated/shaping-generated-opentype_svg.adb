@@ -6,7 +6,9 @@
 
 with Shaping.Errors;
 
-package body Shaping.Generated.OpenType_SVG is
+package body Shaping.Generated.OpenType_SVG
+  with SPARK_Mode
+is
 
    function Failure return Shaping.Results.Status;
 
@@ -18,6 +20,18 @@ package body Shaping.Generated.OpenType_SVG is
    function Read
      (View  : Shaping.Internal.Byte_Views.Byte_View;
       Table : out SVG_Table) return Shaping.Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Shaping.Results.Status;
+   begin
+      Read_Checked (View, Table, Status);
+      return Status;
+   end Read;
+
+   procedure Read_Checked
+     (View   : Shaping.Internal.Byte_Views.Byte_View;
+      Table  : out SVG_Table;
+      Status : out Shaping.Results.Status)
    is
       Version : Natural;
       Index_Offset_Raw : Interfaces.Unsigned_32;
@@ -28,80 +42,85 @@ package body Shaping.Generated.OpenType_SVG is
       Document_Length_Raw : Interfaces.Unsigned_32;
       Record_Offset : Natural;
       Parsed : SVG_Table := (Documents => 0, Ranges => [others => <>]);
-      Status : Shaping.Results.Status;
    begin
       Table := (Documents => 0, Ranges => [others => <>]);
       if not Shaping.Internal.Byte_Views.Has_Bytes (View, 0, 10) then
-         return Failure;
+         Status := Failure;
+         return;
       end if;
 
-      Status := Shaping.Internal.Byte_Views.Read_U16_BE (View, 0, Version);
+      Shaping.Internal.Byte_Views.Read_U16_BE_Checked (View, 0, Version, Status);
       if not Shaping.Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
-      Status := Shaping.Internal.Byte_Views.Read_U32_BE (View, 2, Index_Offset_Raw);
+      Shaping.Internal.Byte_Views.Read_U32_BE_Checked (View, 2, Index_Offset_Raw, Status);
       if not Shaping.Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
       if Version /= 0 then
-         return Failure;
+         Status := Failure;
+         return;
       end if;
 
       Index_Offset := Natural (Index_Offset_Raw);
       if not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Index_Offset), 2) then
-         return Failure;
+         Status := Failure;
+         return;
       end if;
 
-      Status := Shaping.Internal.Byte_Views.Read_U16_BE (View, Byte_Count (Index_Offset), Document_Count_Value);
+      Shaping.Internal.Byte_Views.Read_U16_BE_Checked
+        (View, Byte_Count (Index_Offset), Document_Count_Value, Status);
       if not Shaping.Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
       if Document_Count_Value > Max_Documents
         or else not Shaping.Internal.Byte_Views.Has_Bytes
           (View, Byte_Count (Index_Offset + 2), Byte_Count (Document_Count_Value * 12))
       then
-         return Failure;
+         Status := Failure;
+         return;
       end if;
 
       Parsed.Documents := Document_Count_Value;
       for Index in 1 .. Document_Count_Value loop
          Record_Offset := Index_Offset + 2 + (Index - 1) * 12;
-         Status := Shaping.Internal.Byte_Views.Read_U16_BE (View, Byte_Count (Record_Offset), Raw);
+         Shaping.Internal.Byte_Views.Read_U16_BE_Checked
+           (View, Byte_Count (Record_Offset), Raw, Status);
          if not Shaping.Results.Is_Success (Status) then
-            return Status;
+            return;
          end if;
          Parsed.Ranges (Index).First_Glyph := Glyph_ID (Raw);
 
-         Status := Shaping.Internal.Byte_Views.Read_U16_BE (View, Byte_Count (Record_Offset + 2), Raw);
+         Shaping.Internal.Byte_Views.Read_U16_BE_Checked
+           (View, Byte_Count (Record_Offset + 2), Raw, Status);
          if not Shaping.Results.Is_Success (Status) then
-            return Status;
+            return;
          end if;
          Parsed.Ranges (Index).Last_Glyph := Glyph_ID (Raw);
 
-         Status :=
-           Shaping.Internal.Byte_Views.Read_U32_BE
-             (View, Byte_Count (Record_Offset + 4), Document_Offset_Raw);
+         Shaping.Internal.Byte_Views.Read_U32_BE_Checked
+           (View, Byte_Count (Record_Offset + 4), Document_Offset_Raw, Status);
          if not Shaping.Results.Is_Success (Status) then
-            return Status;
+            return;
          end if;
 
-         Status :=
-           Shaping.Internal.Byte_Views.Read_U32_BE
-             (View, Byte_Count (Record_Offset + 8), Document_Length_Raw);
+         Shaping.Internal.Byte_Views.Read_U32_BE_Checked
+           (View, Byte_Count (Record_Offset + 8), Document_Length_Raw, Status);
          if not Shaping.Results.Is_Success (Status) then
-            return Status;
+            return;
          end if;
 
          if Parsed.Ranges (Index).Last_Glyph < Parsed.Ranges (Index).First_Glyph
            or else not Shaping.Internal.Byte_Views.Has_Bytes
              (View,
-              Byte_Count (Index_Offset + Natural (Document_Offset_Raw)),
+             Byte_Count (Index_Offset + Natural (Document_Offset_Raw)),
               Byte_Count (Document_Length_Raw))
          then
-            return Failure;
+            Status := Failure;
+            return;
          end if;
 
          Parsed.Ranges (Index).Offset := Table_Offset (Index_Offset + Natural (Document_Offset_Raw));
@@ -109,8 +128,8 @@ package body Shaping.Generated.OpenType_SVG is
       end loop;
 
       Table := Parsed;
-      return Shaping.Results.Success;
-   end Read;
+      Status := Shaping.Results.Success;
+   end Read_Checked;
 
    function Document_Count (Table : SVG_Table) return Natural is
    begin

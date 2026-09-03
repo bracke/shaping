@@ -1,144 +1,159 @@
 with Shaping.Errors;
 
-package body Shaping.Internal.Definition_Numbers is
+package body Shaping.Internal.Definition_Numbers
+  with SPARK_Mode
+is
    use type Interfaces.Unsigned_64;
 
-   function Add_Digit
+   procedure Add_Digit_Checked
      (Base  : Natural;
       Digit : Natural;
-      Value : in out Interfaces.Unsigned_64) return Results.Status;
+      Value : in out Interfaces.Unsigned_64;
+      Status : out Results.Status);
 
-   function Digit_Value
+   procedure Digit_Value_Checked
      (Value : Character;
-      Digit : out Natural) return Boolean;
+      Digit : out Natural;
+      Valid : out Boolean);
 
    function Failure return Results.Status;
 
-   function Parse_Base
+   procedure Parse_Base_Checked
      (Text  : String;
       First : Natural;
       Last  : Natural;
-      Base  : out Natural) return Results.Status;
+      Base  : out Natural;
+      Status : out Results.Status);
 
-   function Parse_Digits
+   procedure Parse_Digits_Checked
      (Text  : String;
       First : Natural;
       Last  : Natural;
       Base  : Natural;
-      Value : out Interfaces.Unsigned_64) return Results.Status;
+      Value : out Interfaces.Unsigned_64;
+      Status : out Results.Status);
 
-   function Add_Digit
+   procedure Add_Digit_Checked
      (Base  : Natural;
       Digit : Natural;
-      Value : in out Interfaces.Unsigned_64) return Results.Status
+      Value : in out Interfaces.Unsigned_64;
+      Status : out Results.Status)
    is
       Limit : constant Interfaces.Unsigned_64 :=
         Interfaces.Unsigned_64 (Interfaces.Unsigned_32'Last);
    begin
       if Value > Limit / Interfaces.Unsigned_64 (Base) then
          Value := 0;
-         return Results.Failure (Errors.Arithmetic_Overflow);
+         Status := Results.Failure (Errors.Arithmetic_Overflow);
+         return;
       end if;
 
       Value := Value * Interfaces.Unsigned_64 (Base);
       if Interfaces.Unsigned_64 (Digit) > Limit - Value then
          Value := 0;
-         return Results.Failure (Errors.Arithmetic_Overflow);
+         Status := Results.Failure (Errors.Arithmetic_Overflow);
+         return;
       end if;
 
       Value := Value + Interfaces.Unsigned_64 (Digit);
-      return Results.Success;
-   end Add_Digit;
+      Status := Results.Success;
+   end Add_Digit_Checked;
 
-   function Digit_Value
+   procedure Digit_Value_Checked
      (Value : Character;
-      Digit : out Natural) return Boolean
+      Digit : out Natural;
+      Valid : out Boolean)
    is
    begin
+      Valid := True;
       if Value in '0' .. '9' then
          Digit := Character'Pos (Value) - Character'Pos ('0');
-         return True;
       elsif Value in 'A' .. 'F' then
          Digit := Character'Pos (Value) - Character'Pos ('A') + 10;
-         return True;
       elsif Value in 'a' .. 'f' then
          Digit := Character'Pos (Value) - Character'Pos ('a') + 10;
-         return True;
+      else
+         Digit := 0;
+         Valid := False;
       end if;
-
-      Digit := 0;
-      return False;
-   end Digit_Value;
+   end Digit_Value_Checked;
 
    function Failure return Results.Status is
    begin
       return Results.Failure (Errors.Invalid_Text);
    end Failure;
 
-   function Parse_Base
+   procedure Parse_Base_Checked
      (Text  : String;
       First : Natural;
       Last  : Natural;
-      Base  : out Natural) return Results.Status
+      Base  : out Natural;
+      Status : out Results.Status)
    is
-      Accumulated : Interfaces.Unsigned_64 := 0;
-      Status : Results.Status;
+      Accumulated : Interfaces.Unsigned_64;
    begin
       Base := 0;
 
       if First > Last then
-         return Failure;
+         Status := Failure;
+         return;
       end if;
 
-      Status := Parse_Digits (Text, First, Last, 10, Accumulated);
+      Parse_Digits_Checked (Text, First, Last, 10, Accumulated, Status);
       if not Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
       if Accumulated < 2 or else Accumulated > 16 then
-         return Failure;
+         Status := Failure;
+         return;
       end if;
 
       Base := Natural (Accumulated);
-      return Results.Success;
-   end Parse_Base;
+      Status := Results.Success;
+   end Parse_Base_Checked;
 
-   function Parse_Digits
+   procedure Parse_Digits_Checked
      (Text  : String;
       First : Natural;
       Last  : Natural;
       Base  : Natural;
-      Value : out Interfaces.Unsigned_64) return Results.Status
+      Value : out Interfaces.Unsigned_64;
+      Status : out Results.Status)
    is
       Digit : Natural;
+      Valid : Boolean;
       Previous_Was_Underscore : Boolean := False;
       Saw_Digit : Boolean := False;
-      Status : Results.Status;
    begin
       Value := 0;
 
       if First > Last then
-         return Failure;
+         Status := Failure;
+         return;
       end if;
 
       for Index in First .. Last loop
          if Text (Index) = '_' then
             if not Saw_Digit or else Previous_Was_Underscore then
                Value := 0;
-               return Failure;
+               Status := Failure;
+               return;
             end if;
 
             Previous_Was_Underscore := True;
          else
-            if not Digit_Value (Text (Index), Digit) or else Digit >= Base then
+            Digit_Value_Checked (Text (Index), Digit, Valid);
+            if not Valid or else Digit >= Base then
                Value := 0;
-               return Failure;
+               Status := Failure;
+               return;
             end if;
 
-            Status := Add_Digit (Base, Digit, Value);
+            Add_Digit_Checked (Base, Digit, Value, Status);
             if not Results.Is_Success (Status) then
                Value := 0;
-               return Status;
+               return;
             end if;
 
             Saw_Digit := True;
@@ -148,26 +163,39 @@ package body Shaping.Internal.Definition_Numbers is
 
       if not Saw_Digit or else Previous_Was_Underscore then
          Value := 0;
-         return Failure;
+         Status := Failure;
+         return;
       end if;
 
-      return Results.Success;
-   end Parse_Digits;
+      Status := Results.Success;
+   end Parse_Digits_Checked;
 
    function Parse_U32
      (Text  : String;
       Value : out Interfaces.Unsigned_32) return Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Parse_U32_Checked (Text, Value, Status);
+      return Status;
+   end Parse_U32;
+
+   procedure Parse_U32_Checked
+     (Text   : String;
+      Value  : out Interfaces.Unsigned_32;
+      Status : out Results.Status)
    is
       First_Hash : Natural := 0;
       Second_Hash : Natural := 0;
-      Base : Natural := 10;
+      Base : Natural;
       Wide_Value : Interfaces.Unsigned_64;
-      Status : Results.Status;
    begin
       Value := 0;
 
       if Text'Length = 0 then
-         return Failure;
+         Status := Failure;
+         return;
       end if;
 
       for Index in Text'Range loop
@@ -177,26 +205,28 @@ package body Shaping.Internal.Definition_Numbers is
             elsif Second_Hash = 0 then
                Second_Hash := Index;
             else
-               return Failure;
+               Status := Failure;
+               return;
             end if;
          end if;
       end loop;
 
       if First_Hash = 0 then
-         Status := Parse_Digits (Text, Text'First, Text'Last, 10, Wide_Value);
+         Parse_Digits_Checked (Text, Text'First, Text'Last, 10, Wide_Value, Status);
       elsif Second_Hash = 0
         or else First_Hash = Text'First
         or else Second_Hash < First_Hash + 2
       then
-         return Failure;
+         Status := Failure;
+         return;
       else
-         Status := Parse_Base (Text, Text'First, First_Hash - 1, Base);
+         Parse_Base_Checked (Text, Text'First, First_Hash - 1, Base, Status);
          if not Results.Is_Success (Status) then
-            return Status;
+            return;
          end if;
 
-         Status :=
-           Parse_Digits (Text, First_Hash + 1, Second_Hash - 1, Base, Wide_Value);
+         Parse_Digits_Checked
+           (Text, First_Hash + 1, Second_Hash - 1, Base, Wide_Value, Status);
          if Results.Is_Success (Status) and then Second_Hash /= Text'Last then
             Status := Failure;
          end if;
@@ -204,11 +234,11 @@ package body Shaping.Internal.Definition_Numbers is
 
       if not Results.Is_Success (Status) then
          Value := 0;
-         return Status;
+         return;
       end if;
 
       Value := Interfaces.Unsigned_32 (Wide_Value);
-      return Results.Success;
-   end Parse_U32;
+      Status := Results.Success;
+   end Parse_U32_Checked;
 
 end Shaping.Internal.Definition_Numbers;

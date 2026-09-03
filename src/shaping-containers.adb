@@ -1,4 +1,6 @@
-package body Shaping.Containers is
+package body Shaping.Containers
+  with SPARK_Mode
+is
    function Is_Collection (Format : Container_Format) return Boolean is
    begin
       return Format in TTC_Format | OTC_Format;

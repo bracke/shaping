@@ -2,7 +2,7 @@ with Shaping.Results;
 with Shaping.Tags;
 
 package Shaping.OpenType.Variations
-  with Pure
+  with Pure, SPARK_Mode
 is
    type Normalized_Coordinate is new Integer range -16#4000# .. 16#4000#;
 
@@ -36,5 +36,17 @@ is
    function Normalize
      (Axis       : Axis_Record;
       Coordinate : Design_Coordinate;
-      Normalized : out Normalized_Coordinate) return Results.Status;
+      Normalized : out Normalized_Coordinate) return Results.Status
+      with SPARK_Mode => Off;
+
+   --  Checked procedure form of Normalize for SPARK flow analysis.
+   --  @param Axis Axis record.
+   --  @param Coordinate Design coordinate.
+   --  @param Normalized Normalized coordinate.
+   --  @param Status Success when the axis is valid.
+   procedure Normalize_Checked
+     (Axis       : Axis_Record;
+      Coordinate : Design_Coordinate;
+      Normalized : out Normalized_Coordinate;
+      Status     : out Results.Status);
 end Shaping.OpenType.Variations;

@@ -1,5 +1,5 @@
 package Shaping.OpenType.Layout
-  with Pure
+  with Pure, SPARK_Mode
 is
    type Lookup_Kind is
      (Single_Substitution,

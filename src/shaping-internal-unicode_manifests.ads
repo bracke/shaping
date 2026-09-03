@@ -1,6 +1,8 @@
 with Shaping.Results;
 
-package Shaping.Internal.Unicode_Manifests is
+package Shaping.Internal.Unicode_Manifests
+  with SPARK_Mode
+is
    Max_Files : constant Positive := 32;
 
    type Manifest_Info is private;
@@ -11,7 +13,13 @@ package Shaping.Internal.Unicode_Manifests is
    --  @return Success when required pinned fields and file inventory are present.
    function Validate
      (Source : not null access constant String;
-      Info   : out Manifest_Info) return Results.Status;
+      Info   : out Manifest_Info) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Validate_Checked
+     (Source : not null access constant String;
+      Info   : out Manifest_Info;
+      Status : out Results.Status);
 
    --  Return the number of listed source files.
    --  @param Info Manifest summary to inspect.
@@ -20,6 +28,6 @@ package Shaping.Internal.Unicode_Manifests is
 
 private
    type Manifest_Info is record
-      Files : Natural := 0;
+      Files : Natural range 0 .. Max_Files := 0;
    end record;
 end Shaping.Internal.Unicode_Manifests;

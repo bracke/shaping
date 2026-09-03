@@ -2,7 +2,9 @@ with Shaping.Internal.Unicode_Data_Importer;
 with Shaping.Results;
 with Shaping.Unicode;
 
-package Shaping.Internal.Unicode_Data_Generation is
+package Shaping.Internal.Unicode_Data_Generation
+  with SPARK_Mode
+is
    Max_Compiled_Records : constant Positive :=
      Unicode_Data_Importer.Max_Records;
    Max_Decomposition_Length : constant Positive := 4;
@@ -17,7 +19,14 @@ package Shaping.Internal.Unicode_Data_Generation is
    function Compile_Records
      (Source   : not null access constant String;
       Imported : Unicode_Data_Importer.Unicode_Data_File;
-      Model    : out Unicode_Record_Model) return Results.Status;
+      Model    : out Unicode_Record_Model) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Compile_Records_Checked
+     (Source   : not null access constant String;
+      Imported : Unicode_Data_Importer.Unicode_Data_File;
+      Model    : out Unicode_Record_Model;
+      Status   : out Results.Status);
 
    --  Compile imported UnicodeData records and canonical decomposition mappings.
    --  @param Source Source text used to import UnicodeData.txt records.
@@ -27,7 +36,14 @@ package Shaping.Internal.Unicode_Data_Generation is
    function Compile_Records_With_Decomposition
      (Source   : not null access constant String;
       Imported : Unicode_Data_Importer.Unicode_Data_File;
-      Model    : out Unicode_Record_Model) return Results.Status;
+      Model    : out Unicode_Record_Model) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Compile_Records_With_Decomposition_Checked
+     (Source   : not null access constant String;
+      Imported : Unicode_Data_Importer.Unicode_Data_File;
+      Model    : out Unicode_Record_Model;
+      Status   : out Results.Status);
 
    --  Return the number of compiled Unicode records.
    --  @param Model Typed UnicodeData model to inspect.
@@ -97,8 +113,8 @@ private
       Code : Code_Point := 0;
       Category : Shaping.Unicode.General_Category_Kind :=
         Shaping.Unicode.Other_Category;
-      CCC : Natural := 0;
-      Decomposition_Length : Natural := 0;
+      CCC : Natural range 0 .. 255 := 0;
+      Decomposition_Length : Natural range 0 .. Max_Decomposition_Length := 0;
       Decomposition : Code_Point_Array (1 .. Max_Decomposition_Length) :=
         [others => 0];
    end record;
@@ -108,6 +124,6 @@ private
 
    type Unicode_Record_Model is record
       Records : Unicode_Record_Array := [others => <>];
-      Total : Natural := 0;
+      Total : Natural range 0 .. Max_Compiled_Records := 0;
    end record;
 end Shaping.Internal.Unicode_Data_Generation;

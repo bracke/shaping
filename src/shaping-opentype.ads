@@ -1,5 +1,5 @@
 package Shaping.OpenType
-  with Pure
+  with Pure, SPARK_Mode
 is
    type Table_Status is
      (Absent, Present_Raw, Validated, Preserved);

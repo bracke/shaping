@@ -1,7 +1,9 @@
 with Shaping.Internal.Definition_Lexer;
 with Shaping.Results;
 
-package Shaping.Internal.Unicode_Property_Importer is
+package Shaping.Internal.Unicode_Property_Importer
+  with SPARK_Mode
+is
    Max_Ranges : constant Positive := 512;
 
    subtype Source_Span is Definition_Lexer.Source_Span;
@@ -14,7 +16,13 @@ package Shaping.Internal.Unicode_Property_Importer is
    --  @return Success unless input is malformed, overlapping, or exceeds capacity.
    function Import
      (Source : not null access constant String;
-      Model  : out Property_Range_File) return Results.Status;
+      Model  : out Property_Range_File) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Import_Checked
+     (Source : not null access constant String;
+      Model  : out Property_Range_File;
+      Status : out Results.Status);
 
    --  Return the number of imported property ranges.
    --  @param Model Imported property range model to inspect.
@@ -57,6 +65,6 @@ private
 
    type Property_Range_File is record
       Ranges : Property_Range_Array := [others => <>];
-      Total : Natural := 0;
+      Total : Natural range 0 .. Max_Ranges := 0;
    end record;
 end Shaping.Internal.Unicode_Property_Importer;

@@ -2,7 +2,7 @@ with Shaping.Diagnostics;
 with Shaping.Results;
 
 package Shaping.Internal.Definition_Diagnostics
-  with Pure
+  with Pure, SPARK_Mode
 is
    Syntax_Error : constant Diagnostics.Diagnostic_ID := 2_001;
    Capacity_Exceeded : constant Diagnostics.Diagnostic_ID := 2_002;

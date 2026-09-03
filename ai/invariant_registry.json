@@ -6,7 +6,7 @@
       "statement": "Every byte read validates the requested range before indexing storage.",
       "enforcing_package": "Shaping.Internal.Byte_Views",
       "aunit_coverage": ["Byte_View_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -15,7 +15,7 @@
       "statement": "Unsigned 32-bit addition and multiplication report overflow before narrowing.",
       "enforcing_package": "Shaping.Internal.Checked_Arithmetic",
       "aunit_coverage": ["Checked_Arithmetic_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -24,7 +24,7 @@
       "statement": "A validated SFNT face has a readable header, unique table tags, and no partial overlap.",
       "enforcing_package": "Shaping.Internal.SFNT",
       "aunit_coverage": ["SFNT_Container_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -33,7 +33,7 @@
       "statement": "Non-head SFNT table checksums must match the directory checksum field.",
       "enforcing_package": "Shaping.Internal.OpenType_Checksums",
       "aunit_coverage": ["SFNT_Container_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -42,7 +42,7 @@
       "statement": "Bounded byte writers report capacity failure before writing past caller-owned storage.",
       "enforcing_package": "Shaping.Internal.Byte_Writers",
       "aunit_coverage": ["Byte_Writer_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -51,7 +51,7 @@
       "statement": "Synthetic SFNT/TTC fixtures use bounded writers and validate through the normal face path.",
       "enforcing_package": "Shaping.Internal.Synthetic_SFNT",
       "aunit_coverage": ["SFNT_Container_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -60,7 +60,7 @@
       "statement": "Serialized SFNT faces use deterministic tag ordering and bounded writes.",
       "enforcing_package": "Shaping.Internal.SFNT_Serialization",
       "aunit_coverage": ["SFNT_Container_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -69,7 +69,7 @@
       "statement": "WOFF validation checks length, table ranges, duplicate tags, and overlap before publication.",
       "enforcing_package": "Shaping.Internal.SFNT",
       "aunit_coverage": ["SFNT_Container_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "malformed-font failure with invalid face output"
     },
@@ -78,7 +78,7 @@
       "statement": "WOFF2 validation checks Base128 entries, duplicate tags, and stream bounds before publication.",
       "enforcing_package": "Shaping.Internal.SFNT",
       "aunit_coverage": ["SFNT_Container_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "malformed-font failure with invalid face output"
     },
@@ -87,7 +87,7 @@
       "statement": "Serialized head tables with a checkSumAdjustment field make the whole-font checksum canonical.",
       "enforcing_package": "Shaping.Internal.SFNT_Serialization",
       "aunit_coverage": ["SFNT_Container_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -96,7 +96,7 @@
       "statement": "Validated SFNT directories reject duplicate table tags and overlapping table payloads.",
       "enforcing_package": "Shaping.Internal.SFNT",
       "aunit_coverage": ["SFNT_Container_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -105,7 +105,7 @@
       "statement": "A validated TTC has nonzero face count and no duplicate face directory offsets.",
       "enforcing_package": "Shaping.Internal.SFNT",
       "aunit_coverage": ["SFNT_Container_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -114,7 +114,7 @@
       "statement": "Public face table metadata is read only from previously validated SFNT directories.",
       "enforcing_package": "Shaping.Faces",
       "aunit_coverage": ["SFNT_Container_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -123,7 +123,7 @@
       "statement": "A public table view retains owned face bytes and reads only inside its table range.",
       "enforcing_package": "Shaping.Faces",
       "aunit_coverage": ["SFNT_Container_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -132,7 +132,7 @@
       "statement": "Face table iteration visits only validated directory entries in directory order.",
       "enforcing_package": "Shaping.Faces",
       "aunit_coverage": ["SFNT_Container_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -141,7 +141,7 @@
       "statement": "Face source SHA-256 fingerprints are computed only through cryptolib.",
       "enforcing_package": "Shaping.Faces.Fingerprints",
       "aunit_coverage": ["SFNT_Container_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -150,7 +150,7 @@
       "statement": "Faces created from owned bytes remain valid independently of the caller input buffer.",
       "enforcing_package": "Shaping.Faces",
       "aunit_coverage": ["SFNT_Container_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -159,7 +159,7 @@
       "statement": "Unchecked owned-byte deallocation is isolated in the private face storage child package.",
       "enforcing_package": "Shaping.Faces.Storage",
       "aunit_coverage": ["SFNT_Container_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured finalization"
     },
@@ -168,7 +168,7 @@
       "statement": "The Shaping-DSL lexer preserves source spans and classifies Ada reserved words distinctly.",
       "enforcing_package": "Shaping.Internal.Definition_Lexer",
       "aunit_coverage": ["Definition_Lexer_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -177,7 +177,7 @@
       "statement": "A failed Shaping-DSL parse returns a structured failure and clears the parsed model.",
       "enforcing_package": "Shaping.Internal.Definition_Parser",
       "aunit_coverage": ["Definition_Parser_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -186,7 +186,7 @@
       "statement": "A successful Shaping-DSL parse preserves comment source spans.",
       "enforcing_package": "Shaping.Internal.Definition_Parser",
       "aunit_coverage": ["Definition_Parser_Tests", "Schema1_Fixture_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -195,7 +195,7 @@
       "statement": "A semantic Shaping-DSL unit rejects duplicate dependencies and stable IDs.",
       "enforcing_package": "Shaping.Internal.Definition_Semantics",
       "aunit_coverage": ["Definition_Semantics_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -204,7 +204,7 @@
       "statement": "Semantic Shaping-DSL validation rejects source spans outside backing text.",
       "enforcing_package": "Shaping.Internal.Definition_Semantics",
       "aunit_coverage": ["Definition_Semantics_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -213,7 +213,7 @@
       "statement": "Validated Shaping-DSL unit dependencies must be closed and acyclic.",
       "enforcing_package": "Shaping.Internal.Definition_Semantics",
       "aunit_coverage": ["Definition_Semantics_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -222,7 +222,7 @@
       "statement": "Shaping-DSL diagnostics use stable IDs and locale-neutral records.",
       "enforcing_package": "Shaping.Internal.Definition_Diagnostics",
       "aunit_coverage": ["Definition_Diagnostic_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured diagnostic"
     },
@@ -231,7 +231,7 @@
       "statement": "Validated Shaping-DSL numeric ranges reject duplicates and invalid bounds.",
       "enforcing_package": "Shaping.Internal.Definition_Semantics",
       "aunit_coverage": ["Definition_Semantics_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -240,7 +240,7 @@
       "statement": "Validated Shaping-DSL categories reject duplicates and invalid bounds.",
       "enforcing_package": "Shaping.Internal.Definition_Semantics",
       "aunit_coverage": ["Definition_Semantics_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -249,7 +249,7 @@
       "statement": "Definition-set validation rejects duplicates, bad imports, and cycles.",
       "enforcing_package": "Shaping.Internal.Definition_Sets",
       "aunit_coverage": ["Definition_Set_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -258,7 +258,7 @@
       "statement": "Shaping-DSL generation lowering emits deterministic dependency-before-dependent unit order.",
       "enforcing_package": "Shaping.Internal.Definition_Generation",
       "aunit_coverage": ["Definition_Generation_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -267,7 +267,7 @@
       "statement": "Failed Shaping-DSL generation lowering clears the generation model.",
       "enforcing_package": "Shaping.Internal.Definition_Generation",
       "aunit_coverage": ["Definition_Generation_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -276,7 +276,7 @@
       "statement": "Shaping-DSL formatting preflights output capacity before writing canonical text.",
       "enforcing_package": "Shaping.Internal.Definition_Formatter",
       "aunit_coverage": ["Definition_Formatter_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -285,7 +285,7 @@
       "statement": "Shaping-DSL migration rejects unsupported schemas and reports explicit versions.",
       "enforcing_package": "Shaping.Internal.Definition_Migration",
       "aunit_coverage": ["Definition_Migration_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -294,7 +294,7 @@
       "statement": "Generated Ada source emission preflights output capacity before writing text.",
       "enforcing_package": "Shaping.Internal.Definition_Ada_Generator",
       "aunit_coverage": ["Definition_Ada_Generator_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -303,7 +303,7 @@
       "statement": "Generated Ada skeleton verification requires matching names and manifest counts.",
       "enforcing_package": "Shaping.Internal.Definition_Generated_Verifier",
       "aunit_coverage": ["Definition_Generated_Verifier_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -312,7 +312,7 @@
       "statement": "Shaping-DSL numeric literal parsing rejects malformed underscores and checked overflow.",
       "enforcing_package": "Shaping.Internal.Definition_Numbers",
       "aunit_coverage": ["Definition_Number_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -321,7 +321,7 @@
       "statement": "Validated Shaping-DSL table schemas reject unknown field kinds and overlapping fields.",
       "enforcing_package": "Shaping.Internal.Definition_Semantics",
       "aunit_coverage": ["Definition_Table_Schema_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -330,7 +330,7 @@
       "statement": "Table-schema compilation consumes only semantic units and reuses OpenType schema checks.",
       "enforcing_package": "Shaping.Internal.Definition_Table_Schemas",
       "aunit_coverage": ["Definition_Table_Schema_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -339,7 +339,7 @@
       "statement": "Unicode scalar validation rejects surrogate code points and values above U+10FFFF.",
       "enforcing_package": "Shaping.Unicode",
       "aunit_coverage": ["Unicode_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "boolean false"
     },
@@ -348,7 +348,7 @@
       "statement": "Generated Unicode property files are pinned to Unicode 17.0.0.",
       "enforcing_package": "Shaping.Generated.Unicode_Data",
       "aunit_coverage": ["Unicode_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "release gate failure"
     },
@@ -357,7 +357,7 @@
       "statement": "Unicode normalization primitives preflight capacity before publishing output.",
       "enforcing_package": "Shaping.Unicode",
       "aunit_coverage": ["Unicode_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "deterministic in-place ordering"
     },
@@ -366,7 +366,7 @@
       "statement": "Hangul decomposition and composition use the Unicode algorithmic constants.",
       "enforcing_package": "Shaping.Unicode",
       "aunit_coverage": ["Unicode_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "boolean false for non-composable pairs"
     },
@@ -375,7 +375,7 @@
       "statement": "Unicode source manifests must pin version 17.0.0 and cryptolib digest policy.",
       "enforcing_package": "Shaping.Internal.Unicode_Manifests",
       "aunit_coverage": ["Unicode_Manifest_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -384,7 +384,7 @@
       "statement": "Unicode property importing rejects malformed, surrogate, reversed, and overlapping ranges.",
       "enforcing_package": "Shaping.Internal.Unicode_Property_Importer",
       "aunit_coverage": ["Unicode_Importer_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure with cleared output"
     },
@@ -393,7 +393,7 @@
       "statement": "UnicodeData importing rejects malformed, duplicate, surrogate, and invalid CCC records.",
       "enforcing_package": "Shaping.Internal.Unicode_Data_Importer",
       "aunit_coverage": ["Unicode_Importer_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure with cleared output"
     },
@@ -402,7 +402,7 @@
       "statement": "UnicodeData generation resolves general categories before lookup tables are emitted.",
       "enforcing_package": "Shaping.Internal.Unicode_Data_Generation",
       "aunit_coverage": ["Unicode_Generation_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure with cleared output"
     },
@@ -411,7 +411,7 @@
       "statement": "Canonical decomposition generation rejects tagged and over-capacity mappings.",
       "enforcing_package": "Shaping.Internal.Unicode_Data_Generation",
       "aunit_coverage": ["Unicode_Generation_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure with cleared output"
     },
@@ -420,7 +420,7 @@
       "statement": "Unicode set importing rejects malformed, surrogate, reversed, and overlapping ranges.",
       "enforcing_package": "Shaping.Internal.Unicode_Set_Importer",
       "aunit_coverage": ["Unicode_Importer_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure with cleared output"
     },
@@ -429,7 +429,7 @@
       "statement": "Canonical composition generation omits composition-excluded scalars.",
       "enforcing_package": "Shaping.Internal.Unicode_Composition_Generation",
       "aunit_coverage": ["Unicode_Generation_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "excluded pair absent from generated model"
     },
@@ -438,7 +438,7 @@
       "statement": "Unicode property generation resolves property names before any generated table is emitted.",
       "enforcing_package": "Shaping.Internal.Unicode_Property_Generation",
       "aunit_coverage": ["Unicode_Generation_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure with cleared output"
     },
@@ -447,7 +447,7 @@
       "statement": "Unicode Ada generation is deterministic and preflights output capacity.",
       "enforcing_package": "Shaping.Internal.Unicode_Ada_Generator",
       "aunit_coverage": ["Unicode_Generation_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "capacity failure without partial output"
     },
@@ -456,7 +456,7 @@
       "statement": "Compiled OpenType schemas reject overlapping fields and invalid traversal policy.",
       "enforcing_package": "Shaping.Internal.OpenType_Schemas",
       "aunit_coverage": ["OpenType_Schema_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -465,7 +465,7 @@
       "statement": "Generated head table validation checks length, version, magic, unitsPerEm, and loca format.",
       "enforcing_package": "Shaping.Generated.OpenType_Head",
       "aunit_coverage": ["OpenType_Head_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -474,7 +474,7 @@
       "statement": "OpenType source manifests must pin version 1.9.1 and cryptolib digest policy.",
       "enforcing_package": "Shaping.Internal.OpenType_Manifests",
       "aunit_coverage": ["OpenType_Manifest_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -483,7 +483,7 @@
       "statement": "Font update operations return a new value without mutating the source font.",
       "enforcing_package": "Shaping.Fonts",
       "aunit_coverage": ["Font_Model_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "original font remains reusable"
     },
@@ -492,7 +492,7 @@
       "statement": "Units-per-em is read from a validated head table through the generated codec.",
       "enforcing_package": "Shaping.Fonts",
       "aunit_coverage": ["Font_Model_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -501,7 +501,7 @@
       "statement": "Nominal glyph mapping reports structured status and does not use exceptions.",
       "enforcing_package": "Shaping.Fonts",
       "aunit_coverage": ["Font_Model_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured mapping status"
     },
@@ -510,7 +510,7 @@
       "statement": "UTF-8 decoding rejects malformed input and clears decoded count on failure.",
       "enforcing_package": "Shaping.Text",
       "aunit_coverage": ["Glyph_Buffer_Kernel_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -519,7 +519,7 @@
       "statement": "UTF-16 decoding rejects unpaired surrogates and clears decoded count on failure.",
       "enforcing_package": "Shaping.Text",
       "aunit_coverage": ["Glyph_Buffer_Kernel_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -528,7 +528,7 @@
       "statement": "UTF-32 decoding rejects invalid scalar values and clears decoded count on failure.",
       "enforcing_package": "Shaping.Text",
       "aunit_coverage": ["Glyph_Buffer_Kernel_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -537,7 +537,7 @@
       "statement": "Replacement-mode text decoding maps malformed UTF source units to U+FFFD deterministically.",
       "enforcing_package": "Shaping.Text",
       "aunit_coverage": ["Generic_Shaping_Tests", "Glyph_Buffer_Kernel_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "successful replacement or capacity failure"
     },
@@ -546,7 +546,7 @@
       "statement": "Default-ignorable dropping occurs only in shaping and preserves join and variation controls.",
       "enforcing_package": "Shaping.Shaping",
       "aunit_coverage": ["Generic_Shaping_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured capacity failure or filtered shaping"
     },
@@ -555,7 +555,7 @@
       "statement": "Synthetic dotted-circle insertion is preflighted and marks the inserted glyph synthetic.",
       "enforcing_package": "Shaping.Shaping",
       "aunit_coverage": ["Generic_Shaping_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured capacity or budget failure"
     },
@@ -564,7 +564,7 @@
       "statement": "Caller-supplied scalar clusters are preserved through bounded generic shaping.",
       "enforcing_package": "Shaping.Shaping",
       "aunit_coverage": ["Generic_Shaping_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -573,7 +573,7 @@
       "statement": "Explicit text item ranges reject reversed bounds and preserve selected clusters.",
       "enforcing_package": "Shaping.Text",
       "aunit_coverage": ["Generic_Shaping_Tests", "Glyph_Buffer_Kernel_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -582,7 +582,7 @@
       "statement": "Explicit context ranges reject reversed bounds and must contain item ranges.",
       "enforcing_package": "Shaping.Text",
       "aunit_coverage": ["Generic_Shaping_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -591,7 +591,7 @@
       "statement": "Missing nominal mappings remain successful and expose structured missing-glyph records.",
       "enforcing_package": "Shaping.Shape_Results",
       "aunit_coverage": ["Generic_Shaping_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "successful result with missing flag"
     },
@@ -600,7 +600,7 @@
       "statement": "Feature strings reject malformed ranges, reversed clusters, and overflowing values.",
       "enforcing_package": "Shaping.Features",
       "aunit_coverage": ["Generic_Shaping_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure or deterministic replacement"
     },
@@ -609,7 +609,7 @@
       "statement": "Normalized feature sets are sorted by tag and lowered into non-overlapping ranges.",
       "enforcing_package": "Shaping.Features",
       "aunit_coverage": ["Generic_Shaping_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured capacity failure"
     },
@@ -618,7 +618,7 @@
       "statement": "Mandatory features are protected by default and unsafe overrides are explicit.",
       "enforcing_package": "Shaping.Features",
       "aunit_coverage": ["Generic_Shaping_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "protected feature set or explicit relaxed result"
     },
@@ -627,7 +627,7 @@
       "statement": "Shaping options expose only finite operation and glyph-output limits.",
       "enforcing_package": "Shaping.Shaping",
       "aunit_coverage": ["Generic_Shaping_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "bounded operation budget or glyph resource-limit failure"
     },
@@ -636,7 +636,7 @@
       "statement": "Cancelled shaping returns structured failure and clears the public output count.",
       "enforcing_package": "Shaping.Shaping",
       "aunit_coverage": ["Generic_Shaping_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "cancelled status with no public count"
     },
@@ -645,7 +645,7 @@
       "statement": "Owned shape results expose deterministic operation counts and failed results expose zero.",
       "enforcing_package": "Shaping.Shape_Results",
       "aunit_coverage": ["Generic_Shaping_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "deterministic result accounting"
     },
@@ -654,7 +654,7 @@
       "statement": "Shape result resource usage is immutable and reports zeroed usage for failed results.",
       "enforcing_package": "Shaping.Shape_Results",
       "aunit_coverage": ["Generic_Shaping_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "deterministic result accounting"
     },
@@ -663,7 +663,7 @@
       "statement": "Shape tracing is opt-in, bounded, carries stable event IDs, and exposes no failed-result events.",
       "enforcing_package": "Shaping.Shape_Results",
       "aunit_coverage": ["Generic_Shaping_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "bounded trace result or structured failure"
     },
@@ -672,7 +672,7 @@
       "statement": "Shape-result diagnostics are bounded, structured, and hidden on failed results.",
       "enforcing_package": "Shaping.Shape_Results",
       "aunit_coverage": ["Generic_Shaping_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "bounded diagnostic result or structured failure"
     },
@@ -681,7 +681,7 @@
       "statement": "Successful shape results expose selected pipeline, script, and language metadata.",
       "enforcing_package": "Shaping.Shape_Results",
       "aunit_coverage": ["Generic_Shaping_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "deterministic result metadata"
     },
@@ -690,7 +690,7 @@
       "statement": "Shape compatibility profiles are explicit in options and immutable successful results.",
       "enforcing_package": "Shaping.Shape_Results",
       "aunit_coverage": ["Generic_Shaping_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "deterministic compatibility metadata"
     },
@@ -699,7 +699,7 @@
       "statement": "Generic shaping emits visual output order while preserving source clusters.",
       "enforcing_package": "Shaping.Shaping",
       "aunit_coverage": ["Generic_Shaping_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "deterministic glyph order"
     },
@@ -708,7 +708,7 @@
       "statement": "Owned shape results carry source font fingerprints computed through cryptolib.",
       "enforcing_package": "Shaping.Shaping",
       "aunit_coverage": ["Generic_Shaping_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure or deterministic fingerprint"
     },
@@ -717,7 +717,7 @@
       "statement": "Owned shape results carry deterministic plan fingerprints computed through cryptolib.",
       "enforcing_package": "Shaping.Shaping",
       "aunit_coverage": ["Generic_Shaping_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure or deterministic fingerprint"
     },
@@ -726,7 +726,7 @@
       "statement": "Owned shape results carry deterministic text fingerprints computed through cryptolib.",
       "enforcing_package": "Shaping.Shaping",
       "aunit_coverage": ["Generic_Shaping_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure or deterministic fingerprint"
     },
@@ -735,7 +735,7 @@
       "statement": "Shape-result JSON includes status and diagnostic counts, is bounded, and honors redaction.",
       "enforcing_package": "Shaping.Serialization",
       "aunit_coverage": ["Generic_Shaping_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured capacity failure"
     },
@@ -744,7 +744,7 @@
       "statement": "Shape-result JSON includes resource usage for successful and failed results.",
       "enforcing_package": "Shaping.Serialization",
       "aunit_coverage": ["Generic_Shaping_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured capacity failure"
     },
@@ -753,7 +753,7 @@
       "statement": "Range-changing glyph-buffer mutations preflight bounds and capacity before publishing.",
       "enforcing_package": "Shaping.Internal.Glyph_Buffers",
       "aunit_coverage": ["Glyph_Buffer_Kernel_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure with reusable buffer"
     },
@@ -762,7 +762,7 @@
       "statement": "Glyph replacement and cluster merge preserve source provenance through buffer mutations.",
       "enforcing_package": "Shaping.Internal.Glyph_Buffers",
       "aunit_coverage": ["Glyph_Buffer_Kernel_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -771,7 +771,7 @@
       "statement": "Lookup primitives consume operation budget before mutating glyph storage.",
       "enforcing_package": "Shaping.Internal.Lookup_Kernel",
       "aunit_coverage": ["Glyph_Buffer_Kernel_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "resource-limit failure without mutation"
     },
@@ -780,7 +780,7 @@
       "statement": "Attachment chains reject cycles and chains deeper than the configured maximum.",
       "enforcing_package": "Shaping.Internal.Attachments",
       "aunit_coverage": ["Glyph_Buffer_Kernel_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "resource-limit failure"
     },
@@ -789,7 +789,7 @@
       "statement": "Trace event storage reports capacity failure instead of allocating or dropping events.",
       "enforcing_package": "Shaping.Tracing",
       "aunit_coverage": ["Glyph_Buffer_Kernel_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "capacity failure"
     },
@@ -798,7 +798,7 @@
       "statement": "Shaping plans retain the explicit caller-provided direction, script, and language.",
       "enforcing_package": "Shaping.Plans",
       "aunit_coverage": ["Glyph_Buffer_Kernel_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "immutable value remains inspectable"
     },
@@ -807,7 +807,7 @@
       "statement": "Feature parsing accepts only strict whole-run feature string forms.",
       "enforcing_package": "Shaping.Features",
       "aunit_coverage": ["Generic_Shaping_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "invalid-argument failure"
     },
@@ -816,7 +816,7 @@
       "statement": "Failed public shape results expose zero glyphs and bounded calls clear output count.",
       "enforcing_package": "Shaping.Shaping",
       "aunit_coverage": ["Generic_Shaping_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure with no public partial output"
     },
@@ -825,7 +825,7 @@
       "statement": "Generic shaping preserves one source cluster for each decoded scalar in order.",
       "enforcing_package": "Shaping.Shaping",
       "aunit_coverage": ["Generic_Shaping_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure"
     },
@@ -834,7 +834,7 @@
       "statement": "Every generated supported script has an explicit pipeline descriptor.",
       "enforcing_package": "Shaping.Generated.Script_Pipelines",
       "aunit_coverage": ["Complex_Script_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "release gate failure"
     },
@@ -843,7 +843,7 @@
       "statement": "Complex-script category hooks are deterministic functions of Unicode scalar values.",
       "enforcing_package": "Shaping.Complex",
       "aunit_coverage": ["Complex_Script_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "typed category result"
     },
@@ -852,7 +852,7 @@
       "statement": "Variation axes validate minimum <= default <= maximum before normalization.",
       "enforcing_package": "Shaping.OpenType.Variations",
       "aunit_coverage": ["Variable_Font_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "invalid-argument failure"
     },
@@ -861,7 +861,7 @@
       "statement": "Generated fvar parsing publishes no axis records until full validation succeeds.",
       "enforcing_package": "Shaping.Generated.OpenType_Fvar",
       "aunit_coverage": ["Variable_Font_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "malformed-font failure with cleared output"
     },
@@ -870,7 +870,7 @@
       "statement": "Font variation coordinate updates are functional and inspectable by one-based index.",
       "enforcing_package": "Shaping.Fonts",
       "aunit_coverage": ["Variable_Font_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "original font remains reusable"
     },
@@ -879,7 +879,7 @@
       "statement": "CPAL parsing validates palette color record bounds before publishing colors.",
       "enforcing_package": "Shaping.Generated.OpenType_CPAL",
       "aunit_coverage": ["Color_Font_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "malformed-font failure with cleared output"
     },
@@ -888,7 +888,7 @@
       "statement": "COLR v0 parsing validates every base glyph layer range before publishing layers.",
       "enforcing_package": "Shaping.Generated.OpenType_COLR",
       "aunit_coverage": ["Color_Font_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "malformed-font failure with cleared output"
     },
@@ -897,7 +897,7 @@
       "statement": "COLR palette index 0xFFFF is represented as a typed foreground-color sentinel.",
       "enforcing_package": "Shaping.OpenType.Color",
       "aunit_coverage": ["Color_Font_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "typed sentinel"
     },
@@ -906,7 +906,7 @@
       "statement": "COLR v1 paint traversal is bounded by node count, layer count, and recursion depth.",
       "enforcing_package": "Shaping.Generated.OpenType_COLR",
       "aunit_coverage": ["Color_Font_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "malformed-font failure with cleared output"
     },
@@ -915,7 +915,7 @@
       "statement": "SVG document records validate glyph order and payload byte bounds before publication.",
       "enforcing_package": "Shaping.Generated.OpenType_SVG",
       "aunit_coverage": ["Color_Font_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "malformed-font failure with cleared output"
     },
@@ -924,7 +924,7 @@
       "statement": "A successful subset result is published only after output bytes reopen as a validated face.",
       "enforcing_package": "Shaping.Subsetting",
       "aunit_coverage": ["Subsetting_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "structured failure with unsuccessful result"
     },
@@ -933,7 +933,7 @@
       "statement": "Bounded subsetting reports capacity failure without publishing a successful partial result.",
       "enforcing_package": "Shaping.Subsetting",
       "aunit_coverage": ["Subsetting_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "capacity failure with zero result output length"
     },
@@ -942,7 +942,7 @@
       "statement": "Compatibility comparison reports the first material shape-result difference deterministically.",
       "enforcing_package": "Shaping.Compatibility",
       "aunit_coverage": ["Compatibility_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "locale-neutral difference kind"
     },
@@ -951,7 +951,7 @@
       "statement": "Expected-difference registry validation rejects unclassified or expired approvals.",
       "enforcing_package": "Shaping.Compatibility",
       "aunit_coverage": ["Compatibility_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "invalid-text failure"
     },
@@ -960,7 +960,7 @@
       "statement": "Release-check validates gate, capability closure, and qualification report metadata.",
       "enforcing_package": "Shaping.Internal.Release_Qualification",
       "aunit_coverage": ["Qualification_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "release gate failure"
     },
@@ -969,7 +969,7 @@
       "statement": "Capability closure cannot report V1-qualified while incomplete capabilities remain.",
       "enforcing_package": "Shaping.Internal.Release_Qualification",
       "aunit_coverage": ["Qualification_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "not-qualified status"
     },
@@ -978,7 +978,7 @@
       "statement": "Release-check validates MIT license, dependency policy, and provenance metadata.",
       "enforcing_package": "Shaping.Internal.Release_Metadata",
       "aunit_coverage": ["Release_Metadata_Tests"],
-      "proof_coverage": "planned",
+      "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "release gate failure"
     }

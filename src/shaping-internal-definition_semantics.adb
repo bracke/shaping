@@ -52,7 +52,8 @@ package body Shaping.Internal.Definition_Semantics is
       States : in out Visit_State_Array;
       Index  : Positive) return Results.Status;
 
-   function Zero_Span return Source_Span;
+   function Zero_Span return Source_Span
+      with SPARK_Mode;
 
    function Failure return Results.Status is
    begin
@@ -284,7 +285,9 @@ package body Shaping.Internal.Definition_Semantics is
       return Results.Success;
    end Visit;
 
-   function Zero_Span return Source_Span is
+   function Zero_Span return Source_Span
+      with SPARK_Mode
+   is
    begin
       return (First => 0, Last => 0);
    end Zero_Span;
@@ -644,12 +647,16 @@ package body Shaping.Internal.Definition_Semantics is
       return Invalid_Unit;
    end Empty_Unit;
 
-   function Unit_Name_Span (Unit : Semantic_Unit) return Source_Span is
+   function Unit_Name_Span (Unit : Semantic_Unit) return Source_Span
+      with SPARK_Mode
+   is
    begin
       return Unit.Name;
    end Unit_Name_Span;
 
-   function Dependency_Count (Unit : Semantic_Unit) return Natural is
+   function Dependency_Count (Unit : Semantic_Unit) return Natural
+      with SPARK_Mode
+   is
    begin
       return Unit.Dependency_Total;
    end Dependency_Count;
@@ -657,6 +664,7 @@ package body Shaping.Internal.Definition_Semantics is
    function Dependency_Span
      (Unit  : Semantic_Unit;
       Index : Positive) return Source_Span
+      with SPARK_Mode
    is
    begin
       if Index > Unit.Dependency_Total then
@@ -666,7 +674,9 @@ package body Shaping.Internal.Definition_Semantics is
       return Unit.Dependencies (Index);
    end Dependency_Span;
 
-   function Stable_ID_Count (Unit : Semantic_Unit) return Natural is
+   function Stable_ID_Count (Unit : Semantic_Unit) return Natural
+      with SPARK_Mode
+   is
    begin
       return Unit.Stable_ID_Total;
    end Stable_ID_Count;
@@ -674,6 +684,7 @@ package body Shaping.Internal.Definition_Semantics is
    function Stable_ID_Target_Span
      (Unit  : Semantic_Unit;
       Index : Positive) return Source_Span
+      with SPARK_Mode
    is
    begin
       if Index > Unit.Stable_ID_Total then
@@ -686,6 +697,7 @@ package body Shaping.Internal.Definition_Semantics is
    function Stable_ID_Value_Span
      (Unit  : Semantic_Unit;
       Index : Positive) return Source_Span
+      with SPARK_Mode
    is
    begin
       if Index > Unit.Stable_ID_Total then
@@ -695,7 +707,9 @@ package body Shaping.Internal.Definition_Semantics is
       return Unit.Stable_IDs (Index).Value;
    end Stable_ID_Value_Span;
 
-   function Category_Count (Unit : Semantic_Unit) return Natural is
+   function Category_Count (Unit : Semantic_Unit) return Natural
+      with SPARK_Mode
+   is
    begin
       return Unit.Category_Total;
    end Category_Count;
@@ -703,6 +717,7 @@ package body Shaping.Internal.Definition_Semantics is
    function Category_Target_Span
      (Unit  : Semantic_Unit;
       Index : Positive) return Source_Span
+      with SPARK_Mode
    is
    begin
       if Index > Unit.Category_Total then
@@ -715,6 +730,7 @@ package body Shaping.Internal.Definition_Semantics is
    function Category_First_Value
      (Unit  : Semantic_Unit;
       Index : Positive) return Interfaces.Unsigned_32
+      with SPARK_Mode
    is
    begin
       if Index > Unit.Category_Total then
@@ -727,6 +743,7 @@ package body Shaping.Internal.Definition_Semantics is
    function Category_Last_Value
      (Unit  : Semantic_Unit;
       Index : Positive) return Interfaces.Unsigned_32
+      with SPARK_Mode
    is
    begin
       if Index > Unit.Category_Total then
@@ -736,7 +753,9 @@ package body Shaping.Internal.Definition_Semantics is
       return Unit.Categories (Index).Last_Value;
    end Category_Last_Value;
 
-   function Range_Count (Unit : Semantic_Unit) return Natural is
+   function Range_Count (Unit : Semantic_Unit) return Natural
+      with SPARK_Mode
+   is
    begin
       return Unit.Range_Total;
    end Range_Count;
@@ -744,6 +763,7 @@ package body Shaping.Internal.Definition_Semantics is
    function Range_Target_Span
      (Unit  : Semantic_Unit;
       Index : Positive) return Source_Span
+      with SPARK_Mode
    is
    begin
       if Index > Unit.Range_Total then
@@ -756,6 +776,7 @@ package body Shaping.Internal.Definition_Semantics is
    function Range_First_Value
      (Unit  : Semantic_Unit;
       Index : Positive) return Interfaces.Unsigned_32
+      with SPARK_Mode
    is
    begin
       if Index > Unit.Range_Total then
@@ -768,6 +789,7 @@ package body Shaping.Internal.Definition_Semantics is
    function Range_Last_Value
      (Unit  : Semantic_Unit;
       Index : Positive) return Interfaces.Unsigned_32
+      with SPARK_Mode
    is
    begin
       if Index > Unit.Range_Total then
@@ -777,7 +799,9 @@ package body Shaping.Internal.Definition_Semantics is
       return Unit.Ranges (Index).Last_Value;
    end Range_Last_Value;
 
-   function Table_Count (Unit : Semantic_Unit) return Natural is
+   function Table_Count (Unit : Semantic_Unit) return Natural
+      with SPARK_Mode
+   is
    begin
       return Unit.Table_Total;
    end Table_Count;
@@ -785,6 +809,7 @@ package body Shaping.Internal.Definition_Semantics is
    function Table_Name_Span
      (Unit  : Semantic_Unit;
       Index : Positive) return Source_Span
+      with SPARK_Mode
    is
    begin
       if Index > Unit.Table_Total then
@@ -797,6 +822,7 @@ package body Shaping.Internal.Definition_Semantics is
    function Table_Tag_Value
      (Unit  : Semantic_Unit;
       Index : Positive) return Table_Tag
+      with SPARK_Mode
    is
    begin
       if Index > Unit.Table_Total then
@@ -809,6 +835,7 @@ package body Shaping.Internal.Definition_Semantics is
    function Table_Minimum_Length
      (Unit  : Semantic_Unit;
       Index : Positive) return Table_Length
+      with SPARK_Mode
    is
    begin
       if Index > Unit.Table_Total then
@@ -821,6 +848,7 @@ package body Shaping.Internal.Definition_Semantics is
    function Table_Field_Count
      (Unit        : Semantic_Unit;
       Table_Index : Positive) return Natural
+      with SPARK_Mode
    is
    begin
       if Table_Index > Unit.Table_Total then
@@ -834,6 +862,7 @@ package body Shaping.Internal.Definition_Semantics is
      (Unit        : Semantic_Unit;
       Table_Index : Positive;
       Field_Index : Positive) return Source_Span
+      with SPARK_Mode
    is
       Field : Natural;
    begin
@@ -851,6 +880,7 @@ package body Shaping.Internal.Definition_Semantics is
      (Unit        : Semantic_Unit;
       Table_Index : Positive;
       Field_Index : Positive) return Table_Field_Kind
+      with SPARK_Mode
    is
       Field : Natural;
    begin
@@ -868,6 +898,7 @@ package body Shaping.Internal.Definition_Semantics is
      (Unit        : Semantic_Unit;
       Table_Index : Positive;
       Field_Index : Positive) return Table_Offset
+      with SPARK_Mode
    is
       Field : Natural;
    begin
@@ -885,6 +916,7 @@ package body Shaping.Internal.Definition_Semantics is
      (Unit        : Semantic_Unit;
       Table_Index : Positive;
       Field_Index : Positive) return Source_Span
+      with SPARK_Mode
    is
       Field : Natural;
    begin

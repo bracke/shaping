@@ -1,4 +1,6 @@
-package body Shaping.Results is
+package body Shaping.Results
+  with SPARK_Mode
+is
    use type Errors.Error_Code;
 
    function Success return Status is

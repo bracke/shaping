@@ -1,5 +1,5 @@
 package Shaping.Containers
-  with Pure
+  with Pure, SPARK_Mode
 is
    type Container_Format is
      (SFNT_Format, TTC_Format, OTC_Format, WOFF_Format, WOFF2_Format);

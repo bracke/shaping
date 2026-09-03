@@ -7,7 +7,7 @@
 with Shaping.Scripts;
 
 package Shaping.Generated.Script_Pipelines
-  with Pure
+  with Pure, SPARK_Mode
 is
    --  Return the generated shaping pipeline for a script identifier.
    --  @param Script One-based generated script identifier.

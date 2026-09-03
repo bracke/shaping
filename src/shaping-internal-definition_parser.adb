@@ -54,7 +54,8 @@ package body Shaping.Internal.Definition_Parser is
       Token  : in out Definition_Lexer.Token;
       Unit   : in out Parsed_Unit) return Results.Status;
 
-   function Zero_Span return Source_Span;
+   function Zero_Span return Source_Span
+      with SPARK_Mode;
 
    function Failure return Results.Status is
    begin
@@ -621,7 +622,9 @@ package body Shaping.Internal.Definition_Parser is
       return Results.Success;
    end Parse_With;
 
-   function Zero_Span return Source_Span is
+   function Zero_Span return Source_Span
+      with SPARK_Mode
+   is
    begin
       return (First => 0, Last => 0);
    end Zero_Span;
@@ -678,7 +681,9 @@ package body Shaping.Internal.Definition_Parser is
       return Results.Success;
    end Parse;
 
-   function Dependency_Count (Unit : Parsed_Unit) return Natural is
+   function Dependency_Count (Unit : Parsed_Unit) return Natural
+      with SPARK_Mode
+   is
    begin
       return Unit.Dependency_Total;
    end Dependency_Count;
@@ -686,6 +691,7 @@ package body Shaping.Internal.Definition_Parser is
    function Dependency_Span
      (Unit  : Parsed_Unit;
       Index : Positive) return Source_Span
+      with SPARK_Mode
    is
    begin
       if Index > Unit.Dependency_Total then
@@ -695,7 +701,9 @@ package body Shaping.Internal.Definition_Parser is
       return Unit.Dependencies (Index);
    end Dependency_Span;
 
-   function Comment_Count (Unit : Parsed_Unit) return Natural is
+   function Comment_Count (Unit : Parsed_Unit) return Natural
+      with SPARK_Mode
+   is
    begin
       return Unit.Comment_Total;
    end Comment_Count;
@@ -703,6 +711,7 @@ package body Shaping.Internal.Definition_Parser is
    function Comment_Span
      (Unit  : Parsed_Unit;
       Index : Positive) return Source_Span
+      with SPARK_Mode
    is
    begin
       if Index > Unit.Comment_Total then
@@ -712,7 +721,9 @@ package body Shaping.Internal.Definition_Parser is
       return Unit.Comments (Index);
    end Comment_Span;
 
-   function Stable_ID_Count (Unit : Parsed_Unit) return Natural is
+   function Stable_ID_Count (Unit : Parsed_Unit) return Natural
+      with SPARK_Mode
+   is
    begin
       return Unit.Stable_ID_Total;
    end Stable_ID_Count;
@@ -720,6 +731,7 @@ package body Shaping.Internal.Definition_Parser is
    function Stable_ID_Target_Span
      (Unit  : Parsed_Unit;
       Index : Positive) return Source_Span
+      with SPARK_Mode
    is
    begin
       if Index > Unit.Stable_ID_Total then
@@ -732,6 +744,7 @@ package body Shaping.Internal.Definition_Parser is
    function Stable_ID_Value_Span
      (Unit  : Parsed_Unit;
       Index : Positive) return Source_Span
+      with SPARK_Mode
    is
    begin
       if Index > Unit.Stable_ID_Total then
@@ -741,7 +754,9 @@ package body Shaping.Internal.Definition_Parser is
       return Unit.Stable_IDs (Index).Value;
    end Stable_ID_Value_Span;
 
-   function Category_Count (Unit : Parsed_Unit) return Natural is
+   function Category_Count (Unit : Parsed_Unit) return Natural
+      with SPARK_Mode
+   is
    begin
       return Unit.Category_Total;
    end Category_Count;
@@ -749,6 +764,7 @@ package body Shaping.Internal.Definition_Parser is
    function Category_Target_Span
      (Unit  : Parsed_Unit;
       Index : Positive) return Source_Span
+      with SPARK_Mode
    is
    begin
       if Index > Unit.Category_Total then
@@ -761,6 +777,7 @@ package body Shaping.Internal.Definition_Parser is
    function Category_First_Span
      (Unit  : Parsed_Unit;
       Index : Positive) return Source_Span
+      with SPARK_Mode
    is
    begin
       if Index > Unit.Category_Total then
@@ -773,6 +790,7 @@ package body Shaping.Internal.Definition_Parser is
    function Category_Last_Span
      (Unit  : Parsed_Unit;
       Index : Positive) return Source_Span
+      with SPARK_Mode
    is
    begin
       if Index > Unit.Category_Total then
@@ -782,7 +800,9 @@ package body Shaping.Internal.Definition_Parser is
       return Unit.Categories (Index).Last_Value;
    end Category_Last_Span;
 
-   function Range_Count (Unit : Parsed_Unit) return Natural is
+   function Range_Count (Unit : Parsed_Unit) return Natural
+      with SPARK_Mode
+   is
    begin
       return Unit.Range_Total;
    end Range_Count;
@@ -790,6 +810,7 @@ package body Shaping.Internal.Definition_Parser is
    function Range_Target_Span
      (Unit  : Parsed_Unit;
       Index : Positive) return Source_Span
+      with SPARK_Mode
    is
    begin
       if Index > Unit.Range_Total then
@@ -802,6 +823,7 @@ package body Shaping.Internal.Definition_Parser is
    function Range_First_Span
      (Unit  : Parsed_Unit;
       Index : Positive) return Source_Span
+      with SPARK_Mode
    is
    begin
       if Index > Unit.Range_Total then
@@ -814,6 +836,7 @@ package body Shaping.Internal.Definition_Parser is
    function Range_Last_Span
      (Unit  : Parsed_Unit;
       Index : Positive) return Source_Span
+      with SPARK_Mode
    is
    begin
       if Index > Unit.Range_Total then
@@ -823,7 +846,9 @@ package body Shaping.Internal.Definition_Parser is
       return Unit.Ranges (Index).Last_Value;
    end Range_Last_Span;
 
-   function Table_Count (Unit : Parsed_Unit) return Natural is
+   function Table_Count (Unit : Parsed_Unit) return Natural
+      with SPARK_Mode
+   is
    begin
       return Unit.Table_Total;
    end Table_Count;
@@ -831,6 +856,7 @@ package body Shaping.Internal.Definition_Parser is
    function Table_Name_Span
      (Unit  : Parsed_Unit;
       Index : Positive) return Source_Span
+      with SPARK_Mode
    is
    begin
       if Index > Unit.Table_Total then
@@ -843,6 +869,7 @@ package body Shaping.Internal.Definition_Parser is
    function Table_Tag_Span
      (Unit  : Parsed_Unit;
       Index : Positive) return Source_Span
+      with SPARK_Mode
    is
    begin
       if Index > Unit.Table_Total then
@@ -855,6 +882,7 @@ package body Shaping.Internal.Definition_Parser is
    function Table_Field_Count
      (Unit        : Parsed_Unit;
       Table_Index : Positive) return Natural
+      with SPARK_Mode
    is
    begin
       if Table_Index > Unit.Table_Total then
@@ -868,6 +896,7 @@ package body Shaping.Internal.Definition_Parser is
      (Unit        : Parsed_Unit;
       Table_Index : Positive;
       Field_Index : Positive) return Source_Span
+      with SPARK_Mode
    is
       Field : Natural;
    begin
@@ -885,6 +914,7 @@ package body Shaping.Internal.Definition_Parser is
      (Unit        : Parsed_Unit;
       Table_Index : Positive;
       Field_Index : Positive) return Source_Span
+      with SPARK_Mode
    is
       Field : Natural;
    begin
@@ -902,6 +932,7 @@ package body Shaping.Internal.Definition_Parser is
      (Unit        : Parsed_Unit;
       Table_Index : Positive;
       Field_Index : Positive) return Source_Span
+      with SPARK_Mode
    is
       Field : Natural;
    begin
@@ -919,6 +950,7 @@ package body Shaping.Internal.Definition_Parser is
      (Unit        : Parsed_Unit;
       Table_Index : Positive;
       Field_Index : Positive) return Source_Span
+      with SPARK_Mode
    is
       Field : Natural;
    begin

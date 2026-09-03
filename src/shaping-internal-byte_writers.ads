@@ -19,13 +19,38 @@ is
    --  @return Current zero-based cursor as a byte count.
    function Length (Writer : Byte_Writer) return Shaping.Byte_Count;
 
+   function Has_Capacity_In
+     (Data   : Shaping.Byte_Array;
+      Cursor : Shaping.Byte_Count;
+      Count  : Shaping.Byte_Count) return Boolean
+      with SPARK_Mode;
+
+   function Has_Bytes_At_In
+     (Data   : Shaping.Byte_Array;
+      Offset : Shaping.Byte_Count;
+      Count  : Shaping.Byte_Count) return Boolean
+      with SPARK_Mode;
+
    --  Write one byte at the current cursor.
    --  @param Writer Writer to update.
    --  @param Value Byte to write.
    --  @return Success unless capacity is exhausted.
    function Write_Byte
      (Writer : in out Byte_Writer;
-      Value  : Shaping.Byte) return Results.Status;
+      Value  : Shaping.Byte) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Write_Byte_Checked
+     (Writer : in out Byte_Writer;
+      Value  : Shaping.Byte;
+      Status : out Results.Status);
+
+   procedure Write_Byte_Into_Checked
+     (Data   : in out Shaping.Byte_Array;
+      Cursor : in out Shaping.Byte_Count;
+      Value  : Shaping.Byte;
+      Status : out Results.Status)
+      with SPARK_Mode;
 
    --  Write a big-endian unsigned 16-bit value at the current cursor.
    --  @param Writer Writer to update.
@@ -33,7 +58,20 @@ is
    --  @return Success unless capacity is exhausted.
    function Write_U16_BE
      (Writer : in out Byte_Writer;
-      Value  : Natural) return Results.Status;
+      Value  : Natural) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Write_U16_BE_Checked
+     (Writer : in out Byte_Writer;
+      Value  : Natural;
+      Status : out Results.Status);
+
+   procedure Write_U16_BE_Into_Checked
+     (Data   : in out Shaping.Byte_Array;
+      Cursor : in out Shaping.Byte_Count;
+      Value  : Natural;
+      Status : out Results.Status)
+      with SPARK_Mode;
 
    --  Write a big-endian unsigned 32-bit value at the current cursor.
    --  @param Writer Writer to update.
@@ -41,7 +79,20 @@ is
    --  @return Success unless capacity is exhausted.
    function Write_U32_BE
      (Writer : in out Byte_Writer;
-      Value  : Interfaces.Unsigned_32) return Results.Status;
+      Value  : Interfaces.Unsigned_32) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Write_U32_BE_Checked
+     (Writer : in out Byte_Writer;
+      Value  : Interfaces.Unsigned_32;
+      Status : out Results.Status);
+
+   procedure Write_U32_BE_Into_Checked
+     (Data   : in out Shaping.Byte_Array;
+      Cursor : in out Shaping.Byte_Count;
+      Value  : Interfaces.Unsigned_32;
+      Status : out Results.Status)
+      with SPARK_Mode;
 
    --  Write one byte at an absolute zero-based output offset.
    --  @param Writer Writer owning the output storage.
@@ -51,7 +102,21 @@ is
    function Write_Byte_At
      (Writer : Byte_Writer;
       Offset : Shaping.Byte_Count;
-      Value  : Shaping.Byte) return Results.Status;
+      Value  : Shaping.Byte) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Write_Byte_At_Checked
+     (Writer : Byte_Writer;
+      Offset : Shaping.Byte_Count;
+      Value  : Shaping.Byte;
+      Status : out Results.Status);
+
+   procedure Write_Byte_At_Into_Checked
+     (Data   : in out Shaping.Byte_Array;
+      Offset : Shaping.Byte_Count;
+      Value  : Shaping.Byte;
+      Status : out Results.Status)
+      with SPARK_Mode;
 
    --  Write a big-endian unsigned 16-bit value at an absolute output offset.
    --  @param Writer Writer owning the output storage.
@@ -61,7 +126,21 @@ is
    function Write_U16_BE_At
      (Writer : Byte_Writer;
       Offset : Shaping.Byte_Count;
-      Value  : Natural) return Results.Status;
+      Value  : Natural) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Write_U16_BE_At_Checked
+     (Writer : Byte_Writer;
+      Offset : Shaping.Byte_Count;
+      Value  : Natural;
+      Status : out Results.Status);
+
+   procedure Write_U16_BE_At_Into_Checked
+     (Data   : in out Shaping.Byte_Array;
+      Offset : Shaping.Byte_Count;
+      Value  : Natural;
+      Status : out Results.Status)
+      with SPARK_Mode;
 
    --  Write a big-endian unsigned 32-bit value at an absolute output offset.
    --  @param Writer Writer owning the output storage.
@@ -71,7 +150,21 @@ is
    function Write_U32_BE_At
      (Writer : Byte_Writer;
       Offset : Shaping.Byte_Count;
-      Value  : Interfaces.Unsigned_32) return Results.Status;
+      Value  : Interfaces.Unsigned_32) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Write_U32_BE_At_Checked
+     (Writer : Byte_Writer;
+      Offset : Shaping.Byte_Count;
+      Value  : Interfaces.Unsigned_32;
+      Status : out Results.Status);
+
+   procedure Write_U32_BE_At_Into_Checked
+     (Data   : in out Shaping.Byte_Array;
+      Offset : Shaping.Byte_Count;
+      Value  : Interfaces.Unsigned_32;
+      Status : out Results.Status)
+      with SPARK_Mode;
 
    --  Write bytes from a source array at the current cursor.
    --  @param Writer Writer to update.
@@ -79,7 +172,20 @@ is
    --  @return Success unless capacity is exhausted.
    function Write_Bytes
      (Writer : in out Byte_Writer;
-      Data   : Shaping.Byte_Array) return Results.Status;
+      Data   : Shaping.Byte_Array) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Write_Bytes_Checked
+     (Writer : in out Byte_Writer;
+      Data   : Shaping.Byte_Array;
+      Status : out Results.Status);
+
+   procedure Write_Bytes_Into_Checked
+     (Output : in out Shaping.Byte_Array;
+      Cursor : in out Shaping.Byte_Count;
+      Data   : Shaping.Byte_Array;
+      Status : out Results.Status)
+      with SPARK_Mode;
 
    --  Write zero bytes until the cursor is aligned to Alignment.
    --  @param Writer Writer to update.
@@ -87,7 +193,20 @@ is
    --  @return Success unless capacity is exhausted.
    function Pad_To
      (Writer    : in out Byte_Writer;
-      Alignment : Positive) return Results.Status;
+      Alignment : Positive) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Pad_To_Checked
+     (Writer    : in out Byte_Writer;
+      Alignment : Positive;
+      Status    : out Results.Status);
+
+   procedure Pad_To_Into_Checked
+     (Data      : in out Shaping.Byte_Array;
+      Cursor    : in out Shaping.Byte_Count;
+      Alignment : Positive;
+      Status    : out Results.Status)
+      with SPARK_Mode;
 
 private
    type Byte_Writer is record

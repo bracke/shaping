@@ -7,6 +7,9 @@ data or run importers.
 Generated runtime property data is checked into `generated/` under the
 `Shaping.Generated` private namespace. Public callers use `Shaping.Unicode` and
 `Shaping.Scripts`; generated packages are not part of the stable public API.
+Compatibility functions are retained for existing callers, while
+SPARK-compatible checked procedures expose the bounded decomposition,
+composition, and Hangul composition paths used for V1 flow evidence.
 
 The current generated Unicode data covers the phase foundation:
 

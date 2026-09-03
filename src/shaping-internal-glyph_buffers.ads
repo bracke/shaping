@@ -3,7 +3,7 @@ with Shaping.Glyphs;
 with Shaping.Results;
 
 package Shaping.Internal.Glyph_Buffers
-  with Pure
+  with Pure, SPARK_Mode
 is
    Max_Glyphs : constant Positive := 256;
    No_Parent : constant Natural := 0;
@@ -76,7 +76,16 @@ is
       Glyph        : Shaping.Glyphs.Positioned_Glyph;
       First_Source : Source_Index;
       Last_Source  : Source_Index;
-      Workspace    : in out Shaping.Buffers.Shape_Workspace) return Results.Status;
+      Workspace    : in out Shaping.Buffers.Shape_Workspace) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Append_Checked
+     (Buffer       : in out Glyph_Buffer;
+      Glyph        : Shaping.Glyphs.Positioned_Glyph;
+      First_Source : Source_Index;
+      Last_Source  : Source_Index;
+      Workspace    : in out Shaping.Buffers.Shape_Workspace;
+      Status       : out Results.Status);
 
    --  Replace one glyph atomically.
    --  @param Buffer Buffer to mutate.
@@ -88,7 +97,15 @@ is
      (Buffer    : in out Glyph_Buffer;
       Index     : Glyph_Index;
       Glyph     : Shaping.Glyphs.Positioned_Glyph;
-      Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status;
+      Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Replace_One_Checked
+     (Buffer    : in out Glyph_Buffer;
+      Index     : Glyph_Index;
+      Glyph     : Shaping.Glyphs.Positioned_Glyph;
+      Workspace : in out Shaping.Buffers.Shape_Workspace;
+      Status    : out Results.Status);
 
    --  Replace one glyph with a bounded glyph run atomically.
    --  @param Buffer Buffer to mutate.
@@ -100,7 +117,15 @@ is
      (Buffer    : in out Glyph_Buffer;
       Index     : Glyph_Index;
       Glyphs    : Glyph_Run;
-      Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status;
+      Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Replace_One_With_Many_Checked
+     (Buffer    : in out Glyph_Buffer;
+      Index     : Glyph_Index;
+      Glyphs    : Glyph_Run;
+      Workspace : in out Shaping.Buffers.Shape_Workspace;
+      Status    : out Results.Status);
 
    --  Delete a glyph range atomically.
    --  @param Buffer Buffer to mutate.
@@ -112,7 +137,15 @@ is
      (Buffer    : in out Glyph_Buffer;
       First     : Glyph_Index;
       Count     : Natural;
-      Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status;
+      Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Delete_Range_Checked
+     (Buffer    : in out Glyph_Buffer;
+      First     : Glyph_Index;
+      Count     : Natural;
+      Workspace : in out Shaping.Buffers.Shape_Workspace;
+      Status    : out Results.Status);
 
    --  Insert a synthetic glyph before a position.
    --  @param Buffer Buffer to mutate.
@@ -126,7 +159,16 @@ is
       Before    : Positive;
       Glyph     : Shaping.Glyphs.Positioned_Glyph;
       Source    : Source_Index;
-      Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status;
+      Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Insert_Synthetic_Checked
+     (Buffer    : in out Glyph_Buffer;
+      Before    : Positive;
+      Glyph     : Shaping.Glyphs.Positioned_Glyph;
+      Source    : Source_Index;
+      Workspace : in out Shaping.Buffers.Shape_Workspace;
+      Status    : out Results.Status);
 
    --  Move a stable glyph range before a destination position.
    --  @param Buffer Buffer to mutate.
@@ -140,7 +182,16 @@ is
       First     : Glyph_Index;
       Count     : Natural;
       Before    : Positive;
-      Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status;
+      Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Move_Range_Checked
+     (Buffer    : in out Glyph_Buffer;
+      First     : Glyph_Index;
+      Count     : Natural;
+      Before    : Positive;
+      Workspace : in out Shaping.Buffers.Shape_Workspace;
+      Status    : out Results.Status);
 
    --  Merge source provenance and clusters across a glyph range.
    --  @param Buffer Buffer to mutate.
@@ -152,7 +203,15 @@ is
      (Buffer    : in out Glyph_Buffer;
       First     : Glyph_Index;
       Count     : Natural;
-      Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status;
+      Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Merge_Clusters_Checked
+     (Buffer    : in out Glyph_Buffer;
+      First     : Glyph_Index;
+      Count     : Natural;
+      Workspace : in out Shaping.Buffers.Shape_Workspace;
+      Status    : out Results.Status);
 
    --  Assign a feature mask to a glyph range.
    --  @param Buffer Buffer to mutate.
@@ -166,7 +225,16 @@ is
       First     : Glyph_Index;
       Count     : Natural;
       Mask      : Feature_Mask;
-      Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status;
+      Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Assign_Feature_Mask_Checked
+     (Buffer    : in out Glyph_Buffer;
+      First     : Glyph_Index;
+      Count     : Natural;
+      Mask      : Feature_Mask;
+      Workspace : in out Shaping.Buffers.Shape_Workspace;
+      Status    : out Results.Status);
 
    --  Add positioning deltas to one glyph.
    --  @param Buffer Buffer to mutate.
@@ -184,7 +252,18 @@ is
       Y_Advance : Position_Value;
       X_Offset  : Position_Value;
       Y_Offset  : Position_Value;
-      Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status;
+      Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Adjust_Position_Checked
+     (Buffer    : in out Glyph_Buffer;
+      Index     : Glyph_Index;
+      X_Advance : Position_Value;
+      Y_Advance : Position_Value;
+      X_Offset  : Position_Value;
+      Y_Offset  : Position_Value;
+      Workspace : in out Shaping.Buffers.Shape_Workspace;
+      Status    : out Results.Status);
 
    --  Set glyph flags for one glyph.
    --  @param Buffer Buffer to mutate.
@@ -196,7 +275,15 @@ is
      (Buffer    : in out Glyph_Buffer;
       Index     : Glyph_Index;
       Flags     : Shaping.Glyphs.Glyph_Flags;
-      Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status;
+      Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Set_Flags_Checked
+     (Buffer    : in out Glyph_Buffer;
+      Index     : Glyph_Index;
+      Flags     : Shaping.Glyphs.Glyph_Flags;
+      Workspace : in out Shaping.Buffers.Shape_Workspace;
+      Status    : out Results.Status);
 
    --  Set an attachment parent for one glyph.
    --  @param Buffer Buffer to mutate.
@@ -208,7 +295,15 @@ is
      (Buffer    : in out Glyph_Buffer;
       Index     : Glyph_Index;
       Parent    : Natural;
-      Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status;
+      Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Set_Attachment_Parent_Checked
+     (Buffer    : in out Glyph_Buffer;
+      Index     : Glyph_Index;
+      Parent    : Natural;
+      Workspace : in out Shaping.Buffers.Shape_Workspace;
+      Status    : out Results.Status);
 
 private
    type Glyph_Record is record

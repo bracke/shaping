@@ -4,7 +4,9 @@
 --  Input manifest digest: pending cryptolib release-tool validation.
 --  Reproduction command: tools/bin/shaping_tool release-check.
 
-package body Shaping.Generated.Script_Pipelines is
+package body Shaping.Generated.Script_Pipelines
+  with SPARK_Mode
+is
    function Pipeline (Script : Natural) return Shaping.Scripts.Pipeline_Kind is
    begin
       case Script is

@@ -1,6 +1,8 @@
 with Shaping.Errors;
 
-package body Shaping.Internal.Definition_Diagnostics is
+package body Shaping.Internal.Definition_Diagnostics
+  with SPARK_Mode
+is
 
    function From_Status
      (ID     : Diagnostics.Diagnostic_ID;

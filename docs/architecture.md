@@ -23,6 +23,12 @@ directories, truncated directories, duplicate table tags, out-of-bounds table
 payloads, partial table overlap, duplicate collection face offsets, and
 non-`head` table checksum mismatches.
 
+The borrowed view and writer objects keep compatibility with caller-owned
+storage. Their SPARK-compatible checked kernels operate directly on bounded
+byte arrays, proving range checks, big-endian reads, big-endian writes,
+absolute patch writes, bulk copies, and alignment padding without depending on
+access-valued wrapper state.
+
 The same foundation includes bounded byte writers for deterministic
 serialization. `Shaping.Internal.SFNT_Serialization` emits single-face SFNT
 containers in sorted tag order, reports bounded capacity failures, and patches

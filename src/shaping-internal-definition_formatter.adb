@@ -1,6 +1,5 @@
 with Shaping.Errors;
 with Shaping.Internal.Definition_Lexer;
-with Shaping.Internal.Definition_Parser;
 
 package body Shaping.Internal.Definition_Formatter is
    use type Definition_Lexer.Source_Position;
@@ -9,22 +8,28 @@ package body Shaping.Internal.Definition_Formatter is
 
    function Required_Length
      (Source : String;
-      Parsed : Definition_Parser.Parsed_Unit) return Natural;
+      Parsed : Definition_Parser.Parsed_Unit) return Natural
+      with SPARK_Mode;
 
-   function Span_Length (Span : Source_Span) return Natural;
+   function Span_Length (Span : Source_Span) return Natural
+      with SPARK_Mode;
 
    procedure Write_Span
      (Source : String;
       Span   : Source_Span;
       Output : in out String;
-      Cursor : in out Natural);
+      Cursor : in out Natural)
+      with SPARK_Mode;
 
    procedure Write_Text
      (Text   : String;
       Output : in out String;
-      Cursor : in out Natural);
+      Cursor : in out Natural)
+      with SPARK_Mode;
 
-   function Span_Length (Span : Source_Span) return Natural is
+   function Span_Length (Span : Source_Span) return Natural
+      with SPARK_Mode
+   is
    begin
       if Span.First = 0 or else Span.Last < Span.First then
          return 0;
@@ -36,6 +41,7 @@ package body Shaping.Internal.Definition_Formatter is
    function Required_Length
      (Source : String;
       Parsed : Definition_Parser.Parsed_Unit) return Natural
+      with SPARK_Mode
    is
       Total : Natural := 0;
       Dependency : Source_Span;
@@ -120,6 +126,7 @@ package body Shaping.Internal.Definition_Formatter is
       Span   : Source_Span;
       Output : in out String;
       Cursor : in out Natural)
+      with SPARK_Mode
    is
    begin
       for Index in Natural (Span.First) .. Natural (Span.Last) loop
@@ -132,6 +139,7 @@ package body Shaping.Internal.Definition_Formatter is
      (Text   : String;
       Output : in out String;
       Cursor : in out Natural)
+      with SPARK_Mode
    is
    begin
       for Value of Text loop
@@ -144,11 +152,10 @@ package body Shaping.Internal.Definition_Formatter is
      (Source  : not null access constant String;
       Output  : in out String;
       Written : out Natural) return Results.Status
+      with SPARK_Mode => Off
    is
       Parsed : Definition_Parser.Parsed_Unit;
       Status : Results.Status;
-      Needed : Natural;
-      Cursor : Natural := Output'First;
    begin
       Written := 0;
 
@@ -157,15 +164,33 @@ package body Shaping.Internal.Definition_Formatter is
          return Status;
       end if;
 
-      Needed := Required_Length (Source.all, Parsed);
+      Format_Parsed_Checked (Source.all, Parsed, Output, Written, Status);
+      return Status;
+   end Format;
+
+   procedure Format_Parsed_Checked
+     (Source  : String;
+      Parsed  : Definition_Parser.Parsed_Unit;
+      Output  : in out String;
+      Written : out Natural;
+      Status  : out Results.Status)
+      with SPARK_Mode
+   is
+      Needed : Natural;
+      Cursor : Natural := Output'First;
+   begin
+      Written := 0;
+
+      Needed := Required_Length (Source, Parsed);
       if Output'Length < Needed then
-         return Results.Failure (Errors.Capacity_Exceeded);
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
       end if;
 
       for Index in 1 .. Definition_Parser.Dependency_Count (Parsed) loop
          Write_Text ("with ", Output, Cursor);
          Write_Span
-           (Source.all,
+           (Source,
             Definition_Parser.Dependency_Span (Parsed, Index),
             Output,
             Cursor);
@@ -175,13 +200,13 @@ package body Shaping.Internal.Definition_Formatter is
       for Index in 1 .. Definition_Parser.Stable_ID_Count (Parsed) loop
          Write_Text ("id ", Output, Cursor);
          Write_Span
-           (Source.all,
+           (Source,
             Definition_Parser.Stable_ID_Target_Span (Parsed, Index),
             Output,
             Cursor);
          Write_Text (" => ", Output, Cursor);
          Write_Span
-           (Source.all,
+           (Source,
             Definition_Parser.Stable_ID_Value_Span (Parsed, Index),
             Output,
             Cursor);
@@ -191,19 +216,19 @@ package body Shaping.Internal.Definition_Formatter is
       for Index in 1 .. Definition_Parser.Category_Count (Parsed) loop
          Write_Text ("category ", Output, Cursor);
          Write_Span
-           (Source.all,
+           (Source,
             Definition_Parser.Category_Target_Span (Parsed, Index),
             Output,
             Cursor);
          Write_Text (" => ", Output, Cursor);
          Write_Span
-           (Source.all,
+           (Source,
             Definition_Parser.Category_First_Span (Parsed, Index),
             Output,
             Cursor);
          Write_Text (" .. ", Output, Cursor);
          Write_Span
-           (Source.all,
+           (Source,
             Definition_Parser.Category_Last_Span (Parsed, Index),
             Output,
             Cursor);
@@ -213,19 +238,19 @@ package body Shaping.Internal.Definition_Formatter is
       for Index in 1 .. Definition_Parser.Range_Count (Parsed) loop
          Write_Text ("range ", Output, Cursor);
          Write_Span
-           (Source.all,
+           (Source,
             Definition_Parser.Range_Target_Span (Parsed, Index),
             Output,
             Cursor);
          Write_Text (" => ", Output, Cursor);
          Write_Span
-           (Source.all,
+           (Source,
             Definition_Parser.Range_First_Span (Parsed, Index),
             Output,
             Cursor);
          Write_Text (" .. ", Output, Cursor);
          Write_Span
-           (Source.all,
+           (Source,
             Definition_Parser.Range_Last_Span (Parsed, Index),
             Output,
             Cursor);
@@ -235,13 +260,13 @@ package body Shaping.Internal.Definition_Formatter is
       for Table_Index in 1 .. Definition_Parser.Table_Count (Parsed) loop
          Write_Text ("table ", Output, Cursor);
          Write_Span
-           (Source.all,
+           (Source,
             Definition_Parser.Table_Name_Span (Parsed, Table_Index),
             Output,
             Cursor);
          Write_Text (" tag ", Output, Cursor);
          Write_Span
-           (Source.all,
+           (Source,
             Definition_Parser.Table_Tag_Span (Parsed, Table_Index),
             Output,
             Cursor);
@@ -250,25 +275,25 @@ package body Shaping.Internal.Definition_Formatter is
          for Field_Index in 1 .. Definition_Parser.Table_Field_Count (Parsed, Table_Index) loop
             Write_Text ("   field ", Output, Cursor);
             Write_Span
-              (Source.all,
+              (Source,
                Definition_Parser.Table_Field_Name_Span (Parsed, Table_Index, Field_Index),
                Output,
                Cursor);
             Write_Text (" : ", Output, Cursor);
             Write_Span
-              (Source.all,
+              (Source,
                Definition_Parser.Table_Field_Kind_Span (Parsed, Table_Index, Field_Index),
                Output,
                Cursor);
             Write_Text (" at ", Output, Cursor);
             Write_Span
-              (Source.all,
+              (Source,
                Definition_Parser.Table_Field_Offset_Span (Parsed, Table_Index, Field_Index),
                Output,
                Cursor);
             Write_Text (" id ", Output, Cursor);
             Write_Span
-              (Source.all,
+              (Source,
                Definition_Parser.Table_Field_ID_Span (Parsed, Table_Index, Field_Index),
                Output,
                Cursor);
@@ -280,7 +305,7 @@ package body Shaping.Internal.Definition_Formatter is
 
       for Index in 1 .. Definition_Parser.Comment_Count (Parsed) loop
          Write_Span
-           (Source.all,
+           (Source,
             Definition_Parser.Comment_Span (Parsed, Index),
             Output,
             Cursor);
@@ -288,7 +313,7 @@ package body Shaping.Internal.Definition_Formatter is
       end loop;
 
       Written := Needed;
-      return Results.Success;
-   end Format;
+      Status := Results.Success;
+   end Format_Parsed_Checked;
 
 end Shaping.Internal.Definition_Formatter;

@@ -9,7 +9,7 @@ with Shaping.OpenType.Color;
 with Shaping.Results;
 
 package Shaping.Generated.OpenType_CPAL
-  with Pure
+  with Pure, SPARK_Mode
 is
    Max_Palette_Entries : constant Positive := 256;
    Max_Palettes : constant Positive := 16;
@@ -22,7 +22,17 @@ is
    --  @return Success unless the table is malformed.
    function Read
      (View  : Shaping.Internal.Byte_Views.Byte_View;
-      Table : out CPAL_Table) return Shaping.Results.Status;
+      Table : out CPAL_Table) return Shaping.Results.Status
+      with SPARK_Mode => Off;
+
+   --  Checked procedure form of Read for SPARK flow analysis.
+   --  @param View Table bytes.
+   --  @param Table Parsed table model returned on success.
+   --  @param Status Success unless the table is malformed.
+   procedure Read_Checked
+     (View   : Shaping.Internal.Byte_Views.Byte_View;
+      Table  : out CPAL_Table;
+      Status : out Shaping.Results.Status);
 
    --  Return the number of palettes.
    --  @param Table Parsed CPAL table.

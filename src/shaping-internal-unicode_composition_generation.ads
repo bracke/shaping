@@ -2,7 +2,9 @@ with Shaping.Internal.Unicode_Data_Generation;
 with Shaping.Internal.Unicode_Set_Importer;
 with Shaping.Results;
 
-package Shaping.Internal.Unicode_Composition_Generation is
+package Shaping.Internal.Unicode_Composition_Generation
+  with SPARK_Mode
+is
    Max_Compositions : constant Positive :=
      Unicode_Data_Generation.Max_Compiled_Records;
 
@@ -16,7 +18,14 @@ package Shaping.Internal.Unicode_Composition_Generation is
    function Compile_Compositions
      (Records    : Unicode_Data_Generation.Unicode_Record_Model;
       Exclusions : Unicode_Set_Importer.Code_Point_Set_File;
-      Model      : out Composition_Model) return Results.Status;
+      Model      : out Composition_Model) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Compile_Compositions_Checked
+     (Records    : Unicode_Data_Generation.Unicode_Record_Model;
+      Exclusions : Unicode_Set_Importer.Code_Point_Set_File;
+      Model      : out Composition_Model;
+      Status     : out Results.Status);
 
    --  Return the number of compiled composition pairs.
    --  @param Model Composition model to inspect.
@@ -57,7 +66,15 @@ package Shaping.Internal.Unicode_Composition_Generation is
      (Model    : Composition_Model;
       First    : Code_Point;
       Second   : Code_Point;
-      Composed : out Code_Point) return Boolean;
+      Composed : out Code_Point) return Boolean
+      with SPARK_Mode => Off;
+
+   procedure Compose_Checked
+     (Model    : Composition_Model;
+      First    : Code_Point;
+      Second   : Code_Point;
+      Composed : out Code_Point;
+      Found    : out Boolean);
 
 private
    type Composition_Record is record
@@ -71,6 +88,6 @@ private
 
    type Composition_Model is record
       Records : Composition_Array := [others => <>];
-      Total : Natural := 0;
+      Total : Natural range 0 .. Max_Compositions := 0;
    end record;
 end Shaping.Internal.Unicode_Composition_Generation;

@@ -1,7 +1,9 @@
 with Interfaces;
 with Shaping.Unicode;
 
-package body Shaping.Complex is
+package body Shaping.Complex
+  with SPARK_Mode
+is
    function Arabic_Form (Value : Code_Point) return Arabic_Joining_Form is
    begin
       case Unicode.Joining_Type_Of (Value) is

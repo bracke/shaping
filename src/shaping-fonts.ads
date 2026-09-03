@@ -68,7 +68,8 @@ is
 
    --  Return an empty variation-coordinate set.
    --  @return Empty variation set.
-   function Empty_Variations return Variation_Set;
+   function Empty_Variations return Variation_Set
+      with SPARK_Mode;
 
    --  Add or replace one variation coordinate.
    --  @param Item Variation set to update.
@@ -80,12 +81,28 @@ is
      (Item       : Variation_Set;
       Tag        : Tags.Axis_Tag;
       Coordinate : Variation_Coordinate;
-      Result     : out Variation_Set) return Results.Status;
+      Result     : out Variation_Set) return Results.Status
+      with SPARK_Mode => Off;
+
+   --  Add or replace one variation coordinate using a SPARK-compatible profile.
+   --  @param Item Variation set to update.
+   --  @param Tag Axis tag.
+   --  @param Coordinate Normalized fixed-point coordinate.
+   --  @param Result Updated variation set.
+   --  @param Status Success unless capacity is exceeded.
+   procedure Include_Checked
+     (Item       : Variation_Set;
+      Tag        : Tags.Axis_Tag;
+      Coordinate : Variation_Coordinate;
+      Result     : out Variation_Set;
+      Status     : out Results.Status)
+      with SPARK_Mode;
 
    --  Return the number of variation coordinates.
    --  @param Item Variation set to inspect.
    --  @return Coordinate count.
-   function Variation_Count (Item : Variation_Set) return Natural;
+   function Variation_Count (Item : Variation_Set) return Natural
+      with SPARK_Mode;
 
    --  Return the axis tag at a one-based variation-set index.
    --  @param Item Variation set to inspect.
@@ -93,7 +110,8 @@ is
    --  @return Axis tag, or a zero tag when out of range.
    function Variation_Tag
      (Item  : Variation_Set;
-      Index : Positive) return Tags.Axis_Tag;
+      Index : Positive) return Tags.Axis_Tag
+      with SPARK_Mode;
 
    --  Return the coordinate at a one-based variation-set index.
    --  @param Item Variation set to inspect.
@@ -101,7 +119,8 @@ is
    --  @return Coordinate, or zero when out of range.
    function Variation_Coordinate_At
      (Item  : Variation_Set;
-      Index : Positive) return Variation_Coordinate;
+      Index : Positive) return Variation_Coordinate
+      with SPARK_Mode;
 
    --  Return a font with updated variation coordinates.
    --  @param Item Font to copy.

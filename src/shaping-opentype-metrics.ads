@@ -1,5 +1,5 @@
 package Shaping.OpenType.Metrics
-  with Pure
+  with Pure, SPARK_Mode
 is
    type Metric_Kind is
      (Horizontal_Advance,

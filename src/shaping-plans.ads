@@ -4,6 +4,7 @@ with Shaping.Languages;
 with Shaping.Scripts;
 
 package Shaping.Plans
+  with SPARK_Mode
 is
    type Shaping_Plan is private;
 

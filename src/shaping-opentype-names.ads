@@ -1,5 +1,5 @@
 package Shaping.OpenType.Names
-  with Pure
+  with Pure, SPARK_Mode
 is
    type Name_ID is new Natural;
 

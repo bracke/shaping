@@ -1,5 +1,5 @@
 package Shaping.Complex
-  with Pure
+  with Pure, SPARK_Mode
 is
    type Arabic_Joining_Form is
      (No_Joining_Form,

@@ -30,6 +30,20 @@ is
 
    type Shape_Options is private;
 
+   --  Return the operation budget associated with a resource-limit profile.
+   --  @param Profile Resource-limit profile to inspect.
+   --  @return Profile operation limit.
+   function Resource_Profile_Operation_Limit
+     (Profile : Resource_Limit_Profile) return Operation_Count
+      with SPARK_Mode;
+
+   --  Return the glyph-output budget associated with a resource-limit profile.
+   --  @param Profile Resource-limit profile to inspect.
+   --  @return Profile glyph-output limit.
+   function Resource_Profile_Glyph_Output_Limit
+     (Profile : Resource_Limit_Profile) return Natural
+      with SPARK_Mode;
+
    --  Return default shaping options.
    --  @return Default options.
    function Defaults return Shape_Options;
@@ -148,16 +162,19 @@ is
 
    --  Mark a caller-owned cancellation source as cancelled.
    --  @param Source Cancellation source to update.
-   procedure Cancel (Source : in out Cancellation_Source);
+   procedure Cancel (Source : out Cancellation_Source)
+      with SPARK_Mode;
 
    --  Reset a caller-owned cancellation source for reuse.
    --  @param Source Cancellation source to update.
-   procedure Reset (Source : in out Cancellation_Source);
+   procedure Reset (Source : out Cancellation_Source)
+      with SPARK_Mode;
 
    --  Return whether a cancellation source is cancelled.
    --  @param Source Cancellation source to inspect.
    --  @return True when cancelled.
-   function Is_Cancelled (Source : Cancellation_Source) return Boolean;
+   function Is_Cancelled (Source : Cancellation_Source) return Boolean
+      with SPARK_Mode;
 
    --  Return options with a caller-owned cancellation source.
    --  @param Options Options to copy.
@@ -179,7 +196,8 @@ is
       Input_Text : Text.Text_View;
       Properties : Shape_Results.Segment_Properties;
       Active_Features : Features.Feature_Set;
-      Options    : Shape_Options := Defaults) return Shape_Results.Shape_Result;
+      Options    : Shape_Options := Defaults) return Shape_Results.Shape_Result
+      with SPARK_Mode => Off;
 
    --  Shape one resolved text run into caller-owned glyph storage.
    --  @param Font Immutable font configuration.
@@ -199,7 +217,8 @@ is
       Options    : Shape_Options;
       Workspace  : in out Buffers.Shape_Workspace;
       Output     : in out Shape_Results.Glyph_Array;
-      Count      : out Natural) return Results.Status;
+      Count      : out Natural) return Results.Status
+      with SPARK_Mode => Off;
 
 private
    type Cancellation_Source is limited record

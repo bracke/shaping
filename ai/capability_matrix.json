@@ -8,7 +8,15 @@
       "public_api": ["Shaping.Results"],
       "implementation_packages": ["Shaping.Results"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-results.ads", "src/shaping-results.adb"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["README.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-CORE-TAGS",
@@ -17,7 +25,15 @@
       "public_api": ["Shaping.Tags"],
       "implementation_packages": ["Shaping.Tags"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-tags.ads", "src/shaping-tags.adb"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["README.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-SAFE-BYTES",
@@ -26,7 +42,21 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Byte_Views"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-byte_views.ads",
+          "src/shaping-internal-byte_views.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/architecture.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-SFNT-DIRECTORY",
@@ -38,7 +68,27 @@
         "Shaping.Internal.OpenType_Checksums"
       ],
       "tests": ["shaping_tests", "shaping_tool"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-sfnt.ads",
+          "src/shaping-internal-sfnt.adb",
+          "src/shaping-internal-opentype_checksums.ads",
+          "src/shaping-internal-opentype_checksums.adb",
+          "src/shaping-faces.ads",
+          "src/shaping-faces.adb",
+          "src/shaping-containers.ads",
+          "src/shaping-containers.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/architecture.md", "docs/threat-model.md", "docs/face-font-model.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-CONTAINER-FORMAT-HELPERS",
@@ -47,7 +97,15 @@
       "public_api": ["Shaping.Containers"],
       "implementation_packages": ["Shaping.Containers"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-containers.ads", "src/shaping-containers.adb"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/architecture.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-BOUNDED-WRITERS",
@@ -56,7 +114,21 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Byte_Writers"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-byte_writers.ads",
+          "src/shaping-internal-byte_writers.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/architecture.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-SYNTHETIC-SFNT",
@@ -65,7 +137,18 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Synthetic_SFNT"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-synthetic_sfnt.ads",
+          "src/shaping-internal-synthetic_sfnt.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/architecture.md", "docs/face-font-model.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-SFNT-SERIALIZATION",
@@ -74,7 +157,21 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.SFNT_Serialization"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-sfnt_serialization.ads",
+          "src/shaping-internal-sfnt_serialization.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/architecture.md", "docs/subsetting.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-WOFF-CONTAINER",
@@ -83,7 +180,25 @@
       "public_api": ["Shaping.Faces", "Shaping.Containers.WOFF"],
       "implementation_packages": ["Shaping.Internal.SFNT", "Shaping.Containers.WOFF"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-sfnt.ads",
+          "src/shaping-internal-sfnt.adb",
+          "src/shaping-containers-woff.ads",
+          "src/shaping-containers-woff.adb",
+          "src/shaping-faces.ads",
+          "src/shaping-faces.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/woff-woff2.md", "docs/face-font-model.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-WOFF2-CONTAINER",
@@ -92,7 +207,25 @@
       "public_api": ["Shaping.Faces", "Shaping.Containers.WOFF2"],
       "implementation_packages": ["Shaping.Internal.SFNT", "Shaping.Containers.WOFF2"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-sfnt.ads",
+          "src/shaping-internal-sfnt.adb",
+          "src/shaping-containers-woff2.ads",
+          "src/shaping-containers-woff2.adb",
+          "src/shaping-faces.ads",
+          "src/shaping-faces.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/woff-woff2.md", "docs/face-font-model.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-FACE-TABLE-METADATA",
@@ -101,7 +234,23 @@
       "public_api": ["Shaping.Faces"],
       "implementation_packages": ["Shaping.Faces", "Shaping.Internal.SFNT"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-faces.ads",
+          "src/shaping-faces.adb",
+          "src/shaping-internal-sfnt.ads",
+          "src/shaping-internal-sfnt.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/face-font-model.md", "docs/architecture.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-FACE-TABLE-VIEWS",
@@ -110,7 +259,23 @@
       "public_api": ["Shaping.Faces"],
       "implementation_packages": ["Shaping.Faces", "Shaping.Internal.Byte_Views"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-faces.ads",
+          "src/shaping-faces.adb",
+          "src/shaping-internal-byte_views.ads",
+          "src/shaping-internal-byte_views.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/face-font-model.md", "docs/architecture.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-FACE-TABLE-ITERATION",
@@ -119,7 +284,23 @@
       "public_api": ["Shaping.Faces"],
       "implementation_packages": ["Shaping.Faces", "Shaping.Internal.SFNT"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-faces.ads",
+          "src/shaping-faces.adb",
+          "src/shaping-internal-sfnt.ads",
+          "src/shaping-internal-sfnt.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/face-font-model.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-FACE-FINGERPRINTS",
@@ -128,7 +309,18 @@
       "public_api": ["Shaping.Faces.Fingerprints"],
       "implementation_packages": ["Shaping.Faces.Fingerprints"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-faces-fingerprints.ads",
+          "src/shaping-faces-fingerprints.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/face-font-model.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-FACE-OWNERSHIP",
@@ -137,7 +329,20 @@
       "public_api": ["Shaping.Faces"],
       "implementation_packages": ["Shaping.Faces"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-faces.ads",
+          "src/shaping-faces.adb",
+          "src/shaping-faces-storage.ads",
+          "src/shaping-faces-storage.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/face-font-model.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-SUBSETTING-REQUEST",
@@ -146,7 +351,18 @@
       "public_api": ["Shaping.Subsetting"],
       "implementation_packages": ["Shaping.Subsetting"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-subsetting.ads", "src/shaping-subsetting.adb"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/subsetting.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-SUBSETTING-SFNT-OUTPUT",
@@ -155,7 +371,25 @@
       "public_api": ["Shaping.Subsetting"],
       "implementation_packages": ["Shaping.Subsetting", "Shaping.Faces"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-subsetting.ads",
+          "src/shaping-subsetting.adb",
+          "src/shaping-faces.ads",
+          "src/shaping-faces.adb",
+          "src/shaping-internal-sfnt_serialization.ads",
+          "src/shaping-internal-sfnt_serialization.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/subsetting.md", "docs/architecture.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-COMPAT-COMPARISON",
@@ -164,7 +398,18 @@
       "public_api": ["Shaping.Compatibility"],
       "implementation_packages": ["Shaping.Compatibility"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-compatibility.ads", "src/shaping-compatibility.adb"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/compatibility.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-COMPAT-EXPECTED-DIFFERENCES",
@@ -173,7 +418,19 @@
       "public_api": ["Shaping.Compatibility"],
       "implementation_packages": ["Shaping.Compatibility", "shaping_tool"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-compatibility.ads",
+          "src/shaping-compatibility.adb",
+          "tools/src/shaping_tool.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/compatibility.md", "ai/expected_differences.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-RELEASE-QUALIFICATION",
@@ -185,7 +442,19 @@
         "shaping_tool"
       ],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-release_qualification.ads",
+          "src/shaping-internal-release_qualification.adb",
+          "tools/src/shaping_tool.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/v1-qualification.md", "ai/release_gate_manifest.json", "ai/capability_matrix.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-V1-QUALIFICATION-REPORT",
@@ -197,7 +466,19 @@
         "shaping_tool"
       ],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-release_qualification.ads",
+          "src/shaping-internal-release_qualification.adb",
+          "tools/src/shaping_tool.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/v1-qualification.md", "ai/qualification_report.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-RELEASE-METADATA",
@@ -209,7 +490,19 @@
         "shaping_tool"
       ],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-release_metadata.ads",
+          "src/shaping-internal-release_metadata.adb",
+          "tools/src/shaping_tool.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["LICENSE", "ai/dependency_policy.json", "ai/provenance_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-DSL-LEXER",
@@ -218,7 +511,18 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Definition_Lexer"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-definition_lexer.ads",
+          "src/shaping-internal-definition_lexer.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/shaping-dsl.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-DSL-PARSED-MODEL",
@@ -227,7 +531,18 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Definition_Parser"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-definition_parser.ads",
+          "src/shaping-internal-definition_parser.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/shaping-dsl.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-DSL-SEMANTIC-MODEL",
@@ -236,7 +551,18 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Definition_Semantics"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-definition_semantics.ads",
+          "src/shaping-internal-definition_semantics.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/shaping-dsl.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-DSL-DEFINITION-SET",
@@ -245,7 +571,18 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Definition_Sets"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-definition_sets.ads",
+          "src/shaping-internal-definition_sets.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/shaping-dsl.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-DSL-DIAGNOSTICS",
@@ -254,7 +591,23 @@
       "public_api": ["Shaping.Diagnostics"],
       "implementation_packages": ["Shaping.Internal.Definition_Diagnostics"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-diagnostics.ads",
+          "src/shaping-diagnostics.adb",
+          "src/shaping-internal-definition_diagnostics.ads",
+          "src/shaping-internal-definition_diagnostics.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/shaping-dsl.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-DSL-GENERATION-MODEL",
@@ -263,25 +616,75 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Definition_Generation"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-definition_generation.ads",
+          "src/shaping-internal-definition_generation.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/shaping-dsl.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-DSL-FORMATTER",
       "description": "Bounded canonical formatter for parsed Shaping-DSL declarations and comments",
       "status": "foundation",
       "public_api": [],
-      "implementation_packages": ["Shaping.Internal.Definition_Formatter"],
+      "implementation_packages": [
+        "Shaping.Internal.Definition_Formatter",
+        "Shaping.Internal.Definition_Parser"
+      ],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-definition_formatter.ads",
+          "src/shaping-internal-definition_formatter.adb",
+          "src/shaping-internal-definition_parser.ads",
+          "src/shaping-internal-definition_parser.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/shaping-dsl.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-DSL-MIGRATION",
       "description": "Explicit Shaping-DSL schema migration entry point with structured reports",
       "status": "foundation",
       "public_api": [],
-      "implementation_packages": ["Shaping.Internal.Definition_Migration"],
+      "implementation_packages": [
+        "Shaping.Internal.Definition_Migration",
+        "Shaping.Internal.Definition_Formatter",
+        "Shaping.Internal.Definition_Parser"
+      ],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-definition_migration.ads",
+          "src/shaping-internal-definition_migration.adb",
+          "src/shaping-internal-definition_formatter.ads",
+          "src/shaping-internal-definition_formatter.adb",
+          "src/shaping-internal-definition_parser.ads",
+          "src/shaping-internal-definition_parser.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/shaping-dsl.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-DSL-ADA-GENERATOR",
@@ -290,7 +693,20 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Definition_Ada_Generator"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-definition_ada_generator.ads",
+          "src/shaping-internal-definition_ada_generator.adb",
+          "src/shaping-internal-definition_generation.ads",
+          "src/shaping-internal-definition_generation.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/shaping-dsl.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-DSL-GENERATED-VERIFIER",
@@ -299,7 +715,21 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Definition_Generated_Verifier"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-definition_generated_verifier.ads",
+          "src/shaping-internal-definition_generated_verifier.adb",
+          "src/shaping-internal-definition_schemas.ads"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/shaping-dsl.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-DSL-NUMBERS",
@@ -308,7 +738,18 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Definition_Numbers"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-definition_numbers.ads",
+          "src/shaping-internal-definition_numbers.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/shaping-dsl.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-DSL-SCHEMAS",
@@ -317,7 +758,15 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Definition_Schemas"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-internal-definition_schemas.ads"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/shaping-dsl.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-DSL-TABLE-SCHEMAS",
@@ -331,7 +780,24 @@
         "Shaping.Internal.Definition_Formatter"
       ],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-definition_parser.ads",
+          "src/shaping-internal-definition_parser.adb",
+          "src/shaping-internal-definition_semantics.ads",
+          "src/shaping-internal-definition_semantics.adb",
+          "src/shaping-internal-definition_generation.ads",
+          "src/shaping-internal-definition_generation.adb",
+          "src/shaping-internal-definition_formatter.ads",
+          "src/shaping-internal-definition_formatter.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/shaping-dsl.md", "docs/opentype-schema.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-DSL-TABLE-SCHEMA-COMPILER",
@@ -340,10 +806,28 @@
       "public_api": [],
       "implementation_packages": [
         "Shaping.Internal.Definition_Table_Schemas",
+        "Shaping.Internal.Definition_Semantics",
         "Shaping.Internal.OpenType_Schemas"
       ],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-definition_table_schemas.ads",
+          "src/shaping-internal-definition_table_schemas.adb",
+          "src/shaping-internal-definition_semantics.ads",
+          "src/shaping-internal-definition_semantics.adb",
+          "src/shaping-internal-opentype_schemas.ads",
+          "src/shaping-internal-opentype_schemas.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/shaping-dsl.md", "docs/opentype-schema.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-UNICODE-PROPERTIES",
@@ -356,7 +840,28 @@
       ],
       "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "generated/shaping-generated-unicode_data.ads",
+          "generated/shaping-generated-unicode_data.adb",
+          "src/shaping-unicode.ads",
+          "src/shaping-unicode.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": [
+          "docs/unicode-data.md",
+          "generated/README.md",
+          "sources/upstream/unicode-17.0.0.manifest",
+          "ai/api_manifest.json"
+        ],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-UNICODE-NORMALIZATION",
@@ -368,7 +873,28 @@
         "Shaping.Unicode"
       ],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "generated/shaping-generated-unicode_data.ads",
+          "generated/shaping-generated-unicode_data.adb",
+          "src/shaping-unicode.ads",
+          "src/shaping-unicode.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": [
+          "docs/unicode-data.md",
+          "generated/README.md",
+          "sources/upstream/unicode-17.0.0.manifest",
+          "ai/api_manifest.json"
+        ],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-UNICODE-SCRIPT-REGISTRY",
@@ -381,7 +907,20 @@
       ],
       "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-scripts.ads",
+          "src/shaping-scripts.adb",
+          "generated/shaping-generated-script_registry.ads",
+          "generated/shaping-generated-script_registry.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/unicode-data.md", "docs/complex-scripts.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-UNICODE-MANIFESTS",
@@ -390,7 +929,15 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Unicode_Manifests"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-internal-unicode_manifests.ads", "src/shaping-internal-unicode_manifests.adb"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/unicode-data.md", "sources/upstream/unicode-17.0.0.manifest"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-UNICODE-PROPERTY-IMPORTER",
@@ -400,7 +947,18 @@
       "implementation_packages": ["Shaping.Internal.Unicode_Property_Importer"],
       "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-unicode_property_importer.ads",
+          "src/shaping-internal-unicode_property_importer.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/unicode-data.md", "sources/upstream/unicode-17.0.0.manifest"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-UNICODE-DATA-IMPORTER",
@@ -410,7 +968,18 @@
       "implementation_packages": ["Shaping.Internal.Unicode_Data_Importer"],
       "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-unicode_data_importer.ads",
+          "src/shaping-internal-unicode_data_importer.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/unicode-data.md", "sources/upstream/unicode-17.0.0.manifest"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-UNICODE-DATA-GENERATION",
@@ -420,7 +989,18 @@
       "implementation_packages": ["Shaping.Internal.Unicode_Data_Generation"],
       "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-unicode_data_generation.ads",
+          "src/shaping-internal-unicode_data_generation.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/unicode-data.md", "sources/upstream/unicode-17.0.0.manifest"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-UNICODE-DECOMPOSITION-GENERATION",
@@ -430,7 +1010,18 @@
       "implementation_packages": ["Shaping.Internal.Unicode_Data_Generation"],
       "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-unicode_data_generation.ads",
+          "src/shaping-internal-unicode_data_generation.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/unicode-data.md", "sources/upstream/unicode-17.0.0.manifest"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-UNICODE-SET-IMPORTER",
@@ -440,7 +1031,18 @@
       "implementation_packages": ["Shaping.Internal.Unicode_Set_Importer"],
       "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-unicode_set_importer.ads",
+          "src/shaping-internal-unicode_set_importer.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/unicode-data.md", "sources/upstream/unicode-17.0.0.manifest"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-UNICODE-COMPOSITION-GENERATION",
@@ -450,7 +1052,18 @@
       "implementation_packages": ["Shaping.Internal.Unicode_Composition_Generation"],
       "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-unicode_composition_generation.ads",
+          "src/shaping-internal-unicode_composition_generation.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/unicode-data.md", "sources/upstream/unicode-17.0.0.manifest"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-UNICODE-PROPERTY-GENERATION",
@@ -460,7 +1073,18 @@
       "implementation_packages": ["Shaping.Internal.Unicode_Property_Generation"],
       "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-unicode_property_generation.ads",
+          "src/shaping-internal-unicode_property_generation.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/unicode-data.md", "sources/upstream/unicode-17.0.0.manifest"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-UNICODE-ADA-GENERATOR",
@@ -470,7 +1094,18 @@
       "implementation_packages": ["Shaping.Internal.Unicode_Ada_Generator"],
       "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-unicode_ada_generator.ads",
+          "src/shaping-internal-unicode_ada_generator.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/unicode-data.md", "sources/upstream/unicode-17.0.0.manifest"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-OPENTYPE-SCHEMA-MODEL",
@@ -480,7 +1115,15 @@
       "implementation_packages": ["Shaping.Internal.OpenType_Schemas"],
       "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-internal-opentype_schemas.ads", "src/shaping-internal-opentype_schemas.adb"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/opentype-schema.md", "docs/shaping-dsl.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-OPENTYPE-HEAD-CODEC",
@@ -490,7 +1133,18 @@
       "implementation_packages": ["Shaping.Generated.OpenType_Head"],
       "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "generated/shaping-generated-opentype_head.ads",
+          "generated/shaping-generated-opentype_head.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/opentype-schema.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-OPENTYPE-MANIFESTS",
@@ -499,7 +1153,18 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.OpenType_Manifests"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-opentype_manifests.ads",
+          "src/shaping-internal-opentype_manifests.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/opentype-schema.md", "sources/upstream/opentype-1.9.1.manifest"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-FONT-IMMUTABLE-MODEL",
@@ -508,7 +1173,18 @@
       "public_api": ["Shaping.Fonts"],
       "implementation_packages": ["Shaping.Fonts"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-fonts.ads", "src/shaping-fonts.adb"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/variable-fonts.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-FONT-HEAD-METRICS",
@@ -518,7 +1194,23 @@
       "implementation_packages": ["Shaping.Fonts", "Shaping.Generated.OpenType_Head"],
       "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-fonts.ads",
+          "src/shaping-fonts.adb",
+          "generated/shaping-generated-opentype_head.ads",
+          "generated/shaping-generated-opentype_head.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/face-font-model.md", "docs/opentype-schema.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-FONT-CUSTOM-SERVICE",
@@ -527,7 +1219,18 @@
       "public_api": ["Shaping.Fonts"],
       "implementation_packages": ["Shaping.Fonts"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-fonts.ads", "src/shaping-fonts.adb"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/variable-fonts.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-TEXT-UTF8-DECODE",
@@ -536,7 +1239,18 @@
       "public_api": ["Shaping.Text"],
       "implementation_packages": ["Shaping.Text"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-text.ads", "src/shaping-text.adb"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/generic-shaping.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-TEXT-UTF16-DECODE",
@@ -545,7 +1259,18 @@
       "public_api": ["Shaping.Text"],
       "implementation_packages": ["Shaping.Text"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-text.ads", "src/shaping-text.adb"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/generic-shaping.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-TEXT-UTF32-DECODE",
@@ -554,7 +1279,18 @@
       "public_api": ["Shaping.Text"],
       "implementation_packages": ["Shaping.Text"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-text.ads", "src/shaping-text.adb"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/generic-shaping.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-TEXT-INVALID-REPLACEMENT",
@@ -563,7 +1299,23 @@
       "public_api": ["Shaping.Text", "Shaping.Shaping"],
       "implementation_packages": ["Shaping.Text", "Shaping.Shaping"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-text.ads",
+          "src/shaping-text.adb",
+          "src/shaping-shaping.ads",
+          "src/shaping-shaping.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/generic-shaping.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-TEXT-DEFAULT-IGNORABLE-POLICY",
@@ -572,7 +1324,23 @@
       "public_api": ["Shaping.Shaping"],
       "implementation_packages": ["Shaping.Shaping", "Shaping.Unicode"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-shaping.ads",
+          "src/shaping-shaping.adb",
+          "src/shaping-unicode.ads",
+          "generated/shaping-generated-unicode_data.ads"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/generic-shaping.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-SHAPE-DOTTED-CIRCLE-POLICY",
@@ -581,7 +1349,24 @@
       "public_api": ["Shaping.Shaping", "Shaping.Glyphs"],
       "implementation_packages": ["Shaping.Shaping", "Shaping.Internal.Glyph_Buffers"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-shaping.ads",
+          "src/shaping-shaping.adb",
+          "src/shaping-glyphs.ads",
+          "src/shaping-internal-glyph_buffers.ads",
+          "src/shaping-internal-glyph_buffers.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/generic-shaping.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-TEXT-SCALAR-CLUSTERS",
@@ -590,7 +1375,23 @@
       "public_api": ["Shaping.Text", "Shaping.Shaping"],
       "implementation_packages": ["Shaping.Text", "Shaping.Shaping"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-text.ads",
+          "src/shaping-text.adb",
+          "src/shaping-shaping.ads",
+          "src/shaping-shaping.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/generic-shaping.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-TEXT-ITEM-RANGES",
@@ -599,7 +1400,23 @@
       "public_api": ["Shaping.Text", "Shaping.Shaping"],
       "implementation_packages": ["Shaping.Text", "Shaping.Shaping"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-text.ads",
+          "src/shaping-text.adb",
+          "src/shaping-shaping.ads",
+          "src/shaping-shaping.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/generic-shaping.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-TEXT-CONTEXT-RANGES",
@@ -608,7 +1425,23 @@
       "public_api": ["Shaping.Text", "Shaping.Shaping"],
       "implementation_packages": ["Shaping.Text", "Shaping.Shaping"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-text.ads",
+          "src/shaping-text.adb",
+          "src/shaping-shaping.ads",
+          "src/shaping-shaping.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/generic-shaping.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-SHAPE-MISSING-GLYPHS",
@@ -617,7 +1450,23 @@
       "public_api": ["Shaping.Shape_Results", "Shaping.Glyphs"],
       "implementation_packages": ["Shaping.Shaping", "Shaping.Shape_Results"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-shaping.adb",
+          "src/shaping-shape_results.ads",
+          "src/shaping-shape_results.adb",
+          "src/shaping-glyphs.ads"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/generic-shaping.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-FEATURE-RANGES",
@@ -626,7 +1475,18 @@
       "public_api": ["Shaping.Features"],
       "implementation_packages": ["Shaping.Features"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-features.ads", "src/shaping-features.adb"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/generic-shaping.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-FEATURE-NORMALIZATION",
@@ -635,7 +1495,23 @@
       "public_api": ["Shaping.Features", "Shaping.Shaping"],
       "implementation_packages": ["Shaping.Features", "Shaping.Shaping"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-features.ads",
+          "src/shaping-features.adb",
+          "src/shaping-shaping.ads",
+          "src/shaping-shaping.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/generic-shaping.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-FEATURE-MANDATORY-PROTECTION",
@@ -644,7 +1520,23 @@
       "public_api": ["Shaping.Features", "Shaping.Shaping"],
       "implementation_packages": ["Shaping.Features", "Shaping.Shaping"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-features.ads",
+          "src/shaping-features.adb",
+          "src/shaping-shaping.ads",
+          "src/shaping-shaping.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/generic-shaping.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-SHAPE-RESOURCE-PROFILES",
@@ -653,7 +1545,23 @@
       "public_api": ["Shaping.Shaping"],
       "implementation_packages": ["Shaping.Shaping", "Shaping.Internal.Operation_Budgets"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-shaping.ads",
+          "src/shaping-shaping.adb",
+          "src/shaping-internal-operation_budgets.ads",
+          "src/shaping-internal-operation_budgets.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/generic-shaping.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-SHAPE-CANCELLATION",
@@ -662,7 +1570,18 @@
       "public_api": ["Shaping.Shaping", "Shaping.Errors"],
       "implementation_packages": ["Shaping.Shaping"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-shaping.ads", "src/shaping-shaping.adb", "src/shaping-errors.ads"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/generic-shaping.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-SHAPE-OPERATION-COUNTS",
@@ -671,7 +1590,22 @@
       "public_api": ["Shaping.Shape_Results"],
       "implementation_packages": ["Shaping.Shaping", "Shaping.Shape_Results"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-shaping.adb",
+          "src/shaping-shape_results.ads",
+          "src/shaping-shape_results.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/generic-shaping.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-SHAPE-RESOURCE-USAGE",
@@ -680,7 +1614,18 @@
       "public_api": ["Shaping.Shape_Results"],
       "implementation_packages": ["Shaping.Shape_Results"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-shape_results.ads", "src/shaping-shape_results.adb"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/generic-shaping.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-SHAPE-TRACE-RESULTS",
@@ -689,7 +1634,24 @@
       "public_api": ["Shaping.Shaping", "Shaping.Shape_Results", "Shaping.Tracing"],
       "implementation_packages": ["Shaping.Shaping", "Shaping.Shape_Results", "Shaping.Tracing"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-shaping.adb",
+          "src/shaping-shape_results.ads",
+          "src/shaping-shape_results.adb",
+          "src/shaping-tracing.ads",
+          "src/shaping-tracing.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/generic-shaping.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-SHAPE-DIAGNOSTIC-RESULTS",
@@ -703,7 +1665,26 @@
         "Shaping.Shape_Results"
       ],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-diagnostics.ads",
+          "src/shaping-diagnostics.adb",
+          "src/shaping-serialization.ads",
+          "src/shaping-serialization.adb",
+          "src/shaping-shaping.adb",
+          "src/shaping-shape_results.ads",
+          "src/shaping-shape_results.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/generic-shaping.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-SHAPE-RESULT-METADATA",
@@ -712,7 +1693,25 @@
       "public_api": ["Shaping.Shape_Results", "Shaping.Serialization"],
       "implementation_packages": ["Shaping.Serialization", "Shaping.Shape_Results", "Shaping.Scripts"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-shape_results.ads",
+          "src/shaping-shape_results.adb",
+          "src/shaping-serialization.ads",
+          "src/shaping-serialization.adb",
+          "src/shaping-scripts.ads",
+          "src/shaping-scripts.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/generic-shaping.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-SHAPE-COMPATIBILITY-PROFILE",
@@ -721,7 +1720,23 @@
       "public_api": ["Shaping.Shaping", "Shaping.Shape_Results"],
       "implementation_packages": ["Shaping.Shaping", "Shaping.Shape_Results"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-shaping.ads",
+          "src/shaping-shaping.adb",
+          "src/shaping-shape_results.ads",
+          "src/shaping-shape_results.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/generic-shaping.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-SHAPE-VISUAL-ORDER",
@@ -730,7 +1745,18 @@
       "public_api": ["Shaping.Shaping"],
       "implementation_packages": ["Shaping.Shaping"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-shaping.ads", "src/shaping-shaping.adb"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/generic-shaping.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-SHAPE-FONT-FINGERPRINT",
@@ -743,7 +1769,24 @@
         "Shaping.Faces.Fingerprints"
       ],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-shaping.adb",
+          "src/shaping-shape_results.ads",
+          "src/shaping-shape_results.adb",
+          "src/shaping-faces-fingerprints.ads",
+          "src/shaping-faces-fingerprints.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/generic-shaping.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-SHAPE-PLAN-FINGERPRINT",
@@ -752,7 +1795,22 @@
       "public_api": ["Shaping.Shape_Results"],
       "implementation_packages": ["Shaping.Shaping", "Shaping.Shape_Results"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-shaping.adb",
+          "src/shaping-shape_results.ads",
+          "src/shaping-shape_results.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/generic-shaping.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-SHAPE-TEXT-FINGERPRINT",
@@ -761,7 +1819,22 @@
       "public_api": ["Shaping.Shape_Results"],
       "implementation_packages": ["Shaping.Shaping", "Shaping.Shape_Results"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-shaping.adb",
+          "src/shaping-shape_results.ads",
+          "src/shaping-shape_results.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/generic-shaping.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-SHAPE-RESULT-JSON",
@@ -770,7 +1843,23 @@
       "public_api": ["Shaping.Serialization"],
       "implementation_packages": ["Shaping.Serialization", "Shaping.Shape_Results"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-serialization.ads",
+          "src/shaping-serialization.adb",
+          "src/shaping-shape_results.ads",
+          "src/shaping-shape_results.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/generic-shaping.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-SHAPE-RESULT-JSON-USAGE",
@@ -779,7 +1868,23 @@
       "public_api": ["Shaping.Serialization", "Shaping.Shape_Results"],
       "implementation_packages": ["Shaping.Serialization", "Shaping.Shape_Results"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-serialization.ads",
+          "src/shaping-serialization.adb",
+          "src/shaping-shape_results.ads",
+          "src/shaping-shape_results.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/generic-shaping.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-GLYPH-BUFFER-KERNEL",
@@ -788,7 +1893,23 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Glyph_Buffers", "Shaping.Buffers"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-glyph_buffers.ads",
+          "src/shaping-internal-glyph_buffers.adb",
+          "src/shaping-buffers.ads",
+          "src/shaping-buffers.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/glyph-buffer-kernel.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-LOOKUP-KERNEL",
@@ -800,7 +1921,23 @@
         "Shaping.Internal.Operation_Budgets"
       ],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-lookup_kernel.ads",
+          "src/shaping-internal-lookup_kernel.adb",
+          "src/shaping-internal-operation_budgets.ads",
+          "src/shaping-internal-operation_budgets.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/glyph-buffer-kernel.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-OPENTYPE-LAYOUT-TAXONOMY",
@@ -809,7 +1946,15 @@
       "public_api": ["Shaping.OpenType.Layout"],
       "implementation_packages": ["Shaping.OpenType.Layout"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-opentype-layout.ads", "src/shaping-opentype-layout.adb"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/opentype-schema.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-OPENTYPE-TABLE-STATUS",
@@ -818,7 +1963,15 @@
       "public_api": ["Shaping.OpenType"],
       "implementation_packages": ["Shaping.OpenType"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-opentype.ads", "src/shaping-opentype.adb"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/opentype-schema.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-OPENTYPE-METRIC-TAXONOMY",
@@ -827,7 +1980,15 @@
       "public_api": ["Shaping.OpenType.Metrics"],
       "implementation_packages": ["Shaping.OpenType.Metrics"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-opentype-metrics.ads", "src/shaping-opentype-metrics.adb"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/opentype-schema.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-OPENTYPE-NAME-TAXONOMY",
@@ -836,7 +1997,15 @@
       "public_api": ["Shaping.OpenType.Names"],
       "implementation_packages": ["Shaping.OpenType.Names"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-opentype-names.ads", "src/shaping-opentype-names.adb"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/opentype-schema.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-ATTACHMENT-CHAINS",
@@ -845,7 +2014,18 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Attachments"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-attachments.ads",
+          "src/shaping-internal-attachments.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/glyph-buffer-kernel.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-TRACE-BUFFER",
@@ -854,7 +2034,15 @@
       "public_api": ["Shaping.Tracing"],
       "implementation_packages": ["Shaping.Tracing"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-tracing.ads", "src/shaping-tracing.adb"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/glyph-buffer-kernel.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-PLAN-IDENTITY",
@@ -863,7 +2051,15 @@
       "public_api": ["Shaping.Plans"],
       "implementation_packages": ["Shaping.Plans"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-plans.ads", "src/shaping-plans.adb"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/glyph-buffer-kernel.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-FEATURE-PARSING",
@@ -872,7 +2068,18 @@
       "public_api": ["Shaping.Features"],
       "implementation_packages": ["Shaping.Features"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-features.ads", "src/shaping-features.adb"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/generic-shaping.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-SHAPE-RESULTS",
@@ -881,7 +2088,18 @@
       "public_api": ["Shaping.Shape_Results"],
       "implementation_packages": ["Shaping.Shape_Results"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-shape_results.ads", "src/shaping-shape_results.adb"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/generic-shaping.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-GENERIC-SHAPING",
@@ -896,7 +2114,29 @@
         "Shaping.Internal.Operation_Budgets"
       ],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-shaping.ads",
+          "src/shaping-shaping.adb",
+          "src/shaping-text.ads",
+          "src/shaping-text.adb",
+          "src/shaping-fonts.ads",
+          "src/shaping-fonts.adb",
+          "src/shaping-internal-glyph_buffers.ads",
+          "src/shaping-internal-glyph_buffers.adb",
+          "src/shaping-internal-operation_budgets.ads",
+          "src/shaping-internal-operation_budgets.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/generic-shaping.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-COMPLEX-SCRIPT-REGISTRY",
@@ -909,7 +2149,20 @@
       ],
       "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-scripts.ads",
+          "src/shaping-scripts.adb",
+          "generated/shaping-generated-script_registry.ads",
+          "generated/shaping-generated-script_registry.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/complex-scripts.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-SCRIPT-PIPELINES",
@@ -922,7 +2175,20 @@
       ],
       "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-scripts.ads",
+          "src/shaping-scripts.adb",
+          "generated/shaping-generated-script_pipelines.ads",
+          "generated/shaping-generated-script_pipelines.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/complex-scripts.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-COMPLEX-CATEGORIES",
@@ -931,7 +2197,23 @@
       "public_api": ["Shaping.Complex"],
       "implementation_packages": ["Shaping.Complex", "Shaping.Unicode"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-complex.ads",
+          "src/shaping-complex.adb",
+          "src/shaping-unicode.ads",
+          "src/shaping-unicode.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/complex-scripts.md", "docs/unicode-data.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-VARIATION-AXES",
@@ -940,7 +2222,21 @@
       "public_api": ["Shaping.OpenType.Variations"],
       "implementation_packages": ["Shaping.OpenType.Variations"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-opentype-variations.ads",
+          "src/shaping-opentype-variations.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/variable-fonts.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-OPENTYPE-FVAR-CODEC",
@@ -950,7 +2246,18 @@
       "implementation_packages": ["Shaping.Generated.OpenType_Fvar"],
       "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "generated/shaping-generated-opentype_fvar.ads",
+          "generated/shaping-generated-opentype_fvar.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/variable-fonts.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-FONT-VARIATION-COORDINATES",
@@ -959,7 +2266,22 @@
       "public_api": ["Shaping.Fonts"],
       "implementation_packages": ["Shaping.Fonts"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-fonts.ads", "src/shaping-fonts.adb"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": [
+          "docs/face-font-model.md",
+          "docs/variable-fonts.md",
+          "ai/api_manifest.json"
+        ],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-COLOR-VALUES",
@@ -968,7 +2290,15 @@
       "public_api": ["Shaping.OpenType.Color"],
       "implementation_packages": ["Shaping.OpenType.Color"],
       "tests": ["shaping_tests"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-opentype-color.ads", "src/shaping-opentype-color.adb"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/color-fonts.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-OPENTYPE-CPAL-CODEC",
@@ -978,7 +2308,18 @@
       "implementation_packages": ["Shaping.Generated.OpenType_CPAL"],
       "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "generated/shaping-generated-opentype_cpal.ads",
+          "generated/shaping-generated-opentype_cpal.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/color-fonts.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-OPENTYPE-COLR-V0-CODEC",
@@ -988,7 +2329,18 @@
       "implementation_packages": ["Shaping.Generated.OpenType_COLR"],
       "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "generated/shaping-generated-opentype_colr.ads",
+          "generated/shaping-generated-opentype_colr.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/color-fonts.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-OPENTYPE-COLR-V1-PAINTS",
@@ -998,7 +2350,18 @@
       "implementation_packages": ["Shaping.Generated.OpenType_COLR"],
       "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "generated/shaping-generated-opentype_colr.ads",
+          "generated/shaping-generated-opentype_colr.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/color-fonts.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     },
     {
       "id": "CAP-OPENTYPE-SVG-CODEC",
@@ -1008,7 +2371,18 @@
       "implementation_packages": ["Shaping.Generated.OpenType_SVG"],
       "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": false
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "generated/shaping-generated-opentype_svg.ads",
+          "generated/shaping-generated-opentype_svg.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": ["alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/color-fonts.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     }
   ]
 }

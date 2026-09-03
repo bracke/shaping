@@ -88,7 +88,7 @@ package body Shaping.Text is
    is
    begin
       Result := Text;
-      if First_Source = 0 or else First_Source > Last_Source then
+      if not Valid_Range_Bounds (First_Source, Last_Source) then
          Result := Text;
          return Results.Failure (Errors.Invalid_Argument);
       end if;
@@ -139,13 +139,17 @@ package body Shaping.Text is
    is
    begin
       Result := Text;
-      if First_Source = 0 or else First_Source > Last_Source then
+      if not Valid_Range_Bounds (First_Source, Last_Source) then
          Result := Text;
          return Results.Failure (Errors.Invalid_Argument);
       end if;
 
       if Text.Has_Range
-        and then (First_Source > Text.Range_First or else Last_Source < Text.Range_Last)
+        and then not Context_Contains_Item_Range
+          (Item_First => Text.Range_First,
+           Item_Last => Text.Range_Last,
+           Context_First => First_Source,
+           Context_Last => Last_Source)
       then
          Result := Text;
          return Results.Failure (Errors.Invalid_Argument);
@@ -211,136 +215,182 @@ package body Shaping.Text is
       end case;
    end Byte_Length;
 
-   function Decode_UTF_8
-     (Text   : Text_View;
-      Output : in out Code_Point_Array;
-      Count  : out Natural) return Results.Status
+   function Scalar_Cluster_Lengths_Match
+     (Data     : Code_Point_Array;
+      Clusters : Cluster_ID_Array) return Boolean
+      with SPARK_Mode
    is
-      Index : Positive;
+   begin
+      return Data'Length = Clusters'Length;
+   end Scalar_Cluster_Lengths_Match;
+
+   function Valid_Range_Bounds
+     (First_Source : Source_Index;
+      Last_Source  : Source_Index) return Boolean
+      with SPARK_Mode
+   is
+   begin
+      return First_Source /= 0 and then First_Source <= Last_Source;
+   end Valid_Range_Bounds;
+
+   function Range_Fits_Decoded_Count
+     (First_Source  : Source_Index;
+      Last_Source   : Source_Index;
+      Decoded_Count : Natural) return Boolean
+      with SPARK_Mode
+   is
+   begin
+      return Valid_Range_Bounds (First_Source, Last_Source)
+        and then Last_Source <= Source_Index (Decoded_Count);
+   end Range_Fits_Decoded_Count;
+
+   function Context_Contains_Item_Range
+     (Item_First    : Source_Index;
+      Item_Last     : Source_Index;
+      Context_First : Source_Index;
+      Context_Last  : Source_Index) return Boolean
+      with SPARK_Mode
+   is
+   begin
+      return Valid_Range_Bounds (Item_First, Item_Last)
+        and then Valid_Range_Bounds (Context_First, Context_Last)
+        and then Context_First <= Item_First
+        and then Context_Last >= Item_Last;
+   end Context_Contains_Item_Range;
+
+   procedure Decode_UTF_8_Checked
+     (Data   : Byte_Array;
+      Output : in out Code_Point_Array;
+      Count  : out Natural;
+      Status : out Results.Status)
+      with SPARK_Mode
+   is
+      Cursor : Natural;
+      Last : constant Natural := Natural (Data'Last);
       Written : Natural := 0;
 
-      function Has_Continuation (At_Index : Positive) return Boolean;
+      function Has_Continuation (At_Index : Natural) return Boolean is
+        (At_Index >= Natural (Data'First)
+         and then At_Index <= Last
+         and then Data (Positive (At_Index)) in 16#80# .. 16#BF#);
 
-      function Continuation_Value (At_Index : Positive) return Code_Point;
-
-      procedure Store
-        (Value  : Code_Point;
-         Status : out Results.Status);
-
-      function Has_Continuation (At_Index : Positive) return Boolean is
-      begin
-         return At_Index in Text.UTF_8_Data'Range
-           and then Text.UTF_8_Data (At_Index) in 16#80# .. 16#BF#;
-      end Has_Continuation;
-
-      function Continuation_Value (At_Index : Positive) return Code_Point is
-      begin
-         return Code_Point (Text.UTF_8_Data (At_Index) and 16#3F#);
-      end Continuation_Value;
+      function Continuation_Value (At_Index : Natural) return Code_Point is
+        (Code_Point (Data (Positive (At_Index)) and 16#3F#));
 
       procedure Store
         (Value  : Code_Point;
-         Status : out Results.Status) is
+         Store_Status : out Results.Status);
+
+      procedure Store
+        (Value  : Code_Point;
+         Store_Status : out Results.Status)
+      is
       begin
          if Written = Output'Length then
             Count := 0;
-            Status := Results.Failure (Errors.Capacity_Exceeded);
+            Store_Status := Results.Failure (Errors.Capacity_Exceeded);
             return;
          end if;
 
          Written := Written + 1;
          Output (Output'First + Written - 1) := Value;
-         Status := Results.Success;
+         Store_Status := Results.Success;
       end Store;
 
-      Status : Results.Status;
       Lead : Byte;
       Value : Code_Point;
    begin
       Count := 0;
-      if Text.Kind /= UTF_8 then
-         return Results.Failure (Errors.Invalid_Text);
+      Status := Results.Success;
+      if Data'Length = 0 then
+         return;
       end if;
 
-      Index := Text.UTF_8_Data'First;
-      while Index <= Text.UTF_8_Data'Last loop
-         Lead := Text.UTF_8_Data (Index);
+      Cursor := Natural (Data'First);
+      while Cursor <= Last loop
+         pragma Loop_Variant (Increases => Cursor);
+         Lead := Data (Positive (Cursor));
          if Lead <= 16#7F# then
             Store (Code_Point (Lead), Status);
             if not Results.Is_Success (Status) then
-               return Status;
+               return;
             end if;
-            Index := Index + 1;
+            Cursor := Cursor + 1;
          elsif Lead in 16#C2# .. 16#DF#
-           and then Has_Continuation (Index + 1)
+           and then Has_Continuation (Cursor + 1)
          then
             Value :=
               Code_Point (Lead and 16#1F#) * 2 ** 6
-              + Continuation_Value (Index + 1);
+              + Continuation_Value (Cursor + 1);
             Store (Value, Status);
             if not Results.Is_Success (Status) then
-               return Status;
+               return;
             end if;
-            Index := Index + 2;
+            Cursor := Cursor + 2;
          elsif Lead in 16#E0# .. 16#EF#
-           and then Has_Continuation (Index + 1)
-           and then Has_Continuation (Index + 2)
+           and then Has_Continuation (Cursor + 1)
+           and then Has_Continuation (Cursor + 2)
          then
-            if (Lead = 16#E0# and then Text.UTF_8_Data (Index + 1) < 16#A0#)
-              or else (Lead = 16#ED# and then Text.UTF_8_Data (Index + 1) >= 16#A0#)
+            if (Lead = 16#E0# and then Data (Positive (Cursor + 1)) < 16#A0#)
+              or else (Lead = 16#ED# and then Data (Positive (Cursor + 1)) >= 16#A0#)
             then
                Count := 0;
-               return Results.Failure (Errors.Invalid_Text);
+               Status := Results.Failure (Errors.Invalid_Text);
+               return;
             end if;
 
             Value :=
               Code_Point (Lead and 16#0F#) * 2 ** 12
-              + Continuation_Value (Index + 1) * 2 ** 6
-              + Continuation_Value (Index + 2);
+              + Continuation_Value (Cursor + 1) * 2 ** 6
+              + Continuation_Value (Cursor + 2);
             Store (Value, Status);
             if not Results.Is_Success (Status) then
-               return Status;
+               return;
             end if;
-            Index := Index + 3;
+            Cursor := Cursor + 3;
          elsif Lead in 16#F0# .. 16#F4#
-           and then Has_Continuation (Index + 1)
-           and then Has_Continuation (Index + 2)
-           and then Has_Continuation (Index + 3)
+           and then Has_Continuation (Cursor + 1)
+           and then Has_Continuation (Cursor + 2)
+           and then Has_Continuation (Cursor + 3)
          then
-            if (Lead = 16#F0# and then Text.UTF_8_Data (Index + 1) < 16#90#)
-              or else (Lead = 16#F4# and then Text.UTF_8_Data (Index + 1) > 16#8F#)
+            if (Lead = 16#F0# and then Data (Positive (Cursor + 1)) < 16#90#)
+              or else (Lead = 16#F4# and then Data (Positive (Cursor + 1)) > 16#8F#)
             then
                Count := 0;
-               return Results.Failure (Errors.Invalid_Text);
+               Status := Results.Failure (Errors.Invalid_Text);
+               return;
             end if;
 
             Value :=
               Code_Point (Lead and 16#07#) * 2 ** 18
-              + Continuation_Value (Index + 1) * 2 ** 12
-              + Continuation_Value (Index + 2) * 2 ** 6
-              + Continuation_Value (Index + 3);
+              + Continuation_Value (Cursor + 1) * 2 ** 12
+              + Continuation_Value (Cursor + 2) * 2 ** 6
+              + Continuation_Value (Cursor + 3);
             Store (Value, Status);
             if not Results.Is_Success (Status) then
-               return Status;
+               return;
             end if;
-            Index := Index + 4;
+            Cursor := Cursor + 4;
          else
             Count := 0;
-            return Results.Failure (Errors.Invalid_Text);
+            Status := Results.Failure (Errors.Invalid_Text);
+            return;
          end if;
       end loop;
 
       Count := Written;
-      return Results.Success;
-   end Decode_UTF_8;
+   end Decode_UTF_8_Checked;
 
-   function Decode_UTF_16
-     (Text   : Text_View;
+   procedure Decode_UTF_16_Checked
+     (Data   : UTF_16_Code_Unit_Array;
       Output : in out Code_Point_Array;
-      Count  : out Natural) return Results.Status
+      Count  : out Natural;
+      Status : out Results.Status)
+      with SPARK_Mode
    is
       Required : Natural := 0;
-      Index : Positive;
+      Cursor : Natural;
+      Last : constant Natural := Natural (Data'Last);
 
       function Is_High_Surrogate (Unit : UTF_16_Code_Unit) return Boolean is
         (Unit in 16#D800# .. 16#DBFF#);
@@ -356,190 +406,202 @@ package body Shaping.Text is
          + Code_Point (Low - 16#DC00#));
    begin
       Count := 0;
-      if Text.Kind /= UTF_16 then
-         return Results.Failure (Errors.Invalid_Text);
+      Status := Results.Success;
+      if Data'Length = 0 then
+         return;
       end if;
 
-      Index := Text.UTF_16_Data'First;
-      while Index <= Text.UTF_16_Data'Last loop
-         if Is_High_Surrogate (Text.UTF_16_Data (Index)) then
-            if Index = Text.UTF_16_Data'Last
-              or else not Is_Low_Surrogate (Text.UTF_16_Data (Index + 1))
+      Cursor := Natural (Data'First);
+      while Cursor <= Last loop
+         pragma Loop_Variant (Increases => Cursor);
+         if Is_High_Surrogate (Data (Positive (Cursor))) then
+            if Cursor = Last
+              or else not Is_Low_Surrogate (Data (Positive (Cursor + 1)))
             then
-               return Results.Failure (Errors.Invalid_Text);
+               Status := Results.Failure (Errors.Invalid_Text);
+               return;
             end if;
 
-            Index := Index + 2;
-         elsif Is_Low_Surrogate (Text.UTF_16_Data (Index)) then
-            return Results.Failure (Errors.Invalid_Text);
+            Cursor := Cursor + 2;
+         elsif Is_Low_Surrogate (Data (Positive (Cursor))) then
+            Status := Results.Failure (Errors.Invalid_Text);
+            return;
          else
-            Index := Index + 1;
+            Cursor := Cursor + 1;
          end if;
 
          Required := Required + 1;
       end loop;
 
       if Required > Output'Length then
-         return Results.Failure (Errors.Capacity_Exceeded);
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
       end if;
 
-      Index := Text.UTF_16_Data'First;
-      while Index <= Text.UTF_16_Data'Last loop
+      Cursor := Natural (Data'First);
+      while Cursor <= Last loop
+         pragma Loop_Variant (Increases => Cursor);
          Count := Count + 1;
-         if Is_High_Surrogate (Text.UTF_16_Data (Index)) then
+         if Is_High_Surrogate (Data (Positive (Cursor))) then
             Output (Output'First + Count - 1) :=
               Scalar_From_Pair
-                (High => Text.UTF_16_Data (Index),
-                 Low  => Text.UTF_16_Data (Index + 1));
-            Index := Index + 2;
+                (High => Data (Positive (Cursor)),
+                 Low  => Data (Positive (Cursor + 1)));
+            Cursor := Cursor + 2;
          else
-            Output (Output'First + Count - 1) := Code_Point (Text.UTF_16_Data (Index));
-            Index := Index + 1;
+            Output (Output'First + Count - 1) :=
+              Code_Point (Data (Positive (Cursor)));
+            Cursor := Cursor + 1;
          end if;
       end loop;
+   end Decode_UTF_16_Checked;
 
-      return Results.Success;
-   end Decode_UTF_16;
-
-   function Decode_UTF_32
-     (Text   : Text_View;
+   procedure Decode_UTF_32_Checked
+     (Data   : UTF_32_Code_Unit_Array;
       Output : in out Code_Point_Array;
-      Count  : out Natural) return Results.Status
+      Count  : out Natural;
+      Status : out Results.Status)
+      with SPARK_Mode
    is
       Unit : UTF_32_Code_Unit;
    begin
       Count := 0;
-      if Text.Kind /= UTF_32 then
-         return Results.Failure (Errors.Invalid_Text);
+      Status := Results.Success;
+      if Data'Length > Output'Length then
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
       end if;
 
-      if Text.UTF_32_Data'Length > Output'Length then
-         return Results.Failure (Errors.Capacity_Exceeded);
-      end if;
-
-      for Index in Text.UTF_32_Data'Range loop
-         Unit := Text.UTF_32_Data (Index);
+      for Index in Data'Range loop
+         Unit := Data (Index);
          if Unit > 16#10_FFFF#
            or else Unit in 16#D800# .. 16#DFFF#
          then
             Count := 0;
-            return Results.Failure (Errors.Invalid_Text);
+            Status := Results.Failure (Errors.Invalid_Text);
+            return;
          end if;
       end loop;
 
-      for Index in Text.UTF_32_Data'Range loop
+      for Index in Data'Range loop
          Count := Count + 1;
-         Output (Output'First + Count - 1) := Code_Point (Text.UTF_32_Data (Index));
+         Output (Output'First + Count - 1) := Code_Point (Data (Index));
       end loop;
+   end Decode_UTF_32_Checked;
 
-      return Results.Success;
-   end Decode_UTF_32;
-
-   function Decode_UTF_8_Replacing
-     (Text   : Text_View;
+   procedure Decode_UTF_8_Replacing_Checked
+     (Data   : Byte_Array;
       Output : in out Code_Point_Array;
-      Count  : out Natural) return Results.Status
+      Count  : out Natural;
+      Status : out Results.Status)
+      with SPARK_Mode
    is
       Replacement : constant Code_Point := 16#FFFD#;
-      Index : Positive;
+      Cursor : Natural;
+      Last : constant Natural := Natural (Data'Last);
       Written : Natural := 0;
 
-      function Has_Continuation (At_Index : Positive) return Boolean is
-        (At_Index in Text.UTF_8_Data'Range
-         and then Text.UTF_8_Data (At_Index) in 16#80# .. 16#BF#);
+      function Has_Continuation (At_Index : Natural) return Boolean is
+        (At_Index >= Natural (Data'First)
+         and then At_Index <= Last
+         and then Data (Positive (At_Index)) in 16#80# .. 16#BF#);
 
-      function Continuation_Value (At_Index : Positive) return Code_Point is
-        (Code_Point (Text.UTF_8_Data (At_Index) and 16#3F#));
-
-      procedure Store
-        (Value  : Code_Point;
-         Status : out Results.Status);
+      function Continuation_Value (At_Index : Natural) return Code_Point is
+        (Code_Point (Data (Positive (At_Index)) and 16#3F#));
 
       procedure Store
         (Value  : Code_Point;
-         Status : out Results.Status) is
+         Store_Status : out Results.Status);
+
+      procedure Store
+        (Value  : Code_Point;
+         Store_Status : out Results.Status)
+      is
       begin
          if Written = Output'Length then
             Count := 0;
-            Status := Results.Failure (Errors.Capacity_Exceeded);
+            Store_Status := Results.Failure (Errors.Capacity_Exceeded);
             return;
          end if;
 
          Written := Written + 1;
          Output (Output'First + Written - 1) := Value;
-         Status := Results.Success;
+         Store_Status := Results.Success;
       end Store;
 
-      Status : Results.Status;
       Lead : Byte;
       Value : Code_Point;
    begin
       Count := 0;
-      if Text.Kind /= UTF_8 then
-         return Results.Failure (Errors.Invalid_Text);
+      Status := Results.Success;
+      if Data'Length = 0 then
+         return;
       end if;
 
-      Index := Text.UTF_8_Data'First;
-      while Index <= Text.UTF_8_Data'Last loop
-         Lead := Text.UTF_8_Data (Index);
+      Cursor := Natural (Data'First);
+      while Cursor <= Last loop
+         pragma Loop_Variant (Increases => Cursor);
+         Lead := Data (Positive (Cursor));
          if Lead <= 16#7F# then
             Store (Code_Point (Lead), Status);
-            Index := Index + 1;
+            Cursor := Cursor + 1;
          elsif Lead in 16#C2# .. 16#DF#
-           and then Has_Continuation (Index + 1)
+           and then Has_Continuation (Cursor + 1)
          then
             Value :=
               Code_Point (Lead and 16#1F#) * 2 ** 6
-              + Continuation_Value (Index + 1);
+              + Continuation_Value (Cursor + 1);
             Store (Value, Status);
-            Index := Index + 2;
+            Cursor := Cursor + 2;
          elsif Lead in 16#E0# .. 16#EF#
-           and then Has_Continuation (Index + 1)
-           and then Has_Continuation (Index + 2)
-           and then not (Lead = 16#E0# and then Text.UTF_8_Data (Index + 1) < 16#A0#)
-           and then not (Lead = 16#ED# and then Text.UTF_8_Data (Index + 1) >= 16#A0#)
+           and then Has_Continuation (Cursor + 1)
+           and then Has_Continuation (Cursor + 2)
+           and then not (Lead = 16#E0# and then Data (Positive (Cursor + 1)) < 16#A0#)
+           and then not (Lead = 16#ED# and then Data (Positive (Cursor + 1)) >= 16#A0#)
          then
             Value :=
               Code_Point (Lead and 16#0F#) * 2 ** 12
-              + Continuation_Value (Index + 1) * 2 ** 6
-              + Continuation_Value (Index + 2);
+              + Continuation_Value (Cursor + 1) * 2 ** 6
+              + Continuation_Value (Cursor + 2);
             Store (Value, Status);
-            Index := Index + 3;
+            Cursor := Cursor + 3;
          elsif Lead in 16#F0# .. 16#F4#
-           and then Has_Continuation (Index + 1)
-           and then Has_Continuation (Index + 2)
-           and then Has_Continuation (Index + 3)
-           and then not (Lead = 16#F0# and then Text.UTF_8_Data (Index + 1) < 16#90#)
-           and then not (Lead = 16#F4# and then Text.UTF_8_Data (Index + 1) > 16#8F#)
+           and then Has_Continuation (Cursor + 1)
+           and then Has_Continuation (Cursor + 2)
+           and then Has_Continuation (Cursor + 3)
+           and then not (Lead = 16#F0# and then Data (Positive (Cursor + 1)) < 16#90#)
+           and then not (Lead = 16#F4# and then Data (Positive (Cursor + 1)) > 16#8F#)
          then
             Value :=
               Code_Point (Lead and 16#07#) * 2 ** 18
-              + Continuation_Value (Index + 1) * 2 ** 12
-              + Continuation_Value (Index + 2) * 2 ** 6
-              + Continuation_Value (Index + 3);
+              + Continuation_Value (Cursor + 1) * 2 ** 12
+              + Continuation_Value (Cursor + 2) * 2 ** 6
+              + Continuation_Value (Cursor + 3);
             Store (Value, Status);
-            Index := Index + 4;
+            Cursor := Cursor + 4;
          else
             Store (Replacement, Status);
-            Index := Index + 1;
+            Cursor := Cursor + 1;
          end if;
 
          if not Results.Is_Success (Status) then
-            return Status;
+            return;
          end if;
       end loop;
 
       Count := Written;
-      return Results.Success;
-   end Decode_UTF_8_Replacing;
+   end Decode_UTF_8_Replacing_Checked;
 
-   function Decode_UTF_16_Replacing
-     (Text   : Text_View;
+   procedure Decode_UTF_16_Replacing_Checked
+     (Data   : UTF_16_Code_Unit_Array;
       Output : in out Code_Point_Array;
-      Count  : out Natural) return Results.Status
+      Count  : out Natural;
+      Status : out Results.Status)
+      with SPARK_Mode
    is
       Replacement : constant Code_Point := 16#FFFD#;
-      Index : Positive;
+      Cursor : Natural;
+      Last : constant Natural := Natural (Data'Last);
 
       function Is_High_Surrogate (Unit : UTF_16_Code_Unit) return Boolean is
         (Unit in 16#D800# .. 16#DBFF#);
@@ -555,61 +617,63 @@ package body Shaping.Text is
          + Code_Point (Low - 16#DC00#));
    begin
       Count := 0;
-      if Text.Kind /= UTF_16 then
-         return Results.Failure (Errors.Invalid_Text);
+      Status := Results.Success;
+      if Data'Length = 0 then
+         return;
       end if;
 
-      Index := Text.UTF_16_Data'First;
-      while Index <= Text.UTF_16_Data'Last loop
+      Cursor := Natural (Data'First);
+      while Cursor <= Last loop
+         pragma Loop_Variant (Increases => Cursor);
          if Count = Output'Length then
             Count := 0;
-            return Results.Failure (Errors.Capacity_Exceeded);
+            Status := Results.Failure (Errors.Capacity_Exceeded);
+            return;
          end if;
 
          Count := Count + 1;
-         if Is_High_Surrogate (Text.UTF_16_Data (Index))
-           and then Index < Text.UTF_16_Data'Last
-           and then Is_Low_Surrogate (Text.UTF_16_Data (Index + 1))
+         if Is_High_Surrogate (Data (Positive (Cursor)))
+           and then Cursor < Last
+           and then Is_Low_Surrogate (Data (Positive (Cursor + 1)))
          then
             Output (Output'First + Count - 1) :=
               Scalar_From_Pair
-                (High => Text.UTF_16_Data (Index),
-                 Low  => Text.UTF_16_Data (Index + 1));
-            Index := Index + 2;
-         elsif Is_High_Surrogate (Text.UTF_16_Data (Index))
-           or else Is_Low_Surrogate (Text.UTF_16_Data (Index))
+                (High => Data (Positive (Cursor)),
+                 Low  => Data (Positive (Cursor + 1)));
+            Cursor := Cursor + 2;
+         elsif Is_High_Surrogate (Data (Positive (Cursor)))
+           or else Is_Low_Surrogate (Data (Positive (Cursor)))
          then
             Output (Output'First + Count - 1) := Replacement;
-            Index := Index + 1;
+            Cursor := Cursor + 1;
          else
-            Output (Output'First + Count - 1) := Code_Point (Text.UTF_16_Data (Index));
-            Index := Index + 1;
+            Output (Output'First + Count - 1) :=
+              Code_Point (Data (Positive (Cursor)));
+            Cursor := Cursor + 1;
          end if;
       end loop;
+   end Decode_UTF_16_Replacing_Checked;
 
-      return Results.Success;
-   end Decode_UTF_16_Replacing;
-
-   function Decode_UTF_32_Replacing
-     (Text   : Text_View;
+   procedure Decode_UTF_32_Replacing_Checked
+     (Data   : UTF_32_Code_Unit_Array;
       Output : in out Code_Point_Array;
-      Count  : out Natural) return Results.Status
+      Count  : out Natural;
+      Status : out Results.Status)
+      with SPARK_Mode
    is
       Replacement : constant Code_Point := 16#FFFD#;
       Unit : UTF_32_Code_Unit;
    begin
       Count := 0;
-      if Text.Kind /= UTF_32 then
-         return Results.Failure (Errors.Invalid_Text);
+      Status := Results.Success;
+      if Data'Length > Output'Length then
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
       end if;
 
-      if Text.UTF_32_Data'Length > Output'Length then
-         return Results.Failure (Errors.Capacity_Exceeded);
-      end if;
-
-      for Index in Text.UTF_32_Data'Range loop
+      for Index in Data'Range loop
          Count := Count + 1;
-         Unit := Text.UTF_32_Data (Index);
+         Unit := Data (Index);
          if Unit > 16#10_FFFF#
            or else Unit in 16#D800# .. 16#DFFF#
          then
@@ -618,8 +682,102 @@ package body Shaping.Text is
             Output (Output'First + Count - 1) := Code_Point (Unit);
          end if;
       end loop;
+   end Decode_UTF_32_Replacing_Checked;
 
-      return Results.Success;
+   function Decode_UTF_8
+     (Text   : Text_View;
+      Output : in out Code_Point_Array;
+      Count  : out Natural) return Results.Status
+   is
+      Status : Results.Status;
+   begin
+      Count := 0;
+      if Text.Kind /= UTF_8 then
+         return Results.Failure (Errors.Invalid_Text);
+      end if;
+
+      Decode_UTF_8_Checked (Text.UTF_8_Data.all, Output, Count, Status);
+      return Status;
+   end Decode_UTF_8;
+
+   function Decode_UTF_16
+     (Text   : Text_View;
+      Output : in out Code_Point_Array;
+      Count  : out Natural) return Results.Status
+   is
+      Status : Results.Status;
+   begin
+      Count := 0;
+      if Text.Kind /= UTF_16 then
+         return Results.Failure (Errors.Invalid_Text);
+      end if;
+
+      Decode_UTF_16_Checked (Text.UTF_16_Data.all, Output, Count, Status);
+      return Status;
+   end Decode_UTF_16;
+
+   function Decode_UTF_32
+     (Text   : Text_View;
+      Output : in out Code_Point_Array;
+      Count  : out Natural) return Results.Status
+   is
+      Status : Results.Status;
+   begin
+      Count := 0;
+      if Text.Kind /= UTF_32 then
+         return Results.Failure (Errors.Invalid_Text);
+      end if;
+
+      Decode_UTF_32_Checked (Text.UTF_32_Data.all, Output, Count, Status);
+      return Status;
+   end Decode_UTF_32;
+
+   function Decode_UTF_8_Replacing
+     (Text   : Text_View;
+      Output : in out Code_Point_Array;
+      Count  : out Natural) return Results.Status
+   is
+      Status : Results.Status;
+   begin
+      Count := 0;
+      if Text.Kind /= UTF_8 then
+         return Results.Failure (Errors.Invalid_Text);
+      end if;
+
+      Decode_UTF_8_Replacing_Checked (Text.UTF_8_Data.all, Output, Count, Status);
+      return Status;
+   end Decode_UTF_8_Replacing;
+
+   function Decode_UTF_16_Replacing
+     (Text   : Text_View;
+      Output : in out Code_Point_Array;
+      Count  : out Natural) return Results.Status
+   is
+      Status : Results.Status;
+   begin
+      Count := 0;
+      if Text.Kind /= UTF_16 then
+         return Results.Failure (Errors.Invalid_Text);
+      end if;
+
+      Decode_UTF_16_Replacing_Checked (Text.UTF_16_Data.all, Output, Count, Status);
+      return Status;
+   end Decode_UTF_16_Replacing;
+
+   function Decode_UTF_32_Replacing
+     (Text   : Text_View;
+      Output : in out Code_Point_Array;
+      Count  : out Natural) return Results.Status
+   is
+      Status : Results.Status;
+   begin
+      Count := 0;
+      if Text.Kind /= UTF_32 then
+         return Results.Failure (Errors.Invalid_Text);
+      end if;
+
+      Decode_UTF_32_Replacing_Checked (Text.UTF_32_Data.all, Output, Count, Status);
+      return Status;
    end Decode_UTF_32_Replacing;
 
    function Decode_Common
@@ -659,7 +817,9 @@ package body Shaping.Text is
                Status := Decode_UTF_32 (Text, Output, Count);
             end if;
          when Code_Points =>
-            if Text.Scalar_Data'Length /= Text.Scalar_Clusters'Length then
+            if not Scalar_Cluster_Lengths_Match
+              (Text.Scalar_Data.all, Text.Scalar_Clusters.all)
+            then
                return Results.Failure (Errors.Invalid_Argument);
             end if;
 
@@ -690,7 +850,9 @@ package body Shaping.Text is
       end if;
 
       if Text.Has_Range then
-         if Text.Range_Last > Source_Index (Count) then
+         if not Range_Fits_Decoded_Count
+           (Text.Range_First, Text.Range_Last, Count)
+         then
             Count := 0;
             return Results.Failure (Errors.Invalid_Argument);
          end if;

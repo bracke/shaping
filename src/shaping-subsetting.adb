@@ -25,11 +25,13 @@ package body Shaping.Subsetting is
 
    function Contains_Glyph
      (Request : Subset_Request;
-      Glyph   : Glyph_ID) return Boolean;
+      Glyph   : Glyph_ID) return Boolean
+     with SPARK_Mode;
 
    function Contains_Table
      (Request : Subset_Request;
-      Tag     : Tags.Table_Tag) return Boolean;
+      Tag     : Tags.Table_Tag) return Boolean
+     with SPARK_Mode;
 
    function Aligned_Length (Length : Byte_Count) return Byte_Count;
 
@@ -41,17 +43,20 @@ package body Shaping.Subsetting is
    function Table_Checksum
      (Source : Faces.Face;
       Info   : Faces.Table_Info;
-      Value  : out Interfaces.Unsigned_32) return Results.Status;
+      Value  : out Interfaces.Unsigned_32) return Results.Status
+     with SPARK_Mode => Off;
 
    function Whole_Checksum
      (Output : not null Output_Buffer_Access;
       Length : Byte_Count;
-      Value  : out Interfaces.Unsigned_32) return Results.Status;
+      Value  : out Interfaces.Unsigned_32) return Results.Status
+     with SPARK_Mode => Off;
 
    function Write_Table
      (Source : Faces.Face;
       Info   : Faces.Table_Info;
-      Writer : in out Internal.Byte_Writers.Byte_Writer) return Results.Status;
+      Writer : in out Internal.Byte_Writers.Byte_Writer) return Results.Status
+     with SPARK_Mode => Off;
 
    function Packed_Tag (Tag : Tags.Table_Tag) return Interfaces.Unsigned_32 is
    begin
@@ -65,6 +70,7 @@ package body Shaping.Subsetting is
    function Contains_Glyph
      (Request : Subset_Request;
       Glyph   : Glyph_ID) return Boolean
+     with SPARK_Mode
    is
    begin
       for Index in 1 .. Request.Glyph_Count loop
@@ -79,6 +85,7 @@ package body Shaping.Subsetting is
    function Contains_Table
      (Request : Subset_Request;
       Tag     : Tags.Table_Tag) return Boolean
+     with SPARK_Mode
    is
    begin
       for Index in 1 .. Request.Table_Count loop
@@ -133,6 +140,7 @@ package body Shaping.Subsetting is
      (Source : Faces.Face;
       Info   : Faces.Table_Info;
       Value  : out Interfaces.Unsigned_32) return Results.Status
+     with SPARK_Mode => Off
    is
       View : Faces.Table_View;
       Length_Value : constant Table_Length := Faces.Length (Info);
@@ -172,6 +180,7 @@ package body Shaping.Subsetting is
      (Output : not null Output_Buffer_Access;
       Length : Byte_Count;
       Value  : out Interfaces.Unsigned_32) return Results.Status
+     with SPARK_Mode => Off
    is
    begin
       return Internal.OpenType_Checksums.Table_Checksum
@@ -185,6 +194,7 @@ package body Shaping.Subsetting is
      (Source : Faces.Face;
       Info   : Faces.Table_Info;
       Writer : in out Internal.Byte_Writers.Byte_Writer) return Results.Status
+     with SPARK_Mode => Off
    is
       View : Faces.Table_View;
       Status : Results.Status;
@@ -210,7 +220,9 @@ package body Shaping.Subsetting is
       return Results.Success;
    end Write_Table;
 
-   function Defaults return Subset_Request is
+   function Defaults return Subset_Request
+     with SPARK_Mode
+   is
    begin
       return (Glyph_Policy => Retain_Original_Glyph_IDs,
               Table_Policy => Retain_All_Tables,
@@ -223,6 +235,7 @@ package body Shaping.Subsetting is
    function With_Glyph_ID_Policy
      (Request : Subset_Request;
       Policy  : Glyph_ID_Policy) return Subset_Request
+     with SPARK_Mode
    is
       Updated : Subset_Request := Request;
    begin
@@ -233,6 +246,7 @@ package body Shaping.Subsetting is
    function With_Table_Retention
      (Request : Subset_Request;
       Policy  : Table_Retention_Policy) return Subset_Request
+     with SPARK_Mode
    is
       Updated : Subset_Request := Request;
    begin
@@ -244,45 +258,79 @@ package body Shaping.Subsetting is
      (Request : Subset_Request;
       Glyph   : Glyph_ID;
       Result  : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Include_Glyph_Checked (Request, Glyph, Result, Status);
+      return Status;
+   end Include_Glyph;
+
+   procedure Include_Glyph_Checked
+     (Request : Subset_Request;
+      Glyph   : Glyph_ID;
+      Result  : out Subset_Request;
+      Status  : out Results.Status)
+     with SPARK_Mode
    is
    begin
       Result := Request;
       if Contains_Glyph (Request, Glyph) then
-         return Results.Success;
+         Status := Results.Success;
+         return;
       end if;
 
       if Request.Glyph_Count = Max_Subset_Glyphs then
          Result := Request;
-         return Results.Failure (Errors.Capacity_Exceeded);
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
       end if;
 
       Result.Glyph_Count := Request.Glyph_Count + 1;
       Result.Glyphs (Result.Glyph_Count) := Glyph;
-      return Results.Success;
-   end Include_Glyph;
+      Status := Results.Success;
+   end Include_Glyph_Checked;
 
    function Include_Table
      (Request : Subset_Request;
       Tag     : Tags.Table_Tag;
       Result  : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Include_Table_Checked (Request, Tag, Result, Status);
+      return Status;
+   end Include_Table;
+
+   procedure Include_Table_Checked
+     (Request : Subset_Request;
+      Tag     : Tags.Table_Tag;
+      Result  : out Subset_Request;
+      Status  : out Results.Status)
+     with SPARK_Mode
    is
    begin
       Result := Request;
       if Contains_Table (Request, Tag) then
-         return Results.Success;
+         Status := Results.Success;
+         return;
       end if;
 
       if Request.Table_Count = Max_Subset_Tables then
          Result := Request;
-         return Results.Failure (Errors.Capacity_Exceeded);
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
       end if;
 
       Result.Table_Count := Request.Table_Count + 1;
       Result.Tables (Result.Table_Count) := Tag;
-      return Results.Success;
-   end Include_Table;
+      Status := Results.Success;
+   end Include_Table_Checked;
 
-   procedure Reset (Workspace : in out Subset_Workspace) is
+   procedure Reset (Workspace : out Subset_Workspace)
+     with SPARK_Mode
+   is
    begin
       Workspace := (Retained_Tables => 0, Closure_Rounds => 0);
    end Reset;
@@ -293,6 +341,7 @@ package body Shaping.Subsetting is
       Workspace : in out Subset_Workspace;
       Output    : not null Output_Buffer_Access;
       Result    : out Subset_Result) return Results.Status
+     with SPARK_Mode => Off
    is
       Writer : Internal.Byte_Writers.Byte_Writer :=
         Internal.Byte_Writers.Create (Internal.Byte_Writers.Writable_Byte_Array_Access (Output));
@@ -494,22 +543,30 @@ package body Shaping.Subsetting is
       return Results.Success;
    end Subset_To_SFNT;
 
-   function Is_Success (Result : Subset_Result) return Boolean is
+   function Is_Success (Result : Subset_Result) return Boolean
+     with SPARK_Mode
+   is
    begin
       return Result.Successful;
    end Is_Success;
 
-   function Output_Length (Result : Subset_Result) return Byte_Count is
+   function Output_Length (Result : Subset_Result) return Byte_Count
+     with SPARK_Mode
+   is
    begin
       return Result.Written;
    end Output_Length;
 
-   function Retained_Table_Count (Result : Subset_Result) return Natural is
+   function Retained_Table_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode
+   is
    begin
       return Result.Tables;
    end Retained_Table_Count;
 
-   function Reopened_Face (Result : Subset_Result) return Faces.Face is
+   function Reopened_Face (Result : Subset_Result) return Faces.Face
+     with SPARK_Mode => Off
+   is
    begin
       return Result.Face;
    end Reopened_Face;
@@ -518,11 +575,26 @@ package body Shaping.Subsetting is
      (Result    : Subset_Result;
       Old_Glyph : Glyph_ID;
       New_Glyph : out Glyph_ID) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Old_To_New_Glyph_Checked (Result, Old_Glyph, New_Glyph, Status);
+      return Status;
+   end Old_To_New_Glyph;
+
+   procedure Old_To_New_Glyph_Checked
+     (Result    : Subset_Result;
+      Old_Glyph : Glyph_ID;
+      New_Glyph : out Glyph_ID;
+      Status    : out Results.Status)
+     with SPARK_Mode
    is
    begin
       New_Glyph := 0;
       if not Result.Successful then
-         return Results.Failure (Errors.Invalid_Argument);
+         Status := Results.Failure (Errors.Invalid_Argument);
+         return;
       end if;
 
       for Index in 1 .. Result.Glyph_Count loop
@@ -532,10 +604,11 @@ package body Shaping.Subsetting is
             else
                New_Glyph := Old_Glyph;
             end if;
-            return Results.Success;
+            Status := Results.Success;
+            return;
          end if;
       end loop;
 
-      return Results.Failure (Errors.Invalid_Argument);
-   end Old_To_New_Glyph;
+      Status := Results.Failure (Errors.Invalid_Argument);
+   end Old_To_New_Glyph_Checked;
 end Shaping.Subsetting;

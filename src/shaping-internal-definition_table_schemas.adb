@@ -1,15 +1,17 @@
 with Interfaces;
-with Shaping.Errors;
 
 package body Shaping.Internal.Definition_Table_Schemas is
 
    function Field_Size
-     (Kind : Definition_Semantics.Table_Field_Kind) return Table_Length;
+     (Kind : Definition_Semantics.Table_Field_Kind) return Table_Length
+      with SPARK_Mode;
 
-   function Empty_Field return OpenType_Schemas.Field_Definition;
+   function Empty_Field return OpenType_Schemas.Field_Definition
+      with SPARK_Mode;
 
    function Field_Size
      (Kind : Definition_Semantics.Table_Field_Kind) return Table_Length
+      with SPARK_Mode
    is
    begin
       case Kind is
@@ -24,7 +26,9 @@ package body Shaping.Internal.Definition_Table_Schemas is
       end case;
    end Field_Size;
 
-   function Empty_Field return OpenType_Schemas.Field_Definition is
+   function Empty_Field return OpenType_Schemas.Field_Definition
+      with SPARK_Mode
+   is
    begin
       return
         (Stable_ID => 0,
@@ -41,6 +45,20 @@ package body Shaping.Internal.Definition_Table_Schemas is
      (Unit        : Definition_Semantics.Semantic_Unit;
       Table_Index : Positive;
       Schema      : out OpenType_Schemas.Compiled_Table_Schema) return Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Compile_Checked (Unit, Table_Index, Schema, Status);
+      return Status;
+   end Compile;
+
+   procedure Compile_Checked
+     (Unit        : Definition_Semantics.Semantic_Unit;
+      Table_Index : Positive;
+      Schema      : out OpenType_Schemas.Compiled_Table_Schema;
+      Status      : out Results.Status)
+      with SPARK_Mode
    is
       Field_Count : constant Natural :=
         Definition_Semantics.Table_Field_Count (Unit, Table_Index);
@@ -51,7 +69,12 @@ package body Shaping.Internal.Definition_Table_Schemas is
         or else Field_Count = 0
         or else Field_Count > OpenType_Schemas.Max_Fields
       then
-         return Results.Failure (Errors.Invalid_Argument);
+         OpenType_Schemas.Build_Checked
+           (Tag => 0,
+            Fields => Fields (1 .. 1),
+            Schema => Schema,
+            Status => Status);
+         return;
       end if;
 
       for Index in 1 .. Field_Count loop
@@ -68,10 +91,10 @@ package body Shaping.Internal.Definition_Table_Schemas is
             Traversal_Bound => 0);
       end loop;
 
-      return
-        OpenType_Schemas.Build
-          (Tag => Definition_Semantics.Table_Tag_Value (Unit, Table_Index),
-           Fields => Fields (1 .. Field_Count),
-           Schema => Schema);
-   end Compile;
+      OpenType_Schemas.Build_Checked
+        (Tag => Definition_Semantics.Table_Tag_Value (Unit, Table_Index),
+         Fields => Fields (1 .. Field_Count),
+         Schema => Schema,
+         Status => Status);
+   end Compile_Checked;
 end Shaping.Internal.Definition_Table_Schemas;

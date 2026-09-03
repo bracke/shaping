@@ -40,7 +40,8 @@ package body Shaping.Internal.Definition_Generation is
       Index  : Positive;
       Model  : in out Generation_Model) return Results.Status;
 
-   function Zero_Span return Source_Span;
+   function Zero_Span return Source_Span
+      with SPARK_Mode;
 
    function Failure return Results.Status is
    begin
@@ -328,7 +329,9 @@ package body Shaping.Internal.Definition_Generation is
       return Results.Success;
    end Visit;
 
-   function Zero_Span return Source_Span is
+   function Zero_Span return Source_Span
+      with SPARK_Mode
+   is
    begin
       return (First => 0, Last => 0);
    end Zero_Span;
@@ -376,7 +379,9 @@ package body Shaping.Internal.Definition_Generation is
       return Results.Success;
    end Lower;
 
-   function Unit_Count (Model : Generation_Model) return Natural is
+   function Unit_Count (Model : Generation_Model) return Natural
+      with SPARK_Mode
+   is
    begin
       return Model.Unit_Total;
    end Unit_Count;
@@ -384,6 +389,7 @@ package body Shaping.Internal.Definition_Generation is
    function Unit_Name_Span
      (Model : Generation_Model;
       Index : Positive) return Source_Span
+      with SPARK_Mode
    is
    begin
       if Index > Model.Unit_Total then
@@ -396,6 +402,7 @@ package body Shaping.Internal.Definition_Generation is
    function Stable_ID_Count
      (Model : Generation_Model;
       Index : Positive) return Natural
+      with SPARK_Mode
    is
    begin
       if Index > Model.Unit_Total then
@@ -409,6 +416,7 @@ package body Shaping.Internal.Definition_Generation is
      (Model           : Generation_Model;
       Unit_Index      : Positive;
       Stable_ID_Index : Positive) return Source_Span
+      with SPARK_Mode
    is
    begin
       if Unit_Index > Model.Unit_Total
@@ -424,6 +432,7 @@ package body Shaping.Internal.Definition_Generation is
      (Model           : Generation_Model;
       Unit_Index      : Positive;
       Stable_ID_Index : Positive) return Source_Span
+      with SPARK_Mode
    is
    begin
       if Unit_Index > Model.Unit_Total
@@ -438,6 +447,7 @@ package body Shaping.Internal.Definition_Generation is
    function Category_Count
      (Model : Generation_Model;
       Index : Positive) return Natural
+      with SPARK_Mode
    is
    begin
       if Index > Model.Unit_Total then
@@ -451,6 +461,7 @@ package body Shaping.Internal.Definition_Generation is
      (Model          : Generation_Model;
       Unit_Index     : Positive;
       Category_Index : Positive) return Source_Span
+      with SPARK_Mode
    is
    begin
       if Unit_Index > Model.Unit_Total
@@ -466,6 +477,7 @@ package body Shaping.Internal.Definition_Generation is
      (Model          : Generation_Model;
       Unit_Index     : Positive;
       Category_Index : Positive) return Interfaces.Unsigned_32
+      with SPARK_Mode
    is
    begin
       if Unit_Index > Model.Unit_Total
@@ -481,6 +493,7 @@ package body Shaping.Internal.Definition_Generation is
      (Model          : Generation_Model;
       Unit_Index     : Positive;
       Category_Index : Positive) return Interfaces.Unsigned_32
+      with SPARK_Mode
    is
    begin
       if Unit_Index > Model.Unit_Total
@@ -495,6 +508,7 @@ package body Shaping.Internal.Definition_Generation is
    function Range_Count
      (Model : Generation_Model;
       Index : Positive) return Natural
+      with SPARK_Mode
    is
    begin
       if Index > Model.Unit_Total then
@@ -508,6 +522,7 @@ package body Shaping.Internal.Definition_Generation is
      (Model       : Generation_Model;
       Unit_Index  : Positive;
       Range_Index : Positive) return Source_Span
+      with SPARK_Mode
    is
    begin
       if Unit_Index > Model.Unit_Total
@@ -523,6 +538,7 @@ package body Shaping.Internal.Definition_Generation is
      (Model       : Generation_Model;
       Unit_Index  : Positive;
       Range_Index : Positive) return Interfaces.Unsigned_32
+      with SPARK_Mode
    is
    begin
       if Unit_Index > Model.Unit_Total
@@ -538,6 +554,7 @@ package body Shaping.Internal.Definition_Generation is
      (Model       : Generation_Model;
       Unit_Index  : Positive;
       Range_Index : Positive) return Interfaces.Unsigned_32
+      with SPARK_Mode
    is
    begin
       if Unit_Index > Model.Unit_Total
@@ -552,6 +569,7 @@ package body Shaping.Internal.Definition_Generation is
    function Table_Count
      (Model : Generation_Model;
       Index : Positive) return Natural
+      with SPARK_Mode
    is
    begin
       if Index > Model.Unit_Total then
@@ -565,6 +583,7 @@ package body Shaping.Internal.Definition_Generation is
      (Model       : Generation_Model;
       Unit_Index  : Positive;
       Table_Index : Positive) return Source_Span
+      with SPARK_Mode
    is
    begin
       if Unit_Index > Model.Unit_Total
@@ -580,6 +599,7 @@ package body Shaping.Internal.Definition_Generation is
      (Model       : Generation_Model;
       Unit_Index  : Positive;
       Table_Index : Positive) return Table_Tag
+      with SPARK_Mode
    is
    begin
       if Unit_Index > Model.Unit_Total
@@ -595,6 +615,7 @@ package body Shaping.Internal.Definition_Generation is
      (Model       : Generation_Model;
       Unit_Index  : Positive;
       Table_Index : Positive) return Table_Length
+      with SPARK_Mode
    is
    begin
       if Unit_Index > Model.Unit_Total
@@ -610,6 +631,7 @@ package body Shaping.Internal.Definition_Generation is
      (Model       : Generation_Model;
       Unit_Index  : Positive;
       Table_Index : Positive) return Natural
+      with SPARK_Mode
    is
    begin
       if Unit_Index > Model.Unit_Total

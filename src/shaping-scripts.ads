@@ -1,5 +1,5 @@
 package Shaping.Scripts
-  with Pure
+  with Pure, SPARK_Mode
 is
    type Script_ID is new Natural;
 

@@ -10,7 +10,7 @@ with Shaping.Internal.OpenType_Schemas;
 with Shaping.Results;
 
 package Shaping.Generated.OpenType_Head
-  with Pure
+  with Pure, SPARK_Mode
 is
    type Head_Table is private;
 
@@ -19,7 +19,15 @@ is
    --  @return Success unless generated schema validation fails.
    function Schema
      (Schema : out Shaping.Internal.OpenType_Schemas.Compiled_Table_Schema)
-      return Shaping.Results.Status;
+      return Shaping.Results.Status
+      with SPARK_Mode => Off;
+
+   --  Checked procedure form of Schema for SPARK flow analysis.
+   --  @param Schema Compiled schema returned on success.
+   --  @param Status Success unless generated schema validation fails.
+   procedure Schema_Checked
+     (Schema : out Shaping.Internal.OpenType_Schemas.Compiled_Table_Schema;
+      Status : out Shaping.Results.Status);
 
    --  Read and validate an OpenType head table.
    --  @param View Table bytes.
@@ -27,7 +35,17 @@ is
    --  @return Success unless the table is malformed or too short.
    function Read
      (View  : Shaping.Internal.Byte_Views.Byte_View;
-      Table : out Head_Table) return Shaping.Results.Status;
+      Table : out Head_Table) return Shaping.Results.Status
+      with SPARK_Mode => Off;
+
+   --  Checked procedure form of Read for SPARK flow analysis.
+   --  @param View Table bytes.
+   --  @param Table Parsed semantic table returned on success.
+   --  @param Status Success unless the table is malformed or too short.
+   procedure Read_Checked
+     (View   : Shaping.Internal.Byte_Views.Byte_View;
+      Table  : out Head_Table;
+      Status : out Shaping.Results.Status);
 
    --  Return the table major version.
    --  @param Table Parsed head table.

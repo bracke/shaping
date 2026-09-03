@@ -1,7 +1,9 @@
 with Interfaces;
 with Shaping.Errors;
 
-package body Shaping.Internal.Unicode_Data_Importer is
+package body Shaping.Internal.Unicode_Data_Importer
+  with SPARK_Mode
+is
    use type Interfaces.Unsigned_32;
 
    Field_Count : constant Positive := 15;
@@ -11,74 +13,83 @@ package body Shaping.Internal.Unicode_Data_Importer is
 
    function Empty_Model return Unicode_Data_File;
 
-   function Hex_Value
+   procedure Hex_Value_Checked
      (Value : Character;
-      Digit : out Interfaces.Unsigned_32) return Boolean;
+      Digit : out Interfaces.Unsigned_32;
+      Valid : out Boolean);
 
-   function Parse_Code
+   procedure Parse_Code_Checked
      (Source : String;
       Span   : Source_Span;
-      Value  : out Interfaces.Unsigned_32) return Results.Status;
+      Value  : out Interfaces.Unsigned_32;
+      Status : out Results.Status);
 
-   function Parse_CCC
+   procedure Parse_CCC_Checked
      (Source : String;
       Span   : Source_Span;
-      Value  : out Natural) return Results.Status;
+      Value  : out Natural;
+      Status : out Results.Status);
 
-   function Split_Fields
+   procedure Split_Fields_Checked
      (Line_First : Natural;
       Line_Last  : Natural;
       Source     : String;
-      Fields     : out Field_Span_Array) return Results.Status;
+      Fields     : out Field_Span_Array;
+      Status     : out Results.Status);
 
    function Empty_Model return Unicode_Data_File is
    begin
       return (Records => [others => <>], Total => 0);
    end Empty_Model;
 
-   function Hex_Value
+   procedure Hex_Value_Checked
      (Value : Character;
-      Digit : out Interfaces.Unsigned_32) return Boolean
+      Digit : out Interfaces.Unsigned_32;
+      Valid : out Boolean)
    is
    begin
       Digit := 0;
+      Valid := True;
       if Value in '0' .. '9' then
          Digit := Interfaces.Unsigned_32 (Character'Pos (Value) - Character'Pos ('0'));
-         return True;
       elsif Value in 'A' .. 'F' then
          Digit := Interfaces.Unsigned_32 (Character'Pos (Value) - Character'Pos ('A') + 10);
-         return True;
       elsif Value in 'a' .. 'f' then
          Digit := Interfaces.Unsigned_32 (Character'Pos (Value) - Character'Pos ('a') + 10);
-         return True;
+      else
+         Valid := False;
       end if;
+   end Hex_Value_Checked;
 
-      return False;
-   end Hex_Value;
-
-   function Parse_Code
+   procedure Parse_Code_Checked
      (Source : String;
       Span   : Source_Span;
-      Value  : out Interfaces.Unsigned_32) return Results.Status
+      Value  : out Interfaces.Unsigned_32;
+      Status : out Results.Status)
    is
       First : constant Natural := Natural (Span.First);
       Last : constant Natural := Natural (Span.Last);
       Digit : Interfaces.Unsigned_32;
+      Valid : Boolean;
    begin
       Value := 0;
       if First = 0 or else Last < First then
-         return Results.Failure (Errors.Invalid_Text);
+         Status := Results.Failure (Errors.Invalid_Text);
+         return;
       end if;
 
       for Index in First .. Last loop
-         if not Hex_Value (Source (Index), Digit) then
+         Hex_Value_Checked (Source (Index), Digit, Valid);
+         if not Valid then
             Value := 0;
-            return Results.Failure (Errors.Invalid_Text);
+            Status := Results.Failure (Errors.Invalid_Text);
+            return;
          end if;
 
          if Value > (16#10_FFFF# - Digit) / 16 then
             Value := 0;
-            return Results.Failure (Errors.Arithmetic_Overflow);
+            Status := Results.Failure (Errors.Arithmetic_Overflow);
+            return;
          end if;
 
          Value := Value * 16 + Digit;
@@ -86,47 +97,53 @@ package body Shaping.Internal.Unicode_Data_Importer is
 
       if Value > 16#10_FFFF# or else Value in 16#D800# .. 16#DFFF# then
          Value := 0;
-         return Results.Failure (Errors.Invalid_Text);
+         Status := Results.Failure (Errors.Invalid_Text);
+         return;
       end if;
 
-      return Results.Success;
-   end Parse_Code;
+      Status := Results.Success;
+   end Parse_Code_Checked;
 
-   function Parse_CCC
+   procedure Parse_CCC_Checked
      (Source : String;
       Span   : Source_Span;
-      Value  : out Natural) return Results.Status
+      Value  : out Natural;
+      Status : out Results.Status)
    is
       First : constant Natural := Natural (Span.First);
       Last : constant Natural := Natural (Span.Last);
    begin
       Value := 0;
       if First = 0 or else Last < First then
-         return Results.Failure (Errors.Invalid_Text);
+         Status := Results.Failure (Errors.Invalid_Text);
+         return;
       end if;
 
       for Index in First .. Last loop
          if Source (Index) not in '0' .. '9' then
             Value := 0;
-            return Results.Failure (Errors.Invalid_Text);
+            Status := Results.Failure (Errors.Invalid_Text);
+            return;
          end if;
 
          if Value > (255 - (Character'Pos (Source (Index)) - Character'Pos ('0'))) / 10 then
             Value := 0;
-            return Results.Failure (Errors.Invalid_Text);
+            Status := Results.Failure (Errors.Invalid_Text);
+            return;
          end if;
 
          Value := Value * 10 + Character'Pos (Source (Index)) - Character'Pos ('0');
       end loop;
 
-      return Results.Success;
-   end Parse_CCC;
+      Status := Results.Success;
+   end Parse_CCC_Checked;
 
-   function Split_Fields
+   procedure Split_Fields_Checked
      (Line_First : Natural;
       Line_Last  : Natural;
       Source     : String;
-      Fields     : out Field_Span_Array) return Results.Status
+      Fields     : out Field_Span_Array;
+      Status     : out Results.Status)
    is
       Field_Index : Positive := 1;
       Field_First : Natural := Line_First;
@@ -135,7 +152,8 @@ package body Shaping.Internal.Unicode_Data_Importer is
       for Index in Line_First .. Line_Last loop
          if Source (Index) = ';' then
             if Field_Index > Field_Count then
-               return Results.Failure (Errors.Invalid_Text);
+               Status := Results.Failure (Errors.Invalid_Text);
+               return;
             end if;
 
             Fields (Field_Index) :=
@@ -147,18 +165,31 @@ package body Shaping.Internal.Unicode_Data_Importer is
       end loop;
 
       if Field_Index /= Field_Count then
-         return Results.Failure (Errors.Invalid_Text);
+         Status := Results.Failure (Errors.Invalid_Text);
+         return;
       end if;
 
       Fields (Field_Index) :=
         (First => Definition_Lexer.Source_Position (Field_First),
          Last => Definition_Lexer.Source_Position (Line_Last));
-      return Results.Success;
-   end Split_Fields;
+      Status := Results.Success;
+   end Split_Fields_Checked;
 
    function Import
      (Source : not null access constant String;
       Model  : out Unicode_Data_File) return Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Import_Checked (Source, Model, Status);
+      return Status;
+   end Import;
+
+   procedure Import_Checked
+     (Source : not null access constant String;
+      Model  : out Unicode_Data_File;
+      Status : out Results.Status)
    is
       Line_First : Natural := Source'First;
       Line_Last : Natural;
@@ -166,7 +197,6 @@ package body Shaping.Internal.Unicode_Data_Importer is
       Fields : Field_Span_Array;
       Code_Value : Interfaces.Unsigned_32;
       Class_Value : Natural;
-      Status : Results.Status;
    begin
       Model := Empty_Model;
 
@@ -179,22 +209,22 @@ package body Shaping.Internal.Unicode_Data_Importer is
          Line_Last := Line_Last - 1;
 
          if Line_First <= Line_Last then
-            Status := Split_Fields (Line_First, Line_Last, Source.all, Fields);
+            Split_Fields_Checked (Line_First, Line_Last, Source.all, Fields, Status);
             if not Results.Is_Success (Status) then
                Model := Empty_Model;
-               return Status;
+               return;
             end if;
 
-            Status := Parse_Code (Source.all, Fields (1), Code_Value);
+            Parse_Code_Checked (Source.all, Fields (1), Code_Value, Status);
             if not Results.Is_Success (Status) then
                Model := Empty_Model;
-               return Status;
+               return;
             end if;
 
-            Status := Parse_CCC (Source.all, Fields (4), Class_Value);
+            Parse_CCC_Checked (Source.all, Fields (4), Class_Value, Status);
             if not Results.Is_Success (Status) then
                Model := Empty_Model;
-               return Status;
+               return;
             end if;
 
             if Natural (Fields (3).First) = 0
@@ -204,7 +234,8 @@ package body Shaping.Internal.Unicode_Data_Importer is
                        and then Code_Value <= Interfaces.Unsigned_32 (Model.Records (Model.Total).Code))
             then
                Model := Empty_Model;
-               return Results.Failure (Errors.Invalid_Text);
+               Status := Results.Failure (Errors.Invalid_Text);
+               return;
             end if;
 
             Model.Total := Model.Total + 1;
@@ -218,8 +249,8 @@ package body Shaping.Internal.Unicode_Data_Importer is
          Line_First := Next_Line_First;
       end loop;
 
-      return Results.Success;
-   end Import;
+      Status := Results.Success;
+   end Import_Checked;
 
    function Record_Count (Model : Unicode_Data_File) return Natural is
    begin

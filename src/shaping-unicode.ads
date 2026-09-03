@@ -2,7 +2,7 @@ with Interfaces;
 with Shaping.Results;
 
 package Shaping.Unicode
-  with Pure
+  with Pure, SPARK_Mode
 is
    type General_Category_Kind is
      (Other_Category,
@@ -136,7 +136,16 @@ is
      (Value    : Code_Point;
       Output   : in out Code_Point_Array;
       Written  : out Natural;
-      Required : out Natural) return Results.Status;
+      Required : out Natural) return Results.Status
+      with SPARK_Mode => Off;
+
+   --  SPARK-compatible canonical decomposition entry point.
+   procedure Decompose_Canonical_Checked
+     (Value    : Code_Point;
+      Output   : in out Code_Point_Array;
+      Written  : out Natural;
+      Required : out Natural;
+      Status   : out Results.Status);
 
    --  Canonically decompose a scalar run into caller-provided storage.
    --  @param Input Input scalar run.
@@ -148,7 +157,16 @@ is
      (Input    : Code_Point_Array;
       Output   : in out Code_Point_Array;
       Written  : out Natural;
-      Required : out Natural) return Results.Status;
+      Required : out Natural) return Results.Status
+      with SPARK_Mode => Off;
+
+   --  SPARK-compatible canonical run decomposition entry point.
+   procedure Decompose_Canonical_Run_Checked
+     (Input    : Code_Point_Array;
+      Output   : in out Code_Point_Array;
+      Written  : out Natural;
+      Required : out Natural;
+      Status   : out Results.Status);
 
    --  Compose one canonical scalar pair.
    --  @param First First scalar in the canonical pair.
@@ -158,7 +176,15 @@ is
    function Compose
      (First    : Code_Point;
       Second   : Code_Point;
-      Composed : out Code_Point) return Boolean;
+      Composed : out Code_Point) return Boolean
+      with SPARK_Mode => Off;
+
+   --  SPARK-compatible canonical pair composition entry point.
+   procedure Compose_Checked
+     (First    : Code_Point;
+      Second   : Code_Point;
+      Composed : out Code_Point;
+      Found    : out Boolean);
 
    --  Canonically compose a decomposed scalar run into caller-provided storage.
    --  @param Input Input scalar run in canonical order.
@@ -170,7 +196,16 @@ is
      (Input    : Code_Point_Array;
       Output   : in out Code_Point_Array;
       Written  : out Natural;
-      Required : out Natural) return Results.Status;
+      Required : out Natural) return Results.Status
+      with SPARK_Mode => Off;
+
+   --  SPARK-compatible canonical run composition entry point.
+   procedure Compose_Canonical_Run_Checked
+     (Input    : Code_Point_Array;
+      Output   : in out Code_Point_Array;
+      Written  : out Natural;
+      Required : out Natural;
+      Status   : out Results.Status);
 
    --  Return True when a scalar is a precomposed Hangul syllable.
    --  @param Value Unicode scalar value.
@@ -198,5 +233,13 @@ is
    function Compose_Hangul
      (First    : Code_Point;
       Second   : Code_Point;
-      Composed : out Code_Point) return Boolean;
+      Composed : out Code_Point) return Boolean
+      with SPARK_Mode => Off;
+
+   --  SPARK-compatible Hangul composition entry point.
+   procedure Compose_Hangul_Checked
+     (First    : Code_Point;
+      Second   : Code_Point;
+      Composed : out Code_Point;
+      Found    : out Boolean);
 end Shaping.Unicode;

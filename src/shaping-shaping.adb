@@ -237,6 +237,36 @@ package body Shaping.Shaping is
          Mandatory_Feature_Mode => Protect_Mandatory_Features);
    end Defaults;
 
+   function Resource_Profile_Operation_Limit
+     (Profile : Resource_Limit_Profile) return Operation_Count
+      with SPARK_Mode
+   is
+   begin
+      case Profile is
+         when Desktop_Defaults =>
+            return Desktop_Operation_Limit;
+         when Server_Defaults =>
+            return Server_Operation_Limit;
+         when Bounded_Defaults =>
+            return Bounded_Operation_Limit;
+      end case;
+   end Resource_Profile_Operation_Limit;
+
+   function Resource_Profile_Glyph_Output_Limit
+     (Profile : Resource_Limit_Profile) return Natural
+      with SPARK_Mode
+   is
+   begin
+      case Profile is
+         when Desktop_Defaults =>
+            return Desktop_Glyph_Limit;
+         when Server_Defaults =>
+            return Server_Glyph_Limit;
+         when Bounded_Defaults =>
+            return Bounded_Glyph_Limit;
+      end case;
+   end Resource_Profile_Glyph_Output_Limit;
+
    function With_Cluster_Level
      (Options : Shape_Options;
       Level   : Buffers.Cluster_Level) return Shape_Options
@@ -277,21 +307,11 @@ package body Shaping.Shaping is
      (Options : Shape_Options;
       Profile : Resource_Limit_Profile) return Shape_Options
    is
-      Limit : Operation_Count;
-      Glyph_Limit : Natural;
+      Limit : constant Operation_Count :=
+        Resource_Profile_Operation_Limit (Profile);
+      Glyph_Limit : constant Natural :=
+        Resource_Profile_Glyph_Output_Limit (Profile);
    begin
-      case Profile is
-         when Desktop_Defaults =>
-            Limit := Desktop_Operation_Limit;
-            Glyph_Limit := Desktop_Glyph_Limit;
-         when Server_Defaults =>
-            Limit := Server_Operation_Limit;
-            Glyph_Limit := Server_Glyph_Limit;
-         when Bounded_Defaults =>
-            Limit := Bounded_Operation_Limit;
-            Glyph_Limit := Bounded_Glyph_Limit;
-      end case;
-
       return
          (Cluster_Mode => Options.Cluster_Mode,
          Maximum_Operations => Limit,
@@ -465,17 +485,23 @@ package body Shaping.Shaping is
       return Options.Mandatory_Feature_Mode;
    end Mandatory_Feature_Handling;
 
-   procedure Cancel (Source : in out Cancellation_Source) is
+   procedure Cancel (Source : out Cancellation_Source)
+      with SPARK_Mode
+   is
    begin
       Source.Cancelled := True;
    end Cancel;
 
-   procedure Reset (Source : in out Cancellation_Source) is
+   procedure Reset (Source : out Cancellation_Source)
+      with SPARK_Mode
+   is
    begin
       Source.Cancelled := False;
    end Reset;
 
-   function Is_Cancelled (Source : Cancellation_Source) return Boolean is
+   function Is_Cancelled (Source : Cancellation_Source) return Boolean
+      with SPARK_Mode
+   is
    begin
       return Source.Cancelled;
    end Is_Cancelled;

@@ -1,4 +1,6 @@
-package body Shaping.Errors is
+package body Shaping.Errors
+  with SPARK_Mode
+is
 
    function Is_Success (Code : Error_Code) return Boolean is
    begin

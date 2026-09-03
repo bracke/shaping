@@ -1,7 +1,9 @@
 with Interfaces;
 with Shaping.Errors;
 
-package body Shaping.Internal.Glyph_Buffers is
+package body Shaping.Internal.Glyph_Buffers
+  with SPARK_Mode
+is
    function In_Range
      (Buffer : Glyph_Buffer;
       First  : Positive;
@@ -9,10 +11,11 @@ package body Shaping.Internal.Glyph_Buffers is
 
    procedure Note (Workspace : in out Shaping.Buffers.Shape_Workspace);
 
-   function Add_Position
+   procedure Add_Position_Checked
      (Left   : Position_Value;
       Right  : Position_Value;
-      Result : out Position_Value) return Boolean;
+      Result : out Position_Value;
+      Success : out Boolean);
 
    function In_Range
      (Buffer : Glyph_Buffer;
@@ -34,10 +37,11 @@ package body Shaping.Internal.Glyph_Buffers is
       Shaping.Buffers.Record_Mutation (Workspace);
    end Note;
 
-   function Add_Position
+   procedure Add_Position_Checked
      (Left   : Position_Value;
       Right  : Position_Value;
-      Result : out Position_Value) return Boolean
+      Result : out Position_Value;
+      Success : out Boolean)
    is
       use type Interfaces.Integer_64;
 
@@ -48,12 +52,13 @@ package body Shaping.Internal.Glyph_Buffers is
         or else Sum > Interfaces.Integer_64 (Position_Value'Last)
       then
          Result := 0;
-         return False;
+         Success := False;
+         return;
       end if;
 
       Result := Position_Value (Sum);
-      return True;
-   end Add_Position;
+      Success := True;
+   end Add_Position_Checked;
 
    procedure Clear (Buffer : out Glyph_Buffer) is
    begin
@@ -137,11 +142,33 @@ package body Shaping.Internal.Glyph_Buffers is
       First_Source : Source_Index;
       Last_Source  : Source_Index;
       Workspace    : in out Shaping.Buffers.Shape_Workspace) return Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Append_Checked
+        (Buffer       => Buffer,
+         Glyph        => Glyph,
+         First_Source => First_Source,
+         Last_Source  => Last_Source,
+         Workspace    => Workspace,
+         Status       => Status);
+      return Status;
+   end Append;
+
+   procedure Append_Checked
+     (Buffer       : in out Glyph_Buffer;
+      Glyph        : Shaping.Glyphs.Positioned_Glyph;
+      First_Source : Source_Index;
+      Last_Source  : Source_Index;
+      Workspace    : in out Shaping.Buffers.Shape_Workspace;
+      Status       : out Results.Status)
    is
       Next : Natural;
    begin
       if Buffer.Total = Max_Glyphs then
-         return Results.Failure (Errors.Capacity_Exceeded);
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
       end if;
 
       Next := Buffer.Total + 1;
@@ -153,30 +180,69 @@ package body Shaping.Internal.Glyph_Buffers is
          Attachment_Parent => No_Parent);
       Buffer.Total := Next;
       Note (Workspace);
-      return Results.Success;
-   end Append;
+      Status := Results.Success;
+   end Append_Checked;
 
    function Replace_One
      (Buffer    : in out Glyph_Buffer;
       Index     : Glyph_Index;
       Glyph     : Shaping.Glyphs.Positioned_Glyph;
       Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Replace_One_Checked
+        (Buffer    => Buffer,
+         Index     => Index,
+         Glyph     => Glyph,
+         Workspace => Workspace,
+         Status    => Status);
+      return Status;
+   end Replace_One;
+
+   procedure Replace_One_Checked
+     (Buffer    : in out Glyph_Buffer;
+      Index     : Glyph_Index;
+      Glyph     : Shaping.Glyphs.Positioned_Glyph;
+      Workspace : in out Shaping.Buffers.Shape_Workspace;
+      Status    : out Results.Status)
    is
    begin
       if Natural (Index) > Buffer.Total then
-         return Results.Failure (Errors.Invalid_Argument);
+         Status := Results.Failure (Errors.Invalid_Argument);
+         return;
       end if;
 
       Buffer.Items (Index).Glyph := Glyph;
       Note (Workspace);
-      return Results.Success;
-   end Replace_One;
+      Status := Results.Success;
+   end Replace_One_Checked;
 
    function Replace_One_With_Many
      (Buffer    : in out Glyph_Buffer;
       Index     : Glyph_Index;
       Glyphs    : Glyph_Run;
       Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Replace_One_With_Many_Checked
+        (Buffer    => Buffer,
+         Index     => Index,
+         Glyphs    => Glyphs,
+         Workspace => Workspace,
+         Status    => Status);
+      return Status;
+   end Replace_One_With_Many;
+
+   procedure Replace_One_With_Many_Checked
+     (Buffer    : in out Glyph_Buffer;
+      Index     : Glyph_Index;
+      Glyphs    : Glyph_Run;
+      Workspace : in out Shaping.Buffers.Shape_Workspace;
+      Status    : out Results.Status)
    is
       Local : Glyph_Buffer := Buffer;
       Extra : constant Natural := Glyphs'Length - 1;
@@ -184,11 +250,13 @@ package body Shaping.Internal.Glyph_Buffers is
       New_Index : Natural;
    begin
       if Natural (Index) > Buffer.Total then
-         return Results.Failure (Errors.Invalid_Argument);
+         Status := Results.Failure (Errors.Invalid_Argument);
+         return;
       end if;
 
       if Buffer.Total + Extra > Max_Glyphs then
-         return Results.Failure (Errors.Capacity_Exceeded);
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
       end if;
 
       for Cursor in reverse Natural (Index) + 1 .. Buffer.Total loop
@@ -209,24 +277,45 @@ package body Shaping.Internal.Glyph_Buffers is
       Local.Total := Buffer.Total + Extra;
       Buffer := Local;
       Note (Workspace);
-      return Results.Success;
-   end Replace_One_With_Many;
+      Status := Results.Success;
+   end Replace_One_With_Many_Checked;
 
    function Delete_Range
      (Buffer    : in out Glyph_Buffer;
       First     : Glyph_Index;
       Count     : Natural;
       Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Delete_Range_Checked
+        (Buffer    => Buffer,
+         First     => First,
+         Count     => Count,
+         Workspace => Workspace,
+         Status    => Status);
+      return Status;
+   end Delete_Range;
+
+   procedure Delete_Range_Checked
+     (Buffer    : in out Glyph_Buffer;
+      First     : Glyph_Index;
+      Count     : Natural;
+      Workspace : in out Shaping.Buffers.Shape_Workspace;
+      Status    : out Results.Status)
    is
       Local : Glyph_Buffer := Buffer;
       First_Value : constant Natural := Natural (First);
    begin
       if not In_Range (Buffer, First_Value, Count) then
-         return Results.Failure (Errors.Invalid_Argument);
+         Status := Results.Failure (Errors.Invalid_Argument);
+         return;
       end if;
 
       if Count = 0 then
-         return Results.Success;
+         Status := Results.Success;
+         return;
       end if;
 
       for Cursor in First_Value + Count .. Buffer.Total loop
@@ -236,8 +325,8 @@ package body Shaping.Internal.Glyph_Buffers is
       Local.Total := Buffer.Total - Count;
       Buffer := Local;
       Note (Workspace);
-      return Results.Success;
-   end Delete_Range;
+      Status := Results.Success;
+   end Delete_Range_Checked;
 
    function Insert_Synthetic
      (Buffer    : in out Glyph_Buffer;
@@ -245,16 +334,39 @@ package body Shaping.Internal.Glyph_Buffers is
       Glyph     : Shaping.Glyphs.Positioned_Glyph;
       Source    : Source_Index;
       Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Insert_Synthetic_Checked
+        (Buffer    => Buffer,
+         Before    => Before,
+         Glyph     => Glyph,
+         Source    => Source,
+         Workspace => Workspace,
+         Status    => Status);
+      return Status;
+   end Insert_Synthetic;
+
+   procedure Insert_Synthetic_Checked
+     (Buffer    : in out Glyph_Buffer;
+      Before    : Positive;
+      Glyph     : Shaping.Glyphs.Positioned_Glyph;
+      Source    : Source_Index;
+      Workspace : in out Shaping.Buffers.Shape_Workspace;
+      Status    : out Results.Status)
    is
       Local : Glyph_Buffer := Buffer;
       Inserted : Shaping.Glyphs.Positioned_Glyph := Glyph;
    begin
       if Buffer.Total = Max_Glyphs then
-         return Results.Failure (Errors.Capacity_Exceeded);
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
       end if;
 
       if Before > Buffer.Total + 1 then
-         return Results.Failure (Errors.Invalid_Argument);
+         Status := Results.Failure (Errors.Invalid_Argument);
+         return;
       end if;
 
       for Cursor in reverse Before .. Buffer.Total loop
@@ -271,8 +383,8 @@ package body Shaping.Internal.Glyph_Buffers is
       Local.Total := Buffer.Total + 1;
       Buffer := Local;
       Note (Workspace);
-      return Results.Success;
-   end Insert_Synthetic;
+      Status := Results.Success;
+   end Insert_Synthetic_Checked;
 
    function Move_Range
      (Buffer    : in out Glyph_Buffer;
@@ -280,6 +392,27 @@ package body Shaping.Internal.Glyph_Buffers is
       Count     : Natural;
       Before    : Positive;
       Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Move_Range_Checked
+        (Buffer    => Buffer,
+         First     => First,
+         Count     => Count,
+         Before    => Before,
+         Workspace => Workspace,
+         Status    => Status);
+      return Status;
+   end Move_Range;
+
+   procedure Move_Range_Checked
+     (Buffer    : in out Glyph_Buffer;
+      First     : Glyph_Index;
+      Count     : Natural;
+      Before    : Positive;
+      Workspace : in out Shaping.Buffers.Shape_Workspace;
+      Status    : out Results.Status)
    is
       Local : Glyph_Buffer;
       Kept : Natural := 0;
@@ -288,13 +421,15 @@ package body Shaping.Internal.Glyph_Buffers is
       Last_Value : constant Natural := First_Value + Count - 1;
    begin
       if Count = 0 then
-         return Results.Success;
+         Status := Results.Success;
+         return;
       end if;
 
       if not In_Range (Buffer, First_Value, Count)
         or else Before > Buffer.Total - Count + 1
       then
-         return Results.Failure (Errors.Invalid_Argument);
+         Status := Results.Failure (Errors.Invalid_Argument);
+         return;
       end if;
 
       Clear (Local);
@@ -323,14 +458,33 @@ package body Shaping.Internal.Glyph_Buffers is
       Local.Total := Buffer.Total;
       Buffer := Local;
       Note (Workspace);
-      return Results.Success;
-   end Move_Range;
+      Status := Results.Success;
+   end Move_Range_Checked;
 
    function Merge_Clusters
      (Buffer    : in out Glyph_Buffer;
       First     : Glyph_Index;
       Count     : Natural;
       Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Merge_Clusters_Checked
+        (Buffer    => Buffer,
+         First     => First,
+         Count     => Count,
+         Workspace => Workspace,
+         Status    => Status);
+      return Status;
+   end Merge_Clusters;
+
+   procedure Merge_Clusters_Checked
+     (Buffer    : in out Glyph_Buffer;
+      First     : Glyph_Index;
+      Count     : Natural;
+      Workspace : in out Shaping.Buffers.Shape_Workspace;
+      Status    : out Results.Status)
    is
       First_Value : constant Natural := Natural (First);
       Last_Value : constant Natural := First_Value + Count - 1;
@@ -339,11 +493,13 @@ package body Shaping.Internal.Glyph_Buffers is
       Source_End : Source_Index;
    begin
       if Count = 0 then
-         return Results.Success;
+         Status := Results.Success;
+         return;
       end if;
 
       if not In_Range (Buffer, First_Value, Count) then
-         return Results.Failure (Errors.Invalid_Argument);
+         Status := Results.Failure (Errors.Invalid_Argument);
+         return;
       end if;
 
       Cluster := Buffer.Items (First).Glyph.Cluster;
@@ -369,8 +525,8 @@ package body Shaping.Internal.Glyph_Buffers is
       end loop;
 
       Note (Workspace);
-      return Results.Success;
-   end Merge_Clusters;
+      Status := Results.Success;
+   end Merge_Clusters_Checked;
 
    function Assign_Feature_Mask
      (Buffer    : in out Glyph_Buffer;
@@ -378,15 +534,38 @@ package body Shaping.Internal.Glyph_Buffers is
       Count     : Natural;
       Mask      : Feature_Mask;
       Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Assign_Feature_Mask_Checked
+        (Buffer    => Buffer,
+         First     => First,
+         Count     => Count,
+         Mask      => Mask,
+         Workspace => Workspace,
+         Status    => Status);
+      return Status;
+   end Assign_Feature_Mask;
+
+   procedure Assign_Feature_Mask_Checked
+     (Buffer    : in out Glyph_Buffer;
+      First     : Glyph_Index;
+      Count     : Natural;
+      Mask      : Feature_Mask;
+      Workspace : in out Shaping.Buffers.Shape_Workspace;
+      Status    : out Results.Status)
    is
       First_Value : constant Natural := Natural (First);
    begin
       if Count = 0 then
-         return Results.Success;
+         Status := Results.Success;
+         return;
       end if;
 
       if not In_Range (Buffer, First_Value, Count) then
-         return Results.Failure (Errors.Invalid_Argument);
+         Status := Results.Failure (Errors.Invalid_Argument);
+         return;
       end if;
 
       for Cursor in First_Value .. First_Value + Count - 1 loop
@@ -394,8 +573,8 @@ package body Shaping.Internal.Glyph_Buffers is
       end loop;
 
       Note (Workspace);
-      return Results.Success;
-   end Assign_Feature_Mask;
+      Status := Results.Success;
+   end Assign_Feature_Mask_Checked;
 
    function Adjust_Position
      (Buffer    : in out Glyph_Buffer;
@@ -405,59 +584,143 @@ package body Shaping.Internal.Glyph_Buffers is
       X_Offset  : Position_Value;
       Y_Offset  : Position_Value;
       Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Adjust_Position_Checked
+        (Buffer    => Buffer,
+         Index     => Index,
+         X_Advance => X_Advance,
+         Y_Advance => Y_Advance,
+         X_Offset  => X_Offset,
+         Y_Offset  => Y_Offset,
+         Workspace => Workspace,
+         Status    => Status);
+      return Status;
+   end Adjust_Position;
+
+   procedure Adjust_Position_Checked
+     (Buffer    : in out Glyph_Buffer;
+      Index     : Glyph_Index;
+      X_Advance : Position_Value;
+      Y_Advance : Position_Value;
+      X_Offset  : Position_Value;
+      Y_Offset  : Position_Value;
+      Workspace : in out Shaping.Buffers.Shape_Workspace;
+      Status    : out Results.Status)
    is
       Local : Shaping.Glyphs.Positioned_Glyph;
+      Addition_OK : Boolean;
    begin
       if Natural (Index) > Buffer.Total then
-         return Results.Failure (Errors.Invalid_Argument);
+         Status := Results.Failure (Errors.Invalid_Argument);
+         return;
       end if;
 
       Local := Buffer.Items (Index).Glyph;
-      if not Add_Position (Local.X_Advance, X_Advance, Local.X_Advance)
-        or else not Add_Position (Local.Y_Advance, Y_Advance, Local.Y_Advance)
-        or else not Add_Position (Local.X_Offset, X_Offset, Local.X_Offset)
-        or else not Add_Position (Local.Y_Offset, Y_Offset, Local.Y_Offset)
-      then
-         return Results.Failure (Errors.Arithmetic_Overflow);
+
+      Add_Position_Checked (Local.X_Advance, X_Advance, Local.X_Advance, Addition_OK);
+      if not Addition_OK then
+         Status := Results.Failure (Errors.Arithmetic_Overflow);
+         return;
+      end if;
+
+      Add_Position_Checked (Local.Y_Advance, Y_Advance, Local.Y_Advance, Addition_OK);
+      if not Addition_OK then
+         Status := Results.Failure (Errors.Arithmetic_Overflow);
+         return;
+      end if;
+
+      Add_Position_Checked (Local.X_Offset, X_Offset, Local.X_Offset, Addition_OK);
+      if not Addition_OK then
+         Status := Results.Failure (Errors.Arithmetic_Overflow);
+         return;
+      end if;
+
+      Add_Position_Checked (Local.Y_Offset, Y_Offset, Local.Y_Offset, Addition_OK);
+      if not Addition_OK then
+         Status := Results.Failure (Errors.Arithmetic_Overflow);
+         return;
       end if;
 
       Buffer.Items (Index).Glyph := Local;
       Note (Workspace);
-      return Results.Success;
-   end Adjust_Position;
+      Status := Results.Success;
+   end Adjust_Position_Checked;
 
    function Set_Flags
      (Buffer    : in out Glyph_Buffer;
       Index     : Glyph_Index;
       Flags     : Shaping.Glyphs.Glyph_Flags;
       Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Set_Flags_Checked
+        (Buffer    => Buffer,
+         Index     => Index,
+         Flags     => Flags,
+         Workspace => Workspace,
+         Status    => Status);
+      return Status;
+   end Set_Flags;
+
+   procedure Set_Flags_Checked
+     (Buffer    : in out Glyph_Buffer;
+      Index     : Glyph_Index;
+      Flags     : Shaping.Glyphs.Glyph_Flags;
+      Workspace : in out Shaping.Buffers.Shape_Workspace;
+      Status    : out Results.Status)
    is
    begin
       if Natural (Index) > Buffer.Total then
-         return Results.Failure (Errors.Invalid_Argument);
+         Status := Results.Failure (Errors.Invalid_Argument);
+         return;
       end if;
 
       Buffer.Items (Index).Glyph.Flags := Flags;
       Note (Workspace);
-      return Results.Success;
-   end Set_Flags;
+      Status := Results.Success;
+   end Set_Flags_Checked;
 
    function Set_Attachment_Parent
      (Buffer    : in out Glyph_Buffer;
       Index     : Glyph_Index;
       Parent    : Natural;
       Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Set_Attachment_Parent_Checked
+        (Buffer    => Buffer,
+         Index     => Index,
+         Parent    => Parent,
+         Workspace => Workspace,
+         Status    => Status);
+      return Status;
+   end Set_Attachment_Parent;
+
+   procedure Set_Attachment_Parent_Checked
+     (Buffer    : in out Glyph_Buffer;
+      Index     : Glyph_Index;
+      Parent    : Natural;
+      Workspace : in out Shaping.Buffers.Shape_Workspace;
+      Status    : out Results.Status)
    is
    begin
       if Natural (Index) > Buffer.Total
         or else Parent > Buffer.Total
         or else Parent = Natural (Index)
       then
-         return Results.Failure (Errors.Invalid_Argument);
+         Status := Results.Failure (Errors.Invalid_Argument);
+         return;
       end if;
 
       Buffer.Items (Index).Attachment_Parent := Parent;
       Note (Workspace);
-      return Results.Success;
-   end Set_Attachment_Parent;
+      Status := Results.Success;
+   end Set_Attachment_Parent_Checked;
 end Shaping.Internal.Glyph_Buffers;

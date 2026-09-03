@@ -1,7 +1,9 @@
 with Shaping.Generated.Unicode_Data;
 with Shaping.Errors;
 
-package body Shaping.Unicode is
+package body Shaping.Unicode
+  with SPARK_Mode
+is
    use type Interfaces.Unsigned_32;
 
    S_Base : constant Interfaces.Unsigned_32 := 16#AC00#;
@@ -13,6 +15,8 @@ package body Shaping.Unicode is
    T_Count : constant Interfaces.Unsigned_32 := 28;
    N_Count : constant Interfaces.Unsigned_32 := V_Count * T_Count;
    S_Count : constant Interfaces.Unsigned_32 := L_Count * N_Count;
+
+   function Required_Decomposition_Length (Value : Code_Point) return Natural;
 
    function Is_Valid_Scalar (Value : Interfaces.Unsigned_32) return Boolean is
    begin
@@ -70,6 +74,22 @@ package body Shaping.Unicode is
       return Canonical_Combining_Class (Value) = 0;
    end Is_Normalization_Starter;
 
+   function Required_Decomposition_Length (Value : Code_Point) return Natural is
+      Scalar : constant Interfaces.Unsigned_32 := Interfaces.Unsigned_32 (Value);
+   begin
+      if Decomposition_Length (Value) > 0 then
+         return Decomposition_Length (Value);
+      elsif Is_Hangul_Syllable (Value) then
+         if (Scalar - S_Base) mod T_Count = 0 then
+            return 2;
+         else
+            return 3;
+         end if;
+      else
+         return 1;
+      end if;
+   end Required_Decomposition_Length;
+
    procedure Reorder_Canonical (Text : in out Code_Point_Array) is
       Index : Positive;
       Previous_Class : Natural;
@@ -113,26 +133,23 @@ package body Shaping.Unicode is
       return Shaping.Generated.Unicode_Data.Decomposition_Code (Value, Index);
    end Decomposition_Code;
 
-   function Decompose_Canonical
+   procedure Decompose_Canonical_Checked
      (Value    : Code_Point;
       Output   : in out Code_Point_Array;
       Written  : out Natural;
-      Required : out Natural) return Results.Status
+      Required : out Natural;
+      Status   : out Results.Status)
    is
       First : Code_Point;
       Second : Code_Point;
       Third : Code_Point;
    begin
       Written := 0;
-      Required := Decomposition_Length (Value);
-      if Required = 0 and then Is_Hangul_Syllable (Value) then
-         Decompose_Hangul (Value, First, Second, Third, Required);
-      elsif Required = 0 then
-         Required := 1;
-      end if;
+      Required := Required_Decomposition_Length (Value);
 
       if Output'Length < Required then
-         return Results.Failure (Errors.Capacity_Exceeded);
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
       end if;
 
       if Is_Hangul_Syllable (Value) then
@@ -152,53 +169,58 @@ package body Shaping.Unicode is
          Output (Output'First) := Value;
       end if;
 
-      return Results.Success;
-   end Decompose_Canonical;
+      Status := Results.Success;
+   end Decompose_Canonical_Checked;
 
-   function Decompose_Canonical_Run
-     (Input    : Code_Point_Array;
+   function Decompose_Canonical
+     (Value    : Code_Point;
       Output   : in out Code_Point_Array;
       Written  : out Natural;
       Required : out Natural) return Results.Status
+      with SPARK_Mode => Off
    is
-      Local_Buffer : Code_Point_Array (1 .. 3);
+      Status : Results.Status;
+   begin
+      Decompose_Canonical_Checked (Value, Output, Written, Required, Status);
+      return Status;
+   end Decompose_Canonical;
+
+   procedure Decompose_Canonical_Run_Checked
+     (Input    : Code_Point_Array;
+      Output   : in out Code_Point_Array;
+      Written  : out Natural;
+      Required : out Natural;
+      Status   : out Results.Status)
+   is
+      Local_Buffer : Code_Point_Array (1 .. 3) := [others => 0];
       Local_Written : Natural;
       Local_Required : Natural;
-      Status : Results.Status;
       Cursor : Natural;
    begin
       Written := 0;
       Required := 0;
 
       for Index in Input'Range loop
-         Status :=
-           Decompose_Canonical
-             (Input (Index),
-              Local_Buffer,
-              Local_Written,
-              Local_Required);
-         if not Results.Is_Success (Status) then
-            return Status;
-         end if;
-
-         Required := Required + Local_Required;
+         Required := Required + Required_Decomposition_Length (Input (Index));
       end loop;
 
       if Output'Length < Required then
-         return Results.Failure (Errors.Capacity_Exceeded);
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
       end if;
 
       Cursor := Output'First;
       for Index in Input'Range loop
-         Status :=
-           Decompose_Canonical
+         Decompose_Canonical_Checked
              (Input (Index),
               Local_Buffer,
               Local_Written,
-              Local_Required);
+              Local_Required,
+              Status);
+         pragma Assert (Local_Required >= Local_Written);
          if not Results.Is_Success (Status) then
             Written := 0;
-            return Status;
+            return;
          end if;
 
          for Item in 1 .. Local_Written loop
@@ -212,40 +234,71 @@ package body Shaping.Unicode is
          Reorder_Canonical (Output (Output'First .. Output'First + Written - 1));
       end if;
 
-      return Results.Success;
+      Status := Results.Success;
+   end Decompose_Canonical_Run_Checked;
+
+   function Decompose_Canonical_Run
+     (Input    : Code_Point_Array;
+      Output   : in out Code_Point_Array;
+      Written  : out Natural;
+      Required : out Natural) return Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Decompose_Canonical_Run_Checked (Input, Output, Written, Required, Status);
+      return Status;
    end Decompose_Canonical_Run;
+
+   procedure Compose_Checked
+     (First    : Code_Point;
+      Second   : Code_Point;
+      Composed : out Code_Point;
+      Found    : out Boolean)
+   is
+   begin
+      Shaping.Generated.Unicode_Data.Compose_Checked
+        (First, Second, Composed, Found);
+      if Found then
+         return;
+      end if;
+
+      Compose_Hangul_Checked (First, Second, Composed, Found);
+   end Compose_Checked;
 
    function Compose
      (First    : Code_Point;
       Second   : Code_Point;
       Composed : out Code_Point) return Boolean
+      with SPARK_Mode => Off
    is
+      Found : Boolean;
    begin
-      if Shaping.Generated.Unicode_Data.Compose (First, Second, Composed) then
-         return True;
-      end if;
-
-      return Compose_Hangul (First, Second, Composed);
+      Compose_Checked (First, Second, Composed, Found);
+      return Found;
    end Compose;
 
-   function Compose_Canonical_Run
+   procedure Compose_Canonical_Run_Checked
      (Input    : Code_Point_Array;
       Output   : in out Code_Point_Array;
       Written  : out Natural;
-      Required : out Natural) return Results.Status
+      Required : out Natural;
+      Status   : out Results.Status)
    is
       Starter : Natural := 0;
       Last_Class : Natural := 0;
       Current_Class : Natural;
-      Composed : Code_Point;
+      Composed : Code_Point := 0;
       Cursor : Natural;
       Remove_At : Natural;
+      Found : Boolean;
    begin
       Written := 0;
       Required := Input'Length;
 
       if Output'Length < Required then
-         return Results.Failure (Errors.Capacity_Exceeded);
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
       end if;
 
       Cursor := Output'First;
@@ -256,17 +309,21 @@ package body Shaping.Unicode is
 
       Written := Input'Length;
       if Written = 0 then
-         return Results.Success;
+         Status := Results.Success;
+         return;
       end if;
 
       Cursor := Output'First;
       while Cursor <= Output'First + Written - 1 loop
          Current_Class := Canonical_Combining_Class (Output (Cursor));
-
+         Found := False;
          if Starter /= 0
            and then (Last_Class = 0 or else Last_Class < Current_Class)
-           and then Compose (Output (Starter), Output (Cursor), Composed)
          then
+            Compose_Checked (Output (Starter), Output (Cursor), Composed, Found);
+         end if;
+
+         if Found then
             Output (Starter) := Composed;
             Remove_At := Cursor;
             while Remove_At < Output'First + Written - 1 loop
@@ -285,7 +342,20 @@ package body Shaping.Unicode is
       end loop;
 
       Required := Written;
-      return Results.Success;
+      Status := Results.Success;
+   end Compose_Canonical_Run_Checked;
+
+   function Compose_Canonical_Run
+     (Input    : Code_Point_Array;
+      Output   : in out Code_Point_Array;
+      Written  : out Natural;
+      Required : out Natural) return Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Compose_Canonical_Run_Checked (Input, Output, Written, Required, Status);
+      return Status;
    end Compose_Canonical_Run;
 
    function Is_Hangul_Syllable (Value : Code_Point) return Boolean is
@@ -331,10 +401,11 @@ package body Shaping.Unicode is
       end if;
    end Decompose_Hangul;
 
-   function Compose_Hangul
+   procedure Compose_Hangul_Checked
      (First    : Code_Point;
       Second   : Code_Point;
-      Composed : out Code_Point) return Boolean
+      Composed : out Code_Point;
+      Found    : out Boolean)
    is
       Left : constant Interfaces.Unsigned_32 := Interfaces.Unsigned_32 (First);
       Right : constant Interfaces.Unsigned_32 := Interfaces.Unsigned_32 (Second);
@@ -344,6 +415,7 @@ package body Shaping.Unicode is
       T_Index : Interfaces.Unsigned_32;
    begin
       Composed := 0;
+      Found := False;
 
       if Left in L_Base .. L_Base + L_Count - 1
         and then Right in V_Base .. V_Base + V_Count - 1
@@ -351,7 +423,7 @@ package body Shaping.Unicode is
          L_Index := Left - L_Base;
          V_Index := Right - V_Base;
          Composed := Code_Point (S_Base + (L_Index * V_Count + V_Index) * T_Count);
-         return True;
+         Found := True;
       elsif Left in S_Base .. S_Base + S_Count - 1
         and then (Left - S_Base) mod T_Count = 0
         and then Right in T_Base + 1 .. T_Base + T_Count - 1
@@ -359,10 +431,20 @@ package body Shaping.Unicode is
          S_Index := Left - S_Base;
          T_Index := Right - T_Base;
          Composed := Code_Point (S_Base + S_Index + T_Index);
-         return True;
+         Found := True;
       end if;
+   end Compose_Hangul_Checked;
 
-      return False;
+   function Compose_Hangul
+     (First    : Code_Point;
+      Second   : Code_Point;
+      Composed : out Code_Point) return Boolean
+      with SPARK_Mode => Off
+   is
+      Found : Boolean;
+   begin
+      Compose_Hangul_Checked (First, Second, Composed, Found);
+      return Found;
    end Compose_Hangul;
 
 end Shaping.Unicode;

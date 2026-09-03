@@ -7,7 +7,7 @@
 with Shaping.Unicode;
 
 package Shaping.Generated.Unicode_Data
-  with Pure
+  with Pure, SPARK_Mode
 is
    --  Return the Unicode general category for a scalar value.
    --  @param Value Unicode scalar value.
@@ -76,9 +76,21 @@ is
    --  @param First First scalar in the canonical pair.
    --  @param Second Second scalar in the canonical pair.
    --  @param Composed Composed scalar returned on success.
+   --  @param Found True when the pair composes.
+   procedure Compose_Checked
+     (First    : Code_Point;
+      Second   : Code_Point;
+      Composed : out Code_Point;
+      Found    : out Boolean);
+
+   --  Compose one canonical scalar pair.
+   --  @param First First scalar in the canonical pair.
+   --  @param Second Second scalar in the canonical pair.
+   --  @param Composed Composed scalar returned on success.
    --  @return True when the pair composes.
    function Compose
      (First    : Code_Point;
       Second   : Code_Point;
-      Composed : out Code_Point) return Boolean;
+      Composed : out Code_Point) return Boolean
+      with SPARK_Mode => Off;
 end Shaping.Generated.Unicode_Data;

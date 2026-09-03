@@ -1,4 +1,6 @@
-package body Shaping.Diagnostics is
+package body Shaping.Diagnostics
+  with SPARK_Mode
+is
    function Empty_Diagnostic return Diagnostic;
 
    function Empty_Diagnostic return Diagnostic is
@@ -60,16 +62,29 @@ package body Shaping.Diagnostics is
    function Append
      (Buffer : in out Diagnostic_Buffer;
       Item   : Diagnostic) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Append_Checked (Buffer, Item, Status);
+      return Status;
+   end Append;
+
+   procedure Append_Checked
+     (Buffer : in out Diagnostic_Buffer;
+      Item   : Diagnostic;
+      Status : out Results.Status)
    is
    begin
       if Buffer.Total = Max_Diagnostics then
-         return Results.Failure (Errors.Capacity_Exceeded);
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
       end if;
 
       Buffer.Total := Buffer.Total + 1;
       Buffer.Items (Buffer.Total) := Item;
-      return Results.Success;
-   end Append;
+      Status := Results.Success;
+   end Append_Checked;
 
    function Count (Buffer : Diagnostic_Buffer) return Natural is
    begin

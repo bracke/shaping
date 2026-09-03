@@ -27,7 +27,8 @@ is
    --  Return the number of explicit with dependencies.
    --  @param Unit Parsed unit to inspect.
    --  @return Dependency count.
-   function Dependency_Count (Unit : Parsed_Unit) return Natural;
+   function Dependency_Count (Unit : Parsed_Unit) return Natural
+      with SPARK_Mode;
 
    --  Return the source span for one explicit dependency.
    --  @param Unit Parsed unit to inspect.
@@ -35,12 +36,14 @@ is
    --  @return Dependency source span, or a zero span when Index is invalid.
    function Dependency_Span
      (Unit  : Parsed_Unit;
-      Index : Positive) return Source_Span;
+      Index : Positive) return Source_Span
+      with SPARK_Mode;
 
    --  Return the number of preserved comments.
    --  @param Unit Parsed unit to inspect.
    --  @return Preserved comment count.
-   function Comment_Count (Unit : Parsed_Unit) return Natural;
+   function Comment_Count (Unit : Parsed_Unit) return Natural
+      with SPARK_Mode;
 
    --  Return the source span for one preserved comment.
    --  @param Unit Parsed unit to inspect.
@@ -48,12 +51,14 @@ is
    --  @return Comment source span, or a zero span when Index is invalid.
    function Comment_Span
      (Unit  : Parsed_Unit;
-      Index : Positive) return Source_Span;
+      Index : Positive) return Source_Span
+      with SPARK_Mode;
 
    --  Return the number of parsed stable-ID declarations.
    --  @param Unit Parsed unit to inspect.
    --  @return Stable-ID declaration count.
-   function Stable_ID_Count (Unit : Parsed_Unit) return Natural;
+   function Stable_ID_Count (Unit : Parsed_Unit) return Natural
+      with SPARK_Mode;
 
    --  Return the source span for one stable-ID declaration target.
    --  @param Unit Parsed unit to inspect.
@@ -61,7 +66,8 @@ is
    --  @return Target source span, or a zero span when Index is invalid.
    function Stable_ID_Target_Span
      (Unit  : Parsed_Unit;
-      Index : Positive) return Source_Span;
+      Index : Positive) return Source_Span
+      with SPARK_Mode;
 
    --  Return the source span for one stable identifier value.
    --  @param Unit Parsed unit to inspect.
@@ -69,12 +75,14 @@ is
    --  @return Stable identifier source span, or a zero span when Index is invalid.
    function Stable_ID_Value_Span
      (Unit  : Parsed_Unit;
-      Index : Positive) return Source_Span;
+      Index : Positive) return Source_Span
+      with SPARK_Mode;
 
    --  Return the number of parsed category declarations.
    --  @param Unit Parsed unit to inspect.
    --  @return Category declaration count.
-   function Category_Count (Unit : Parsed_Unit) return Natural;
+   function Category_Count (Unit : Parsed_Unit) return Natural
+      with SPARK_Mode;
 
    --  Return the source span for one category declaration target.
    --  @param Unit Parsed unit to inspect.
@@ -82,7 +90,8 @@ is
    --  @return Target source span, or a zero span when Index is invalid.
    function Category_Target_Span
      (Unit  : Parsed_Unit;
-      Index : Positive) return Source_Span;
+      Index : Positive) return Source_Span
+      with SPARK_Mode;
 
    --  Return the first numeric literal span for one category declaration.
    --  @param Unit Parsed unit to inspect.
@@ -90,7 +99,8 @@ is
    --  @return First numeric literal span, or a zero span when Index is invalid.
    function Category_First_Span
      (Unit  : Parsed_Unit;
-      Index : Positive) return Source_Span;
+      Index : Positive) return Source_Span
+      with SPARK_Mode;
 
    --  Return the last numeric literal span for one category declaration.
    --  @param Unit Parsed unit to inspect.
@@ -98,12 +108,14 @@ is
    --  @return Last numeric literal span, or a zero span when Index is invalid.
    function Category_Last_Span
      (Unit  : Parsed_Unit;
-      Index : Positive) return Source_Span;
+      Index : Positive) return Source_Span
+      with SPARK_Mode;
 
    --  Return the number of parsed numeric range declarations.
    --  @param Unit Parsed unit to inspect.
    --  @return Numeric range declaration count.
-   function Range_Count (Unit : Parsed_Unit) return Natural;
+   function Range_Count (Unit : Parsed_Unit) return Natural
+      with SPARK_Mode;
 
    --  Return the source span for one numeric range declaration target.
    --  @param Unit Parsed unit to inspect.
@@ -111,7 +123,8 @@ is
    --  @return Target source span, or a zero span when Index is invalid.
    function Range_Target_Span
      (Unit  : Parsed_Unit;
-      Index : Positive) return Source_Span;
+      Index : Positive) return Source_Span
+      with SPARK_Mode;
 
    --  Return the first numeric literal span for one range declaration.
    --  @param Unit Parsed unit to inspect.
@@ -119,7 +132,8 @@ is
    --  @return First numeric literal span, or a zero span when Index is invalid.
    function Range_First_Span
      (Unit  : Parsed_Unit;
-      Index : Positive) return Source_Span;
+      Index : Positive) return Source_Span
+      with SPARK_Mode;
 
    --  Return the last numeric literal span for one range declaration.
    --  @param Unit Parsed unit to inspect.
@@ -127,12 +141,14 @@ is
    --  @return Last numeric literal span, or a zero span when Index is invalid.
    function Range_Last_Span
      (Unit  : Parsed_Unit;
-      Index : Positive) return Source_Span;
+      Index : Positive) return Source_Span
+      with SPARK_Mode;
 
    --  Return the number of parsed table-schema declarations.
    --  @param Unit Parsed unit to inspect.
    --  @return Table-schema declaration count.
-   function Table_Count (Unit : Parsed_Unit) return Natural;
+   function Table_Count (Unit : Parsed_Unit) return Natural
+      with SPARK_Mode;
 
    --  Return the source span for one parsed table-schema name.
    --  @param Unit Parsed unit to inspect.
@@ -140,7 +156,8 @@ is
    --  @return Table name span, or zero span when Index is invalid.
    function Table_Name_Span
      (Unit  : Parsed_Unit;
-      Index : Positive) return Source_Span;
+      Index : Positive) return Source_Span
+      with SPARK_Mode;
 
    --  Return the tag literal span for one parsed table-schema declaration.
    --  @param Unit Parsed unit to inspect.
@@ -148,7 +165,8 @@ is
    --  @return Tag literal span, or zero span when Index is invalid.
    function Table_Tag_Span
      (Unit  : Parsed_Unit;
-      Index : Positive) return Source_Span;
+      Index : Positive) return Source_Span
+      with SPARK_Mode;
 
    --  Return the number of fields in one parsed table-schema declaration.
    --  @param Unit Parsed unit to inspect.
@@ -156,7 +174,8 @@ is
    --  @return Field count, or zero when Table_Index is invalid.
    function Table_Field_Count
      (Unit        : Parsed_Unit;
-      Table_Index : Positive) return Natural;
+      Table_Index : Positive) return Natural
+      with SPARK_Mode;
 
    --  Return one parsed table-field name span.
    --  @param Unit Parsed unit to inspect.
@@ -166,7 +185,8 @@ is
    function Table_Field_Name_Span
      (Unit        : Parsed_Unit;
       Table_Index : Positive;
-      Field_Index : Positive) return Source_Span;
+      Field_Index : Positive) return Source_Span
+      with SPARK_Mode;
 
    --  Return one parsed table-field kind span.
    --  @param Unit Parsed unit to inspect.
@@ -176,7 +196,8 @@ is
    function Table_Field_Kind_Span
      (Unit        : Parsed_Unit;
       Table_Index : Positive;
-      Field_Index : Positive) return Source_Span;
+      Field_Index : Positive) return Source_Span
+      with SPARK_Mode;
 
    --  Return one parsed table-field offset literal span.
    --  @param Unit Parsed unit to inspect.
@@ -186,7 +207,8 @@ is
    function Table_Field_Offset_Span
      (Unit        : Parsed_Unit;
       Table_Index : Positive;
-      Field_Index : Positive) return Source_Span;
+      Field_Index : Positive) return Source_Span
+      with SPARK_Mode;
 
    --  Return one parsed table-field stable-ID span.
    --  @param Unit Parsed unit to inspect.
@@ -196,7 +218,8 @@ is
    function Table_Field_ID_Span
      (Unit        : Parsed_Unit;
       Table_Index : Positive;
-      Field_Index : Positive) return Source_Span;
+      Field_Index : Positive) return Source_Span
+      with SPARK_Mode;
 
 private
    type Dependency_Array is array (Positive range 1 .. Max_Dependencies) of Source_Span;

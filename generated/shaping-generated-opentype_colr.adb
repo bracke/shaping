@@ -6,7 +6,9 @@
 
 with Shaping.Errors;
 
-package body Shaping.Generated.OpenType_COLR is
+package body Shaping.Generated.OpenType_COLR
+  with SPARK_Mode
+is
    Foreground_Raw : constant Natural := 16#FFFF#;
    Max_Paint_Depth : constant Natural := 16;
 
@@ -14,35 +16,40 @@ package body Shaping.Generated.OpenType_COLR is
 
    function Empty_Table return COLR_Table;
 
-   function Read_U24_BE
+   procedure Read_U24_BE_Checked
      (View   : Shaping.Internal.Byte_Views.Byte_View;
       Offset : Byte_Count;
-      Value  : out Natural) return Shaping.Results.Status;
+      Value  : out Natural;
+      Status : out Shaping.Results.Status);
 
-   function Append_Paint
+   procedure Append_Paint_Checked
      (Parsed : in out COLR_Table;
       Node   : Shaping.OpenType.Color.Paint_Node;
-      Index  : out Paint_Node_Index) return Shaping.Results.Status;
+      Index  : out Paint_Node_Index;
+      Status : out Shaping.Results.Status);
 
-   function Parse_Paint
+   procedure Parse_Paint_Checked
      (View   : Shaping.Internal.Byte_Views.Byte_View;
       Origin : Natural;
       Offset : Natural;
       Depth  : Natural;
       Parsed : in out COLR_Table;
-      Index  : out Paint_Node_Index) return Shaping.Results.Status;
+      Index  : out Paint_Node_Index;
+      Status : out Shaping.Results.Status);
 
-   function Read_V0
+   procedure Read_V0_Checked
      (View        : Shaping.Internal.Byte_Views.Byte_View;
       Base_Count  : Natural;
       Base_Offset : Interfaces.Unsigned_32;
       Layer_Offset : Interfaces.Unsigned_32;
       Layer_Count_Value : Natural;
-      Table       : out COLR_Table) return Shaping.Results.Status;
+      Table       : out COLR_Table;
+      Status      : out Shaping.Results.Status);
 
-   function Read_V1
+   procedure Read_V1_Checked
      (View  : Shaping.Internal.Byte_Views.Byte_View;
-      Table : out COLR_Table) return Shaping.Results.Status;
+      Table : out COLR_Table;
+      Status : out Shaping.Results.Status);
 
    function Failure return Shaping.Results.Status is
    begin
@@ -62,69 +69,71 @@ package body Shaping.Generated.OpenType_COLR is
          Paint_Records => [others => <>]);
    end Empty_Table;
 
-   function Read_U24_BE
+   procedure Read_U24_BE_Checked
      (View   : Shaping.Internal.Byte_Views.Byte_View;
       Offset : Byte_Count;
-      Value  : out Natural) return Shaping.Results.Status
+      Value  : out Natural;
+      Status : out Shaping.Results.Status)
    is
       First : Byte;
       Second : Byte;
       Third : Byte;
-      Status : Shaping.Results.Status;
    begin
-      Status := Shaping.Internal.Byte_Views.Read_Byte (View, Offset, First);
+      Shaping.Internal.Byte_Views.Read_Byte_Checked (View, Offset, First, Status);
       if not Shaping.Results.Is_Success (Status) then
          Value := 0;
-         return Status;
+         return;
       end if;
 
-      Status := Shaping.Internal.Byte_Views.Read_Byte (View, Offset + 1, Second);
+      Shaping.Internal.Byte_Views.Read_Byte_Checked (View, Offset + 1, Second, Status);
       if not Shaping.Results.Is_Success (Status) then
          Value := 0;
-         return Status;
+         return;
       end if;
 
-      Status := Shaping.Internal.Byte_Views.Read_Byte (View, Offset + 2, Third);
+      Shaping.Internal.Byte_Views.Read_Byte_Checked (View, Offset + 2, Third, Status);
       if not Shaping.Results.Is_Success (Status) then
          Value := 0;
-         return Status;
+         return;
       end if;
 
       Value := Natural (First) * 16#01_00_00# + Natural (Second) * 16#01_00# + Natural (Third);
-      return Shaping.Results.Success;
-   end Read_U24_BE;
+      Status := Shaping.Results.Success;
+   end Read_U24_BE_Checked;
 
-   function Append_Paint
+   procedure Append_Paint_Checked
      (Parsed : in out COLR_Table;
       Node   : Shaping.OpenType.Color.Paint_Node;
-      Index  : out Paint_Node_Index) return Shaping.Results.Status
+      Index  : out Paint_Node_Index;
+      Status : out Shaping.Results.Status)
    is
    begin
       if Parsed.Paints = Max_Paints then
          Index := 0;
-         return Failure;
+         Status := Failure;
+         return;
       end if;
 
       Parsed.Paints := Parsed.Paints + 1;
       Parsed.Paint_Records (Parsed.Paints) := Node;
       Index := Paint_Node_Index (Parsed.Paints);
-      return Shaping.Results.Success;
-   end Append_Paint;
+      Status := Shaping.Results.Success;
+   end Append_Paint_Checked;
 
-   function Parse_Paint
+   procedure Parse_Paint_Checked
      (View   : Shaping.Internal.Byte_Views.Byte_View;
       Origin : Natural;
       Offset : Natural;
       Depth  : Natural;
       Parsed : in out COLR_Table;
-      Index  : out Paint_Node_Index) return Shaping.Results.Status
+      Index  : out Paint_Node_Index;
+      Status : out Shaping.Results.Status)
    is
       Format : Byte;
       Raw : Natural;
       Child_Raw : Natural;
       First_Layer_Raw : Interfaces.Unsigned_32;
-      Child : Paint_Node_Index := 0;
-      Status : Shaping.Results.Status;
+      Child : Paint_Node_Index;
       Paint_Offset : constant Natural := Origin + Offset;
       Node : Shaping.OpenType.Color.Paint_Node;
    begin
@@ -132,35 +141,39 @@ package body Shaping.Generated.OpenType_COLR is
       if Depth > Max_Paint_Depth
         or else not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Paint_Offset), 1)
       then
-         return Failure;
+         Status := Failure;
+         return;
       end if;
 
-      Status := Shaping.Internal.Byte_Views.Read_Byte (View, Byte_Count (Paint_Offset), Format);
+      Shaping.Internal.Byte_Views.Read_Byte_Checked
+        (View, Byte_Count (Paint_Offset), Format, Status);
       if not Shaping.Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
       case Natural (Format) is
          when 1 =>
             if not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Paint_Offset), 6) then
-               return Failure;
+               Status := Failure;
+               return;
             end if;
 
-            Status := Shaping.Internal.Byte_Views.Read_Byte (View, Byte_Count (Paint_Offset + 1), Format);
+            Shaping.Internal.Byte_Views.Read_Byte_Checked
+              (View, Byte_Count (Paint_Offset + 1), Format, Status);
             if not Shaping.Results.Is_Success (Status) then
-               return Status;
+               return;
             end if;
 
-            Status :=
-              Shaping.Internal.Byte_Views.Read_U32_BE
-                (View, Byte_Count (Paint_Offset + 2), First_Layer_Raw);
+            Shaping.Internal.Byte_Views.Read_U32_BE_Checked
+              (View, Byte_Count (Paint_Offset + 2), First_Layer_Raw, Status);
             if not Shaping.Results.Is_Success (Status) then
-               return Status;
+               return;
             end if;
 
             Raw := Natural (First_Layer_Raw);
             if Raw + Natural (Format) > Parsed.Layers then
-               return Failure;
+               Status := Failure;
+               return;
             end if;
 
             Node :=
@@ -171,16 +184,19 @@ package body Shaping.Generated.OpenType_COLR is
                First_Layer => Raw + 1,
                Layer_Count => Natural (Format),
                Alpha => 0);
-            return Append_Paint (Parsed, Node, Index);
+            Append_Paint_Checked (Parsed, Node, Index, Status);
+            return;
 
          when 2 =>
             if not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Paint_Offset), 5) then
-               return Failure;
+               Status := Failure;
+               return;
             end if;
 
-            Status := Shaping.Internal.Byte_Views.Read_U16_BE (View, Byte_Count (Paint_Offset + 1), Raw);
+            Shaping.Internal.Byte_Views.Read_U16_BE_Checked
+              (View, Byte_Count (Paint_Offset + 1), Raw, Status);
             if not Shaping.Results.Is_Success (Status) then
-               return Status;
+               return;
             end if;
 
             if Raw = Foreground_Raw then
@@ -189,33 +205,37 @@ package body Shaping.Generated.OpenType_COLR is
                Node.Palette := Palette_Index (Raw);
             end if;
 
-            Status := Shaping.Internal.Byte_Views.Read_U16_BE (View, Byte_Count (Paint_Offset + 3), Raw);
+            Shaping.Internal.Byte_Views.Read_U16_BE_Checked
+              (View, Byte_Count (Paint_Offset + 3), Raw, Status);
             if not Shaping.Results.Is_Success (Status) then
-               return Status;
+               return;
             end if;
 
             Node.Kind := Shaping.OpenType.Color.Paint_Solid;
             Node.Alpha := Interfaces.Unsigned_16 (Raw);
-            return Append_Paint (Parsed, Node, Index);
+            Append_Paint_Checked (Parsed, Node, Index, Status);
+            return;
 
          when 10 =>
             if not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Paint_Offset), 6) then
-               return Failure;
+               Status := Failure;
+               return;
             end if;
 
-            Status := Read_U24_BE (View, Byte_Count (Paint_Offset + 1), Child_Raw);
+            Read_U24_BE_Checked (View, Byte_Count (Paint_Offset + 1), Child_Raw, Status);
             if not Shaping.Results.Is_Success (Status) then
-               return Status;
+               return;
             end if;
 
-            Status := Shaping.Internal.Byte_Views.Read_U16_BE (View, Byte_Count (Paint_Offset + 4), Raw);
+            Shaping.Internal.Byte_Views.Read_U16_BE_Checked
+              (View, Byte_Count (Paint_Offset + 4), Raw, Status);
             if not Shaping.Results.Is_Success (Status) then
-               return Status;
+               return;
             end if;
 
-            Status := Parse_Paint (View, Paint_Offset, Child_Raw, Depth + 1, Parsed, Child);
+            Parse_Paint_Checked (View, Paint_Offset, Child_Raw, Depth + 1, Parsed, Child, Status);
             if not Shaping.Results.Is_Success (Status) then
-               return Status;
+               return;
             end if;
 
             Node :=
@@ -226,16 +246,19 @@ package body Shaping.Generated.OpenType_COLR is
                First_Layer => 0,
                Layer_Count => 0,
                Alpha => 0);
-            return Append_Paint (Parsed, Node, Index);
+            Append_Paint_Checked (Parsed, Node, Index, Status);
+            return;
 
          when 11 =>
             if not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Paint_Offset), 3) then
-               return Failure;
+               Status := Failure;
+               return;
             end if;
 
-            Status := Shaping.Internal.Byte_Views.Read_U16_BE (View, Byte_Count (Paint_Offset + 1), Raw);
+            Shaping.Internal.Byte_Views.Read_U16_BE_Checked
+              (View, Byte_Count (Paint_Offset + 1), Raw, Status);
             if not Shaping.Results.Is_Success (Status) then
-               return Status;
+               return;
             end if;
 
             Node :=
@@ -246,25 +269,28 @@ package body Shaping.Generated.OpenType_COLR is
                First_Layer => 0,
                Layer_Count => 0,
                Alpha => 0);
-            return Append_Paint (Parsed, Node, Index);
+            Append_Paint_Checked (Parsed, Node, Index, Status);
+            return;
 
          when others =>
-            return Failure;
+            Status := Failure;
+            return;
       end case;
-   end Parse_Paint;
+   end Parse_Paint_Checked;
 
-   function Read_V0
+   procedure Read_V0_Checked
      (View        : Shaping.Internal.Byte_Views.Byte_View;
       Base_Count  : Natural;
       Base_Offset : Interfaces.Unsigned_32;
       Layer_Offset : Interfaces.Unsigned_32;
       Layer_Count_Value : Natural;
-      Table       : out COLR_Table) return Shaping.Results.Status
+      Table       : out COLR_Table;
+      Status      : out Shaping.Results.Status)
    is
       Raw : Natural;
       Parsed : COLR_Table := Empty_Table;
-      Status : Shaping.Results.Status;
    begin
+      Table := Empty_Table;
       if Base_Count > Max_Base_Glyphs
         or else Layer_Count_Value > Max_Layers
         or else not Shaping.Internal.Byte_Views.Has_Bytes
@@ -272,57 +298,54 @@ package body Shaping.Generated.OpenType_COLR is
         or else not Shaping.Internal.Byte_Views.Has_Bytes
           (View, Byte_Count (Layer_Offset), Byte_Count (Layer_Count_Value * 4))
       then
-         return Failure;
+         Status := Failure;
+         return;
       end if;
 
       Parsed.Bases := Base_Count;
       Parsed.Layers := Layer_Count_Value;
       for Index in 1 .. Base_Count loop
-         Status :=
-           Shaping.Internal.Byte_Views.Read_U16_BE
-             (View, Byte_Count (Natural (Base_Offset) + (Index - 1) * 6), Raw);
+         Shaping.Internal.Byte_Views.Read_U16_BE_Checked
+           (View, Byte_Count (Natural (Base_Offset) + (Index - 1) * 6), Raw, Status);
          if not Shaping.Results.Is_Success (Status) then
-            return Status;
+            return;
          end if;
          Parsed.Base_Records (Index).Glyph := Glyph_ID (Raw);
 
-         Status :=
-           Shaping.Internal.Byte_Views.Read_U16_BE
-             (View, Byte_Count (Natural (Base_Offset) + (Index - 1) * 6 + 2), Raw);
+         Shaping.Internal.Byte_Views.Read_U16_BE_Checked
+           (View, Byte_Count (Natural (Base_Offset) + (Index - 1) * 6 + 2), Raw, Status);
          if not Shaping.Results.Is_Success (Status) then
-            return Status;
+            return;
          end if;
          Parsed.Base_Records (Index).First := Raw + 1;
 
-         Status :=
-           Shaping.Internal.Byte_Views.Read_U16_BE
-             (View, Byte_Count (Natural (Base_Offset) + (Index - 1) * 6 + 4), Raw);
+         Shaping.Internal.Byte_Views.Read_U16_BE_Checked
+           (View, Byte_Count (Natural (Base_Offset) + (Index - 1) * 6 + 4), Raw, Status);
          if not Shaping.Results.Is_Success (Status) then
-            return Status;
+            return;
          end if;
          Parsed.Base_Records (Index).Count := Raw;
 
          if Parsed.Base_Records (Index).First + Parsed.Base_Records (Index).Count - 1
            > Layer_Count_Value
          then
-            return Failure;
+            Status := Failure;
+            return;
          end if;
       end loop;
 
       for Index in 1 .. Layer_Count_Value loop
-         Status :=
-           Shaping.Internal.Byte_Views.Read_U16_BE
-             (View, Byte_Count (Natural (Layer_Offset) + (Index - 1) * 4), Raw);
+         Shaping.Internal.Byte_Views.Read_U16_BE_Checked
+           (View, Byte_Count (Natural (Layer_Offset) + (Index - 1) * 4), Raw, Status);
          if not Shaping.Results.Is_Success (Status) then
-            return Status;
+            return;
          end if;
          Parsed.Layer_Records (Index).Glyph := Glyph_ID (Raw);
 
-         Status :=
-           Shaping.Internal.Byte_Views.Read_U16_BE
-             (View, Byte_Count (Natural (Layer_Offset) + (Index - 1) * 4 + 2), Raw);
+         Shaping.Internal.Byte_Views.Read_U16_BE_Checked
+           (View, Byte_Count (Natural (Layer_Offset) + (Index - 1) * 4 + 2), Raw, Status);
          if not Shaping.Results.Is_Success (Status) then
-            return Status;
+            return;
          end if;
 
          if Raw = Foreground_Raw then
@@ -333,12 +356,13 @@ package body Shaping.Generated.OpenType_COLR is
       end loop;
 
       Table := Parsed;
-      return Shaping.Results.Success;
-   end Read_V0;
+      Status := Shaping.Results.Success;
+   end Read_V0_Checked;
 
-   function Read_V1
+   procedure Read_V1_Checked
      (View  : Shaping.Internal.Byte_Views.Byte_View;
-      Table : out COLR_Table) return Shaping.Results.Status
+      Table : out COLR_Table;
+      Status : out Shaping.Results.Status)
    is
       Base_List_Offset_Raw : Interfaces.Unsigned_32;
       Layer_List_Offset_Raw : Interfaces.Unsigned_32;
@@ -350,20 +374,23 @@ package body Shaping.Generated.OpenType_COLR is
       Paint_Offset : Interfaces.Unsigned_32;
       Parsed_Paint : Paint_Node_Index;
       Parsed : COLR_Table := Empty_Table;
-      Status : Shaping.Results.Status;
    begin
+      Table := Empty_Table;
       if not Shaping.Internal.Byte_Views.Has_Bytes (View, 0, 34) then
-         return Failure;
+         Status := Failure;
+         return;
       end if;
 
-      Status := Shaping.Internal.Byte_Views.Read_U32_BE (View, 14, Base_List_Offset_Raw);
+      Shaping.Internal.Byte_Views.Read_U32_BE_Checked
+        (View, 14, Base_List_Offset_Raw, Status);
       if not Shaping.Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
-      Status := Shaping.Internal.Byte_Views.Read_U32_BE (View, 18, Layer_List_Offset_Raw);
+      Shaping.Internal.Byte_Views.Read_U32_BE_Checked
+        (View, 18, Layer_List_Offset_Raw, Status);
       if not Shaping.Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
       Base_List_Offset := Natural (Base_List_Offset_Raw);
@@ -371,21 +398,25 @@ package body Shaping.Generated.OpenType_COLR is
       if not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Base_List_Offset), 4)
         or else not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Layer_List_Offset), 4)
       then
-         return Failure;
+         Status := Failure;
+         return;
       end if;
 
-      Status := Shaping.Internal.Byte_Views.Read_U32_BE (View, Byte_Count (Base_List_Offset), Base_Count);
+      Shaping.Internal.Byte_Views.Read_U32_BE_Checked
+        (View, Byte_Count (Base_List_Offset), Base_Count, Status);
       if not Shaping.Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
-      Status := Shaping.Internal.Byte_Views.Read_U32_BE (View, Byte_Count (Layer_List_Offset), Layer_Count_Value);
+      Shaping.Internal.Byte_Views.Read_U32_BE_Checked
+        (View, Byte_Count (Layer_List_Offset), Layer_Count_Value, Status);
       if not Shaping.Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
       if Natural (Base_Count) > Max_Base_Glyphs or else Natural (Layer_Count_Value) > Max_Layers then
-         return Failure;
+         Status := Failure;
+         return;
       end if;
 
       Parsed.Table_Version := 1;
@@ -396,101 +427,114 @@ package body Shaping.Generated.OpenType_COLR is
         or else not Shaping.Internal.Byte_Views.Has_Bytes
           (View, Byte_Count (Layer_List_Offset + 4), Byte_Count (Parsed.Layers * 4))
       then
-         return Failure;
+         Status := Failure;
+         return;
       end if;
 
       for Index in 1 .. Parsed.Layers loop
-         Status :=
-           Shaping.Internal.Byte_Views.Read_U32_BE
-             (View, Byte_Count (Layer_List_Offset + 4 + (Index - 1) * 4), Paint_Offset);
+         Shaping.Internal.Byte_Views.Read_U32_BE_Checked
+           (View, Byte_Count (Layer_List_Offset + 4 + (Index - 1) * 4), Paint_Offset, Status);
          if not Shaping.Results.Is_Success (Status) then
-            return Status;
+            return;
          end if;
 
-         Status := Parse_Paint (View, Layer_List_Offset, Natural (Paint_Offset), 0, Parsed, Parsed_Paint);
+         Parse_Paint_Checked
+           (View, Layer_List_Offset, Natural (Paint_Offset), 0, Parsed, Parsed_Paint, Status);
          if not Shaping.Results.Is_Success (Status) then
-            return Status;
+            return;
          end if;
          Parsed.Layer_Paints (Index) := Parsed_Paint;
       end loop;
 
       for Index in 1 .. Parsed.Bases loop
-         Status :=
-           Shaping.Internal.Byte_Views.Read_U16_BE
-             (View, Byte_Count (Base_List_Offset + 4 + (Index - 1) * 6), Raw);
+         Shaping.Internal.Byte_Views.Read_U16_BE_Checked
+           (View, Byte_Count (Base_List_Offset + 4 + (Index - 1) * 6), Raw, Status);
          if not Shaping.Results.Is_Success (Status) then
-            return Status;
+            return;
          end if;
          Parsed.Base_Records (Index).Glyph := Glyph_ID (Raw);
 
-         Status :=
-           Shaping.Internal.Byte_Views.Read_U32_BE
-             (View, Byte_Count (Base_List_Offset + 4 + (Index - 1) * 6 + 2), Paint_Offset);
+         Shaping.Internal.Byte_Views.Read_U32_BE_Checked
+           (View, Byte_Count (Base_List_Offset + 4 + (Index - 1) * 6 + 2), Paint_Offset, Status);
          if not Shaping.Results.Is_Success (Status) then
-            return Status;
+            return;
          end if;
 
-         Status := Parse_Paint (View, Base_List_Offset, Natural (Paint_Offset), 0, Parsed, Parsed_Paint);
+         Parse_Paint_Checked
+           (View, Base_List_Offset, Natural (Paint_Offset), 0, Parsed, Parsed_Paint, Status);
          if not Shaping.Results.Is_Success (Status) then
-            return Status;
+            return;
          end if;
          Parsed.Base_Records (Index).Paint := Parsed_Paint;
       end loop;
 
       Table := Parsed;
-      return Shaping.Results.Success;
-   end Read_V1;
+      Status := Shaping.Results.Success;
+   end Read_V1_Checked;
 
    function Read
      (View  : Shaping.Internal.Byte_Views.Byte_View;
       Table : out COLR_Table) return Shaping.Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Shaping.Results.Status;
+   begin
+      Read_Checked (View, Table, Status);
+      return Status;
+   end Read;
+
+   procedure Read_Checked
+     (View   : Shaping.Internal.Byte_Views.Byte_View;
+      Table  : out COLR_Table;
+      Status : out Shaping.Results.Status)
    is
       Version_Value : Natural;
       Base_Count : Natural;
       Base_Offset : Interfaces.Unsigned_32;
       Layer_Offset : Interfaces.Unsigned_32;
       Layer_Count_Value : Natural;
-      Status : Shaping.Results.Status;
    begin
       Table := Empty_Table;
       if not Shaping.Internal.Byte_Views.Has_Bytes (View, 0, 14) then
-         return Failure;
+         Status := Failure;
+         return;
       end if;
 
-      Status := Shaping.Internal.Byte_Views.Read_U16_BE (View, 0, Version_Value);
+      Shaping.Internal.Byte_Views.Read_U16_BE_Checked (View, 0, Version_Value, Status);
       if not Shaping.Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
-      Status := Shaping.Internal.Byte_Views.Read_U16_BE (View, 2, Base_Count);
+      Shaping.Internal.Byte_Views.Read_U16_BE_Checked (View, 2, Base_Count, Status);
       if not Shaping.Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
-      Status := Shaping.Internal.Byte_Views.Read_U32_BE (View, 4, Base_Offset);
+      Shaping.Internal.Byte_Views.Read_U32_BE_Checked (View, 4, Base_Offset, Status);
       if not Shaping.Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
-      Status := Shaping.Internal.Byte_Views.Read_U32_BE (View, 8, Layer_Offset);
+      Shaping.Internal.Byte_Views.Read_U32_BE_Checked (View, 8, Layer_Offset, Status);
       if not Shaping.Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
-      Status := Shaping.Internal.Byte_Views.Read_U16_BE (View, 12, Layer_Count_Value);
+      Shaping.Internal.Byte_Views.Read_U16_BE_Checked (View, 12, Layer_Count_Value, Status);
       if not Shaping.Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
       case Version_Value is
          when 0 =>
-            return Read_V0 (View, Base_Count, Base_Offset, Layer_Offset, Layer_Count_Value, Table);
+            Read_V0_Checked
+              (View, Base_Count, Base_Offset, Layer_Offset, Layer_Count_Value, Table, Status);
          when 1 =>
-            return Read_V1 (View, Table);
+            Read_V1_Checked (View, Table, Status);
          when others =>
-            return Failure;
+            Status := Failure;
       end case;
-   end Read;
+   end Read_Checked;
 
    function Version (Table : COLR_Table) return Natural is
    begin

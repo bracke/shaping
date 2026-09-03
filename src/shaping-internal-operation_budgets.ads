@@ -1,7 +1,7 @@
 with Shaping.Results;
 
 package Shaping.Internal.Operation_Budgets
-  with Pure
+  with Pure, SPARK_Mode
 is
    type Operation_Budget is private;
 
@@ -18,7 +18,15 @@ is
    --  Consume one operation when capacity remains.
    --  @param Budget Budget to update.
    --  @return Success or resource-limit failure.
-   function Consume (Budget : in out Operation_Budget) return Results.Status;
+   function Consume (Budget : in out Operation_Budget) return Results.Status
+      with SPARK_Mode => Off;
+
+   --  Checked procedure form of Consume for SPARK flow analysis.
+   --  @param Budget Budget to update.
+   --  @param Status Success or resource-limit failure.
+   procedure Consume_Checked
+     (Budget : in out Operation_Budget;
+      Status : out Results.Status);
 
    --  Return the maximum operation count.
    --  @param Budget Budget to inspect.

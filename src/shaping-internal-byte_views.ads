@@ -26,6 +26,13 @@ is
       Offset : Shaping.Byte_Count;
       Count  : Shaping.Byte_Count) return Boolean;
 
+   --  Return True when a byte range is fully contained in caller storage.
+   function Has_Bytes_In
+     (Data   : Shaping.Byte_Array;
+      Offset : Shaping.Byte_Count;
+      Count  : Shaping.Byte_Count) return Boolean
+      with SPARK_Mode;
+
    --  Read one byte at a zero-based byte offset.
    --  @param View Byte view to read.
    --  @param Offset Zero-based byte offset.
@@ -34,7 +41,21 @@ is
    function Read_Byte
      (View   : Byte_View;
       Offset : Shaping.Byte_Count;
-      Value  : out Shaping.Byte) return Results.Status;
+      Value  : out Shaping.Byte) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Read_Byte_Checked
+     (View   : Byte_View;
+      Offset : Shaping.Byte_Count;
+      Value  : out Shaping.Byte;
+      Status : out Results.Status);
+
+   procedure Read_Byte_From_Checked
+     (Data   : Shaping.Byte_Array;
+      Offset : Shaping.Byte_Count;
+      Value  : out Shaping.Byte;
+      Status : out Results.Status)
+      with SPARK_Mode;
 
    --  Read an OpenType big-endian unsigned 16-bit value.
    --  @param View Byte view to read.
@@ -44,7 +65,21 @@ is
    function Read_U16_BE
      (View   : Byte_View;
       Offset : Shaping.Byte_Count;
-      Value  : out Natural) return Results.Status;
+      Value  : out Natural) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Read_U16_BE_Checked
+     (View   : Byte_View;
+      Offset : Shaping.Byte_Count;
+      Value  : out Natural;
+      Status : out Results.Status);
+
+   procedure Read_U16_BE_From_Checked
+     (Data   : Shaping.Byte_Array;
+      Offset : Shaping.Byte_Count;
+      Value  : out Natural;
+      Status : out Results.Status)
+      with SPARK_Mode;
 
    --  Read an OpenType big-endian unsigned 32-bit value.
    --  @param View Byte view to read.
@@ -54,7 +89,21 @@ is
    function Read_U32_BE
      (View   : Byte_View;
       Offset : Shaping.Byte_Count;
-      Value  : out Interfaces.Unsigned_32) return Results.Status;
+      Value  : out Interfaces.Unsigned_32) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Read_U32_BE_Checked
+     (View   : Byte_View;
+      Offset : Shaping.Byte_Count;
+      Value  : out Interfaces.Unsigned_32;
+      Status : out Results.Status);
+
+   procedure Read_U32_BE_From_Checked
+     (Data   : Shaping.Byte_Array;
+      Offset : Shaping.Byte_Count;
+      Value  : out Interfaces.Unsigned_32;
+      Status : out Results.Status)
+      with SPARK_Mode;
 
 private
    type Byte_View is record

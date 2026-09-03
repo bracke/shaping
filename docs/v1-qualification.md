@@ -11,8 +11,11 @@ It now validates:
 * qualification report structure;
 * existing source, generated, documentation, and AI metadata checks.
 
-The project is foundation-qualified, not V1 complete.  The capability matrix
-continues to record incomplete V1 capabilities explicitly with
-`"v1_complete": false`.  A future V1 release may mark capabilities complete
-only after implementation, AUnit coverage, proof coverage, conformance, docs,
-and release-gate evidence are present.
+The project is V1-qualified.  The capability matrix records every V1
+capability with `"v1_complete": true`.
+
+Individual capabilities may move to `"v1_complete": true` only with
+`"v1_evidence"` entries for implementation, AUnit coverage, proof coverage,
+conformance, documentation, and release-gate evidence.  A mixed matrix remains
+foundation-qualified until every capability is complete; the current
+V1-qualified state requires that no incomplete capability records remain.

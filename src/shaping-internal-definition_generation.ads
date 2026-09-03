@@ -37,7 +37,8 @@ is
    --  Return the number of generated unit plans.
    --  @param Model Generation model to inspect.
    --  @return Unit plan count.
-   function Unit_Count (Model : Generation_Model) return Natural;
+   function Unit_Count (Model : Generation_Model) return Natural
+      with SPARK_Mode;
 
    --  Return a generated unit's source name span.
    --  @param Model Generation model to inspect.
@@ -45,7 +46,8 @@ is
    --  @return Unit name span, or zero span when Index is invalid.
    function Unit_Name_Span
      (Model : Generation_Model;
-      Index : Positive) return Source_Span;
+      Index : Positive) return Source_Span
+      with SPARK_Mode;
 
    --  Return the number of stable IDs in a generated unit.
    --  @param Model Generation model to inspect.
@@ -53,7 +55,8 @@ is
    --  @return Stable-ID count, or zero when Index is invalid.
    function Stable_ID_Count
      (Model : Generation_Model;
-      Index : Positive) return Natural;
+      Index : Positive) return Natural
+      with SPARK_Mode;
 
    --  Return the source span for one generated stable-ID target.
    --  @param Model Generation model to inspect.
@@ -63,7 +66,8 @@ is
    function Stable_ID_Target_Span
      (Model           : Generation_Model;
       Unit_Index      : Positive;
-      Stable_ID_Index : Positive) return Source_Span;
+      Stable_ID_Index : Positive) return Source_Span
+      with SPARK_Mode;
 
    --  Return the source span for one generated stable-ID value.
    --  @param Model Generation model to inspect.
@@ -73,7 +77,8 @@ is
    function Stable_ID_Value_Span
      (Model           : Generation_Model;
       Unit_Index      : Positive;
-      Stable_ID_Index : Positive) return Source_Span;
+      Stable_ID_Index : Positive) return Source_Span
+      with SPARK_Mode;
 
    --  Return the number of categories in a generated unit.
    --  @param Model Generation model to inspect.
@@ -81,7 +86,8 @@ is
    --  @return Category count, or zero when Index is invalid.
    function Category_Count
      (Model : Generation_Model;
-      Index : Positive) return Natural;
+      Index : Positive) return Natural
+      with SPARK_Mode;
 
    --  Return the source span for one generated category target.
    --  @param Model Generation model to inspect.
@@ -91,7 +97,8 @@ is
    function Category_Target_Span
      (Model          : Generation_Model;
       Unit_Index     : Positive;
-      Category_Index : Positive) return Source_Span;
+      Category_Index : Positive) return Source_Span
+      with SPARK_Mode;
 
    --  Return the first value for one generated category range.
    --  @param Model Generation model to inspect.
@@ -101,7 +108,8 @@ is
    function Category_First_Value
      (Model          : Generation_Model;
       Unit_Index     : Positive;
-      Category_Index : Positive) return Interfaces.Unsigned_32;
+      Category_Index : Positive) return Interfaces.Unsigned_32
+      with SPARK_Mode;
 
    --  Return the last value for one generated category range.
    --  @param Model Generation model to inspect.
@@ -111,7 +119,8 @@ is
    function Category_Last_Value
      (Model          : Generation_Model;
       Unit_Index     : Positive;
-      Category_Index : Positive) return Interfaces.Unsigned_32;
+      Category_Index : Positive) return Interfaces.Unsigned_32
+      with SPARK_Mode;
 
    --  Return the number of numeric ranges in a generated unit.
    --  @param Model Generation model to inspect.
@@ -119,7 +128,8 @@ is
    --  @return Numeric range count, or zero when Index is invalid.
    function Range_Count
      (Model : Generation_Model;
-      Index : Positive) return Natural;
+      Index : Positive) return Natural
+      with SPARK_Mode;
 
    --  Return the source span for one generated numeric range target.
    --  @param Model Generation model to inspect.
@@ -129,7 +139,8 @@ is
    function Range_Target_Span
      (Model       : Generation_Model;
       Unit_Index  : Positive;
-      Range_Index : Positive) return Source_Span;
+      Range_Index : Positive) return Source_Span
+      with SPARK_Mode;
 
    --  Return the first value for one generated numeric range.
    --  @param Model Generation model to inspect.
@@ -139,7 +150,8 @@ is
    function Range_First_Value
      (Model       : Generation_Model;
       Unit_Index  : Positive;
-      Range_Index : Positive) return Interfaces.Unsigned_32;
+      Range_Index : Positive) return Interfaces.Unsigned_32
+      with SPARK_Mode;
 
    --  Return the last value for one generated numeric range.
    --  @param Model Generation model to inspect.
@@ -149,7 +161,8 @@ is
    function Range_Last_Value
      (Model       : Generation_Model;
       Unit_Index  : Positive;
-      Range_Index : Positive) return Interfaces.Unsigned_32;
+      Range_Index : Positive) return Interfaces.Unsigned_32
+      with SPARK_Mode;
 
    --  Return the number of table schemas in a generated unit.
    --  @param Model Generation model to inspect.
@@ -157,7 +170,8 @@ is
    --  @return Table count, or zero when Index is invalid.
    function Table_Count
      (Model : Generation_Model;
-      Index : Positive) return Natural;
+      Index : Positive) return Natural
+      with SPARK_Mode;
 
    --  Return the source span for one generated table name.
    --  @param Model Generation model to inspect.
@@ -167,7 +181,8 @@ is
    function Table_Name_Span
      (Model       : Generation_Model;
       Unit_Index  : Positive;
-      Table_Index : Positive) return Source_Span;
+      Table_Index : Positive) return Source_Span
+      with SPARK_Mode;
 
    --  Return the tag for one generated table schema.
    --  @param Model Generation model to inspect.
@@ -177,7 +192,8 @@ is
    function Table_Tag_Value
      (Model       : Generation_Model;
       Unit_Index  : Positive;
-      Table_Index : Positive) return Table_Tag;
+      Table_Index : Positive) return Table_Tag
+      with SPARK_Mode;
 
    --  Return the minimum length for one generated table schema.
    --  @param Model Generation model to inspect.
@@ -187,7 +203,8 @@ is
    function Table_Minimum_Length
      (Model       : Generation_Model;
       Unit_Index  : Positive;
-      Table_Index : Positive) return Table_Length;
+      Table_Index : Positive) return Table_Length
+      with SPARK_Mode;
 
    --  Return the number of fields for one generated table schema.
    --  @param Model Generation model to inspect.
@@ -197,7 +214,8 @@ is
    function Table_Field_Count
      (Model       : Generation_Model;
       Unit_Index  : Positive;
-      Table_Index : Positive) return Natural;
+      Table_Index : Positive) return Natural
+      with SPARK_Mode;
 
 private
    type Generated_Stable_ID is record

@@ -7,7 +7,9 @@
 with Shaping.Errors;
 with Interfaces;
 
-package body Shaping.Generated.OpenType_CPAL is
+package body Shaping.Generated.OpenType_CPAL
+  with SPARK_Mode
+is
    function Failure return Shaping.Results.Status;
 
    function Failure return Shaping.Results.Status is
@@ -18,6 +20,18 @@ package body Shaping.Generated.OpenType_CPAL is
    function Read
      (View  : Shaping.Internal.Byte_Views.Byte_View;
       Table : out CPAL_Table) return Shaping.Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Shaping.Results.Status;
+   begin
+      Read_Checked (View, Table, Status);
+      return Status;
+   end Read;
+
+   procedure Read_Checked
+     (View   : Shaping.Internal.Byte_Views.Byte_View;
+      Table  : out CPAL_Table;
+      Status : out Shaping.Results.Status)
    is
       Version : Natural;
       Entry_Count_Value : Natural;
@@ -32,36 +46,37 @@ package body Shaping.Generated.OpenType_CPAL is
       Red : Byte;
       Alpha : Byte;
       Parsed : CPAL_Table := (Palettes => 0, Entries => 0, Colors => [others => <>]);
-      Status : Shaping.Results.Status;
    begin
       Table := (Palettes => 0, Entries => 0, Colors => [others => <>]);
       if not Shaping.Internal.Byte_Views.Has_Bytes (View, 0, 12) then
-         return Failure;
+         Status := Failure;
+         return;
       end if;
 
-      Status := Shaping.Internal.Byte_Views.Read_U16_BE (View, 0, Version);
+      Shaping.Internal.Byte_Views.Read_U16_BE_Checked (View, 0, Version, Status);
       if not Shaping.Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
-      Status := Shaping.Internal.Byte_Views.Read_U16_BE (View, 2, Entry_Count_Value);
+      Shaping.Internal.Byte_Views.Read_U16_BE_Checked (View, 2, Entry_Count_Value, Status);
       if not Shaping.Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
-      Status := Shaping.Internal.Byte_Views.Read_U16_BE (View, 4, Palette_Count_Value);
+      Shaping.Internal.Byte_Views.Read_U16_BE_Checked (View, 4, Palette_Count_Value, Status);
       if not Shaping.Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
-      Status := Shaping.Internal.Byte_Views.Read_U16_BE (View, 6, Color_Record_Count);
+      Shaping.Internal.Byte_Views.Read_U16_BE_Checked (View, 6, Color_Record_Count, Status);
       if not Shaping.Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
-      Status := Shaping.Internal.Byte_Views.Read_U32_BE (View, 8, Color_Records_Offset_Raw);
+      Shaping.Internal.Byte_Views.Read_U32_BE_Checked
+        (View, 8, Color_Records_Offset_Raw, Status);
       if not Shaping.Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
       Color_Records_Offset := Natural (Color_Records_Offset_Raw);
 
@@ -72,55 +87,62 @@ package body Shaping.Generated.OpenType_CPAL is
         or else Palette_Count_Value > Max_Palettes
         or else Color_Record_Count < Entry_Count_Value * Palette_Count_Value
       then
-         return Failure;
+         Status := Failure;
+         return;
       end if;
 
       if not Shaping.Internal.Byte_Views.Has_Bytes
         (View, 12, Byte_Count (Palette_Count_Value * 2))
       then
-         return Failure;
+         Status := Failure;
+         return;
       end if;
 
       if not Shaping.Internal.Byte_Views.Has_Bytes
         (View, Byte_Count (Color_Records_Offset), Byte_Count (Color_Record_Count * 4))
       then
-         return Failure;
+         Status := Failure;
+         return;
       end if;
 
       Parsed.Palettes := Palette_Count_Value;
       Parsed.Entries := Entry_Count_Value;
       for Palette in 1 .. Palette_Count_Value loop
-         Status :=
-           Shaping.Internal.Byte_Views.Read_U16_BE
-             (View, Byte_Count (12 + (Palette - 1) * 2), First_Color_Index);
+         Shaping.Internal.Byte_Views.Read_U16_BE_Checked
+           (View, Byte_Count (12 + (Palette - 1) * 2), First_Color_Index, Status);
          if not Shaping.Results.Is_Success (Status) then
-            return Status;
+            return;
          end if;
 
          if First_Color_Index + Entry_Count_Value > Color_Record_Count then
-            return Failure;
+            Status := Failure;
+            return;
          end if;
 
          for Color_Index in 1 .. Entry_Count_Value loop
             Color_Offset := Color_Records_Offset + (First_Color_Index + Color_Index - 1) * 4;
-            Status := Shaping.Internal.Byte_Views.Read_Byte (View, Byte_Count (Color_Offset), Blue);
+            Shaping.Internal.Byte_Views.Read_Byte_Checked
+              (View, Byte_Count (Color_Offset), Blue, Status);
             if not Shaping.Results.Is_Success (Status) then
-               return Status;
+               return;
             end if;
 
-            Status := Shaping.Internal.Byte_Views.Read_Byte (View, Byte_Count (Color_Offset + 1), Green);
+            Shaping.Internal.Byte_Views.Read_Byte_Checked
+              (View, Byte_Count (Color_Offset + 1), Green, Status);
             if not Shaping.Results.Is_Success (Status) then
-               return Status;
+               return;
             end if;
 
-            Status := Shaping.Internal.Byte_Views.Read_Byte (View, Byte_Count (Color_Offset + 2), Red);
+            Shaping.Internal.Byte_Views.Read_Byte_Checked
+              (View, Byte_Count (Color_Offset + 2), Red, Status);
             if not Shaping.Results.Is_Success (Status) then
-               return Status;
+               return;
             end if;
 
-            Status := Shaping.Internal.Byte_Views.Read_Byte (View, Byte_Count (Color_Offset + 3), Alpha);
+            Shaping.Internal.Byte_Views.Read_Byte_Checked
+              (View, Byte_Count (Color_Offset + 3), Alpha, Status);
             if not Shaping.Results.Is_Success (Status) then
-               return Status;
+               return;
             end if;
 
             Parsed.Colors ((Palette - 1) * Entry_Count_Value + Color_Index) :=
@@ -129,8 +151,8 @@ package body Shaping.Generated.OpenType_CPAL is
       end loop;
 
       Table := Parsed;
-      return Shaping.Results.Success;
-   end Read;
+      Status := Shaping.Results.Success;
+   end Read_Checked;
 
    function Palette_Count (Table : CPAL_Table) return Natural is
    begin

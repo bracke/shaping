@@ -7,7 +7,9 @@
 with Shaping.Errors;
 with Shaping.Tags;
 
-package body Shaping.Generated.OpenType_Fvar is
+package body Shaping.Generated.OpenType_Fvar
+  with SPARK_Mode
+is
    use type Interfaces.Unsigned_32;
 
    Axis_Size : constant Natural := 20;
@@ -16,15 +18,17 @@ package body Shaping.Generated.OpenType_Fvar is
 
    function To_Tag (Value : Interfaces.Unsigned_32) return Shaping.Tags.Axis_Tag;
 
-   function Read_I16
+   procedure Read_I16_Checked
      (View   : Shaping.Internal.Byte_Views.Byte_View;
       Offset : Byte_Count;
-      Value  : out Integer) return Shaping.Results.Status;
+      Value  : out Integer;
+      Status : out Shaping.Results.Status);
 
-   function Read_Fixed
+   procedure Read_Fixed_Checked
      (View   : Shaping.Internal.Byte_Views.Byte_View;
       Offset : Byte_Count;
-      Value  : out Shaping.OpenType.Variations.Design_Coordinate) return Shaping.Results.Status;
+      Value  : out Shaping.OpenType.Variations.Design_Coordinate;
+      Status : out Shaping.Results.Status);
 
    function Failure return Shaping.Results.Status is
    begin
@@ -40,18 +44,18 @@ package body Shaping.Generated.OpenType_Fvar is
          4 => Byte (Value and 16#FF#)];
    end To_Tag;
 
-   function Read_I16
+   procedure Read_I16_Checked
      (View   : Shaping.Internal.Byte_Views.Byte_View;
       Offset : Byte_Count;
-      Value  : out Integer) return Shaping.Results.Status
+      Value  : out Integer;
+      Status : out Shaping.Results.Status)
    is
       Raw : Natural;
-      Status : Shaping.Results.Status;
    begin
       Value := 0;
-      Status := Shaping.Internal.Byte_Views.Read_U16_BE (View, Offset, Raw);
+      Shaping.Internal.Byte_Views.Read_U16_BE_Checked (View, Offset, Raw, Status);
       if not Shaping.Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
       if Raw >= 16#8000# then
@@ -60,30 +64,42 @@ package body Shaping.Generated.OpenType_Fvar is
          Value := Raw;
       end if;
 
-      return Shaping.Results.Success;
-   end Read_I16;
+      Status := Shaping.Results.Success;
+   end Read_I16_Checked;
 
-   function Read_Fixed
+   procedure Read_Fixed_Checked
      (View   : Shaping.Internal.Byte_Views.Byte_View;
       Offset : Byte_Count;
-      Value  : out Shaping.OpenType.Variations.Design_Coordinate) return Shaping.Results.Status
+      Value  : out Shaping.OpenType.Variations.Design_Coordinate;
+      Status : out Shaping.Results.Status)
    is
       Signed : Integer;
-      Status : Shaping.Results.Status;
    begin
       Value := 0;
-      Status := Read_I16 (View, Offset, Signed);
+      Read_I16_Checked (View, Offset, Signed, Status);
       if not Shaping.Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
       Value := Shaping.OpenType.Variations.Design_Coordinate (Signed);
-      return Shaping.Results.Success;
-   end Read_Fixed;
+      Status := Shaping.Results.Success;
+   end Read_Fixed_Checked;
 
    function Read
      (View  : Shaping.Internal.Byte_Views.Byte_View;
       Table : out Fvar_Table) return Shaping.Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Shaping.Results.Status;
+   begin
+      Read_Checked (View, Table, Status);
+      return Status;
+   end Read;
+
+   procedure Read_Checked
+     (View   : Shaping.Internal.Byte_Views.Byte_View;
+      Table  : out Fvar_Table;
+      Status : out Shaping.Results.Status)
    is
       Major : Natural;
       Minor : Natural;
@@ -94,37 +110,37 @@ package body Shaping.Generated.OpenType_Fvar is
       Offset : Natural;
       Axis : Shaping.OpenType.Variations.Axis_Record;
       Parsed : Fvar_Table := (Major => 0, Minor => 0, Axes => [others => <>], Total => 0);
-      Status : Shaping.Results.Status;
    begin
       Table := (Major => 0, Minor => 0, Axes => [others => <>], Total => 0);
 
       if not Shaping.Internal.Byte_Views.Has_Bytes (View, 0, 16) then
-         return Failure;
+         Status := Failure;
+         return;
       end if;
 
-      Status := Shaping.Internal.Byte_Views.Read_U16_BE (View, 0, Major);
+      Shaping.Internal.Byte_Views.Read_U16_BE_Checked (View, 0, Major, Status);
       if not Shaping.Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
-      Status := Shaping.Internal.Byte_Views.Read_U16_BE (View, 2, Minor);
+      Shaping.Internal.Byte_Views.Read_U16_BE_Checked (View, 2, Minor, Status);
       if not Shaping.Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
-      Status := Shaping.Internal.Byte_Views.Read_U16_BE (View, 4, Axes_Offset);
+      Shaping.Internal.Byte_Views.Read_U16_BE_Checked (View, 4, Axes_Offset, Status);
       if not Shaping.Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
-      Status := Shaping.Internal.Byte_Views.Read_U16_BE (View, 8, Axis_Count_Value);
+      Shaping.Internal.Byte_Views.Read_U16_BE_Checked (View, 8, Axis_Count_Value, Status);
       if not Shaping.Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
-      Status := Shaping.Internal.Byte_Views.Read_U16_BE (View, 10, Axis_Size_Value);
+      Shaping.Internal.Byte_Views.Read_U16_BE_Checked (View, 10, Axis_Size_Value, Status);
       if not Shaping.Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
       if Major /= 1
@@ -132,13 +148,15 @@ package body Shaping.Generated.OpenType_Fvar is
         or else Axis_Count_Value > Max_Axes
         or else Axis_Size_Value < Axis_Size
       then
-         return Failure;
+         Status := Failure;
+         return;
       end if;
 
       if not Shaping.Internal.Byte_Views.Has_Bytes
         (View, Byte_Count (Axes_Offset), Byte_Count (Axis_Count_Value * Axis_Size_Value))
       then
-         return Failure;
+         Status := Failure;
+         return;
       end if;
 
       Parsed.Major := Major;
@@ -146,38 +164,40 @@ package body Shaping.Generated.OpenType_Fvar is
       Parsed.Total := Axis_Count_Value;
       for Index in 1 .. Axis_Count_Value loop
          Offset := Axes_Offset + (Index - 1) * Axis_Size_Value;
-         Status := Shaping.Internal.Byte_Views.Read_U32_BE (View, Byte_Count (Offset), Tag_Raw);
+         Shaping.Internal.Byte_Views.Read_U32_BE_Checked
+           (View, Byte_Count (Offset), Tag_Raw, Status);
          if not Shaping.Results.Is_Success (Status) then
-            return Status;
+            return;
          end if;
 
          Axis.Tag := To_Tag (Tag_Raw);
-         Status := Read_Fixed (View, Byte_Count (Offset + 4), Axis.Minimum);
+         Read_Fixed_Checked (View, Byte_Count (Offset + 4), Axis.Minimum, Status);
          if not Shaping.Results.Is_Success (Status) then
-            return Status;
+            return;
          end if;
 
-         Status := Read_Fixed (View, Byte_Count (Offset + 8), Axis.Default);
+         Read_Fixed_Checked (View, Byte_Count (Offset + 8), Axis.Default, Status);
          if not Shaping.Results.Is_Success (Status) then
-            return Status;
+            return;
          end if;
 
-         Status := Read_Fixed (View, Byte_Count (Offset + 12), Axis.Maximum);
+         Read_Fixed_Checked (View, Byte_Count (Offset + 12), Axis.Maximum, Status);
          if not Shaping.Results.Is_Success (Status) then
-            return Status;
+            return;
          end if;
 
          Status := Shaping.OpenType.Variations.Validate_Axis (Axis);
          if not Shaping.Results.Is_Success (Status) then
-            return Failure;
+            Status := Failure;
+            return;
          end if;
 
          Parsed.Axes (Index) := Axis;
       end loop;
 
       Table := Parsed;
-      return Shaping.Results.Success;
-   end Read;
+      Status := Shaping.Results.Success;
+   end Read_Checked;
 
    function Axis_Count (Table : Fvar_Table) return Natural is
    begin

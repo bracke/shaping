@@ -6,7 +6,9 @@
 
 with Shaping.Errors;
 
-package body Shaping.Generated.OpenType_Head is
+package body Shaping.Generated.OpenType_Head
+  with SPARK_Mode
+is
    use type Interfaces.Unsigned_32;
 
    Head_Tag : constant Table_Tag := 16#6865_6164#;
@@ -15,28 +17,29 @@ package body Shaping.Generated.OpenType_Head is
 
    function Failure return Shaping.Results.Status;
 
-   function Read_I16
+   procedure Read_I16_Checked
      (View   : Shaping.Internal.Byte_Views.Byte_View;
       Offset : Byte_Count;
-      Value  : out Integer) return Shaping.Results.Status;
+      Value  : out Integer;
+      Status : out Shaping.Results.Status);
 
    function Failure return Shaping.Results.Status is
    begin
       return Shaping.Results.Failure (Shaping.Errors.Invalid_Text);
    end Failure;
 
-   function Read_I16
+   procedure Read_I16_Checked
      (View   : Shaping.Internal.Byte_Views.Byte_View;
       Offset : Byte_Count;
-      Value  : out Integer) return Shaping.Results.Status
+      Value  : out Integer;
+      Status : out Shaping.Results.Status)
    is
       Raw : Natural;
-      Status : Shaping.Results.Status;
    begin
       Value := 0;
-      Status := Shaping.Internal.Byte_Views.Read_U16_BE (View, Offset, Raw);
+      Shaping.Internal.Byte_Views.Read_U16_BE_Checked (View, Offset, Raw, Status);
       if not Shaping.Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
       if Raw >= 16#8000# then
@@ -45,12 +48,23 @@ package body Shaping.Generated.OpenType_Head is
          Value := Raw;
       end if;
 
-      return Shaping.Results.Success;
-   end Read_I16;
+      Status := Shaping.Results.Success;
+   end Read_I16_Checked;
 
    function Schema
      (Schema : out Shaping.Internal.OpenType_Schemas.Compiled_Table_Schema)
       return Shaping.Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Shaping.Results.Status;
+   begin
+      Schema_Checked (Schema, Status);
+      return Status;
+   end Schema;
+
+   procedure Schema_Checked
+     (Schema : out Shaping.Internal.OpenType_Schemas.Compiled_Table_Schema;
+      Status : out Shaping.Results.Status)
    is
       use Shaping.Internal.OpenType_Schemas;
       Fields : constant Field_Definition_Array :=
@@ -95,49 +109,61 @@ package body Shaping.Generated.OpenType_Head is
                Cycle_Behavior => No_Cycles,
                Traversal_Bound => 0)];
    begin
-      return Shaping.Internal.OpenType_Schemas.Build (Head_Tag, Fields, Schema);
-   end Schema;
+      Shaping.Internal.OpenType_Schemas.Build_Checked (Head_Tag, Fields, Schema, Status);
+   end Schema_Checked;
 
    function Read
      (View  : Shaping.Internal.Byte_Views.Byte_View;
       Table : out Head_Table) return Shaping.Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Shaping.Results.Status;
+   begin
+      Read_Checked (View, Table, Status);
+      return Status;
+   end Read;
+
+   procedure Read_Checked
+     (View   : Shaping.Internal.Byte_Views.Byte_View;
+      Table  : out Head_Table;
+      Status : out Shaping.Results.Status)
    is
       Major : Natural;
       Minor : Natural;
       Units : Natural;
       Loc_Format : Integer;
       Magic : Interfaces.Unsigned_32;
-      Status : Shaping.Results.Status;
    begin
       Table := (Major => 0, Minor => 0, Units => 0, Loc_Format => 0, Magic => 0);
 
       if not Shaping.Internal.Byte_Views.Has_Bytes (View, 0, Byte_Count (Head_Length)) then
-         return Failure;
+         Status := Failure;
+         return;
       end if;
 
-      Status := Shaping.Internal.Byte_Views.Read_U16_BE (View, 0, Major);
+      Shaping.Internal.Byte_Views.Read_U16_BE_Checked (View, 0, Major, Status);
       if not Shaping.Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
-      Status := Shaping.Internal.Byte_Views.Read_U16_BE (View, 2, Minor);
+      Shaping.Internal.Byte_Views.Read_U16_BE_Checked (View, 2, Minor, Status);
       if not Shaping.Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
-      Status := Shaping.Internal.Byte_Views.Read_U32_BE (View, 12, Magic);
+      Shaping.Internal.Byte_Views.Read_U32_BE_Checked (View, 12, Magic, Status);
       if not Shaping.Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
-      Status := Shaping.Internal.Byte_Views.Read_U16_BE (View, 18, Units);
+      Shaping.Internal.Byte_Views.Read_U16_BE_Checked (View, 18, Units, Status);
       if not Shaping.Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
-      Status := Read_I16 (View, 50, Loc_Format);
+      Read_I16_Checked (View, 50, Loc_Format, Status);
       if not Shaping.Results.Is_Success (Status) then
-         return Status;
+         return;
       end if;
 
       if Major /= 1
@@ -147,12 +173,13 @@ package body Shaping.Generated.OpenType_Head is
         or else Units > 16_384
         or else Loc_Format not in 0 .. 1
       then
-         return Failure;
+         Status := Failure;
+         return;
       end if;
 
       Table := (Major => Major, Minor => Minor, Units => Units, Loc_Format => Loc_Format, Magic => Magic);
-      return Shaping.Results.Success;
-   end Read;
+      Status := Shaping.Results.Success;
+   end Read_Checked;
 
    function Major_Version (Table : Head_Table) return Natural is
    begin

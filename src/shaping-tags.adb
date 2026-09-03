@@ -1,4 +1,6 @@
-package body Shaping.Tags is
+package body Shaping.Tags
+  with SPARK_Mode
+is
 
    function Make (A, B, C, D : Character) return Tag_Value is
    begin
@@ -9,12 +11,26 @@ package body Shaping.Tags is
          4 => Byte (Character'Pos (D))];
    end Make;
 
-   function Try_Parse (Text : String; Value : out Tag_Value) return Boolean is
+   function Try_Parse (Text : String; Value : out Tag_Value) return Boolean
+     with SPARK_Mode => Off
+   is
+      Success : Boolean;
+   begin
+      Parse (Text, Value, Success);
+      return Success;
+   end Try_Parse;
+
+   procedure Parse
+     (Text    : String;
+      Value   : out Tag_Value;
+      Success : out Boolean)
+   is
    begin
       if Text'Length /= 4 then
          Value := Make (Character'Val (0), Character'Val (0),
                         Character'Val (0), Character'Val (0));
-         return False;
+         Success := False;
+         return;
       end if;
 
       Value :=
@@ -22,8 +38,8 @@ package body Shaping.Tags is
               Text (Text'First + 1),
               Text (Text'First + 2),
               Text (Text'First + 3));
-      return True;
-   end Try_Parse;
+      Success := True;
+   end Parse;
 
    function Image (Value : Tag_Value) return String is
       Result : String (1 .. 4);

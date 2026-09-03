@@ -1,63 +1,77 @@
 with Interfaces;
 with Shaping.Errors;
 
-package body Shaping.Internal.Unicode_Property_Importer is
+package body Shaping.Internal.Unicode_Property_Importer
+  with SPARK_Mode
+is
    use type Interfaces.Unsigned_32;
 
    function Empty_Model return Property_Range_File;
 
-   function Hex_Value (Value : Character; Digit : out Interfaces.Unsigned_32) return Boolean;
+   procedure Hex_Value_Checked
+     (Value : Character;
+      Digit : out Interfaces.Unsigned_32;
+      Valid : out Boolean);
 
-   function Parse_Code
+   procedure Parse_Code_Checked
      (Source : String;
       First  : Natural;
       Last   : Natural;
-      Value  : out Interfaces.Unsigned_32) return Results.Status;
+      Value  : out Interfaces.Unsigned_32;
+      Status : out Results.Status);
 
    function Empty_Model return Property_Range_File is
    begin
       return (Ranges => [others => <>], Total => 0);
    end Empty_Model;
 
-   function Hex_Value (Value : Character; Digit : out Interfaces.Unsigned_32) return Boolean is
+   procedure Hex_Value_Checked
+     (Value : Character;
+      Digit : out Interfaces.Unsigned_32;
+      Valid : out Boolean)
+   is
    begin
       Digit := 0;
+      Valid := True;
       if Value in '0' .. '9' then
          Digit := Interfaces.Unsigned_32 (Character'Pos (Value) - Character'Pos ('0'));
-         return True;
       elsif Value in 'A' .. 'F' then
          Digit := Interfaces.Unsigned_32 (Character'Pos (Value) - Character'Pos ('A') + 10);
-         return True;
       elsif Value in 'a' .. 'f' then
          Digit := Interfaces.Unsigned_32 (Character'Pos (Value) - Character'Pos ('a') + 10);
-         return True;
+      else
+         Valid := False;
       end if;
+   end Hex_Value_Checked;
 
-      return False;
-   end Hex_Value;
-
-   function Parse_Code
+   procedure Parse_Code_Checked
      (Source : String;
       First  : Natural;
       Last   : Natural;
-      Value  : out Interfaces.Unsigned_32) return Results.Status
+      Value  : out Interfaces.Unsigned_32;
+      Status : out Results.Status)
    is
       Digit : Interfaces.Unsigned_32;
+      Valid : Boolean;
    begin
       Value := 0;
       if First > Last then
-         return Results.Failure (Errors.Invalid_Text);
+         Status := Results.Failure (Errors.Invalid_Text);
+         return;
       end if;
 
       for Index in First .. Last loop
-         if not Hex_Value (Source (Index), Digit) then
+         Hex_Value_Checked (Source (Index), Digit, Valid);
+         if not Valid then
             Value := 0;
-            return Results.Failure (Errors.Invalid_Text);
+            Status := Results.Failure (Errors.Invalid_Text);
+            return;
          end if;
 
          if Value > (16#10_FFFF# - Digit) / 16 then
             Value := 0;
-            return Results.Failure (Errors.Arithmetic_Overflow);
+            Status := Results.Failure (Errors.Arithmetic_Overflow);
+            return;
          end if;
 
          Value := Value * 16 + Digit;
@@ -65,15 +79,28 @@ package body Shaping.Internal.Unicode_Property_Importer is
 
       if Value > 16#10_FFFF# or else Value in 16#D800# .. 16#DFFF# then
          Value := 0;
-         return Results.Failure (Errors.Invalid_Text);
+         Status := Results.Failure (Errors.Invalid_Text);
+         return;
       end if;
 
-      return Results.Success;
-   end Parse_Code;
+      Status := Results.Success;
+   end Parse_Code_Checked;
 
    function Import
      (Source : not null access constant String;
       Model  : out Property_Range_File) return Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Import_Checked (Source, Model, Status);
+      return Status;
+   end Import;
+
+   procedure Import_Checked
+     (Source : not null access constant String;
+      Model  : out Property_Range_File;
+      Status : out Results.Status)
    is
       Line_First : Natural := Source'First;
       Line_Last : Natural;
@@ -87,7 +114,6 @@ package body Shaping.Internal.Unicode_Property_Importer is
       Name_Last : Natural;
       First_Value : Interfaces.Unsigned_32;
       Last_Value : Interfaces.Unsigned_32;
-      Status : Results.Status;
    begin
       Model := Empty_Model;
 
@@ -121,7 +147,8 @@ package body Shaping.Internal.Unicode_Property_Importer is
             end loop;
             if Semicolon > Line_Last then
                Model := Empty_Model;
-               return Results.Failure (Errors.Invalid_Text);
+               Status := Results.Failure (Errors.Invalid_Text);
+               return;
             end if;
 
             Code_First := Line_First;
@@ -138,21 +165,22 @@ package body Shaping.Internal.Unicode_Property_Importer is
             end loop;
 
             if Range_Dot + 1 <= Code_Last then
-               Status := Parse_Code (Source.all, Code_First, Range_Dot - 1, First_Value);
+               Parse_Code_Checked (Source.all, Code_First, Range_Dot - 1, First_Value, Status);
                if not Results.Is_Success (Status) then
                   Model := Empty_Model;
-                  return Status;
+                  return;
                end if;
 
-               Status := Parse_Code (Source.all, Range_Dot + 2, Code_Last, Last_Value);
+               Parse_Code_Checked (Source.all, Range_Dot + 2, Code_Last, Last_Value, Status);
             else
-               Status := Parse_Code (Source.all, Code_First, Code_Last, First_Value);
+               Parse_Code_Checked (Source.all, Code_First, Code_Last, First_Value, Status);
                Last_Value := First_Value;
             end if;
 
             if not Results.Is_Success (Status) or else First_Value > Last_Value then
                Model := Empty_Model;
-               return Results.Failure (Errors.Invalid_Text);
+               Status := Results.Failure (Errors.Invalid_Text);
+               return;
             end if;
 
             Name_First := Semicolon + 1;
@@ -166,14 +194,16 @@ package body Shaping.Internal.Unicode_Property_Importer is
 
             if Name_First > Name_Last or else Model.Total = Max_Ranges then
                Model := Empty_Model;
-               return Results.Failure (Errors.Invalid_Text);
+               Status := Results.Failure (Errors.Invalid_Text);
+               return;
             end if;
 
             if Model.Total > 0
               and then First_Value <= Interfaces.Unsigned_32 (Model.Ranges (Model.Total).Last)
             then
                Model := Empty_Model;
-               return Results.Failure (Errors.Invalid_Text);
+               Status := Results.Failure (Errors.Invalid_Text);
+               return;
             end if;
 
             Model.Total := Model.Total + 1;
@@ -188,8 +218,8 @@ package body Shaping.Internal.Unicode_Property_Importer is
          Line_First := Next_Line_First;
       end loop;
 
-      return Results.Success;
-   end Import;
+      Status := Results.Success;
+   end Import_Checked;
 
    function Range_Count (Model : Property_Range_File) return Natural is
    begin

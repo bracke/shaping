@@ -1,7 +1,9 @@
 with Shaping.Generated.Script_Registry;
 with Shaping.Generated.Script_Pipelines;
 
-package body Shaping.Scripts is
+package body Shaping.Scripts
+  with SPARK_Mode
+is
 
    function Support (Script : Script_ID) return Support_Level is
    begin

@@ -1,4 +1,6 @@
-package body Shaping.OpenType is
+package body Shaping.OpenType
+  with SPARK_Mode
+is
    function Is_Present (Status : Table_Status) return Boolean is
    begin
       return Status /= Absent;

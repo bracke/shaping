@@ -1,8 +1,9 @@
-with Ada.Strings.Fixed;
 with Shaping.Errors;
 with Shaping.Glyphs;
 
-package body Shaping.Compatibility is
+package body Shaping.Compatibility
+  with SPARK_Mode
+is
    use type Errors.Error_Code;
    use type Glyphs.Glyph_Flags;
 
@@ -21,20 +22,36 @@ package body Shaping.Compatibility is
       Needle : String) return Boolean
    is
    begin
-      return Ada.Strings.Fixed.Index (Source, Needle) /= 0;
+      if Needle'Length > Source'Length then
+         return False;
+      end if;
+
+      for Start in Source'First .. Source'Last - Needle'Length + 1 loop
+         if Source (Start .. Start + Needle'Length - 1) = Needle then
+            return True;
+         end if;
+      end loop;
+
+      return False;
    end Contains;
 
    function Count_Entries (Source : String) return Natural is
       Cursor : Natural := Source'First;
       Count : Natural := 0;
-      Found : Natural;
       Needle : constant String := """stable_difference_id""";
    begin
-      while Cursor <= Source'Last loop
-         Found := Ada.Strings.Fixed.Index (Source (Cursor .. Source'Last), Needle);
-         exit when Found = 0;
-         Count := Count + 1;
-         Cursor := Found + Needle'Length;
+      if Needle'Length > Source'Length then
+         return 0;
+      end if;
+
+      while Cursor <= Source'Last - Needle'Length + 1 loop
+         pragma Loop_Variant (Increases => Cursor);
+         if Source (Cursor .. Cursor + Needle'Length - 1) = Needle then
+            Count := Count + 1;
+            Cursor := Cursor + Needle'Length;
+         else
+            Cursor := Cursor + 1;
+         end if;
       end loop;
 
       return Count;
@@ -54,6 +71,7 @@ package body Shaping.Compatibility is
    function Compare
      (Expected : Shape_Results.Shape_Result;
       Actual   : Shape_Results.Shape_Result) return Comparison
+      with SPARK_Mode => Off
    is
       Expected_Glyph : Glyphs.Positioned_Glyph;
       Actual_Glyph : Glyphs.Positioned_Glyph;
@@ -104,6 +122,18 @@ package body Shaping.Compatibility is
    function Validate_Expected_Differences
      (Source           : not null access constant String;
       Difference_Count : out Natural) return Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Validate_Expected_Differences_Checked (Source, Difference_Count, Status);
+      return Status;
+   end Validate_Expected_Differences;
+
+   procedure Validate_Expected_Differences_Checked
+     (Source           : not null access constant String;
+      Difference_Count : out Natural;
+      Status           : out Results.Status)
    is
    begin
       Difference_Count := 0;
@@ -111,7 +141,8 @@ package body Shaping.Compatibility is
         or else not Contains (Source.all, """harfbuzz_version"": ""14.2.1""")
         or else not Contains (Source.all, """approved_differences""")
       then
-         return Results.Failure (Errors.Invalid_Text);
+         Status := Results.Failure (Errors.Invalid_Text);
+         return;
       end if;
 
       if Contains (Source.all, """approval_state"": ""Unclassified""")
@@ -119,10 +150,11 @@ package body Shaping.Compatibility is
         or else Contains (Source.all, """classification"": ""Unclassified""")
         or else Contains (Source.all, """classification"": ""Material-Unapproved""")
       then
-         return Results.Failure (Errors.Invalid_Text);
+         Status := Results.Failure (Errors.Invalid_Text);
+         return;
       end if;
 
       Difference_Count := Count_Entries (Source.all);
-      return Results.Success;
-   end Validate_Expected_Differences;
+      Status := Results.Success;
+   end Validate_Expected_Differences_Checked;
 end Shaping.Compatibility;

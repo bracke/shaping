@@ -5,7 +5,7 @@
 --  Reproduction command: tools/bin/shaping_tool release-check.
 
 package Shaping.Generated.Script_Registry
-  with Pure
+  with Pure, SPARK_Mode
 is
    Script_Count : constant Natural := 23;
 

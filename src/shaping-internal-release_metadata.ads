@@ -1,6 +1,8 @@
 with Shaping.Results;
 
-package Shaping.Internal.Release_Metadata is
+package Shaping.Internal.Release_Metadata
+  with SPARK_Mode
+is
    --  Validate the dependency policy manifest used by release checks.
    --  @param Source Dependency manifest source text.
    --  @return Success when required dependency policy fields are present.

@@ -1,7 +1,7 @@
 with Shaping.Results;
 
 package Shaping.Tracing
-  with Pure
+  with Pure, SPARK_Mode
 is
    type Trace_Level is
      (None, Operations, Stages, Lookups, Mutations, Full);
@@ -41,7 +41,19 @@ is
    function Append
      (Buffer : in out Trace_Buffer;
       Family : Trace_Event_Family;
-      ID     : Trace_Event_ID := 0) return Results.Status;
+      ID     : Trace_Event_ID := 0) return Results.Status
+      with SPARK_Mode => Off;
+
+   --  Append one trace event through a SPARK-compatible procedure profile.
+   --  @param Buffer Buffer to update.
+   --  @param Family Trace event family to append.
+   --  @param ID Stable trace event identifier.
+   --  @param Status Success or capacity failure.
+   procedure Append_Checked
+     (Buffer : in out Trace_Buffer;
+      Family : Trace_Event_Family;
+      ID     : Trace_Event_ID;
+      Status : out Results.Status);
 
    --  Return the number of stored trace events.
    --  @param Buffer Buffer to inspect.

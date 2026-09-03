@@ -3,7 +3,7 @@ with Shaping.Internal.Glyph_Buffers;
 with Shaping.Results;
 
 package Shaping.Internal.Attachments
-  with Pure
+  with Pure, SPARK_Mode
 is
    Max_Attachment_Depth : constant Natural := 16;
 
@@ -17,7 +17,21 @@ is
      (Buffer    : in out Glyph_Buffers.Glyph_Buffer;
       Child     : Glyph_Buffers.Glyph_Index;
       Parent    : Glyph_Buffers.Glyph_Index;
-      Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status;
+      Workspace : in out Shaping.Buffers.Shape_Workspace) return Results.Status
+      with SPARK_Mode => Off;
+
+   --  Checked procedure form of Attach for SPARK flow analysis.
+   --  @param Buffer Buffer to mutate.
+   --  @param Child Child glyph index.
+   --  @param Parent Parent glyph index.
+   --  @param Workspace Workspace mutation counter.
+   --  @param Status Success or invalid-argument failure.
+   procedure Attach_Checked
+     (Buffer    : in out Glyph_Buffers.Glyph_Buffer;
+      Child     : Glyph_Buffers.Glyph_Index;
+      Parent    : Glyph_Buffers.Glyph_Index;
+      Workspace : in out Shaping.Buffers.Shape_Workspace;
+      Status    : out Results.Status);
 
    --  Validate attachment chains for cycles and depth limits.
    --  @param Buffer Buffer to inspect.

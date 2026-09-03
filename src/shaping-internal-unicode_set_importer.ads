@@ -1,6 +1,8 @@
 with Shaping.Results;
 
-package Shaping.Internal.Unicode_Set_Importer is
+package Shaping.Internal.Unicode_Set_Importer
+  with SPARK_Mode
+is
    Max_Ranges : constant Positive := 512;
 
    type Code_Point_Set_File is private;
@@ -11,7 +13,13 @@ package Shaping.Internal.Unicode_Set_Importer is
    --  @return Success unless input is malformed, overlapping, or exceeds capacity.
    function Import
      (Source : not null access constant String;
-      Model  : out Code_Point_Set_File) return Results.Status;
+      Model  : out Code_Point_Set_File) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Import_Checked
+     (Source : not null access constant String;
+      Model  : out Code_Point_Set_File;
+      Status : out Results.Status);
 
    --  Return the number of imported set ranges.
    --  @param Model Imported set model to inspect.
@@ -53,6 +61,6 @@ private
 
    type Code_Point_Set_File is record
       Ranges : Code_Point_Range_Array := [others => <>];
-      Total : Natural := 0;
+      Total : Natural range 0 .. Max_Ranges := 0;
    end record;
 end Shaping.Internal.Unicode_Set_Importer;

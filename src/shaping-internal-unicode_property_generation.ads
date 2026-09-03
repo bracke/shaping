@@ -2,7 +2,9 @@ with Shaping.Internal.Unicode_Property_Importer;
 with Shaping.Results;
 with Shaping.Unicode;
 
-package Shaping.Internal.Unicode_Property_Generation is
+package Shaping.Internal.Unicode_Property_Generation
+  with SPARK_Mode
+is
    Max_Compiled_Ranges : constant Positive :=
      Unicode_Property_Importer.Max_Ranges;
 
@@ -16,7 +18,14 @@ package Shaping.Internal.Unicode_Property_Generation is
    function Compile_Script_Ranges
      (Source   : not null access constant String;
       Imported : Unicode_Property_Importer.Property_Range_File;
-      Model    : out Script_Range_Model) return Results.Status;
+      Model    : out Script_Range_Model) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Compile_Script_Ranges_Checked
+     (Source   : not null access constant String;
+      Imported : Unicode_Property_Importer.Property_Range_File;
+      Model    : out Script_Range_Model;
+      Status   : out Results.Status);
 
    --  Return the number of compiled script ranges.
    --  @param Model Script range generation model to inspect.
@@ -68,6 +77,6 @@ private
 
    type Script_Range_Model is record
       Ranges : Script_Range_Array := [others => <>];
-      Total : Natural := 0;
+      Total : Natural range 0 .. Max_Compiled_Ranges := 0;
    end record;
 end Shaping.Internal.Unicode_Property_Generation;

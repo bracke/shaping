@@ -1,5 +1,5 @@
 package Shaping.Buffers
-  with Pure
+  with Pure, SPARK_Mode
 is
    type Cluster_Level is
      (Monotone_Graphemes, Monotone_Characters, Independent_Characters);
@@ -17,7 +17,7 @@ is
 
    --  Reset a workspace for reuse after success or failure.
    --  @param Workspace Workspace to reset.
-   procedure Reset (Workspace : in out Shape_Workspace);
+   procedure Reset (Workspace : out Shape_Workspace);
 
 private
    type Shape_Workspace is limited record

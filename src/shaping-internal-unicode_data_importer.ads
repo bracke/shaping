@@ -1,7 +1,9 @@
 with Shaping.Internal.Definition_Lexer;
 with Shaping.Results;
 
-package Shaping.Internal.Unicode_Data_Importer is
+package Shaping.Internal.Unicode_Data_Importer
+  with SPARK_Mode
+is
    Max_Records : constant Positive := 512;
 
    subtype Source_Span is Definition_Lexer.Source_Span;
@@ -14,7 +16,13 @@ package Shaping.Internal.Unicode_Data_Importer is
    --  @return Success unless input is malformed, duplicated, unsorted, or exceeds capacity.
    function Import
      (Source : not null access constant String;
-      Model  : out Unicode_Data_File) return Results.Status;
+      Model  : out Unicode_Data_File) return Results.Status
+      with SPARK_Mode => Off;
+
+   procedure Import_Checked
+     (Source : not null access constant String;
+      Model  : out Unicode_Data_File;
+      Status : out Results.Status);
 
    --  Return the number of imported UnicodeData records.
    --  @param Model Imported UnicodeData model to inspect.
@@ -66,6 +74,6 @@ private
 
    type Unicode_Data_File is record
       Records : Unicode_Data_Record_Array := [others => <>];
-      Total : Natural := 0;
+      Total : Natural range 0 .. Max_Records := 0;
    end record;
 end Shaping.Internal.Unicode_Data_Importer;

@@ -1,5 +1,5 @@
 package Shaping.Tags
-  with Pure
+  with Pure, SPARK_Mode
 is
    type Tag_Value is new Byte_Array (1 .. 4);
    type Table_Tag is new Tag_Value;
@@ -21,7 +21,18 @@ is
    --  @param Text Input text. The bounds may be arbitrary, but length must be 4.
    --  @param Value Parsed tag when successful.
    --  @return True when Text is exactly four characters.
-   function Try_Parse (Text : String; Value : out Tag_Value) return Boolean;
+   function Try_Parse (Text : String; Value : out Tag_Value) return Boolean
+     with SPARK_Mode => Off;
+
+   --  Parse a strict four-character tag image through a SPARK-compatible
+   --  procedure profile.
+   --  @param Text Input text. The bounds may be arbitrary, but length must be 4.
+   --  @param Value Parsed tag when successful.
+   --  @param Success True when Text is exactly four characters.
+   procedure Parse
+     (Text    : String;
+      Value   : out Tag_Value;
+      Success : out Boolean);
 
    --  Return the canonical four-character image for a tag.
    --  @param Value Tag to render.

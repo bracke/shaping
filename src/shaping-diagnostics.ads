@@ -3,7 +3,7 @@ with Shaping.Results;
 with Shaping.Tags;
 
 package Shaping.Diagnostics
-  with Pure
+  with Pure, SPARK_Mode
 is
    type Diagnostic_ID is new Natural;
 
@@ -68,7 +68,17 @@ is
    --  @return Success or capacity failure.
    function Append
      (Buffer : in out Diagnostic_Buffer;
-      Item   : Diagnostic) return Results.Status;
+      Item   : Diagnostic) return Results.Status
+      with SPARK_Mode => Off;
+
+   --  Append one diagnostic through a SPARK-compatible procedure profile.
+   --  @param Buffer Buffer to update.
+   --  @param Item Diagnostic to append.
+   --  @param Status Success or capacity failure.
+   procedure Append_Checked
+     (Buffer : in out Diagnostic_Buffer;
+      Item   : Diagnostic;
+      Status : out Results.Status);
 
    --  Return the number of stored diagnostics.
    --  @param Buffer Buffer to inspect.

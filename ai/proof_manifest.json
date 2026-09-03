@@ -3,54 +3,239 @@
   "proof_tool": "GNATprove",
   "release_gate": true,
   "current_project_flow_pass": {
-    "command": "gnatprove -P shaping.gpr --mode=flow --level=0",
+    "command": "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
     "status": "passed",
-    "analyzed_units": 77,
-    "flow_checks": 159,
-    "flow_checks_proved": 159
+    "analyzed_units": 118,
+    "flow_checks": 529,
+    "flow_checks_proved": 529
   },
   "tests_project_flow_pass": {
     "command": "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0",
     "status": "passed",
-    "analyzed_units": 121,
-    "flow_checks": 159,
-    "flow_checks_proved": 159
+    "analyzed_units": 175,
+    "flow_checks": 1080,
+    "flow_checks_proved": 1080
   },
   "targets": [
     {
-      "package": "Shaping.Internal.Byte_Views",
-      "proof_level": "planned",
+      "package": "Shaping.Results",
+      "proof_level": "flow",
       "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Explicit status result target"
+    },
+    {
+      "package": "Shaping.Errors",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Structured error and severity classifier target"
+    },
+    {
+      "package": "Shaping.Tags",
+      "proof_level": "flow",
+      "assumptions": [
+        "Try_Parse is a compatibility function wrapper for the SPARK-compatible Parse procedure"
+      ],
+      "unproved_checks": [],
+      "justification": "Strict four-byte tag representation target"
+    },
+    {
+      "package": "Shaping.OpenType",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "OpenType table-status taxonomy target"
+    },
+    {
+      "package": "Shaping.OpenType.Layout",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "GSUB and GPOS lookup-kind taxonomy target"
+    },
+    {
+      "package": "Shaping.OpenType.Metrics",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Renderer-neutral metric taxonomy target"
+    },
+    {
+      "package": "Shaping.OpenType.Names",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "OpenType name-ID taxonomy target"
+    },
+    {
+      "package": "Shaping.Containers",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Container format classifier target"
+    },
+    {
+      "package": "Shaping.Containers.WOFF",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "WOFF public signature and status helper target"
+    },
+    {
+      "package": "Shaping.Containers.WOFF2",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "WOFF2 public signature and status helper target"
+    },
+    {
+      "package": "Shaping.Diagnostics",
+      "proof_level": "flow",
+      "assumptions": [
+        "Append is a compatibility function wrapper for the SPARK-compatible Append_Checked procedure"
+      ],
+      "unproved_checks": [],
+      "justification": "Locale-neutral diagnostic record and bounded buffer target"
+    },
+    {
+      "package": "Shaping.Internal.Byte_Views",
+      "proof_level": "flow",
+      "assumptions": [
+        "Borrowed Byte_View wrappers remain outside SPARK due access fields; checked reader kernels are flow proved"
+      ],
       "unproved_checks": [],
       "justification": "Initial byte bounds kernel target"
     },
     {
+      "package": "Shaping.Internal.Byte_Writers",
+      "proof_level": "flow",
+      "assumptions": [
+        "Byte_Writer wrappers remain outside SPARK due access fields; checked writer kernels are flow proved"
+      ],
+      "unproved_checks": [],
+      "justification": "Bounded byte writer kernel target"
+    },
+    {
       "package": "Shaping.Internal.Checked_Arithmetic",
-      "proof_level": "planned",
+      "proof_level": "flow",
       "assumptions": [],
       "unproved_checks": [],
       "justification": "Initial checked arithmetic kernel target"
     },
     {
       "package": "Shaping.Internal.Definition_Lexer",
-      "proof_level": "planned",
-      "assumptions": [],
+      "proof_level": "flow",
+      "assumptions": [
+        "Next_Token scans lexer state outside SPARK; token and parser behavior are covered by AUnit"
+      ],
       "unproved_checks": [],
-      "justification": "Initial generated-tooling lexer target"
+      "justification": "Ada-like Shaping-DSL lexical scanner target"
+    },
+    {
+      "package": "Shaping.Internal.Definition_Parser",
+      "proof_level": "flow",
+      "assumptions": [
+        "Parse remains outside SPARK because it owns lexer state; bounded parsed accessors are flow proved"
+      ],
+      "unproved_checks": [],
+      "justification": "Span-preserving parsed model accessor target"
+    },
+    {
+      "package": "Shaping.Internal.Definition_Semantics",
+      "proof_level": "flow",
+      "assumptions": [
+        "Semantic validation traverses source and dependency state; bounded accessors are flow proved"
+      ],
+      "unproved_checks": [],
+      "justification": "Validated DSL semantic model accessor target"
+    },
+    {
+      "package": "Shaping.Internal.Definition_Generation",
+      "proof_level": "flow",
+      "assumptions": [
+        "Lower remains outside SPARK due source ordering; bounded generation accessors are flow proved"
+      ],
+      "unproved_checks": [],
+      "justification": "Deterministic DSL generation model accessor target"
+    },
+    {
+      "package": "Shaping.Internal.Definition_Ada_Generator",
+      "proof_level": "flow",
+      "assumptions": [
+        "Generate remains outside SPARK due string output; AUnit and release-check cover emitted manifests"
+      ],
+      "unproved_checks": [],
+      "justification": "Bounded Shaping-DSL Ada generator target"
+    },
+    {
+      "package": "Shaping.Internal.Definition_Formatter",
+      "proof_level": "flow",
+      "assumptions": [
+        "Format wraps parse-and-format; Format_Parsed_Checked is the SPARK-compatible formatter"
+      ],
+      "unproved_checks": [],
+      "justification": "Bounded canonical formatter target"
+    },
+    {
+      "package": "Shaping.Internal.Definition_Migration",
+      "proof_level": "flow",
+      "assumptions": [
+        "Migrate_To_Current wraps parse-and-migrate; Migrate_Parsed_Checked is SPARK-compatible"
+      ],
+      "unproved_checks": [],
+      "justification": "Explicit DSL schema migration and structured report target"
     },
     {
       "package": "Shaping.Internal.Definition_Sets",
-      "proof_level": "planned",
-      "assumptions": [],
+      "proof_level": "flow",
+      "assumptions": [
+        "Definition-set construction traverses source handles; bounded accessors and AUnit cover behavior"
+      ],
       "unproved_checks": [],
-      "justification": "Initial definition dependency graph target"
+      "justification": "Bounded Shaping-DSL definition-set validation target"
+    },
+    {
+      "package": "Shaping.Internal.Definition_Schemas",
+      "proof_level": "flow",
+      "assumptions": [
+        "Constants-only spec is analyzed by root/tests flow passes and exercised by dependent units"
+      ],
+      "unproved_checks": [],
+      "justification": "Canonical Shaping-DSL schema constants target"
+    },
+    {
+      "package": "Shaping.Internal.Definition_Generated_Verifier",
+      "proof_level": "flow",
+      "assumptions": [
+        "Line_Count_Checked provides the SPARK-compatible count parsing helper for generated manifest verification"
+      ],
+      "unproved_checks": [],
+      "justification": "Generated Ada manifest skeleton verifier target"
     },
     {
       "package": "Shaping.Internal.Definition_Table_Schemas",
       "proof_level": "flow",
-      "assumptions": [],
+      "assumptions": [
+        "Compile wraps an out-parameter API; Compile_Checked is the SPARK-compatible schema compiler",
+        "Semantic table accessors used by Compile_Checked are flow proved in the tests project"
+      ],
       "unproved_checks": [],
       "justification": "Shaping-DSL table schema compilation target"
+    },
+    {
+      "package": "Shaping.Internal.Definition_Diagnostics",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Shaping-DSL stable diagnostic mapping target"
+    },
+    {
+      "package": "Shaping.Complex",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Complex-script category hook target"
     },
     {
       "package": "Shaping.Unicode",
@@ -58,6 +243,15 @@
       "assumptions": [],
       "unproved_checks": [],
       "justification": "Unicode scalar, normalization, and Hangul primitive target"
+    },
+    {
+      "package": "Shaping.Generated.Unicode_Data",
+      "proof_level": "flow",
+      "assumptions": [
+        "Legacy Compose function is a compatibility wrapper for the SPARK-compatible Compose_Checked procedure"
+      ],
+      "unproved_checks": [],
+      "justification": "Generated Unicode 17.0.0 property, decomposition, and composition lookup target"
     },
     {
       "package": "Shaping.Internal.Unicode_Manifests",
@@ -125,9 +319,56 @@
     {
       "package": "Shaping.Internal.SFNT",
       "proof_level": "flow",
-      "assumptions": [],
+      "assumptions": [
+        "Container validation traverses Byte_View state; helpers, AUnit fixtures, and release-check cover it"
+      ],
       "unproved_checks": [],
       "justification": "SFNT, TTC, WOFF, and WOFF2 directory validation target"
+    },
+    {
+      "package": "Shaping.Internal.Synthetic_SFNT",
+      "proof_level": "flow",
+      "assumptions": [
+        "Synthetic fixtures own byte-writer state outside SPARK; AUnit validates public face behavior"
+      ],
+      "unproved_checks": [],
+      "justification": "Ada-generated SFNT and TTC fixture target"
+    },
+    {
+      "package": "Shaping.Internal.SFNT_Serialization",
+      "proof_level": "flow",
+      "assumptions": [
+        "SFNT serialization remains outside SPARK; writer kernels and reopen tests cover determinism"
+      ],
+      "unproved_checks": [],
+      "justification": "Deterministic bounded SFNT serialization target"
+    },
+    {
+      "package": "Shaping.Faces",
+      "proof_level": "flow",
+      "assumptions": [
+        "Faces use controlled owned/borrowed storage outside SPARK; AUnit covers metadata and views"
+      ],
+      "unproved_checks": [],
+      "justification": "Immutable public face container and table metadata target"
+    },
+    {
+      "package": "Shaping.Faces.Storage",
+      "proof_level": "flow",
+      "assumptions": [
+        "Owned face storage remains outside SPARK; constructor tests cover lifetime and ownership"
+      ],
+      "unproved_checks": [],
+      "justification": "Controlled face ownership storage target"
+    },
+    {
+      "package": "Shaping.Faces.Fingerprints",
+      "proof_level": "flow",
+      "assumptions": [
+        "Fingerprinting delegates SHA-256 to cryptolib; deterministic AUnit vectors cover behavior"
+      ],
+      "unproved_checks": [],
+      "justification": "Cryptolib-backed face source fingerprint target"
     },
     {
       "package": "Shaping.Internal.OpenType_Manifests",
@@ -146,14 +387,21 @@
     {
       "package": "Shaping.Fonts",
       "proof_level": "flow",
-      "assumptions": [],
+      "assumptions": [
+        "Variation-set storage and lookup operations are flow proved through checked operations",
+        "Font wrappers remain outside SPARK due service access fields; AUnit covers immutable storage"
+      ],
       "unproved_checks": [],
       "justification": "Immutable font updates, generated head metrics, and status mapping target"
     },
     {
       "package": "Shaping.Text",
       "proof_level": "flow",
-      "assumptions": [],
+      "assumptions": [
+        "Borrowed Text_View constructors and view decoders remain outside SPARK due access fields",
+        "Checked UTF decode and replacement procedures provide SPARK-compatible array-backed kernels",
+        "SPARK-compatible helpers validate scalar clusters and decoded item/context ranges"
+      ],
       "unproved_checks": [],
       "justification": "UTF decoding bounds, scalar views, and failure-state target"
     },
@@ -163,6 +411,13 @@
       "assumptions": [],
       "unproved_checks": [],
       "justification": "Atomic glyph-buffer mutation and provenance target"
+    },
+    {
+      "package": "Shaping.Buffers",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Workspace mutation accounting target used by glyph-buffer kernels"
     },
     {
       "package": "Shaping.Internal.Lookup_Kernel",
@@ -195,23 +450,40 @@
     {
       "package": "Shaping.Features",
       "proof_level": "flow",
-      "assumptions": [],
+      "assumptions": [
+        "Public out-parameter wrappers are SPARK_Mode Off; checked parsers provide proof profiles",
+        "Include_Checked and Include_Range_Checked provide SPARK-compatible bounded feature-entry mutation profiles",
+        "Normalize/Protect wrappers delegate to SPARK-compatible checked profiles"
+      ],
       "unproved_checks": [],
       "justification": "Feature parsing and bounded feature-set target"
     },
     {
       "package": "Shaping.Shape_Results",
       "proof_level": "flow",
-      "assumptions": [],
+      "assumptions": [
+        "Public result builders are SPARK_Mode Off and delegate to checked construction profiles"
+      ],
       "unproved_checks": [],
       "justification": "Immutable shape result and no-partial-output target"
     },
     {
+      "package": "Shaping.Serialization",
+      "proof_level": "flow",
+      "assumptions": [
+        "Serialize_Shape_Result is SPARK_Mode Off; checked serialization provides the proof profile"
+      ],
+      "unproved_checks": [],
+      "justification": "Bounded canonical shape-result JSON serialization target"
+    },
+    {
       "package": "Shaping.Shaping",
       "proof_level": "flow",
-      "assumptions": [],
+      "assumptions": [
+        "Cancellation and profile limit helpers are flow proved; AUnit covers shaping wrappers"
+      ],
       "unproved_checks": [],
-      "justification": "Generic shaping bounded execution and cluster propagation target"
+      "justification": "Cancellation source state, resource-limit profile, and bounded shaping behavior target"
     },
     {
       "package": "Shaping.Scripts",
@@ -219,6 +491,13 @@
       "assumptions": [],
       "unproved_checks": [],
       "justification": "Script support and pipeline classification target"
+    },
+    {
+      "package": "Shaping.Generated.Script_Registry",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Generated script support classification target"
     },
     {
       "package": "Shaping.Complex",
@@ -279,9 +558,12 @@
     {
       "package": "Shaping.Subsetting",
       "proof_level": "flow",
-      "assumptions": [],
+      "assumptions": [
+        "Subset_To_SFNT, checksum helpers, and reopened-face access remain SPARK_Mode Off",
+        "Checked request operations and result metadata cover the bounded subsetting model"
+      ],
       "unproved_checks": [],
-      "justification": "Bounded subset request, serialization, and no-partial-result target"
+      "justification": "Bounded subset request, workspace, and result model target"
     },
     {
       "package": "Shaping.Compatibility",

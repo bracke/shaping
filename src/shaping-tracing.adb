@@ -1,6 +1,8 @@
 with Shaping.Errors;
 
-package body Shaping.Tracing is
+package body Shaping.Tracing
+  with SPARK_Mode
+is
    procedure Reset (Buffer : out Trace_Buffer) is
    begin
       Buffer := (Total => 0, Events => [others => <>]);
@@ -10,16 +12,30 @@ package body Shaping.Tracing is
      (Buffer : in out Trace_Buffer;
       Family : Trace_Event_Family;
       ID     : Trace_Event_ID := 0) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Append_Checked (Buffer, Family, ID, Status);
+      return Status;
+   end Append;
+
+   procedure Append_Checked
+     (Buffer : in out Trace_Buffer;
+      Family : Trace_Event_Family;
+      ID     : Trace_Event_ID;
+      Status : out Results.Status)
    is
    begin
       if Buffer.Total = Max_Trace_Events then
-         return Results.Failure (Errors.Capacity_Exceeded);
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
       end if;
 
       Buffer.Total := Buffer.Total + 1;
       Buffer.Events (Buffer.Total) := (ID => ID, Family => Family);
-      return Results.Success;
-   end Append;
+      Status := Results.Success;
+   end Append_Checked;
 
    function Count (Buffer : Trace_Buffer) return Natural is
    begin
