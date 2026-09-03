@@ -2039,6 +2039,10 @@ package body Shaping.Subsetting is
 
       procedure Put_U64 (Value : Interfaces.Unsigned_64; Status : in out Results.Status);
 
+      procedure Put_Tag_Bytes
+        (Value  : Tags.Tag_Value;
+         Status : in out Results.Status);
+
       procedure Put (Text : String; Status : in out Results.Status) is
       begin
          if not Results.Is_Success (Status) then
@@ -2078,6 +2082,22 @@ package body Shaping.Subsetting is
 
          Put (Buffer (First .. Buffer'Last), Status);
       end Put_U64;
+
+      procedure Put_Tag_Bytes
+        (Value  : Tags.Tag_Value;
+         Status : in out Results.Status)
+      is
+      begin
+         Put ("[", Status);
+         for Index in Value'Range loop
+            if Index > Value'First then
+               Put (",", Status);
+            end if;
+
+            Put_U64 (Interfaces.Unsigned_64 (Value (Index)), Status);
+         end loop;
+         Put ("]", Status);
+      end Put_Tag_Bytes;
    begin
       Status := Results.Success;
       Put ("{""schema_version"":1,""kind"":""subset_result"",""success"":", Status);
@@ -2110,6 +2130,19 @@ package body Shaping.Subsetting is
       Put_U64 (Interfaces.Unsigned_64 (Result.Name_Count), Status);
       Put (",""dependency_count"":", Status);
       Put_U64 (Interfaces.Unsigned_64 (Result.Dependency_Count), Status);
+      Put (",""tables"":[", Status);
+      for Index in 1 .. Result.Tables loop
+         if Index > 1 then
+            Put (",", Status);
+         end if;
+
+         Put ("{""tag_bytes"":", Status);
+         Put_Tag_Bytes (Tags.Tag_Value (Result.Table_Tags (Index)), Status);
+         Put (",""reason"":", Status);
+         Put_U64 (Interfaces.Unsigned_64 (Retention_Reason'Pos (Result.Table_Reasons (Index))), Status);
+         Put ("}", Status);
+      end loop;
+      Put ("]", Status);
       Put ("}", Status);
 
       if not Results.Is_Success (Status) then

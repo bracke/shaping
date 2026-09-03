@@ -7330,6 +7330,12 @@ begin
       Assert
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """dependency_count"":1"),
          "subset result json dependency count");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """tables"":[{""tag_bytes"":[104,101,97,100]"),
+         "subset result json table bytes");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """reason"":0"),
+         "subset result json table reason");
       Status :=
         Shaping.Subsetting.Serialize_Result
           (Result => Subset_Result,
