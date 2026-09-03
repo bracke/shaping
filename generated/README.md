@@ -14,6 +14,8 @@ The checked-in generated runtime packages currently include:
   property data;
 * `Shaping.Generated.Script_Registry`: Unicode script support classifications.
 * `Shaping.Generated.OpenType_Head`: OpenType 1.9.1 `head` table codec.
+* `Shaping.Generated.OpenType_Fvar`: OpenType 1.9.1 `fvar` table codec.
+* `Shaping.Generated.OpenType_Avar`: OpenType 1.9.1 `avar` table codec.
 
 Public packages call these generated packages internally. The generated
 namespace is not part of the stable public API.

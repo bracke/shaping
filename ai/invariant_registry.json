@@ -884,6 +884,15 @@
       "failure_behavior": "malformed-font failure with cleared output"
     },
     {
+      "id": "INV-AVAR-NO-PARTIAL-001",
+      "statement": "Generated avar parsing publishes no axis maps until all segment maps validate.",
+      "enforcing_package": "Shaping.Generated.OpenType_Avar",
+      "aunit_coverage": ["Variable_Font_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "malformed-font failure with cleared output"
+    },
+    {
       "id": "INV-FONT-VARIATION-001",
       "statement": "Font variation coordinate updates are functional and inspectable by one-based index.",
       "enforcing_package": "Shaping.Fonts",

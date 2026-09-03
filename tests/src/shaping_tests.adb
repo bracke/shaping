@@ -2,6 +2,7 @@ with Ada.Text_IO;
 
 with AUnit.Assertions;
 with Interfaces;
+with Shaping.Generated.OpenType_Avar;
 with Shaping.Generated.OpenType_Fvar;
 with Shaping.Generated.OpenType_COLR;
 with Shaping.Generated.OpenType_CPAL;
@@ -974,6 +975,9 @@ begin
       Broken_Fvar_Data : aliased Shaping.Byte_Array := [1 .. 36 => 0];
       Fvar_Table : Shaping.Generated.OpenType_Fvar.Fvar_Table;
       Fvar_Axis : Shaping.OpenType.Variations.Axis_Record;
+      Avar_Data : aliased Shaping.Byte_Array := [1 .. 22 => 0];
+      Broken_Avar_Data : aliased Shaping.Byte_Array := [1 .. 22 => 0];
+      Avar_Table : Shaping.Generated.OpenType_Avar.Avar_Table;
       Region : constant Shaping.OpenType.Variations.Variation_Region :=
         (Axis_Tag => Shaping.Tags.Axis_Tag (Shaping.Tags.Make ('w', 'g', 'h', 't')),
          Start_Coordinate => 0,
@@ -1250,6 +1254,63 @@ begin
               "generated fvar rejects invalid axis");
       Assert (Shaping.Generated.OpenType_Fvar.Axis_Count (Fvar_Table) = 0,
               "failed generated fvar clears output");
+
+      declare
+         Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
+           Shaping.Internal.Byte_Writers.Create (Avar_Data'Unchecked_Access);
+      begin
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "avar major");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "avar minor");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "avar reserved");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "avar axis count");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 3);
+         Assert (Shaping.Results.Is_Success (Status), "avar point count");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16#C000#);
+         Assert (Shaping.Results.Is_Success (Status), "avar first from");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16#C000#);
+         Assert (Shaping.Results.Is_Success (Status), "avar first to");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "avar default from");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "avar default to");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16#4000#);
+         Assert (Shaping.Results.Is_Success (Status), "avar last from");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16#2000#);
+         Assert (Shaping.Results.Is_Success (Status), "avar last to");
+         Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 22, "avar fixture length");
+      end;
+
+      Status :=
+        Shaping.Generated.OpenType_Avar.Read
+          (View => Shaping.Internal.Byte_Views.Borrow (Avar_Data'Unchecked_Access),
+           Table => Avar_Table);
+      Assert (Shaping.Results.Is_Success (Status), "generated avar reads");
+      Assert (Shaping.Generated.OpenType_Avar.Axis_Count (Avar_Table) = 1,
+              "generated avar axis count");
+      Axis_Map := Shaping.Generated.OpenType_Avar.Axis_Map (Avar_Table, 1);
+      Status :=
+        Shaping.OpenType.Variations.Map_Coordinate
+          (Map => Axis_Map,
+           Coordinate => 16#2000#,
+           Mapped => Mapped);
+      Assert (Shaping.Results.Is_Success (Status), "generated avar map evaluates");
+      Assert (Mapped = 16#1000#, "generated avar midpoint mapping");
+
+      Broken_Avar_Data := Avar_Data;
+      Broken_Avar_Data (11) := 16#20#;
+      Broken_Avar_Data (12) := 16#00#;
+      Status :=
+        Shaping.Generated.OpenType_Avar.Read
+          (View => Shaping.Internal.Byte_Views.Borrow (Broken_Avar_Data'Unchecked_Access),
+           Table => Avar_Table);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+              "generated avar rejects unsorted map");
+      Assert (Shaping.Generated.OpenType_Avar.Axis_Count (Avar_Table) = 0,
+              "failed generated avar clears output");
    end;
 
    declare
