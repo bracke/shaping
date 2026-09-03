@@ -9,6 +9,7 @@ is
    type Design_Coordinate is new Integer;
 
    Max_Variation_Regions : constant Positive := 16;
+   Max_Axis_Map_Points : constant Positive := 16;
 
    type Axis_Record is record
       Tag : Tags.Axis_Tag := [others => 0];
@@ -26,6 +27,13 @@ is
    end record;
 
    type Variation_Store is private;
+
+   type Axis_Map_Point is record
+      From_Coordinate : Normalized_Coordinate := 0;
+      To_Coordinate : Normalized_Coordinate := 0;
+   end record;
+
+   type Axis_Map is private;
 
    --  Validate axis bounds.
    --  @param Axis Axis record to validate.
@@ -132,6 +140,72 @@ is
       Adjustment : out Design_Units;
       Status     : out Results.Status);
 
+   --  Return an empty axis normalization map.
+   --  @return Empty axis map.
+   function Empty_Axis_Map return Axis_Map;
+
+   --  Return the number of points in an axis map.
+   --  @param Map Axis map to inspect.
+   --  @return Stored point count.
+   function Axis_Map_Point_Count (Map : Axis_Map) return Natural;
+
+   --  Return one point from an axis map.
+   --  @param Map Axis map to inspect.
+   --  @param Index One-based point index.
+   --  @return Stored map point, or a zero point when out of range.
+   function Axis_Map_Point_At
+     (Map   : Axis_Map;
+      Index : Positive) return Axis_Map_Point;
+
+   --  Add one point to an axis map.
+   --  @param Map Axis map to update.
+   --  @param Point Point to append.
+   --  @param Result Updated map.
+   --  @return Success or structured capacity failure.
+   function Include_Axis_Map_Point
+     (Map    : Axis_Map;
+      Point  : Axis_Map_Point;
+      Result : out Axis_Map) return Results.Status
+      with SPARK_Mode => Off;
+
+   --  Checked procedure form of Include_Axis_Map_Point for SPARK flow analysis.
+   --  @param Map Axis map to update.
+   --  @param Point Point to append.
+   --  @param Result Updated map.
+   --  @param Status Success or structured capacity failure.
+   procedure Include_Axis_Map_Point_Checked
+     (Map    : Axis_Map;
+      Point  : Axis_Map_Point;
+      Result : out Axis_Map;
+      Status : out Results.Status);
+
+   --  Validate an axis map for monotone normalized-coordinate mapping.
+   --  @param Map Axis map to validate.
+   --  @return Success when every from/to coordinate is monotone.
+   function Validate_Axis_Map (Map : Axis_Map) return Results.Status;
+
+   --  Map a normalized coordinate through an axis map.
+   --  @param Map Axis map to evaluate.
+   --  @param Coordinate Input normalized coordinate.
+   --  @param Mapped Output normalized coordinate.
+   --  @return Success when the map is valid.
+   function Map_Coordinate
+     (Map        : Axis_Map;
+      Coordinate : Normalized_Coordinate;
+      Mapped     : out Normalized_Coordinate) return Results.Status
+      with SPARK_Mode => Off;
+
+   --  Checked procedure form of Map_Coordinate for SPARK flow analysis.
+   --  @param Map Axis map to evaluate.
+   --  @param Coordinate Input normalized coordinate.
+   --  @param Mapped Output normalized coordinate.
+   --  @param Status Success when the map is valid.
+   procedure Map_Coordinate_Checked
+     (Map        : Axis_Map;
+      Coordinate : Normalized_Coordinate;
+      Mapped     : out Normalized_Coordinate;
+      Status     : out Results.Status);
+
 private
    type Variation_Region_Array is array (Positive range 1 .. Max_Variation_Regions)
      of Variation_Region;
@@ -139,5 +213,13 @@ private
    type Variation_Store is record
       Regions : Variation_Region_Array := [others => <>];
       Total : Natural range 0 .. Max_Variation_Regions := 0;
+   end record;
+
+   type Axis_Map_Point_Array is array (Positive range 1 .. Max_Axis_Map_Points)
+     of Axis_Map_Point;
+
+   type Axis_Map is record
+      Points : Axis_Map_Point_Array := [others => <>];
+      Total : Natural range 0 .. Max_Axis_Map_Points := 0;
    end record;
 end Shaping.OpenType.Variations;

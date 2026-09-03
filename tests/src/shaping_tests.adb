@@ -988,6 +988,10 @@ begin
       Next_Store : Shaping.OpenType.Variations.Variation_Store;
       Stored_Region : Shaping.OpenType.Variations.Variation_Region;
       Adjustment : Shaping.Design_Units;
+      Axis_Map : Shaping.OpenType.Variations.Axis_Map;
+      Next_Axis_Map : Shaping.OpenType.Variations.Axis_Map;
+      Axis_Point : Shaping.OpenType.Variations.Axis_Map_Point;
+      Mapped : Shaping.OpenType.Variations.Normalized_Coordinate;
    begin
       Status := Shaping.OpenType.Variations.Validate_Axis (Axis);
       Assert (Shaping.Results.Is_Success (Status), "variation axis validates");
@@ -1106,6 +1110,84 @@ begin
               "variation store rejects over-capacity region");
       Assert (Shaping.OpenType.Variations.Region_Count (Next_Store) = 0,
               "variation store capacity failure clears result");
+      Axis_Map := Shaping.OpenType.Variations.Empty_Axis_Map;
+      Status :=
+        Shaping.OpenType.Variations.Map_Coordinate
+          (Map => Axis_Map,
+           Coordinate => 16#1000#,
+           Mapped => Mapped);
+      Assert (Shaping.Results.Is_Success (Status), "empty axis map evaluates");
+      Assert (Mapped = 16#1000#, "empty axis map is identity");
+      Status :=
+        Shaping.OpenType.Variations.Include_Axis_Map_Point
+          (Map => Axis_Map,
+           Point => (From_Coordinate => -16#4000#, To_Coordinate => -16#4000#),
+           Result => Next_Axis_Map);
+      Assert (Shaping.Results.Is_Success (Status), "axis map first point include");
+      Axis_Map := Next_Axis_Map;
+      Status :=
+        Shaping.OpenType.Variations.Include_Axis_Map_Point
+          (Map => Axis_Map,
+           Point => (From_Coordinate => 0, To_Coordinate => 0),
+           Result => Next_Axis_Map);
+      Assert (Shaping.Results.Is_Success (Status), "axis map default point include");
+      Axis_Map := Next_Axis_Map;
+      Status :=
+        Shaping.OpenType.Variations.Include_Axis_Map_Point
+          (Map => Axis_Map,
+           Point => (From_Coordinate => 16#4000#, To_Coordinate => 16#2000#),
+           Result => Next_Axis_Map);
+      Assert (Shaping.Results.Is_Success (Status), "axis map last point include");
+      Axis_Map := Next_Axis_Map;
+      Assert (Shaping.OpenType.Variations.Axis_Map_Point_Count (Axis_Map) = 3,
+              "axis map point count");
+      Axis_Point := Shaping.OpenType.Variations.Axis_Map_Point_At (Axis_Map, 3);
+      Assert (Axis_Point.To_Coordinate = 16#2000#, "axis map point is retained");
+      Status := Shaping.OpenType.Variations.Validate_Axis_Map (Axis_Map);
+      Assert (Shaping.Results.Is_Success (Status), "axis map validates");
+      Status :=
+        Shaping.OpenType.Variations.Map_Coordinate
+          (Map => Axis_Map,
+           Coordinate => 16#2000#,
+           Mapped => Mapped);
+      Assert (Shaping.Results.Is_Success (Status), "axis map midpoint evaluates");
+      Assert (Mapped = 16#1000#, "axis map midpoint interpolation");
+      Status :=
+        Shaping.OpenType.Variations.Map_Coordinate
+          (Map => Axis_Map,
+           Coordinate => 16#4000#,
+           Mapped => Mapped);
+      Assert (Shaping.Results.Is_Success (Status), "axis map endpoint evaluates");
+      Assert (Mapped = 16#2000#, "axis map endpoint mapping");
+      Status :=
+        Shaping.OpenType.Variations.Include_Axis_Map_Point
+          (Map => Axis_Map,
+           Point => (From_Coordinate => 16#1000#, To_Coordinate => 16#3000#),
+           Result => Next_Axis_Map);
+      Assert (Shaping.Results.Is_Success (Status), "axis map invalid point appends");
+      Status := Shaping.OpenType.Variations.Validate_Axis_Map (Next_Axis_Map);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "axis map rejects unsorted point");
+      Axis_Map := Shaping.OpenType.Variations.Empty_Axis_Map;
+      for Point_Index in 1 .. Shaping.OpenType.Variations.Max_Axis_Map_Points loop
+         Status :=
+           Shaping.OpenType.Variations.Include_Axis_Map_Point
+             (Map => Axis_Map,
+              Point =>
+                (From_Coordinate => Shaping.OpenType.Variations.Normalized_Coordinate
+                   (-16#4000# + Point_Index),
+                 To_Coordinate => 0),
+              Result => Next_Axis_Map);
+         Assert (Shaping.Results.Is_Success (Status), "axis map fills bounded points");
+         Axis_Map := Next_Axis_Map;
+      end loop;
+      Status :=
+        Shaping.OpenType.Variations.Include_Axis_Map_Point
+          (Map => Axis_Map,
+           Point => (From_Coordinate => 16#4000#, To_Coordinate => 0),
+           Result => Next_Axis_Map);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "axis map rejects over-capacity point");
 
       declare
          Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=

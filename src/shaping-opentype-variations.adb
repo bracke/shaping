@@ -12,6 +12,10 @@ is
        End_Coordinate => 0,
        Adjustment_Delta => 0));
 
+   function Empty_Point return Axis_Map_Point is
+     ((From_Coordinate => 0,
+       To_Coordinate => 0));
+
    procedure Region_Scalar_Checked
      (Region     : Variation_Region;
       Coordinate : Normalized_Coordinate;
@@ -290,4 +294,155 @@ is
       Adjustment := Design_Units (Sum);
       Status := Results.Success;
    end Evaluate_Adjustment_Checked;
+
+   function Empty_Axis_Map return Axis_Map is
+   begin
+      return (Points => [others => Empty_Point], Total => 0);
+   end Empty_Axis_Map;
+
+   function Axis_Map_Point_Count (Map : Axis_Map) return Natural is
+   begin
+      return Map.Total;
+   end Axis_Map_Point_Count;
+
+   function Axis_Map_Point_At
+     (Map   : Axis_Map;
+      Index : Positive) return Axis_Map_Point
+   is
+   begin
+      if Index > Map.Total then
+         return Empty_Point;
+      end if;
+
+      return Map.Points (Index);
+   end Axis_Map_Point_At;
+
+   function Include_Axis_Map_Point
+     (Map    : Axis_Map;
+      Point  : Axis_Map_Point;
+      Result : out Axis_Map) return Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Include_Axis_Map_Point_Checked
+        (Map => Map,
+         Point => Point,
+         Result => Result,
+         Status => Status);
+      return Status;
+   end Include_Axis_Map_Point;
+
+   procedure Include_Axis_Map_Point_Checked
+     (Map    : Axis_Map;
+      Point  : Axis_Map_Point;
+      Result : out Axis_Map;
+      Status : out Results.Status)
+   is
+   begin
+      Result := Map;
+      if Map.Total = Max_Axis_Map_Points then
+         Result := Empty_Axis_Map;
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
+      end if;
+
+      Result.Total := Map.Total + 1;
+      Result.Points (Result.Total) := Point;
+      Status := Results.Success;
+   end Include_Axis_Map_Point_Checked;
+
+   function Validate_Axis_Map (Map : Axis_Map) return Results.Status is
+   begin
+      if Map.Total = 1 then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      for Index in 2 .. Map.Total loop
+         if Map.Points (Index - 1).From_Coordinate >= Map.Points (Index).From_Coordinate
+           or else Map.Points (Index - 1).To_Coordinate > Map.Points (Index).To_Coordinate
+         then
+            return Results.Failure (Errors.Invalid_Argument);
+         end if;
+      end loop;
+
+      return Results.Success;
+   end Validate_Axis_Map;
+
+   function Map_Coordinate
+     (Map        : Axis_Map;
+      Coordinate : Normalized_Coordinate;
+      Mapped     : out Normalized_Coordinate) return Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Map_Coordinate_Checked
+        (Map => Map,
+         Coordinate => Coordinate,
+         Mapped => Mapped,
+         Status => Status);
+      return Status;
+   end Map_Coordinate;
+
+   procedure Map_Coordinate_Checked
+     (Map        : Axis_Map;
+      Coordinate : Normalized_Coordinate;
+      Mapped     : out Normalized_Coordinate;
+      Status     : out Results.Status)
+   is
+      From_First : Wide_Coordinate;
+      From_Last : Wide_Coordinate;
+      To_First : Wide_Coordinate;
+      To_Last : Wide_Coordinate;
+      Scaled : Wide_Coordinate;
+   begin
+      Mapped := Coordinate;
+      if Map.Total = 0 then
+         Status := Results.Success;
+         return;
+      end if;
+
+      Status := Validate_Axis_Map (Map);
+      if not Results.Is_Success (Status) then
+         return;
+      end if;
+
+      if Coordinate <= Map.Points (1).From_Coordinate then
+         Mapped := Map.Points (1).To_Coordinate;
+         Status := Results.Success;
+         return;
+      elsif Coordinate >= Map.Points (Map.Total).From_Coordinate then
+         Mapped := Map.Points (Map.Total).To_Coordinate;
+         Status := Results.Success;
+         return;
+      end if;
+
+      for Index in 2 .. Map.Total loop
+         if Coordinate <= Map.Points (Index).From_Coordinate then
+            From_First := Wide_Coordinate (Map.Points (Index - 1).From_Coordinate);
+            From_Last := Wide_Coordinate (Map.Points (Index).From_Coordinate);
+            To_First := Wide_Coordinate (Map.Points (Index - 1).To_Coordinate);
+            To_Last := Wide_Coordinate (Map.Points (Index).To_Coordinate);
+            Scaled :=
+              To_First
+              + ((Wide_Coordinate (Coordinate) - From_First)
+                 * (To_Last - To_First))
+                / (From_Last - From_First);
+            if Scaled < Wide_Coordinate (Normalized_Coordinate'First)
+              or else Scaled > Wide_Coordinate (Normalized_Coordinate'Last)
+            then
+               Mapped := 0;
+               Status := Results.Failure (Errors.Arithmetic_Overflow);
+               return;
+            end if;
+
+            Mapped := Normalized_Coordinate (Scaled);
+            Status := Results.Success;
+            return;
+         end if;
+      end loop;
+
+      Status := Results.Success;
+   end Map_Coordinate_Checked;
 end Shaping.OpenType.Variations;
