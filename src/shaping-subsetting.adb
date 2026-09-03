@@ -1169,6 +1169,120 @@ package body Shaping.Subsetting is
       Workspace := (Retained_Tables => 0, Closure_Rounds => 0);
    end Reset;
 
+   function Estimate_SFNT_Output_Length
+     (Source   : Faces.Face;
+      Request  : Subset_Request;
+      Required : out Byte_Count) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Source_Table_Count : Natural;
+      Retained_Count : Natural := 0;
+      Status : Results.Status;
+      Total : Interfaces.Unsigned_64;
+   begin
+      Required := 0;
+      if not Faces.Is_Valid (Source) or else Faces.Face_Count (Source) = 0 then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Status := Faces.Table_Count (Source, 0, Source_Table_Count);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Source_Table_Count = 0 or else Source_Table_Count > Max_Subset_Tables then
+         return Results.Failure (Errors.Capacity_Exceeded);
+      end if;
+
+      Total := Interfaces.Unsigned_64 (Header_Size);
+      for Index in 1 .. Source_Table_Count loop
+         declare
+            Info : Faces.Table_Info;
+         begin
+            Status := Faces.Table (Source, 0, Index, Info);
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            if Request.Table_Policy = Retain_All_Tables
+              or else Contains_Table (Request, Faces.Tag (Info))
+            then
+               Retained_Count := Retained_Count + 1;
+               Total :=
+                 Total
+                 + Interfaces.Unsigned_64 (Record_Size)
+                 + Interfaces.Unsigned_64 (Aligned_Length (Byte_Count (Faces.Length (Info))));
+            end if;
+         end;
+      end loop;
+
+      if Retained_Count = 0 then
+         return Results.Failure (Errors.Invalid_Argument);
+      elsif Total > Interfaces.Unsigned_64 (Byte_Count'Last) then
+         return Results.Failure (Errors.Arithmetic_Overflow);
+      end if;
+
+      Required := Byte_Count (Total);
+      return Results.Success;
+   end Estimate_SFNT_Output_Length;
+
+   function Estimate_WOFF_Output_Length
+     (Source   : Faces.Face;
+      Request  : Subset_Request;
+      Required : out Byte_Count) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Source_Table_Count : Natural;
+      Retained_Count : Natural := 0;
+      Status : Results.Status;
+      Total : Interfaces.Unsigned_64;
+   begin
+      Required := 0;
+      if not Faces.Is_Valid (Source) or else Faces.Face_Count (Source) = 0 then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Status := Faces.Table_Count (Source, 0, Source_Table_Count);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Source_Table_Count = 0 or else Source_Table_Count > Max_Subset_Tables then
+         return Results.Failure (Errors.Capacity_Exceeded);
+      end if;
+
+      Total := Interfaces.Unsigned_64 (WOFF_Header_Size);
+      for Index in 1 .. Source_Table_Count loop
+         declare
+            Info : Faces.Table_Info;
+         begin
+            Status := Faces.Table (Source, 0, Index, Info);
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            if Request.Table_Policy = Retain_All_Tables
+              or else Contains_Table (Request, Faces.Tag (Info))
+            then
+               Retained_Count := Retained_Count + 1;
+               Total :=
+                 Total
+                 + Interfaces.Unsigned_64 (WOFF_Record_Size)
+                 + Interfaces.Unsigned_64 (Aligned_Length (Byte_Count (Faces.Length (Info))));
+            end if;
+         end;
+      end loop;
+
+      if Retained_Count = 0 then
+         return Results.Failure (Errors.Invalid_Argument);
+      elsif Total > Interfaces.Unsigned_64 (Byte_Count'Last) then
+         return Results.Failure (Errors.Arithmetic_Overflow);
+      end if;
+
+      Required := Byte_Count (Total);
+      return Results.Success;
+   end Estimate_WOFF_Output_Length;
+
    function Subset_To_SFNT
      (Source    : Faces.Face;
       Request   : Subset_Request;

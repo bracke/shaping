@@ -6652,6 +6652,7 @@ begin
       Subset_JSON : String (1 .. 1_024);
       Small_Subset_JSON : String (1 .. 16);
       Subset_JSON_Written : Natural;
+      Estimated_Subset_Length : Shaping.Byte_Count;
       Axis_Pin : Shaping.Subsetting.Axis_Pin;
       Scalar_Range : Shaping.Subsetting.Code_Point_Range;
       Glyph_Range_Result : Shaping.Subsetting.Glyph_Range;
@@ -7109,6 +7110,13 @@ begin
               "subset dependency capacity failure");
 
       Status :=
+        Shaping.Subsetting.Estimate_SFNT_Output_Length
+          (Source => Face,
+           Request => Request,
+           Required => Estimated_Subset_Length);
+      Assert (Shaping.Results.Is_Success (Status), "subset sfnt estimate succeeds");
+      Assert (Estimated_Subset_Length = 32, "subset sfnt estimate value");
+      Status :=
         Shaping.Subsetting.Subset_To_SFNT
           (Source => Face,
            Request => Request,
@@ -7253,6 +7261,13 @@ begin
       Assert (Shaping.Results.Is_Success (Status), "subset table metadata");
       Assert (Shaping.Tags.Image (Shaping.Tags.Tag_Value (Shaping.Faces.Tag (Table_Info))) = "head",
               "subset retained head tag");
+      Status :=
+        Shaping.Subsetting.Estimate_WOFF_Output_Length
+          (Source => Face,
+           Request => Request,
+           Required => Estimated_Subset_Length);
+      Assert (Shaping.Results.Is_Success (Status), "subset woff estimate succeeds");
+      Assert (Estimated_Subset_Length = 68, "subset woff estimate value");
       Status :=
         Shaping.Subsetting.Subset_To_WOFF
           (Source => Face,

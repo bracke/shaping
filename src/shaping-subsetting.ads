@@ -463,6 +463,28 @@ package Shaping.Subsetting is
    procedure Reset (Workspace : out Subset_Workspace)
      with SPARK_Mode;
 
+   --  Estimate the deterministic SFNT subset output length.
+   --  @param Source Validated source face.
+   --  @param Request Normalized subset request.
+   --  @param Required Required output byte count when successful.
+   --  @return Success unless validation or request selection fails.
+   function Estimate_SFNT_Output_Length
+     (Source   : Faces.Face;
+      Request  : Subset_Request;
+      Required : out Byte_Count) return Results.Status
+     with SPARK_Mode => Off;
+
+   --  Estimate the deterministic WOFF subset output length.
+   --  @param Source Validated source face.
+   --  @param Request Normalized subset request.
+   --  @param Required Required output byte count when successful.
+   --  @return Success unless validation or request selection fails.
+   function Estimate_WOFF_Output_Length
+     (Source   : Faces.Face;
+      Request  : Subset_Request;
+      Required : out Byte_Count) return Results.Status
+     with SPARK_Mode => Off;
+
    --  Create a deterministic SFNT subset in caller-provided storage.
    --  @param Source Validated source face.
    --  @param Request Normalized subset request.

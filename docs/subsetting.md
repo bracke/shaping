@@ -21,6 +21,7 @@ Stage 12 adds the first bounded public subsetting API.
 * requested OpenType name retention;
 * requested explicit dependency roots;
 * reusable subset workspace accounting;
+* deterministic SFNT and WOFF output length estimation;
 * caller-owned SFNT output storage;
 * caller-owned uncompressed WOFF output storage;
 * immutable subset results;
@@ -49,6 +50,11 @@ schema version 1, success status, output length, retained table count, and
 retained selection counts.  The serializer writes into caller-owned `String`
 storage and returns a structured capacity failure with `Written = 0` when the
 buffer is too small.
+
+`Estimate_SFNT_Output_Length` and `Estimate_WOFF_Output_Length` use the same
+table-retention policy and aligned table-length rules as the writers.  They
+return the exact byte count required for deterministic output when the source
+face and request are valid.
 
 Unicode scalar ranges, variation axis selections, named-instance selections,
 glyph ranges, axis pins, color palette selections, feature selections, script
