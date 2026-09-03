@@ -16,6 +16,10 @@ is
      ((From_Coordinate => 0,
        To_Coordinate => 0));
 
+   function Empty_Delta_Set_Index return Delta_Set_Index is
+     ((Outer_Index => 0,
+       Inner_Index => 0));
+
    procedure Region_Scalar_Checked
      (Region     : Variation_Region;
       Coordinate : Normalized_Coordinate;
@@ -445,4 +449,61 @@ is
 
       Status := Results.Success;
    end Map_Coordinate_Checked;
+
+   function Empty_Delta_Set_Index_Map return Delta_Set_Index_Map is
+   begin
+      return (Entries => [others => Empty_Delta_Set_Index], Total => 0);
+   end Empty_Delta_Set_Index_Map;
+
+   function Delta_Set_Index_Count (Map : Delta_Set_Index_Map) return Natural is
+   begin
+      return Map.Total;
+   end Delta_Set_Index_Count;
+
+   function Delta_Set_Index_At
+     (Map   : Delta_Set_Index_Map;
+      Index : Positive) return Delta_Set_Index
+   is
+   begin
+      if Index > Map.Total then
+         return Empty_Delta_Set_Index;
+      end if;
+
+      return Map.Entries (Index);
+   end Delta_Set_Index_At;
+
+   function Include_Delta_Set_Index
+     (Map    : Delta_Set_Index_Map;
+      Value  : Delta_Set_Index;
+      Result : out Delta_Set_Index_Map) return Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Include_Delta_Set_Index_Checked
+        (Map => Map,
+         Value => Value,
+         Result => Result,
+         Status => Status);
+      return Status;
+   end Include_Delta_Set_Index;
+
+   procedure Include_Delta_Set_Index_Checked
+     (Map    : Delta_Set_Index_Map;
+      Value  : Delta_Set_Index;
+      Result : out Delta_Set_Index_Map;
+      Status : out Results.Status)
+   is
+   begin
+      Result := Map;
+      if Map.Total = Max_Delta_Set_Index_Map_Entries then
+         Result := Empty_Delta_Set_Index_Map;
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
+      end if;
+
+      Result.Total := Map.Total + 1;
+      Result.Entries (Result.Total) := Value;
+      Status := Results.Success;
+   end Include_Delta_Set_Index_Checked;
 end Shaping.OpenType.Variations;

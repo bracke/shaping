@@ -15,6 +15,7 @@ and public inspection of immutable font variation coordinates.
 * bounded one-axis variation regions and stores;
 * deterministic fixed-point variation adjustment evaluation.
 * bounded `avar`-style segment maps over normalized coordinates.
+* bounded delta-set index maps for HVAR/VVAR-style metric variation references.
 
 Normalization uses integer arithmetic only.  Host floating-point behavior does
 not affect results.
@@ -72,4 +73,5 @@ service values except for the field being replaced.
 This stage does not yet implement generated `gvar`, HVAR/VVAR table codecs,
 feature variations, variable color paints, static instancing, or variable
 subsetting.  Those build on the named-instance, axis, normalized-coordinate,
-axis-map, variation-store, and MVAR value-record boundary established here.
+axis-map, delta-set index map, variation-store, and MVAR value-record boundary
+established here.

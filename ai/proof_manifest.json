@@ -519,7 +519,7 @@
       "proof_level": "flow",
       "assumptions": [],
       "unproved_checks": [],
-      "justification": "Variable axis, axis-map, and variation-store target"
+      "justification": "Variable axis, axis-map, delta-set index map, and variation-store target"
     },
     {
       "package": "Shaping.Generated.OpenType_Fvar",

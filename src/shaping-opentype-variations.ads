@@ -10,6 +10,7 @@ is
 
    Max_Variation_Regions : constant Positive := 16;
    Max_Axis_Map_Points : constant Positive := 16;
+   Max_Delta_Set_Index_Map_Entries : constant Positive := 64;
 
    type Axis_Record is record
       Tag : Tags.Axis_Tag := [others => 0];
@@ -34,6 +35,13 @@ is
    end record;
 
    type Axis_Map is private;
+
+   type Delta_Set_Index is record
+      Outer_Index : Natural := 0;
+      Inner_Index : Natural := 0;
+   end record;
+
+   type Delta_Set_Index_Map is private;
 
    --  Validate axis bounds.
    --  @param Axis Axis record to validate.
@@ -206,6 +214,45 @@ is
       Mapped     : out Normalized_Coordinate;
       Status     : out Results.Status);
 
+   --  Return an empty delta-set index map.
+   --  @return Empty delta-set index map.
+   function Empty_Delta_Set_Index_Map return Delta_Set_Index_Map;
+
+   --  Return the number of delta-set index map entries.
+   --  @param Map Delta-set index map to inspect.
+   --  @return Stored entry count.
+   function Delta_Set_Index_Count (Map : Delta_Set_Index_Map) return Natural;
+
+   --  Return one delta-set index map entry.
+   --  @param Map Delta-set index map to inspect.
+   --  @param Index One-based map entry index.
+   --  @return Stored delta-set index, or a zero index when out of range.
+   function Delta_Set_Index_At
+     (Map   : Delta_Set_Index_Map;
+      Index : Positive) return Delta_Set_Index;
+
+   --  Add one entry to a bounded delta-set index map.
+   --  @param Map Delta-set index map to update.
+   --  @param Value Delta-set index to append.
+   --  @param Result Updated map.
+   --  @return Success or structured capacity failure.
+   function Include_Delta_Set_Index
+     (Map    : Delta_Set_Index_Map;
+      Value  : Delta_Set_Index;
+      Result : out Delta_Set_Index_Map) return Results.Status
+      with SPARK_Mode => Off;
+
+   --  Checked procedure form of Include_Delta_Set_Index for SPARK flow analysis.
+   --  @param Map Delta-set index map to update.
+   --  @param Value Delta-set index to append.
+   --  @param Result Updated map.
+   --  @param Status Success or structured capacity failure.
+   procedure Include_Delta_Set_Index_Checked
+     (Map    : Delta_Set_Index_Map;
+      Value  : Delta_Set_Index;
+      Result : out Delta_Set_Index_Map;
+      Status : out Results.Status);
+
 private
    type Variation_Region_Array is array (Positive range 1 .. Max_Variation_Regions)
      of Variation_Region;
@@ -221,5 +268,13 @@ private
    type Axis_Map is record
       Points : Axis_Map_Point_Array := [others => <>];
       Total : Natural range 0 .. Max_Axis_Map_Points := 0;
+   end record;
+
+   type Delta_Set_Index_Array is array
+     (Positive range 1 .. Max_Delta_Set_Index_Map_Entries) of Delta_Set_Index;
+
+   type Delta_Set_Index_Map is record
+      Entries : Delta_Set_Index_Array := [others => <>];
+      Total : Natural range 0 .. Max_Delta_Set_Index_Map_Entries := 0;
    end record;
 end Shaping.OpenType.Variations;

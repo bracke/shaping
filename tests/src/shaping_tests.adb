@@ -1004,6 +1004,9 @@ begin
       Next_Axis_Map : Shaping.OpenType.Variations.Axis_Map;
       Axis_Point : Shaping.OpenType.Variations.Axis_Map_Point;
       Mapped : Shaping.OpenType.Variations.Normalized_Coordinate;
+      Delta_Map : Shaping.OpenType.Variations.Delta_Set_Index_Map;
+      Next_Delta_Map : Shaping.OpenType.Variations.Delta_Set_Index_Map;
+      Delta_Index : Shaping.OpenType.Variations.Delta_Set_Index;
    begin
       Status := Shaping.OpenType.Variations.Validate_Axis (Axis);
       Assert (Shaping.Results.Is_Success (Status), "variation axis validates");
@@ -1200,6 +1203,39 @@ begin
            Result => Next_Axis_Map);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
               "axis map rejects over-capacity point");
+      Delta_Map := Shaping.OpenType.Variations.Empty_Delta_Set_Index_Map;
+      Assert (Shaping.OpenType.Variations.Delta_Set_Index_Count (Delta_Map) = 0,
+              "delta-set index map starts empty");
+      Status :=
+        Shaping.OpenType.Variations.Include_Delta_Set_Index
+          (Map => Delta_Map,
+           Value => (Outer_Index => 2, Inner_Index => 3),
+           Result => Next_Delta_Map);
+      Assert (Shaping.Results.Is_Success (Status), "delta-set index include succeeds");
+      Delta_Map := Next_Delta_Map;
+      Assert (Shaping.OpenType.Variations.Delta_Set_Index_Count (Delta_Map) = 1,
+              "delta-set index count");
+      Delta_Index := Shaping.OpenType.Variations.Delta_Set_Index_At (Delta_Map, 1);
+      Assert (Delta_Index.Outer_Index = 2, "delta-set outer index retained");
+      Assert (Delta_Index.Inner_Index = 3, "delta-set inner index retained");
+      for Delta_Map_Index in 2 .. Shaping.OpenType.Variations.Max_Delta_Set_Index_Map_Entries loop
+         Status :=
+           Shaping.OpenType.Variations.Include_Delta_Set_Index
+             (Map => Delta_Map,
+              Value => (Outer_Index => Delta_Map_Index, Inner_Index => 0),
+              Result => Next_Delta_Map);
+         Assert (Shaping.Results.Is_Success (Status), "delta-set index map fills entries");
+         Delta_Map := Next_Delta_Map;
+      end loop;
+      Status :=
+        Shaping.OpenType.Variations.Include_Delta_Set_Index
+          (Map => Delta_Map,
+           Value => (Outer_Index => 65, Inner_Index => 0),
+           Result => Next_Delta_Map);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "delta-set index map rejects over-capacity entry");
+      Assert (Shaping.OpenType.Variations.Delta_Set_Index_Count (Next_Delta_Map) = 0,
+              "delta-set index map capacity failure clears result");
 
       declare
          Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
