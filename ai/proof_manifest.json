@@ -617,7 +617,8 @@
       "proof_level": "flow",
       "assumptions": [
         "Subset_To_SFNT, checksum helpers, and reopened-face access remain SPARK_Mode Off",
-        "Checked request operations and result metadata cover the bounded subsetting model"
+        "Checked request operations and result metadata cover the bounded subsetting model",
+        "Axis selections are bounded request metadata copied into successful results"
       ],
       "unproved_checks": [],
       "justification": "Bounded subset request, workspace, and result model target"

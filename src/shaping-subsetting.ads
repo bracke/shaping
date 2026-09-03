@@ -5,6 +5,7 @@ with Shaping.Tags;
 package Shaping.Subsetting is
    Max_Subset_Tables : constant Positive := 64;
    Max_Subset_Glyphs : constant Positive := 256;
+   Max_Subset_Axes : constant Positive := 32;
 
    type Output_Buffer_Access is access all Byte_Array
      with Storage_Size => 0;
@@ -88,6 +89,29 @@ package Shaping.Subsetting is
       Status  : out Results.Status)
      with SPARK_Mode;
 
+   --  Add one variation axis tag to a subset request.
+   --  @param Request Existing request.
+   --  @param Tag Axis tag to retain.
+   --  @param Result Updated request when successful.
+   --  @return Success unless request capacity is exhausted.
+   function Include_Axis
+     (Request : Subset_Request;
+      Tag     : Tags.Axis_Tag;
+      Result  : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off;
+
+   --  Add one variation axis tag through a SPARK-compatible procedure profile.
+   --  @param Request Existing request.
+   --  @param Tag Axis tag to retain.
+   --  @param Result Updated request when successful.
+   --  @param Status Success unless request capacity is exhausted.
+   procedure Include_Axis_Checked
+     (Request : Subset_Request;
+      Tag     : Tags.Axis_Tag;
+      Result  : out Subset_Request;
+      Status  : out Results.Status)
+     with SPARK_Mode;
+
    --  Reset reusable subset workspace storage.
    --  @param Workspace Workspace to reset.
    procedure Reset (Workspace : out Subset_Workspace)
@@ -126,6 +150,21 @@ package Shaping.Subsetting is
    function Retained_Table_Count (Result : Subset_Result) return Natural
      with SPARK_Mode;
 
+   --  Return the number of retained variation axes.
+   --  @param Result Subset result to inspect.
+   --  @return Retained axis count.
+   function Retained_Axis_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode;
+
+   --  Return one retained variation axis tag.
+   --  @param Result Subset result to inspect.
+   --  @param Index One-based axis index.
+   --  @return Axis tag, or a zero tag when out of range.
+   function Retained_Axis
+     (Result : Subset_Result;
+      Index  : Positive) return Tags.Axis_Tag
+     with SPARK_Mode;
+
    --  Return the reopened subset face.
    --  @param Result Subset result to inspect.
    --  @return Valid reopened face on success, otherwise an invalid face.
@@ -158,6 +197,7 @@ package Shaping.Subsetting is
 private
    type Glyph_Array is array (Positive range 1 .. Max_Subset_Glyphs) of Glyph_ID;
    type Tag_Array is array (Positive range 1 .. Max_Subset_Tables) of Tags.Table_Tag;
+   type Axis_Array is array (Positive range 1 .. Max_Subset_Axes) of Tags.Axis_Tag;
 
    type Subset_Request is record
       Glyph_Policy : Glyph_ID_Policy := Retain_Original_Glyph_IDs;
@@ -166,6 +206,8 @@ private
       Glyph_Count : Natural range 0 .. Max_Subset_Glyphs := 0;
       Tables : Tag_Array := [others => Tags.Table_GDEF];
       Table_Count : Natural range 0 .. Max_Subset_Tables := 0;
+      Axes : Axis_Array := [others => [others => 0]];
+      Axis_Count : Natural range 0 .. Max_Subset_Axes := 0;
    end record;
 
    type Subset_Workspace is record
@@ -179,6 +221,8 @@ private
       Tables : Natural range 0 .. Max_Subset_Tables := 0;
       Glyphs : Glyph_Array := [others => 0];
       Glyph_Count : Natural range 0 .. Max_Subset_Glyphs := 0;
+      Axes : Axis_Array := [others => [others => 0]];
+      Axis_Count : Natural range 0 .. Max_Subset_Axes := 0;
       Policy : Glyph_ID_Policy := Retain_Original_Glyph_IDs;
       Face : Faces.Face := Faces.Empty;
    end record;

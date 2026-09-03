@@ -33,6 +33,11 @@ package body Shaping.Subsetting is
       Tag     : Tags.Table_Tag) return Boolean
      with SPARK_Mode;
 
+   function Contains_Axis
+     (Request : Subset_Request;
+      Tag     : Tags.Axis_Tag) return Boolean
+     with SPARK_Mode;
+
    function Aligned_Length (Length : Byte_Count) return Byte_Count;
 
    function Rank_Index
@@ -96,6 +101,22 @@ package body Shaping.Subsetting is
 
       return False;
    end Contains_Table;
+
+   function Contains_Axis
+     (Request : Subset_Request;
+      Tag     : Tags.Axis_Tag) return Boolean
+     with SPARK_Mode
+   is
+      use type Tags.Axis_Tag;
+   begin
+      for Index in 1 .. Request.Axis_Count loop
+         if Request.Axes (Index) = Tag then
+            return True;
+         end if;
+      end loop;
+
+      return False;
+   end Contains_Axis;
 
    function Aligned_Length (Length : Byte_Count) return Byte_Count is
       Remainder : constant Byte_Count := Length mod 4;
@@ -229,7 +250,9 @@ package body Shaping.Subsetting is
               Glyphs => [others => 0],
               Glyph_Count => 0,
               Tables => [others => Tags.Table_GDEF],
-              Table_Count => 0);
+              Table_Count => 0,
+              Axes => [others => [others => 0]],
+              Axis_Count => 0);
    end Defaults;
 
    function With_Glyph_ID_Policy
@@ -328,6 +351,43 @@ package body Shaping.Subsetting is
       Status := Results.Success;
    end Include_Table_Checked;
 
+   function Include_Axis
+     (Request : Subset_Request;
+      Tag     : Tags.Axis_Tag;
+      Result  : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Include_Axis_Checked (Request, Tag, Result, Status);
+      return Status;
+   end Include_Axis;
+
+   procedure Include_Axis_Checked
+     (Request : Subset_Request;
+      Tag     : Tags.Axis_Tag;
+      Result  : out Subset_Request;
+      Status  : out Results.Status)
+     with SPARK_Mode
+   is
+   begin
+      Result := Request;
+      if Contains_Axis (Request, Tag) then
+         Status := Results.Success;
+         return;
+      end if;
+
+      if Request.Axis_Count = Max_Subset_Axes then
+         Result := Request;
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
+      end if;
+
+      Result.Axis_Count := Request.Axis_Count + 1;
+      Result.Axes (Result.Axis_Count) := Tag;
+      Status := Results.Success;
+   end Include_Axis_Checked;
+
    procedure Reset (Workspace : out Subset_Workspace)
      with SPARK_Mode
    is
@@ -367,6 +427,8 @@ package body Shaping.Subsetting is
                  Tables => 0,
                  Glyphs => [others => 0],
                  Glyph_Count => 0,
+                 Axes => [others => [others => 0]],
+                 Axis_Count => 0,
                  Policy => Request.Glyph_Policy,
                  Face => Faces.Empty);
       Reset (Workspace);
@@ -540,6 +602,11 @@ package body Shaping.Subsetting is
          Result.Glyphs (Index) := Request.Glyphs (Index);
       end loop;
 
+      Result.Axis_Count := Request.Axis_Count;
+      for Index in 1 .. Request.Axis_Count loop
+         Result.Axes (Index) := Request.Axes (Index);
+      end loop;
+
       return Results.Success;
    end Subset_To_SFNT;
 
@@ -563,6 +630,26 @@ package body Shaping.Subsetting is
    begin
       return Result.Tables;
    end Retained_Table_Count;
+
+   function Retained_Axis_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode
+   is
+   begin
+      return Result.Axis_Count;
+   end Retained_Axis_Count;
+
+   function Retained_Axis
+     (Result : Subset_Result;
+      Index  : Positive) return Tags.Axis_Tag
+     with SPARK_Mode
+   is
+   begin
+      if Index > Result.Axis_Count then
+         return [others => 0];
+      end if;
+
+      return Result.Axes (Index);
+   end Retained_Axis;
 
    function Reopened_Face (Result : Subset_Result) return Faces.Face
      with SPARK_Mode => Off

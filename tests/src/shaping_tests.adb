@@ -6630,6 +6630,7 @@ begin
    declare
       Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
       Updated_Request : Shaping.Subsetting.Subset_Request;
+      Axis_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
       Workspace : Shaping.Subsetting.Subset_Workspace;
       Subset_Result : Shaping.Subsetting.Subset_Result;
       Subset_Face : Shaping.Faces.Face;
@@ -6650,11 +6651,47 @@ begin
            Tag => Shaping.Tags.Table_Tag (Shaping.Tags.Make ('h', 'e', 'a', 'd')),
            Result => Updated_Request);
       Assert (Shaping.Results.Is_Success (Status), "subset table include");
+      Request := Updated_Request;
+      Status :=
+        Shaping.Subsetting.Include_Axis
+          (Request => Request,
+           Tag => Shaping.Tags.Axis_Tag (Shaping.Tags.Make ('w', 'g', 'h', 't')),
+           Result => Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "subset axis include");
+      Request := Updated_Request;
+      Status :=
+        Shaping.Subsetting.Include_Axis
+          (Request => Request,
+           Tag => Shaping.Tags.Axis_Tag (Shaping.Tags.Make ('w', 'g', 'h', 't')),
+           Result => Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "subset duplicate axis include");
+      Request := Updated_Request;
+      for Axis_Index in 1 .. Shaping.Subsetting.Max_Subset_Axes loop
+         Status :=
+           Shaping.Subsetting.Include_Axis
+             (Request => Axis_Request,
+              Tag => Shaping.Tags.Axis_Tag
+                (Shaping.Tags.Make
+                   ('a',
+                    Character'Val (64 + Axis_Index / 16),
+                    Character'Val (64 + Axis_Index mod 16),
+                    'x')),
+              Result => Updated_Request);
+         Assert (Shaping.Results.Is_Success (Status), "subset axis request fills");
+         Axis_Request := Updated_Request;
+      end loop;
+      Status :=
+        Shaping.Subsetting.Include_Axis
+          (Request => Axis_Request,
+           Tag => Shaping.Tags.Axis_Tag (Shaping.Tags.Make ('o', 'v', 'r', 'f')),
+           Result => Updated_Request);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "subset axis include capacity failure");
 
       Status :=
         Shaping.Subsetting.Subset_To_SFNT
           (Source => Face,
-           Request => Updated_Request,
+           Request => Request,
            Workspace => Workspace,
            Output => Subset_Output'Unchecked_Access,
            Result => Subset_Result);
@@ -6663,6 +6700,16 @@ begin
       Assert (Shaping.Subsetting.Output_Length (Subset_Result) = 32, "subset output length");
       Assert (Shaping.Subsetting.Retained_Table_Count (Subset_Result) = 1,
               "subset retained table count");
+      Assert (Shaping.Subsetting.Retained_Axis_Count (Subset_Result) = 1,
+              "subset retained axis count");
+      Assert
+        (Shaping.Subsetting.Retained_Axis (Subset_Result, 1)
+         = Shaping.Tags.Axis_Tag (Shaping.Tags.Make ('w', 'g', 'h', 't')),
+         "subset retained axis tag");
+      Assert
+        (Shaping.Subsetting.Retained_Axis (Subset_Result, 2)
+         = Shaping.Tags.Axis_Tag'([others => 0]),
+         "subset out-of-range axis is zero");
       Subset_Face := Shaping.Subsetting.Reopened_Face (Subset_Result);
       Assert (Shaping.Faces.Is_Valid (Subset_Face), "subset output reopens");
       Assert (Shaping.Faces.First_Table_Count (Subset_Face) = 1,
@@ -6682,7 +6729,7 @@ begin
       Status :=
         Shaping.Subsetting.Subset_To_SFNT
           (Source => Face,
-           Request => Updated_Request,
+           Request => Request,
            Workspace => Workspace,
            Output => Small_Subset_Output'Unchecked_Access,
            Result => Subset_Result);
