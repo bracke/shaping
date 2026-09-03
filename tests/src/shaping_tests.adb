@@ -1642,6 +1642,7 @@ begin
       COLR_Table : Shaping.Generated.OpenType_COLR.COLR_Table;
       Layer : Shaping.OpenType.Color.COLR_V0_Layer;
       Paint_Node : Shaping.OpenType.Color.Paint_Node;
+      Variable_Value : Shaping.OpenType.Color.Variable_Value;
       SVG_Data : aliased Shaping.Byte_Array := [1 .. 32 => 0];
       Broken_SVG_Data : aliased Shaping.Byte_Array := [1 .. 32 => 0];
       SVG_Table : Shaping.Generated.OpenType_SVG.SVG_Table;
@@ -1696,6 +1697,19 @@ begin
       Color := Shaping.Generated.OpenType_CPAL.Color (CPAL_Table, 1, 1);
       Assert (Color = (Red => 16#10#, Green => 16#20#, Blue => 16#30#, Alpha => 16#40#),
               "generated cpal bgra conversion");
+      Variable_Value := Shaping.OpenType.Color.Zero_Variable_Value;
+      Assert (Variable_Value.Base_Value = 0, "zero variable color value base");
+      Assert
+        (not Shaping.OpenType.Color.Has_Variation_Index (Variable_Value),
+         "zero variable color value has no variation index");
+      Variable_Value :=
+        (Base_Value => 16#4000#,
+         Delta_Set_Outer_Index => 2,
+         Delta_Set_Inner_Index => 3,
+         Has_Variation => True);
+      Assert
+        (Shaping.OpenType.Color.Has_Variation_Index (Variable_Value),
+         "variable color value exposes variation index state");
       Broken_CPAL_Data := CPAL_Data;
       Broken_CPAL_Data (1) := 16#00#;
       Broken_CPAL_Data (2) := 16#01#;

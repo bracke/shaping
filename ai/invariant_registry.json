@@ -983,6 +983,15 @@
       "failure_behavior": "typed sentinel"
     },
     {
+      "id": "INV-COLOR-VARIABLE-VALUE-001",
+      "statement": "Variable color scalar values expose base value and typed variation index state.",
+      "enforcing_package": "Shaping.OpenType.Color",
+      "aunit_coverage": ["Color_Font_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "renderer-neutral immutable value"
+    },
+    {
       "id": "INV-COLR-V1-PAINT-001",
       "statement": "COLR v1 paint traversal is bounded by node count, layer count, and recursion depth.",
       "enforcing_package": "Shaping.Generated.OpenType_COLR",

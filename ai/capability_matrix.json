@@ -2518,7 +2518,7 @@
     },
     {
       "id": "CAP-COLOR-VALUES",
-      "description": "Renderer-neutral public color, paint, SVG, and bitmap metadata value types",
+      "description": "Renderer-neutral public color, paint, variable scalar, SVG, and bitmap metadata value types",
       "status": "foundation",
       "public_api": ["Shaping.OpenType.Color"],
       "implementation_packages": ["Shaping.OpenType.Color"],
@@ -2528,6 +2528,26 @@
         "implementation": ["src/shaping-opentype-color.ads", "src/shaping-opentype-color.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
         "proof": ["alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0"],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/color-fonts.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
+    },
+    {
+      "id": "CAP-COLOR-VARIABLE-VALUES",
+      "description": "Renderer-neutral variable-aware COLR scalar values",
+      "status": "foundation",
+      "public_api": ["Shaping.OpenType.Color"],
+      "implementation_packages": ["Shaping.OpenType.Color"],
+      "tests": ["shaping_tests"],
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-opentype-color.ads", "src/shaping-opentype-color.adb"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
         "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
         "documentation": ["docs/color-fonts.md", "ai/api_manifest.json"],
         "release_gate": ["tools/bin/shaping_tool release-check"]

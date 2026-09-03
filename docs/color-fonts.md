@@ -41,6 +41,13 @@ COLR v1 paint nodes are exposed as immutable semantic values.  The current
 generated reader supports solid paints, layer paints, glyph paints, and nested
 color glyph references without exposing raw paint offsets.
 
+## Variable Color Values
+
+`Shaping.OpenType.Color` exposes variable-aware scalar values for COLR v1 paint
+parameters.  A value carries a deterministic base coordinate and, when present,
+a typed delta-set outer and inner index.  The value does not expose raw table
+offsets and does not depend on host floating-point behavior.
+
 ## SVG
 
 `Shaping.Generated.OpenType_SVG` reads the OpenType SVG document index.  It
@@ -58,5 +65,5 @@ byte ranges through the same validated boundary.
 ## Public Color Values
 
 `Shaping.OpenType.Color` defines renderer-neutral palette colors, COLR v0
-layer records, COLR v1 paint nodes, SVG document ranges, and bitmap strike
-metadata.  It does not expose raw table offsets.
+layer records, COLR v1 paint nodes, variable-aware scalar values, SVG document
+ranges, and bitmap strike metadata.  It does not expose raw table offsets.

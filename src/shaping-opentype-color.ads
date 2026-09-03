@@ -15,6 +15,13 @@ is
       Alpha : Byte := 0;
    end record;
 
+   type Variable_Value is record
+      Base_Value : Position_Value := 0;
+      Delta_Set_Outer_Index : Natural := 0;
+      Delta_Set_Inner_Index : Natural := 0;
+      Has_Variation : Boolean := False;
+   end record;
+
    type COLR_V0_Layer is record
       Glyph : Glyph_ID := 0;
       Palette : Palette_Index := Foreground_Palette_Entry;
@@ -54,4 +61,13 @@ is
    --  @param Palette Palette index to inspect.
    --  @return True for the foreground sentinel.
    function Is_Foreground (Palette : Palette_Index) return Boolean;
+
+   --  Return a zero variable-aware value with no variation index.
+   --  @return Zero variable value.
+   function Zero_Variable_Value return Variable_Value;
+
+   --  Return whether a variable value references a variation delta-set index.
+   --  @param Value Variable value to inspect.
+   --  @return True when Value carries a delta-set index.
+   function Has_Variation_Index (Value : Variable_Value) return Boolean;
 end Shaping.OpenType.Color;
