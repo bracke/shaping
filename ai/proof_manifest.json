@@ -620,7 +620,8 @@
         "Checked request operations and result metadata cover the bounded subsetting model",
         "Axis selections are bounded request metadata copied into successful results",
         "Named-instance selections are bounded request metadata copied into successful results",
-        "Axis pins are bounded request metadata copied into successful results"
+        "Axis pins are bounded request metadata copied into successful results",
+        "Palette selections are bounded request metadata copied into successful results"
       ],
       "unproved_checks": [],
       "justification": "Bounded subset request, workspace, and result model target"

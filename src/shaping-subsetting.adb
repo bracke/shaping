@@ -43,6 +43,11 @@ package body Shaping.Subsetting is
       Instance : Fonts.Named_Instance_ID) return Boolean
      with SPARK_Mode;
 
+   function Contains_Palette
+     (Request : Subset_Request;
+      Palette : Palette_Index) return Boolean
+     with SPARK_Mode;
+
    function Aligned_Length (Length : Byte_Count) return Byte_Count;
 
    function Rank_Index
@@ -138,6 +143,21 @@ package body Shaping.Subsetting is
 
       return False;
    end Contains_Named_Instance;
+
+   function Contains_Palette
+     (Request : Subset_Request;
+      Palette : Palette_Index) return Boolean
+     with SPARK_Mode
+   is
+   begin
+      for Index in 1 .. Request.Palette_Count loop
+         if Request.Palettes (Index) = Palette then
+            return True;
+         end if;
+      end loop;
+
+      return False;
+   end Contains_Palette;
 
    function Aligned_Length (Length : Byte_Count) return Byte_Count is
       Remainder : constant Byte_Count := Length mod 4;
@@ -277,7 +297,9 @@ package body Shaping.Subsetting is
               Named_Instances => [others => Fonts.No_Named_Instance],
               Named_Instance_Count => 0,
               Axis_Pins => [others => <>],
-              Axis_Pin_Count => 0);
+              Axis_Pin_Count => 0,
+              Palettes => [others => Palette_Index'Last],
+              Palette_Count => 0);
    end Defaults;
 
    function With_Glyph_ID_Policy
@@ -502,6 +524,43 @@ package body Shaping.Subsetting is
       Status := Results.Success;
    end Include_Axis_Pin_Checked;
 
+   function Include_Palette
+     (Request : Subset_Request;
+      Palette : Palette_Index;
+      Result  : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Include_Palette_Checked (Request, Palette, Result, Status);
+      return Status;
+   end Include_Palette;
+
+   procedure Include_Palette_Checked
+     (Request : Subset_Request;
+      Palette : Palette_Index;
+      Result  : out Subset_Request;
+      Status  : out Results.Status)
+     with SPARK_Mode
+   is
+   begin
+      Result := Request;
+      if Contains_Palette (Request, Palette) then
+         Status := Results.Success;
+         return;
+      end if;
+
+      if Request.Palette_Count = Max_Subset_Palettes then
+         Result := Request;
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
+      end if;
+
+      Result.Palette_Count := Request.Palette_Count + 1;
+      Result.Palettes (Result.Palette_Count) := Palette;
+      Status := Results.Success;
+   end Include_Palette_Checked;
+
    procedure Reset (Workspace : out Subset_Workspace)
      with SPARK_Mode
    is
@@ -547,6 +606,8 @@ package body Shaping.Subsetting is
                  Named_Instance_Count => 0,
                  Axis_Pins => [others => <>],
                  Axis_Pin_Count => 0,
+                 Palettes => [others => Palette_Index'Last],
+                 Palette_Count => 0,
                  Policy => Request.Glyph_Policy,
                  Face => Faces.Empty);
       Reset (Workspace);
@@ -735,6 +796,11 @@ package body Shaping.Subsetting is
          Result.Axis_Pins (Index) := Request.Axis_Pins (Index);
       end loop;
 
+      Result.Palette_Count := Request.Palette_Count;
+      for Index in 1 .. Request.Palette_Count loop
+         Result.Palettes (Index) := Request.Palettes (Index);
+      end loop;
+
       return Results.Success;
    end Subset_To_SFNT;
 
@@ -818,6 +884,26 @@ package body Shaping.Subsetting is
 
       return Result.Axis_Pins (Index);
    end Retained_Axis_Pin;
+
+   function Retained_Palette_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode
+   is
+   begin
+      return Result.Palette_Count;
+   end Retained_Palette_Count;
+
+   function Retained_Palette
+     (Result : Subset_Result;
+      Index  : Positive) return Palette_Index
+     with SPARK_Mode
+   is
+   begin
+      if Index > Result.Palette_Count then
+         return Palette_Index'Last;
+      end if;
+
+      return Result.Palettes (Index);
+   end Retained_Palette;
 
    function Reopened_Face (Result : Subset_Result) return Faces.Face
      with SPARK_Mode => Off

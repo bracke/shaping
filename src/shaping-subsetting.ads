@@ -9,6 +9,7 @@ package Shaping.Subsetting is
    Max_Subset_Axes : constant Positive := 32;
    Max_Subset_Named_Instances : constant Positive := 32;
    Max_Subset_Axis_Pins : constant Positive := 32;
+   Max_Subset_Palettes : constant Positive := 64;
 
    type Output_Buffer_Access is access all Byte_Array
      with Storage_Size => 0;
@@ -166,6 +167,29 @@ package Shaping.Subsetting is
       Status  : out Results.Status)
      with SPARK_Mode;
 
+   --  Add one color palette to a subset request.
+   --  @param Request Existing request.
+   --  @param Palette Palette index to retain.
+   --  @param Result Updated request when successful.
+   --  @return Success unless request capacity is exhausted.
+   function Include_Palette
+     (Request : Subset_Request;
+      Palette : Palette_Index;
+      Result  : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off;
+
+   --  Add one color palette through a SPARK-compatible procedure profile.
+   --  @param Request Existing request.
+   --  @param Palette Palette index to retain.
+   --  @param Result Updated request when successful.
+   --  @param Status Success unless request capacity is exhausted.
+   procedure Include_Palette_Checked
+     (Request : Subset_Request;
+      Palette : Palette_Index;
+      Result  : out Subset_Request;
+      Status  : out Results.Status)
+     with SPARK_Mode;
+
    --  Reset reusable subset workspace storage.
    --  @param Workspace Workspace to reset.
    procedure Reset (Workspace : out Subset_Workspace)
@@ -249,6 +273,21 @@ package Shaping.Subsetting is
       Index  : Positive) return Axis_Pin
      with SPARK_Mode;
 
+   --  Return the number of retained color palettes.
+   --  @param Result Subset result to inspect.
+   --  @return Retained palette count.
+   function Retained_Palette_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode;
+
+   --  Return one retained color palette index.
+   --  @param Result Subset result to inspect.
+   --  @param Index One-based palette index.
+   --  @return Palette index, or Palette_Index'Last when out of range.
+   function Retained_Palette
+     (Result : Subset_Result;
+      Index  : Positive) return Palette_Index
+     with SPARK_Mode;
+
    --  Return the reopened subset face.
    --  @param Result Subset result to inspect.
    --  @return Valid reopened face on success, otherwise an invalid face.
@@ -285,6 +324,7 @@ private
    type Named_Instance_Array is array
      (Positive range 1 .. Max_Subset_Named_Instances) of Fonts.Named_Instance_ID;
    type Axis_Pin_Array is array (Positive range 1 .. Max_Subset_Axis_Pins) of Axis_Pin;
+   type Palette_Array is array (Positive range 1 .. Max_Subset_Palettes) of Palette_Index;
 
    type Subset_Request is record
       Glyph_Policy : Glyph_ID_Policy := Retain_Original_Glyph_IDs;
@@ -299,6 +339,8 @@ private
       Named_Instance_Count : Natural range 0 .. Max_Subset_Named_Instances := 0;
       Axis_Pins : Axis_Pin_Array := [others => <>];
       Axis_Pin_Count : Natural range 0 .. Max_Subset_Axis_Pins := 0;
+      Palettes : Palette_Array := [others => Palette_Index'Last];
+      Palette_Count : Natural range 0 .. Max_Subset_Palettes := 0;
    end record;
 
    type Subset_Workspace is record
@@ -318,6 +360,8 @@ private
       Named_Instance_Count : Natural range 0 .. Max_Subset_Named_Instances := 0;
       Axis_Pins : Axis_Pin_Array := [others => <>];
       Axis_Pin_Count : Natural range 0 .. Max_Subset_Axis_Pins := 0;
+      Palettes : Palette_Array := [others => Palette_Index'Last];
+      Palette_Count : Natural range 0 .. Max_Subset_Palettes := 0;
       Policy : Glyph_ID_Policy := Retain_Original_Glyph_IDs;
       Face : Faces.Face := Faces.Empty;
    end record;

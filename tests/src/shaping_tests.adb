@@ -133,6 +133,7 @@ procedure Shaping_Tests is
    use type Shaping.OpenType.Color.Palette_Color;
    use type Shaping.OpenType.Layout.Lookup_Kind;
    use type Shaping.OpenType.Metrics.Metric_Kind;
+   use type Shaping.Palette_Index;
    use type Shaping.Position_Value;
    use type Shaping.Scripts.Script_ID;
    use type Shaping.Scripts.Pipeline_Kind;
@@ -6633,6 +6634,7 @@ begin
       Axis_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
       Instance_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
       Pin_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
+      Palette_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
       Workspace : Shaping.Subsetting.Subset_Workspace;
       Subset_Result : Shaping.Subsetting.Subset_Result;
       Subset_Face : Shaping.Faces.Face;
@@ -6778,6 +6780,36 @@ begin
            Result => Updated_Request);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
               "subset axis pin capacity failure");
+      Status :=
+        Shaping.Subsetting.Include_Palette
+          (Request => Request,
+           Palette => 3,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "subset palette include");
+      Request := Updated_Request;
+      Status :=
+        Shaping.Subsetting.Include_Palette
+          (Request => Request,
+           Palette => 3,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "subset duplicate palette include");
+      Request := Updated_Request;
+      for Palette_Number in 1 .. Shaping.Subsetting.Max_Subset_Palettes loop
+         Status :=
+           Shaping.Subsetting.Include_Palette
+             (Request => Palette_Request,
+              Palette => Shaping.Palette_Index (Palette_Number),
+              Result => Updated_Request);
+         Assert (Shaping.Results.Is_Success (Status), "subset palette request fills");
+         Palette_Request := Updated_Request;
+      end loop;
+      Status :=
+        Shaping.Subsetting.Include_Palette
+          (Request => Palette_Request,
+           Palette => Shaping.Palette_Index (Shaping.Subsetting.Max_Subset_Palettes + 1),
+           Result => Updated_Request);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "subset palette capacity failure");
 
       Status :=
         Shaping.Subsetting.Subset_To_SFNT
@@ -6819,6 +6851,13 @@ begin
       Axis_Pin := Shaping.Subsetting.Retained_Axis_Pin (Subset_Result, 2);
       Assert (Axis_Pin.Tag = Shaping.Tags.Axis_Tag'([others => 0]),
               "subset out-of-range axis pin is zero");
+      Assert (Shaping.Subsetting.Retained_Palette_Count (Subset_Result) = 1,
+              "subset retained palette count");
+      Assert (Shaping.Subsetting.Retained_Palette (Subset_Result, 1) = 3,
+              "subset retained palette value");
+      Assert
+        (Shaping.Subsetting.Retained_Palette (Subset_Result, 2) = Shaping.Palette_Index'Last,
+         "subset out-of-range palette is sentinel");
       Subset_Face := Shaping.Subsetting.Reopened_Face (Subset_Result);
       Assert (Shaping.Faces.Is_Valid (Subset_Face), "subset output reopens");
       Assert (Shaping.Faces.First_Table_Count (Subset_Face) = 1,
