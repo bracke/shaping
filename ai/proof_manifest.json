@@ -633,7 +633,8 @@
         "Explicit dependency roots are bounded request metadata copied into successful results",
         "Subset_To_WOFF writes uncompressed WOFF records and reopens output before publication",
         "Serialize_Result writes bounded subset-report JSON from immutable result metadata",
-        "Output length estimators share retained table and alignment semantics with writers"
+        "Output length estimators share retained table and alignment semantics with writers",
+        "Subset output writers preflight estimated output sizes before writing caller storage"
       ],
       "unproved_checks": [],
       "justification": "Bounded subset request, workspace, SFNT output, WOFF output, and result model target"

@@ -590,6 +590,7 @@ procedure Shaping_Tests is
    Overlap_Table_Data : aliased Shaping.Byte_Array := [1 .. 52 => 0];
    Subset_Output : aliased Shaping.Byte_Array := [1 .. 64 => 0];
    WOFF_Subset_Output : aliased Shaping.Byte_Array := [1 .. 68 => 0];
+   Oversized_WOFF_Subset_Output : aliased Shaping.Byte_Array := [1 .. 128 => 0];
    Small_Subset_Output : aliased Shaping.Byte_Array := [1 .. 20 => 0];
    Second_Font_Data : aliased Shaping.Byte_Array := [1 .. 32 => 0];
    Collection_Data : aliased Shaping.Byte_Array := [1 .. 84 => 0];
@@ -7365,6 +7366,28 @@ begin
               "failed subset result not successful");
       Assert (Shaping.Subsetting.Output_Length (Subset_Result) = 0,
               "failed subset clears output length");
+      Status :=
+        Shaping.Subsetting.Subset_To_WOFF
+          (Source => Face,
+           Request => Request,
+           Workspace => Workspace,
+           Output => Oversized_WOFF_Subset_Output'Unchecked_Access,
+           Result => Subset_Result);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "woff subset oversized output requires exact length");
+      Assert (not Shaping.Subsetting.Is_Success (Subset_Result),
+              "failed oversized woff subset result not successful");
+      Status :=
+        Shaping.Subsetting.Subset_To_WOFF
+          (Source => Face,
+           Request => Request,
+           Workspace => Workspace,
+           Output => Small_Subset_Output'Unchecked_Access,
+           Result => Subset_Result);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "woff subset small output capacity failure");
+      Assert (not Shaping.Subsetting.Is_Success (Subset_Result),
+              "failed small woff subset result not successful");
       Status :=
         Shaping.Subsetting.Subset_To_SFNT
           (Source => Face,

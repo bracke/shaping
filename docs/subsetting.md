@@ -56,7 +56,9 @@ buffer is too small.
 `Estimate_SFNT_Output_Length` and `Estimate_WOFF_Output_Length` use the same
 table-retention policy and aligned table-length rules as the writers.  They
 return the exact byte count required for deterministic output when the source
-face and request are valid.
+face and request are valid.  Output writers preflight these sizes before
+writing; SFNT accepts storage at least as large as the estimate, while current
+WOFF reopening requires storage exactly matching the estimate.
 
 Successful results expose retained table tags and a typed retention reason.
 Requested-table subsets currently mark selected tables as `Directly_Requested`;

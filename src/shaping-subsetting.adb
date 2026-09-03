@@ -1311,9 +1311,17 @@ package body Shaping.Subsetting is
       Head_Adjustment_Offset : Byte_Count := 0;
       Has_Head_Adjustment : Boolean := False;
       Reopened : Faces.Face;
+      Required : Byte_Count;
    begin
       Clear_Result (Request, Result);
       Reset (Workspace);
+
+      Status := Estimate_SFNT_Output_Length (Source, Request, Required);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Required > Byte_Count (Output.all'Length) then
+         return Results.Failure (Errors.Capacity_Exceeded);
+      end if;
 
       if not Faces.Is_Valid (Source) or else Faces.Face_Count (Source) = 0 then
          return Results.Failure (Errors.Invalid_Argument);
@@ -1514,9 +1522,17 @@ package body Shaping.Subsetting is
       Total_SFNT_Size : Byte_Count;
       Reopened : Faces.Face;
       Stored_Checksum : Interfaces.Unsigned_32;
+      Required : Byte_Count;
    begin
       Clear_Result (Request, Result);
       Reset (Workspace);
+
+      Status := Estimate_WOFF_Output_Length (Source, Request, Required);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Required /= Byte_Count (Output.all'Length) then
+         return Results.Failure (Errors.Capacity_Exceeded);
+      end if;
 
       if not Faces.Is_Valid (Source) or else Faces.Face_Count (Source) = 0 then
          return Results.Failure (Errors.Invalid_Argument);

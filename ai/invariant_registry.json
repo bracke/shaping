@@ -1065,7 +1065,7 @@
     },
     {
       "id": "INV-SUBSET-OUTPUT-SIZE-001",
-      "statement": "Subset output size estimators use the same retained table and alignment rules as writers.",
+      "statement": "Subset writers preflight estimator output sizes before writing caller storage.",
       "enforcing_package": "Shaping.Subsetting",
       "aunit_coverage": ["Subsetting_Tests"],
       "proof_coverage": "ai/proof_manifest.json",
