@@ -7,6 +7,7 @@ with Shaping.Internal.OpenType_Checksums;
 package body Shaping.Subsetting is
    use type Interfaces.Unsigned_32;
    use type Languages.Language_ID;
+   use type OpenType.Names.Name_ID;
    use type Scripts.Script_ID;
    use type Tags.Table_Tag;
 
@@ -70,6 +71,11 @@ package body Shaping.Subsetting is
      (Request : Subset_Request;
       First   : Code_Point;
       Last    : Code_Point) return Boolean
+     with SPARK_Mode;
+
+   function Contains_Name
+     (Request : Subset_Request;
+      Name    : OpenType.Names.Name_ID) return Boolean
      with SPARK_Mode;
 
    function Aligned_Length (Length : Byte_Count) return Byte_Count;
@@ -249,6 +255,21 @@ package body Shaping.Subsetting is
       return False;
    end Contains_Code_Point_Range;
 
+   function Contains_Name
+     (Request : Subset_Request;
+      Name    : OpenType.Names.Name_ID) return Boolean
+     with SPARK_Mode
+   is
+   begin
+      for Index in 1 .. Request.Name_Count loop
+         if Request.Names (Index) = Name then
+            return True;
+         end if;
+      end loop;
+
+      return False;
+   end Contains_Name;
+
    function Aligned_Length (Length : Byte_Count) return Byte_Count is
       Remainder : constant Byte_Count := Length mod 4;
    begin
@@ -398,7 +419,9 @@ package body Shaping.Subsetting is
               Language_Selections => [others => Languages.Default_Language],
               Language_Count => 0,
               Code_Point_Ranges => [others => <>],
-              Code_Point_Range_Count => 0);
+              Code_Point_Range_Count => 0,
+              Names => [others => OpenType.Names.Copyright_Notice],
+              Name_Count => 0);
    end Defaults;
 
    function With_Glyph_ID_Policy
@@ -932,6 +955,43 @@ package body Shaping.Subsetting is
       Status := Results.Success;
    end Include_Code_Point_Range_Checked;
 
+   function Include_Name
+     (Request : Subset_Request;
+      Name    : OpenType.Names.Name_ID;
+      Result  : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Include_Name_Checked (Request, Name, Result, Status);
+      return Status;
+   end Include_Name;
+
+   procedure Include_Name_Checked
+     (Request : Subset_Request;
+      Name    : OpenType.Names.Name_ID;
+      Result  : out Subset_Request;
+      Status  : out Results.Status)
+     with SPARK_Mode
+   is
+   begin
+      Result := Request;
+      if Contains_Name (Request, Name) then
+         Status := Results.Success;
+         return;
+      end if;
+
+      if Request.Name_Count = Max_Subset_Names then
+         Result := Request;
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
+      end if;
+
+      Result.Name_Count := Request.Name_Count + 1;
+      Result.Names (Result.Name_Count) := Name;
+      Status := Results.Success;
+   end Include_Name_Checked;
+
    procedure Reset (Workspace : out Subset_Workspace)
      with SPARK_Mode
    is
@@ -988,6 +1048,8 @@ package body Shaping.Subsetting is
                  Language_Count => 0,
                  Code_Point_Ranges => [others => <>],
                  Code_Point_Range_Count => 0,
+                 Names => [others => OpenType.Names.Copyright_Notice],
+                 Name_Count => 0,
                  Policy => Request.Glyph_Policy,
                  Face => Faces.Empty);
       Reset (Workspace);
@@ -1198,6 +1260,11 @@ package body Shaping.Subsetting is
       Result.Code_Point_Range_Count := Request.Code_Point_Range_Count;
       for Index in 1 .. Request.Code_Point_Range_Count loop
          Result.Code_Point_Ranges (Index) := Request.Code_Point_Ranges (Index);
+      end loop;
+
+      Result.Name_Count := Request.Name_Count;
+      for Index in 1 .. Request.Name_Count loop
+         Result.Names (Index) := Request.Names (Index);
       end loop;
 
       return Results.Success;
@@ -1426,6 +1493,26 @@ package body Shaping.Subsetting is
 
       return Result.Code_Point_Ranges (Index);
    end Retained_Code_Point_Range;
+
+   function Retained_Name_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode
+   is
+   begin
+      return Result.Name_Count;
+   end Retained_Name_Count;
+
+   function Retained_Name
+     (Result : Subset_Result;
+      Index  : Positive) return OpenType.Names.Name_ID
+     with SPARK_Mode
+   is
+   begin
+      if Index > Result.Name_Count then
+         return OpenType.Names.Copyright_Notice;
+      end if;
+
+      return Result.Names (Index);
+   end Retained_Name;
 
    function Reopened_Face (Result : Subset_Result) return Faces.Face
      with SPARK_Mode => Off

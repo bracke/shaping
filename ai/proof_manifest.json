@@ -626,7 +626,8 @@
         "Script selections are bounded request metadata copied into successful results",
         "Language-system selections are bounded request metadata copied into successful results",
         "Unicode scalar ranges are bounded request metadata copied into successful results",
-        "Glyph ranges are bounded request metadata copied into successful results"
+        "Glyph ranges are bounded request metadata copied into successful results",
+        "OpenType name selections are bounded request metadata copied into successful results"
       ],
       "unproved_checks": [],
       "justification": "Bounded subset request, workspace, and result model target"

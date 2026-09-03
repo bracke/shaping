@@ -2,6 +2,7 @@ with Shaping.Faces;
 with Shaping.Features;
 with Shaping.Fonts;
 with Shaping.Languages;
+with Shaping.OpenType.Names;
 with Shaping.Results;
 with Shaping.Scripts;
 with Shaping.Tags;
@@ -18,6 +19,7 @@ package Shaping.Subsetting is
    Max_Subset_Languages : constant Positive := 128;
    Max_Subset_Code_Point_Ranges : constant Positive := 256;
    Max_Subset_Glyph_Ranges : constant Positive := 256;
+   Max_Subset_Names : constant Positive := 128;
 
    type Output_Buffer_Access is access all Byte_Array
      with Storage_Size => 0;
@@ -393,6 +395,29 @@ package Shaping.Subsetting is
       Status  : out Results.Status)
      with SPARK_Mode;
 
+   --  Add one OpenType name identifier to a subset request.
+   --  @param Request Existing request.
+   --  @param Name Name identifier to retain.
+   --  @param Result Updated request when successful.
+   --  @return Success unless request capacity is exhausted.
+   function Include_Name
+     (Request : Subset_Request;
+      Name    : OpenType.Names.Name_ID;
+      Result  : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off;
+
+   --  Add one OpenType name identifier through a SPARK-compatible procedure profile.
+   --  @param Request Existing request.
+   --  @param Name Name identifier to retain.
+   --  @param Result Updated request when successful.
+   --  @param Status Success unless request capacity is exhausted.
+   procedure Include_Name_Checked
+     (Request : Subset_Request;
+      Name    : OpenType.Names.Name_ID;
+      Result  : out Subset_Request;
+      Status  : out Results.Status)
+     with SPARK_Mode;
+
    --  Reset reusable subset workspace storage.
    --  @param Workspace Workspace to reset.
    procedure Reset (Workspace : out Subset_Workspace)
@@ -593,6 +618,21 @@ package Shaping.Subsetting is
       Index  : Positive) return Code_Point_Range
      with SPARK_Mode;
 
+   --  Return the number of retained OpenType name identifiers.
+   --  @param Result Subset result to inspect.
+   --  @return Retained name identifier count.
+   function Retained_Name_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode;
+
+   --  Return one retained OpenType name identifier.
+   --  @param Result Subset result to inspect.
+   --  @param Index One-based name index.
+   --  @return Name identifier, or Copyright_Notice when out of range.
+   function Retained_Name
+     (Result : Subset_Result;
+      Index  : Positive) return OpenType.Names.Name_ID
+     with SPARK_Mode;
+
    --  Return the reopened subset face.
    --  @param Result Subset result to inspect.
    --  @return Valid reopened face on success, otherwise an invalid face.
@@ -637,6 +677,7 @@ private
      (Positive range 1 .. Max_Subset_Code_Point_Ranges) of Code_Point_Range;
    type Glyph_Range_Array is array
      (Positive range 1 .. Max_Subset_Glyph_Ranges) of Glyph_Range;
+   type Name_Array is array (Positive range 1 .. Max_Subset_Names) of OpenType.Names.Name_ID;
 
    type Subset_Request is record
       Glyph_Policy : Glyph_ID_Policy := Retain_Original_Glyph_IDs;
@@ -662,6 +703,8 @@ private
       Language_Count : Natural range 0 .. Max_Subset_Languages := 0;
       Code_Point_Ranges : Code_Point_Range_Array := [others => <>];
       Code_Point_Range_Count : Natural range 0 .. Max_Subset_Code_Point_Ranges := 0;
+      Names : Name_Array := [others => OpenType.Names.Copyright_Notice];
+      Name_Count : Natural range 0 .. Max_Subset_Names := 0;
    end record;
 
    type Subset_Workspace is record
@@ -692,6 +735,8 @@ private
       Language_Count : Natural range 0 .. Max_Subset_Languages := 0;
       Code_Point_Ranges : Code_Point_Range_Array := [others => <>];
       Code_Point_Range_Count : Natural range 0 .. Max_Subset_Code_Point_Ranges := 0;
+      Names : Name_Array := [others => OpenType.Names.Copyright_Notice];
+      Name_Count : Natural range 0 .. Max_Subset_Names := 0;
       Policy : Glyph_ID_Policy := Retain_Original_Glyph_IDs;
       Face : Faces.Face := Faces.Empty;
    end record;

@@ -133,6 +133,7 @@ procedure Shaping_Tests is
    use type Shaping.OpenType.Color.Palette_Color;
    use type Shaping.OpenType.Layout.Lookup_Kind;
    use type Shaping.OpenType.Metrics.Metric_Kind;
+   use type Shaping.OpenType.Names.Name_ID;
    use type Shaping.Palette_Index;
    use type Shaping.Position_Value;
    use type Shaping.Scripts.Script_ID;
@@ -6640,6 +6641,7 @@ begin
       Language_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
       Code_Point_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
       Glyph_Range_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
+      Name_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
       Workspace : Shaping.Subsetting.Subset_Workspace;
       Subset_Result : Shaping.Subsetting.Subset_Result;
       Subset_Face : Shaping.Faces.Face;
@@ -7032,6 +7034,36 @@ begin
            Result => Updated_Request);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
               "subset code point range capacity failure");
+      Status :=
+        Shaping.Subsetting.Include_Name
+          (Request => Request,
+           Name => Shaping.OpenType.Names.Full_Font_Name,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "subset name include");
+      Request := Updated_Request;
+      Status :=
+        Shaping.Subsetting.Include_Name
+          (Request => Request,
+           Name => Shaping.OpenType.Names.Full_Font_Name,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "subset duplicate name include");
+      Request := Updated_Request;
+      for Name_Number in 1 .. Shaping.Subsetting.Max_Subset_Names loop
+         Status :=
+           Shaping.Subsetting.Include_Name
+             (Request => Name_Request,
+              Name => Shaping.OpenType.Names.Name_ID (Name_Number),
+              Result => Updated_Request);
+         Assert (Shaping.Results.Is_Success (Status), "subset name request fills");
+         Name_Request := Updated_Request;
+      end loop;
+      Status :=
+        Shaping.Subsetting.Include_Name
+          (Request => Name_Request,
+           Name => Shaping.OpenType.Names.Name_ID (Shaping.Subsetting.Max_Subset_Names + 1),
+           Result => Updated_Request);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "subset name capacity failure");
 
       Status :=
         Shaping.Subsetting.Subset_To_SFNT
@@ -7142,6 +7174,16 @@ begin
       Scalar_Range := Shaping.Subsetting.Retained_Code_Point_Range (Subset_Result, 3);
       Assert (Scalar_Range.First = 0, "subset out-of-range code point first");
       Assert (Scalar_Range.Last = 0, "subset out-of-range code point last");
+      Assert (Shaping.Subsetting.Retained_Name_Count (Subset_Result) = 1,
+              "subset retained name count");
+      Assert
+        (Shaping.Subsetting.Retained_Name (Subset_Result, 1)
+         = Shaping.OpenType.Names.Full_Font_Name,
+         "subset retained name value");
+      Assert
+        (Shaping.Subsetting.Retained_Name (Subset_Result, 2)
+         = Shaping.OpenType.Names.Copyright_Notice,
+         "subset out-of-range name is sentinel");
       Subset_Face := Shaping.Subsetting.Reopened_Face (Subset_Result);
       Assert (Shaping.Faces.Is_Valid (Subset_Face), "subset output reopens");
       Assert (Shaping.Faces.First_Table_Count (Subset_Face) = 1,

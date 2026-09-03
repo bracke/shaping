@@ -18,6 +18,7 @@ Stage 12 adds the first bounded public subsetting API.
 * requested feature retention, including cluster ranges;
 * requested script retention;
 * requested language-system retention;
+* requested OpenType name retention;
 * reusable subset workspace accounting;
 * caller-owned SFNT output storage;
 * immutable subset results;
@@ -37,11 +38,12 @@ unsuccessful and report zero output length.
 
 Unicode scalar ranges, variation axis selections, named-instance selections,
 glyph ranges, axis pins, color palette selections, feature selections, script
-selections, and language-system selections are stored in the request and copied
-into successful results so later outline, layout, variable, and color
-subsetting closure can retain, drop, pin, or restrict characters, glyphs, axes,
-instances, palette data, feature records, script systems, and language systems
-without changing the public request/result ownership model.
+selections, language-system selections, and OpenType name selections are stored
+in the request and copied into successful results so later outline, layout,
+variable, color, and metadata subsetting closure can retain, drop, pin, or
+restrict characters, glyphs, axes, instances, palette data, feature records,
+script systems, language systems, and name records without changing the public
+request/result ownership model.
 
 This stage establishes the ownership, bounded output, deterministic
 serialization, and result contracts.  Later passes will add full outline,
