@@ -6636,6 +6636,8 @@ begin
       Pin_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
       Palette_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
       Feature_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
+      Script_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
+      Language_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
       Workspace : Shaping.Subsetting.Subset_Workspace;
       Subset_Result : Shaping.Subsetting.Subset_Result;
       Subset_Face : Shaping.Faces.Face;
@@ -6870,6 +6872,73 @@ begin
            Result => Updated_Request);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
               "subset feature capacity failure");
+      Status :=
+        Shaping.Subsetting.Include_Script
+          (Request => Request,
+           Script => Shaping.Scripts.Unknown_Script,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "subset rejects unknown script");
+      Status :=
+        Shaping.Subsetting.Include_Script
+          (Request => Request,
+           Script => Shaping.Scripts.Arabic_Script,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "subset script include");
+      Request := Updated_Request;
+      Status :=
+        Shaping.Subsetting.Include_Script
+          (Request => Request,
+           Script => Shaping.Scripts.Arabic_Script,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "subset duplicate script include");
+      Request := Updated_Request;
+      for Script_Number in 1 .. Shaping.Subsetting.Max_Subset_Scripts loop
+         Status :=
+           Shaping.Subsetting.Include_Script
+             (Request => Script_Request,
+              Script => Shaping.Scripts.Script_ID (Script_Number),
+              Result => Updated_Request);
+         Assert (Shaping.Results.Is_Success (Status), "subset script request fills");
+         Script_Request := Updated_Request;
+      end loop;
+      Status :=
+        Shaping.Subsetting.Include_Script
+          (Request => Script_Request,
+           Script => Shaping.Scripts.Script_ID (Shaping.Subsetting.Max_Subset_Scripts + 1),
+           Result => Updated_Request);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "subset script capacity failure");
+      Status :=
+        Shaping.Subsetting.Include_Language
+          (Request => Request,
+           Language => Shaping.Languages.Default_Language,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "subset default language include");
+      Request := Updated_Request;
+      Status :=
+        Shaping.Subsetting.Include_Language
+          (Request => Request,
+           Language => Shaping.Languages.Default_Language,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "subset duplicate language include");
+      Request := Updated_Request;
+      for Language_Number in 0 .. Shaping.Subsetting.Max_Subset_Languages - 1 loop
+         Status :=
+           Shaping.Subsetting.Include_Language
+             (Request => Language_Request,
+              Language => Shaping.Languages.Language_ID (Language_Number),
+              Result => Updated_Request);
+         Assert (Shaping.Results.Is_Success (Status), "subset language request fills");
+         Language_Request := Updated_Request;
+      end loop;
+      Status :=
+        Shaping.Subsetting.Include_Language
+          (Request => Language_Request,
+           Language => Shaping.Languages.Language_ID (Shaping.Subsetting.Max_Subset_Languages),
+           Result => Updated_Request);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "subset language capacity failure");
 
       Status :=
         Shaping.Subsetting.Subset_To_SFNT
@@ -6944,6 +7013,23 @@ begin
               "subset out-of-range feature tag is sentinel");
       Assert (Shaping.Subsetting.Retained_Feature_Value (Subset_Result, 3) = 0,
               "subset out-of-range feature value is zero");
+      Assert (Shaping.Subsetting.Retained_Script_Count (Subset_Result) = 1,
+              "subset retained script count");
+      Assert (Shaping.Subsetting.Retained_Script (Subset_Result, 1) = Shaping.Scripts.Arabic_Script,
+              "subset retained script value");
+      Assert
+        (Shaping.Subsetting.Retained_Script (Subset_Result, 2) = Shaping.Scripts.Unknown_Script,
+         "subset out-of-range script is unknown");
+      Assert (Shaping.Subsetting.Retained_Language_Count (Subset_Result) = 1,
+              "subset retained language count");
+      Assert
+        (Shaping.Subsetting.Retained_Language (Subset_Result, 1)
+         = Shaping.Languages.Default_Language,
+         "subset retained language value");
+      Assert
+        (Shaping.Subsetting.Retained_Language (Subset_Result, 2)
+         = Shaping.Languages.Default_Language,
+         "subset out-of-range language is default");
       Subset_Face := Shaping.Subsetting.Reopened_Face (Subset_Result);
       Assert (Shaping.Faces.Is_Valid (Subset_Face), "subset output reopens");
       Assert (Shaping.Faces.First_Table_Count (Subset_Face) = 1,

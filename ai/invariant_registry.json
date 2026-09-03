@@ -1100,6 +1100,24 @@
       "failure_behavior": "invalid-argument or capacity failure with original request preserved"
     },
     {
+      "id": "INV-SUBSET-SCRIPT-SELECTION-001",
+      "statement": "Subset script selections reject unknown scripts, deduplicate, and publish only on success.",
+      "enforcing_package": "Shaping.Subsetting",
+      "aunit_coverage": ["Subsetting_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "invalid-argument or capacity failure with original request preserved"
+    },
+    {
+      "id": "INV-SUBSET-LANGUAGE-SELECTION-001",
+      "statement": "Subset language-system selections are deduplicated, bounded, and copied into results.",
+      "enforcing_package": "Shaping.Subsetting",
+      "aunit_coverage": ["Subsetting_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "capacity failure with original request preserved"
+    },
+    {
       "id": "INV-COMPAT-COMPARE-001",
       "statement": "Compatibility comparison reports the first material shape-result difference deterministically.",
       "enforcing_package": "Shaping.Compatibility",

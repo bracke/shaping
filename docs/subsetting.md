@@ -14,6 +14,8 @@ Stage 12 adds the first bounded public subsetting API.
 * requested axis pinning;
 * requested color-palette retention;
 * requested feature retention, including cluster ranges;
+* requested script retention;
+* requested language-system retention;
 * reusable subset workspace accounting;
 * caller-owned SFNT output storage;
 * immutable subset results;
@@ -32,10 +34,11 @@ can be reopened by `shaping`.  Capacity or validation failures leave the result
 unsuccessful and report zero output length.
 
 Variation axis selections, named-instance selections, axis pins, color palette
-selections, and feature selections are stored in the request and copied into
-successful results so later layout, variable, and color subsetting closure can
-retain, drop, pin, or restrict axes, instances, palette data, and feature
-records without changing the public request/result ownership model.
+selections, feature selections, script selections, and language-system
+selections are stored in the request and copied into successful results so later
+layout, variable, and color subsetting closure can retain, drop, pin, or
+restrict axes, instances, palette data, feature records, script systems, and
+language systems without changing the public request/result ownership model.
 
 This stage establishes the ownership, bounded output, deterministic
 serialization, and result contracts.  Later passes will add full outline,

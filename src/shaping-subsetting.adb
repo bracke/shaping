@@ -6,6 +6,8 @@ with Shaping.Internal.OpenType_Checksums;
 
 package body Shaping.Subsetting is
    use type Interfaces.Unsigned_32;
+   use type Languages.Language_ID;
+   use type Scripts.Script_ID;
    use type Tags.Table_Tag;
 
    Header_Size : constant Byte_Count := 12;
@@ -46,6 +48,16 @@ package body Shaping.Subsetting is
    function Contains_Palette
      (Request : Subset_Request;
       Palette : Palette_Index) return Boolean
+     with SPARK_Mode;
+
+   function Contains_Script
+     (Request : Subset_Request;
+      Script  : Scripts.Script_ID) return Boolean
+     with SPARK_Mode;
+
+   function Contains_Language
+     (Request  : Subset_Request;
+      Language : Languages.Language_ID) return Boolean
      with SPARK_Mode;
 
    function Aligned_Length (Length : Byte_Count) return Byte_Count;
@@ -158,6 +170,36 @@ package body Shaping.Subsetting is
 
       return False;
    end Contains_Palette;
+
+   function Contains_Script
+     (Request : Subset_Request;
+      Script  : Scripts.Script_ID) return Boolean
+     with SPARK_Mode
+   is
+   begin
+      for Index in 1 .. Request.Script_Count loop
+         if Request.Script_Selections (Index) = Script then
+            return True;
+         end if;
+      end loop;
+
+      return False;
+   end Contains_Script;
+
+   function Contains_Language
+     (Request  : Subset_Request;
+      Language : Languages.Language_ID) return Boolean
+     with SPARK_Mode
+   is
+   begin
+      for Index in 1 .. Request.Language_Count loop
+         if Request.Language_Selections (Index) = Language then
+            return True;
+         end if;
+      end loop;
+
+      return False;
+   end Contains_Language;
 
    function Aligned_Length (Length : Byte_Count) return Byte_Count is
       Remainder : constant Byte_Count := Length mod 4;
@@ -300,7 +342,11 @@ package body Shaping.Subsetting is
               Axis_Pin_Count => 0,
               Palettes => [others => Palette_Index'Last],
               Palette_Count => 0,
-              Feature_Selections => Features.Empty);
+              Feature_Selections => Features.Empty,
+              Script_Selections => [others => Scripts.Unknown_Script],
+              Script_Count => 0,
+              Language_Selections => [others => Languages.Default_Language],
+              Language_Count => 0);
    end Defaults;
 
    function With_Glyph_ID_Policy
@@ -645,6 +691,85 @@ package body Shaping.Subsetting is
       end if;
    end Include_Feature_Range_Checked;
 
+   function Include_Script
+     (Request : Subset_Request;
+      Script  : Scripts.Script_ID;
+      Result  : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Include_Script_Checked (Request, Script, Result, Status);
+      return Status;
+   end Include_Script;
+
+   procedure Include_Script_Checked
+     (Request : Subset_Request;
+      Script  : Scripts.Script_ID;
+      Result  : out Subset_Request;
+      Status  : out Results.Status)
+     with SPARK_Mode
+   is
+   begin
+      Result := Request;
+      if Script = Scripts.Unknown_Script then
+         Status := Results.Failure (Errors.Invalid_Argument);
+         return;
+      end if;
+
+      if Contains_Script (Request, Script) then
+         Status := Results.Success;
+         return;
+      end if;
+
+      if Request.Script_Count = Max_Subset_Scripts then
+         Result := Request;
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
+      end if;
+
+      Result.Script_Count := Request.Script_Count + 1;
+      Result.Script_Selections (Result.Script_Count) := Script;
+      Status := Results.Success;
+   end Include_Script_Checked;
+
+   function Include_Language
+     (Request  : Subset_Request;
+      Language : Languages.Language_ID;
+      Result   : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Include_Language_Checked (Request, Language, Result, Status);
+      return Status;
+   end Include_Language;
+
+   procedure Include_Language_Checked
+     (Request  : Subset_Request;
+      Language : Languages.Language_ID;
+      Result   : out Subset_Request;
+      Status   : out Results.Status)
+     with SPARK_Mode
+   is
+   begin
+      Result := Request;
+      if Contains_Language (Request, Language) then
+         Status := Results.Success;
+         return;
+      end if;
+
+      if Request.Language_Count = Max_Subset_Languages then
+         Result := Request;
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
+      end if;
+
+      Result.Language_Count := Request.Language_Count + 1;
+      Result.Language_Selections (Result.Language_Count) := Language;
+      Status := Results.Success;
+   end Include_Language_Checked;
+
    procedure Reset (Workspace : out Subset_Workspace)
      with SPARK_Mode
    is
@@ -693,6 +818,10 @@ package body Shaping.Subsetting is
                  Palettes => [others => Palette_Index'Last],
                  Palette_Count => 0,
                  Feature_Selections => Features.Empty,
+                 Script_Selections => [others => Scripts.Unknown_Script],
+                 Script_Count => 0,
+                 Language_Selections => [others => Languages.Default_Language],
+                 Language_Count => 0,
                  Policy => Request.Glyph_Policy,
                  Face => Faces.Empty);
       Reset (Workspace);
@@ -886,6 +1015,15 @@ package body Shaping.Subsetting is
          Result.Palettes (Index) := Request.Palettes (Index);
       end loop;
       Result.Feature_Selections := Request.Feature_Selections;
+      Result.Script_Count := Request.Script_Count;
+      for Index in 1 .. Request.Script_Count loop
+         Result.Script_Selections (Index) := Request.Script_Selections (Index);
+      end loop;
+
+      Result.Language_Count := Request.Language_Count;
+      for Index in 1 .. Request.Language_Count loop
+         Result.Language_Selections (Index) := Request.Language_Selections (Index);
+      end loop;
 
       return Results.Success;
    end Subset_To_SFNT;
@@ -1033,6 +1171,46 @@ package body Shaping.Subsetting is
    begin
       return Features.Last_Cluster_At (Result.Feature_Selections, Index);
    end Retained_Feature_Last_Cluster;
+
+   function Retained_Script_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode
+   is
+   begin
+      return Result.Script_Count;
+   end Retained_Script_Count;
+
+   function Retained_Script
+     (Result : Subset_Result;
+      Index  : Positive) return Scripts.Script_ID
+     with SPARK_Mode
+   is
+   begin
+      if Index > Result.Script_Count then
+         return Scripts.Unknown_Script;
+      end if;
+
+      return Result.Script_Selections (Index);
+   end Retained_Script;
+
+   function Retained_Language_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode
+   is
+   begin
+      return Result.Language_Count;
+   end Retained_Language_Count;
+
+   function Retained_Language
+     (Result : Subset_Result;
+      Index  : Positive) return Languages.Language_ID
+     with SPARK_Mode
+   is
+   begin
+      if Index > Result.Language_Count then
+         return Languages.Default_Language;
+      end if;
+
+      return Result.Language_Selections (Index);
+   end Retained_Language;
 
    function Reopened_Face (Result : Subset_Result) return Faces.Face
      with SPARK_Mode => Off

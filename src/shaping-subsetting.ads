@@ -1,7 +1,9 @@
 with Shaping.Faces;
 with Shaping.Features;
 with Shaping.Fonts;
+with Shaping.Languages;
 with Shaping.Results;
+with Shaping.Scripts;
 with Shaping.Tags;
 
 package Shaping.Subsetting is
@@ -12,6 +14,8 @@ package Shaping.Subsetting is
    Max_Subset_Axis_Pins : constant Positive := 32;
    Max_Subset_Palettes : constant Positive := 64;
    Max_Subset_Features : constant Positive := Features.Max_Features;
+   Max_Subset_Scripts : constant Positive := 128;
+   Max_Subset_Languages : constant Positive := 128;
 
    type Output_Buffer_Access is access all Byte_Array
      with Storage_Size => 0;
@@ -254,6 +258,52 @@ package Shaping.Subsetting is
       Status        : out Results.Status)
      with SPARK_Mode;
 
+   --  Add one script to a subset request.
+   --  @param Request Existing request.
+   --  @param Script Script identifier to retain.
+   --  @param Result Updated request when successful.
+   --  @return Success unless Script is unknown or request capacity is exhausted.
+   function Include_Script
+     (Request : Subset_Request;
+      Script  : Scripts.Script_ID;
+      Result  : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off;
+
+   --  Add one script through a SPARK-compatible procedure profile.
+   --  @param Request Existing request.
+   --  @param Script Script identifier to retain.
+   --  @param Result Updated request when successful.
+   --  @param Status Success unless Script is unknown or request capacity is exhausted.
+   procedure Include_Script_Checked
+     (Request : Subset_Request;
+      Script  : Scripts.Script_ID;
+      Result  : out Subset_Request;
+      Status  : out Results.Status)
+     with SPARK_Mode;
+
+   --  Add one language system to a subset request.
+   --  @param Request Existing request.
+   --  @param Language Language-system identifier to retain.
+   --  @param Result Updated request when successful.
+   --  @return Success unless request capacity is exhausted.
+   function Include_Language
+     (Request  : Subset_Request;
+      Language : Languages.Language_ID;
+      Result   : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off;
+
+   --  Add one language system through a SPARK-compatible procedure profile.
+   --  @param Request Existing request.
+   --  @param Language Language-system identifier to retain.
+   --  @param Result Updated request when successful.
+   --  @param Status Success unless request capacity is exhausted.
+   procedure Include_Language_Checked
+     (Request  : Subset_Request;
+      Language : Languages.Language_ID;
+      Result   : out Subset_Request;
+      Status   : out Results.Status)
+     with SPARK_Mode;
+
    --  Reset reusable subset workspace storage.
    --  @param Workspace Workspace to reset.
    procedure Reset (Workspace : out Subset_Workspace)
@@ -394,6 +444,36 @@ package Shaping.Subsetting is
       Index  : Positive) return Cluster_ID
      with SPARK_Mode;
 
+   --  Return the number of retained scripts.
+   --  @param Result Subset result to inspect.
+   --  @return Retained script count.
+   function Retained_Script_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode;
+
+   --  Return one retained script.
+   --  @param Result Subset result to inspect.
+   --  @param Index One-based script index.
+   --  @return Script identifier, or Unknown_Script when out of range.
+   function Retained_Script
+     (Result : Subset_Result;
+      Index  : Positive) return Scripts.Script_ID
+     with SPARK_Mode;
+
+   --  Return the number of retained language systems.
+   --  @param Result Subset result to inspect.
+   --  @return Retained language-system count.
+   function Retained_Language_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode;
+
+   --  Return one retained language system.
+   --  @param Result Subset result to inspect.
+   --  @param Index One-based language-system index.
+   --  @return Language-system identifier, or Default_Language when out of range.
+   function Retained_Language
+     (Result : Subset_Result;
+      Index  : Positive) return Languages.Language_ID
+     with SPARK_Mode;
+
    --  Return the reopened subset face.
    --  @param Result Subset result to inspect.
    --  @return Valid reopened face on success, otherwise an invalid face.
@@ -431,6 +511,9 @@ private
      (Positive range 1 .. Max_Subset_Named_Instances) of Fonts.Named_Instance_ID;
    type Axis_Pin_Array is array (Positive range 1 .. Max_Subset_Axis_Pins) of Axis_Pin;
    type Palette_Array is array (Positive range 1 .. Max_Subset_Palettes) of Palette_Index;
+   type Script_Array is array (Positive range 1 .. Max_Subset_Scripts) of Scripts.Script_ID;
+   type Language_Array is array
+     (Positive range 1 .. Max_Subset_Languages) of Languages.Language_ID;
 
    type Subset_Request is record
       Glyph_Policy : Glyph_ID_Policy := Retain_Original_Glyph_IDs;
@@ -448,6 +531,10 @@ private
       Palettes : Palette_Array := [others => Palette_Index'Last];
       Palette_Count : Natural range 0 .. Max_Subset_Palettes := 0;
       Feature_Selections : Features.Feature_Set := Features.Empty;
+      Script_Selections : Script_Array := [others => Scripts.Unknown_Script];
+      Script_Count : Natural range 0 .. Max_Subset_Scripts := 0;
+      Language_Selections : Language_Array := [others => Languages.Default_Language];
+      Language_Count : Natural range 0 .. Max_Subset_Languages := 0;
    end record;
 
    type Subset_Workspace is record
@@ -470,6 +557,10 @@ private
       Palettes : Palette_Array := [others => Palette_Index'Last];
       Palette_Count : Natural range 0 .. Max_Subset_Palettes := 0;
       Feature_Selections : Features.Feature_Set := Features.Empty;
+      Script_Selections : Script_Array := [others => Scripts.Unknown_Script];
+      Script_Count : Natural range 0 .. Max_Subset_Scripts := 0;
+      Language_Selections : Language_Array := [others => Languages.Default_Language];
+      Language_Count : Natural range 0 .. Max_Subset_Languages := 0;
       Policy : Glyph_ID_Policy := Retain_Original_Glyph_IDs;
       Face : Faces.Face := Faces.Empty;
    end record;

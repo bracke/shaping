@@ -35,7 +35,7 @@
     {"name": "Shaping.OpenType.Variations", "role": "variable-font axis normalization"},
     {
       "name": "Shaping.Subsetting",
-      "role": "bounded subsetting requests, feature, variable, and palette selections, and results"
+      "role": "bounded subsetting requests, script, language, feature, variable, and palette selections"
     }
   ],
   "private_patterns": [

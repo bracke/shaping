@@ -622,7 +622,9 @@
         "Named-instance selections are bounded request metadata copied into successful results",
         "Axis pins are bounded request metadata copied into successful results",
         "Palette selections are bounded request metadata copied into successful results",
-        "Feature selections reuse the bounded Shaping.Features model and are copied into successful results"
+        "Feature selections reuse the bounded Shaping.Features model and are copied into successful results",
+        "Script selections are bounded request metadata copied into successful results",
+        "Language-system selections are bounded request metadata copied into successful results"
       ],
       "unproved_checks": [],
       "justification": "Bounded subset request, workspace, and result model target"

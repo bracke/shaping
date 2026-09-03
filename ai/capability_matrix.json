@@ -470,6 +470,55 @@
       }
     },
     {
+      "id": "CAP-SUBSETTING-SCRIPT-SELECTION",
+      "description": "Bounded script selection and result reporting for subsetting",
+      "status": "foundation",
+      "public_api": ["Shaping.Subsetting", "Shaping.Scripts"],
+      "implementation_packages": ["Shaping.Subsetting", "Shaping.Scripts"],
+      "tests": ["shaping_tests"],
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-subsetting.ads",
+          "src/shaping-subsetting.adb",
+          "src/shaping-scripts.ads",
+          "src/shaping-scripts.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/subsetting.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
+    },
+    {
+      "id": "CAP-SUBSETTING-LANGUAGE-SELECTION",
+      "description": "Bounded language-system selection and result reporting for subsetting",
+      "status": "foundation",
+      "public_api": ["Shaping.Subsetting", "Shaping.Languages"],
+      "implementation_packages": ["Shaping.Subsetting", "Shaping.Languages"],
+      "tests": ["shaping_tests"],
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-subsetting.ads",
+          "src/shaping-subsetting.adb",
+          "src/shaping-languages.ads"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/subsetting.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
+    },
+    {
       "id": "CAP-SUBSETTING-SFNT-OUTPUT",
       "description": "Deterministic bounded SFNT subset output with reopening validation",
       "status": "foundation",
