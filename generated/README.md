@@ -20,6 +20,7 @@ The checked-in generated runtime packages currently include:
 * `Shaping.Generated.OpenType_Hvar`: OpenType 1.9.1 `HVAR` table codec.
 * `Shaping.Generated.OpenType_Vvar`: OpenType 1.9.1 `VVAR` table codec.
 * `Shaping.Generated.OpenType_Gvar`: OpenType 1.9.1 `gvar` table codec.
+* `Shaping.Generated.OpenType_CBLC`: OpenType 1.9.1 `CBLC` table codec.
 
 Public packages call these generated packages internally. The generated
 namespace is not part of the stable public API.

@@ -57,10 +57,20 @@ does not parse XML, CSS, scripts, URLs, entities, or pixels.
 
 ## Bitmap Color
 
+`Shaping.Generated.OpenType_CBLC` reads OpenType 1.9.1 CBLC bitmap strike
+metadata through checked byte views.  It validates:
+
+* table version;
+* bounded strike count;
+* bitmap size table bounds;
+* index subtable array bounds;
+* index table bounds;
+* glyph range ordering.
+
 `Shaping.OpenType.Color` defines renderer-neutral bitmap strike metadata for
 CBDT/CBLC and sbix inspection APIs.  Bitmap payload decoding remains outside
-the shaping core; future generated table readers will expose immutable payload
-byte ranges through the same validated boundary.
+the shaping core; generated table readers expose immutable payload metadata
+through the same validated boundary.
 
 ## Public Color Values
 

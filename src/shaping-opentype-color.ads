@@ -52,9 +52,13 @@ is
    end record;
 
    type Bitmap_Strike is record
+      First_Glyph : Glyph_ID := 0;
+      Last_Glyph : Glyph_ID := 0;
       Pixels_Per_Em_X : Natural := 0;
       Pixels_Per_Em_Y : Natural := 0;
       Glyph_Count : Natural := 0;
+      Bit_Depth : Natural := 0;
+      Flags : Natural := 0;
    end record;
 
    --  Return whether a palette index denotes application foreground color.

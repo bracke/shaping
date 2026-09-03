@@ -2636,6 +2636,34 @@
         "documentation": ["docs/color-fonts.md", "ai/api_manifest.json"],
         "release_gate": ["tools/bin/shaping_tool release-check"]
       }
+    },
+    {
+      "id": "CAP-OPENTYPE-CBLC-CODEC",
+      "description": "Generated OpenType 1.9.1 CBLC bitmap strike metadata reader",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Generated.OpenType_CBLC"],
+      "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
+      "tests": ["shaping_tests", "shaping_tool release-check"],
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "generated/shaping-generated-opentype_cblc.ads",
+          "generated/shaping-generated-opentype_cblc.adb",
+          "src/shaping-opentype-color.ads"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": [
+          "docs/color-fonts.md",
+          "generated/README.md"
+        ],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     }
   ]
 }

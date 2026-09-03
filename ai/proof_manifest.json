@@ -592,6 +592,13 @@
       "justification": "Generated SVG document range bounds target"
     },
     {
+      "package": "Shaping.Generated.OpenType_CBLC",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Generated CBLC bitmap strike bounds and no-partial-output target"
+    },
+    {
       "package": "Shaping.Subsetting",
       "proof_level": "flow",
       "assumptions": [

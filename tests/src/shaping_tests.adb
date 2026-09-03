@@ -3,6 +3,7 @@ with Ada.Text_IO;
 with AUnit.Assertions;
 with Interfaces;
 with Shaping.Generated.OpenType_Avar;
+with Shaping.Generated.OpenType_CBLC;
 with Shaping.Generated.OpenType_Fvar;
 with Shaping.Generated.OpenType_Gvar;
 with Shaping.Generated.OpenType_Hvar;
@@ -1643,6 +1644,10 @@ begin
       Layer : Shaping.OpenType.Color.COLR_V0_Layer;
       Paint_Node : Shaping.OpenType.Color.Paint_Node;
       Variable_Value : Shaping.OpenType.Color.Variable_Value;
+      CBLC_Data : aliased Shaping.Byte_Array := [1 .. 56 => 0];
+      Broken_CBLC_Data : aliased Shaping.Byte_Array := [1 .. 56 => 0];
+      CBLC_Table : Shaping.Generated.OpenType_CBLC.CBLC_Table;
+      Strike : Shaping.OpenType.Color.Bitmap_Strike;
       SVG_Data : aliased Shaping.Byte_Array := [1 .. 32 => 0];
       Broken_SVG_Data : aliased Shaping.Byte_Array := [1 .. 32 => 0];
       SVG_Table : Shaping.Generated.OpenType_SVG.SVG_Table;
@@ -1862,6 +1867,68 @@ begin
            Table => COLR_Table);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
               "generated colr v1 rejects bad layer range");
+
+      declare
+         Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
+           Shaping.Internal.Byte_Writers.Create (CBLC_Data'Unchecked_Access);
+      begin
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#0002_0000#);
+         Assert (Shaping.Results.Is_Success (Status), "cblc version");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "cblc strike count");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "cblc index array offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "cblc index table size");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "cblc index table count");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "cblc color ref");
+         for Metric_Byte in 1 .. 24 loop
+            Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 0);
+            Assert (Shaping.Results.Is_Success (Status), "cblc metrics byte");
+         end loop;
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 40);
+         Assert (Shaping.Results.Is_Success (Status), "cblc start glyph");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 42);
+         Assert (Shaping.Results.Is_Success (Status), "cblc end glyph");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 16);
+         Assert (Shaping.Results.Is_Success (Status), "cblc ppem x");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 18);
+         Assert (Shaping.Results.Is_Success (Status), "cblc ppem y");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 32);
+         Assert (Shaping.Results.Is_Success (Status), "cblc bit depth");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "cblc flags");
+         Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 56, "cblc fixture length");
+      end;
+
+      Status :=
+        Shaping.Generated.OpenType_CBLC.Read
+          (View => Shaping.Internal.Byte_Views.Borrow (CBLC_Data'Unchecked_Access),
+           Table => CBLC_Table);
+      Assert (Shaping.Results.Is_Success (Status), "generated cblc reads");
+      Assert (Shaping.Generated.OpenType_CBLC.Strike_Count (CBLC_Table) = 1,
+              "generated cblc strike count");
+      Strike := Shaping.Generated.OpenType_CBLC.Strike (CBLC_Table, 1);
+      Assert (Strike.First_Glyph = 40, "generated cblc first glyph");
+      Assert (Strike.Last_Glyph = 42, "generated cblc last glyph");
+      Assert (Strike.Glyph_Count = 3, "generated cblc glyph count");
+      Assert (Strike.Pixels_Per_Em_X = 16, "generated cblc ppem x");
+      Assert (Strike.Pixels_Per_Em_Y = 18, "generated cblc ppem y");
+      Assert (Strike.Bit_Depth = 32, "generated cblc bit depth");
+      Assert (Strike.Flags = 1, "generated cblc flags");
+      Broken_CBLC_Data := CBLC_Data;
+      Broken_CBLC_Data (51) := 0;
+      Broken_CBLC_Data (52) := 39;
+      Status :=
+        Shaping.Generated.OpenType_CBLC.Read
+          (View => Shaping.Internal.Byte_Views.Borrow (Broken_CBLC_Data'Unchecked_Access),
+           Table => CBLC_Table);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+              "generated cblc rejects reversed glyph range");
+      Assert (Shaping.Generated.OpenType_CBLC.Strike_Count (CBLC_Table) = 0,
+              "failed generated cblc clears output");
 
       declare
          Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=

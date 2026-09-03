@@ -1010,6 +1010,15 @@
       "failure_behavior": "malformed-font failure with cleared output"
     },
     {
+      "id": "INV-CBLC-STRIKE-BOUNDS-001",
+      "statement": "CBLC bitmap strike parsing validates ranges and offset bounds before publication.",
+      "enforcing_package": "Shaping.Generated.OpenType_CBLC",
+      "aunit_coverage": ["Color_Font_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "malformed-font failure with cleared output"
+    },
+    {
       "id": "INV-SUBSET-OUTPUT-001",
       "statement": "A successful subset result is published only after output bytes reopen as a validated face.",
       "enforcing_package": "Shaping.Subsetting",
