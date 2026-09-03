@@ -6649,6 +6649,9 @@ begin
       Workspace : Shaping.Subsetting.Subset_Workspace;
       Subset_Result : Shaping.Subsetting.Subset_Result;
       Subset_Face : Shaping.Faces.Face;
+      Subset_JSON : String (1 .. 1_024);
+      Small_Subset_JSON : String (1 .. 16);
+      Subset_JSON_Written : Natural;
       Axis_Pin : Shaping.Subsetting.Axis_Pin;
       Scalar_Range : Shaping.Subsetting.Code_Point_Range;
       Glyph_Range_Result : Shaping.Subsetting.Glyph_Range;
@@ -7264,6 +7267,33 @@ begin
       Assert (Shaping.Results.Is_Success (Status), "woff subset table metadata");
       Assert (Shaping.Tags.Image (Shaping.Tags.Tag_Value (Shaping.Faces.Tag (Table_Info))) = "head",
               "woff subset retained head tag");
+      Status :=
+        Shaping.Subsetting.Serialize_Result
+          (Result => Subset_Result,
+           Output => Subset_JSON,
+           Written => Subset_JSON_Written);
+      Assert (Shaping.Results.Is_Success (Status), "subset result json serializes");
+      Assert (Subset_JSON_Written > 0, "subset result json writes");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """kind"":""subset_result"""),
+         "subset result json kind");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """success"":true"),
+         "subset result json success");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """output_length"":68"),
+         "subset result json output length");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """dependency_count"":1"),
+         "subset result json dependency count");
+      Status :=
+        Shaping.Subsetting.Serialize_Result
+          (Result => Subset_Result,
+           Output => Small_Subset_JSON,
+           Written => Subset_JSON_Written);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "subset result json capacity failure");
+      Assert (Subset_JSON_Written = 0, "subset result json capacity clears written");
       Status := Shaping.Subsetting.Old_To_New_Glyph (Subset_Result, 42, New_Glyph);
       Assert (Shaping.Results.Is_Success (Status), "subset glyph map succeeds");
       Assert (New_Glyph = 0, "subset dense glyph map");

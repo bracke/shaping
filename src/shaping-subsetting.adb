@@ -6,6 +6,7 @@ with Shaping.Internal.OpenType_Checksums;
 
 package body Shaping.Subsetting is
    use type Interfaces.Unsigned_32;
+   use type Interfaces.Unsigned_64;
    use type Languages.Language_ID;
    use type OpenType.Names.Name_ID;
    use type Scripts.Script_ID;
@@ -1821,6 +1822,116 @@ package body Shaping.Subsetting is
 
       return Result.Dependencies (Index);
    end Retained_Dependency;
+
+   function Serialize_Result
+     (Result  : Subset_Result;
+      Output  : in out String;
+      Written : out Natural) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Serialize_Result_Checked (Result, Output, Written, Status);
+      return Status;
+   end Serialize_Result;
+
+   procedure Serialize_Result_Checked
+     (Result  : Subset_Result;
+      Output  : in out String;
+      Written : out Natural;
+      Status  : out Results.Status)
+     with SPARK_Mode
+   is
+      Cursor : Natural := 0;
+
+      function Has_Capacity (Length : Natural) return Boolean is
+        (Cursor <= Output'Length and then Length <= Output'Length - Cursor);
+
+      procedure Put (Text : String; Status : in out Results.Status);
+
+      procedure Put_Boolean (Value : Boolean; Status : in out Results.Status);
+
+      procedure Put_U64 (Value : Interfaces.Unsigned_64; Status : in out Results.Status);
+
+      procedure Put (Text : String; Status : in out Results.Status) is
+      begin
+         if not Results.Is_Success (Status) then
+            return;
+         end if;
+
+         if not Has_Capacity (Text'Length) then
+            Status := Results.Failure (Errors.Capacity_Exceeded);
+            return;
+         end if;
+
+         for Index in Text'Range loop
+            Cursor := Cursor + 1;
+            Output (Output'First + Cursor - 1) := Text (Index);
+         end loop;
+      end Put;
+
+      procedure Put_Boolean (Value : Boolean; Status : in out Results.Status) is
+      begin
+         Put ((if Value then "true" else "false"), Status);
+      end Put_Boolean;
+
+      procedure Put_U64 (Value : Interfaces.Unsigned_64; Status : in out Results.Status) is
+         Buffer : String (1 .. 20) := [others => '0'];
+         First : Positive := Buffer'Last;
+         Current : Interfaces.Unsigned_64 := Value;
+      begin
+         loop
+            Buffer (First) :=
+              Character'Val
+                (Character'Pos ('0')
+                 + Natural (Current mod Interfaces.Unsigned_64 (10)));
+            Current := Current / Interfaces.Unsigned_64 (10);
+            exit when Current = 0;
+            First := First - 1;
+         end loop;
+
+         Put (Buffer (First .. Buffer'Last), Status);
+      end Put_U64;
+   begin
+      Status := Results.Success;
+      Put ("{""schema_version"":1,""kind"":""subset_result"",""success"":", Status);
+      Put_Boolean (Result.Successful, Status);
+      Put (",""output_length"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Result.Written), Status);
+      Put (",""table_count"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Result.Tables), Status);
+      Put (",""glyph_range_count"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Result.Glyph_Range_Count), Status);
+      Put (",""code_point_range_count"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Result.Code_Point_Range_Count), Status);
+      Put (",""axis_count"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Result.Axis_Count), Status);
+      Put (",""named_instance_count"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Result.Named_Instance_Count), Status);
+      Put (",""axis_pin_count"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Result.Axis_Pin_Count), Status);
+      Put (",""palette_count"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Result.Palette_Count), Status);
+      Put (",""feature_count"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Features.Count (Result.Feature_Selections)), Status);
+      Put (",""script_count"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Result.Script_Count), Status);
+      Put (",""language_count"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Result.Language_Count), Status);
+      Put (",""name_count"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Result.Name_Count), Status);
+      Put (",""dependency_count"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Result.Dependency_Count), Status);
+      Put ("}", Status);
+
+      if not Results.Is_Success (Status) then
+         Written := 0;
+         return;
+      end if;
+
+      Written := Cursor;
+      Status := Results.Success;
+   end Serialize_Result_Checked;
 
    function Reopened_Face (Result : Subset_Result) return Faces.Face
      with SPARK_Mode => Off

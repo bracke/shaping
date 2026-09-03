@@ -703,6 +703,29 @@ package Shaping.Subsetting is
       Index  : Positive) return Explicit_Dependency
      with SPARK_Mode;
 
+   --  Serialize a subset result as canonical JSON into caller-owned storage.
+   --  @param Result Subset result to serialize.
+   --  @param Output Caller-owned output text storage.
+   --  @param Written Number of characters written on success.
+   --  @return Success or structured capacity failure.
+   function Serialize_Result
+     (Result  : Subset_Result;
+      Output  : in out String;
+      Written : out Natural) return Results.Status
+     with SPARK_Mode => Off;
+
+   --  Serialize a subset result as canonical JSON through a SPARK-compatible procedure profile.
+   --  @param Result Subset result to serialize.
+   --  @param Output Caller-owned output text storage.
+   --  @param Written Number of characters written on success.
+   --  @param Status Success or structured capacity failure.
+   procedure Serialize_Result_Checked
+     (Result  : Subset_Result;
+      Output  : in out String;
+      Written : out Natural;
+      Status  : out Results.Status)
+     with SPARK_Mode;
+
    --  Return the reopened subset face.
    --  @param Result Subset result to inspect.
    --  @return Valid reopened face on success, otherwise an invalid face.

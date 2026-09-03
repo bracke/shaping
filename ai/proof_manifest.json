@@ -629,7 +629,8 @@
         "Glyph ranges are bounded request metadata copied into successful results",
         "OpenType name selections are bounded request metadata copied into successful results",
         "Explicit dependency roots are bounded request metadata copied into successful results",
-        "Subset_To_WOFF writes uncompressed WOFF records and reopens output before publication"
+        "Subset_To_WOFF writes uncompressed WOFF records and reopens output before publication",
+        "Serialize_Result writes bounded subset-report JSON from immutable result metadata"
       ],
       "unproved_checks": [],
       "justification": "Bounded subset request, workspace, SFNT output, WOFF output, and result model target"

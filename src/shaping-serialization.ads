@@ -33,4 +33,5 @@ is
       Output  : in out String;
       Written : out Natural;
       Status  : out Results.Status);
+
 end Shaping.Serialization;

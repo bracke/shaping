@@ -24,6 +24,7 @@ Stage 12 adds the first bounded public subsetting API.
 * caller-owned SFNT output storage;
 * caller-owned uncompressed WOFF output storage;
 * immutable subset results;
+* canonical subset-result JSON reports;
 * reopened output-face validation;
 * old-to-new glyph map queries.
 
@@ -41,6 +42,12 @@ storage for successful reopening.
 A successful subset result guarantees that the bytes written to caller storage
 can be reopened by `shaping`.  Capacity or validation failures leave the result
 unsuccessful and report zero output length.
+
+`Shaping.Subsetting.Serialize_Result` writes a canonical JSON report with
+schema version 1, success status, output length, retained table count, and
+retained selection counts.  The serializer writes into caller-owned `String`
+storage and returns a structured capacity failure with `Written = 0` when the
+buffer is too small.
 
 Unicode scalar ranges, variation axis selections, named-instance selections,
 glyph ranges, axis pins, color palette selections, feature selections, script
