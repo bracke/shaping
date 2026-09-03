@@ -586,6 +586,7 @@ procedure Shaping_Tests is
    Duplicate_Table_Data : aliased Shaping.Byte_Array := [1 .. 52 => 0];
    Overlap_Table_Data : aliased Shaping.Byte_Array := [1 .. 52 => 0];
    Subset_Output : aliased Shaping.Byte_Array := [1 .. 64 => 0];
+   WOFF_Subset_Output : aliased Shaping.Byte_Array := [1 .. 68 => 0];
    Small_Subset_Output : aliased Shaping.Byte_Array := [1 .. 20 => 0];
    Second_Font_Data : aliased Shaping.Byte_Array := [1 .. 32 => 0];
    Collection_Data : aliased Shaping.Byte_Array := [1 .. 84 => 0];
@@ -7192,6 +7193,26 @@ begin
       Assert (Shaping.Results.Is_Success (Status), "subset table metadata");
       Assert (Shaping.Tags.Image (Shaping.Tags.Tag_Value (Shaping.Faces.Tag (Table_Info))) = "head",
               "subset retained head tag");
+      Status :=
+        Shaping.Subsetting.Subset_To_WOFF
+          (Source => Face,
+           Request => Request,
+           Workspace => Workspace,
+           Output => WOFF_Subset_Output'Unchecked_Access,
+           Result => Subset_Result);
+      Assert (Shaping.Results.Is_Success (Status), "subset to woff succeeds");
+      Assert (Shaping.Subsetting.Is_Success (Subset_Result), "woff subset result successful");
+      Assert (Shaping.Subsetting.Output_Length (Subset_Result) = 68, "woff subset output length");
+      Subset_Face := Shaping.Subsetting.Reopened_Face (Subset_Result);
+      Assert (Shaping.Faces.Is_Valid (Subset_Face), "woff subset output reopens");
+      Assert (Shaping.Faces.Container (Subset_Face) = Shaping.Containers.WOFF_Format,
+              "woff subset container");
+      Assert (Shaping.Faces.First_Table_Count (Subset_Face) = 1,
+              "woff subset reopened table count");
+      Status := Shaping.Faces.Table (Subset_Face, 0, 1, Table_Info);
+      Assert (Shaping.Results.Is_Success (Status), "woff subset table metadata");
+      Assert (Shaping.Tags.Image (Shaping.Tags.Tag_Value (Shaping.Faces.Tag (Table_Info))) = "head",
+              "woff subset retained head tag");
       Status := Shaping.Subsetting.Old_To_New_Glyph (Subset_Result, 42, New_Glyph);
       Assert (Shaping.Results.Is_Success (Status), "subset glyph map succeeds");
       Assert (New_Glyph = 0, "subset dense glyph map");

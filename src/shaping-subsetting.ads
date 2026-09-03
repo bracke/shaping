@@ -438,6 +438,21 @@ package Shaping.Subsetting is
       Result    : out Subset_Result) return Results.Status
      with SPARK_Mode => Off;
 
+   --  Create a deterministic uncompressed WOFF subset in caller-provided storage.
+   --  @param Source Validated source face.
+   --  @param Request Normalized subset request.
+   --  @param Workspace Reusable workspace for closure and accounting.
+   --  @param Output Caller-provided output bytes.
+   --  @param Result Immutable subset result when successful.
+   --  @return Success unless validation, capacity, or reopening fails.
+   function Subset_To_WOFF
+     (Source    : Faces.Face;
+      Request   : Subset_Request;
+      Workspace : in out Subset_Workspace;
+      Output    : not null Output_Buffer_Access;
+      Result    : out Subset_Result) return Results.Status
+     with SPARK_Mode => Off;
+
    --  Return whether a subset result is successful.
    --  @param Result Subset result to inspect.
    --  @return True when Result contains validated output.

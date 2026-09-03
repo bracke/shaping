@@ -13,7 +13,10 @@ package body Shaping.Subsetting is
 
    Header_Size : constant Byte_Count := 12;
    Record_Size : constant Byte_Count := 16;
+   WOFF_Header_Size : constant Byte_Count := 44;
+   WOFF_Record_Size : constant Byte_Count := 20;
    Signature_TrueType : constant Interfaces.Unsigned_32 := 16#0001_0000#;
+   Signature_WOFF : constant Interfaces.Unsigned_32 := 16#774F_4646#;
    Tag_Head : constant Tags.Table_Tag := Tags.Table_Tag (Tags.Make ('h', 'e', 'a', 'd'));
    Checksum_Adjustment_Target : constant Interfaces.Unsigned_32 := 16#B1B0_AFBA#;
 
@@ -102,6 +105,14 @@ package body Shaping.Subsetting is
       Info   : Faces.Table_Info;
       Writer : in out Internal.Byte_Writers.Byte_Writer) return Results.Status
      with SPARK_Mode => Off;
+
+   procedure Clear_Result
+     (Request : Subset_Request;
+      Result  : out Subset_Result);
+
+   procedure Publish_Request_Metadata
+     (Request : Subset_Request;
+      Result  : in out Subset_Result);
 
    function Packed_Tag (Tag : Tags.Table_Tag) return Interfaces.Unsigned_32 is
    begin
@@ -392,6 +403,98 @@ package body Shaping.Subsetting is
 
       return Results.Success;
    end Write_Table;
+
+   procedure Clear_Result
+     (Request : Subset_Request;
+      Result  : out Subset_Result)
+   is
+   begin
+      Result := (Successful => False,
+                 Written => 0,
+                 Tables => 0,
+                 Glyphs => [others => 0],
+                 Glyph_Count => 0,
+                 Glyph_Ranges => [others => <>],
+                 Glyph_Range_Count => 0,
+                 Axes => [others => [others => 0]],
+                 Axis_Count => 0,
+                 Named_Instances => [others => Fonts.No_Named_Instance],
+                 Named_Instance_Count => 0,
+                 Axis_Pins => [others => <>],
+                 Axis_Pin_Count => 0,
+                 Palettes => [others => Palette_Index'Last],
+                 Palette_Count => 0,
+                 Feature_Selections => Features.Empty,
+                 Script_Selections => [others => Scripts.Unknown_Script],
+                 Script_Count => 0,
+                 Language_Selections => [others => Languages.Default_Language],
+                 Language_Count => 0,
+                 Code_Point_Ranges => [others => <>],
+                 Code_Point_Range_Count => 0,
+                 Names => [others => OpenType.Names.Copyright_Notice],
+                 Name_Count => 0,
+                 Policy => Request.Glyph_Policy,
+                 Face => Faces.Empty);
+   end Clear_Result;
+
+   procedure Publish_Request_Metadata
+     (Request : Subset_Request;
+      Result  : in out Subset_Result)
+   is
+   begin
+      Result.Policy := Request.Glyph_Policy;
+      Result.Glyph_Count := Request.Glyph_Count;
+      for Index in 1 .. Request.Glyph_Count loop
+         Result.Glyphs (Index) := Request.Glyphs (Index);
+      end loop;
+
+      Result.Glyph_Range_Count := Request.Glyph_Range_Count;
+      for Index in 1 .. Request.Glyph_Range_Count loop
+         Result.Glyph_Ranges (Index) := Request.Glyph_Ranges (Index);
+      end loop;
+
+      Result.Axis_Count := Request.Axis_Count;
+      for Index in 1 .. Request.Axis_Count loop
+         Result.Axes (Index) := Request.Axes (Index);
+      end loop;
+
+      Result.Named_Instance_Count := Request.Named_Instance_Count;
+      for Index in 1 .. Request.Named_Instance_Count loop
+         Result.Named_Instances (Index) := Request.Named_Instances (Index);
+      end loop;
+
+      Result.Axis_Pin_Count := Request.Axis_Pin_Count;
+      for Index in 1 .. Request.Axis_Pin_Count loop
+         Result.Axis_Pins (Index) := Request.Axis_Pins (Index);
+      end loop;
+
+      Result.Palette_Count := Request.Palette_Count;
+      for Index in 1 .. Request.Palette_Count loop
+         Result.Palettes (Index) := Request.Palettes (Index);
+      end loop;
+
+      Result.Feature_Selections := Request.Feature_Selections;
+
+      Result.Script_Count := Request.Script_Count;
+      for Index in 1 .. Request.Script_Count loop
+         Result.Script_Selections (Index) := Request.Script_Selections (Index);
+      end loop;
+
+      Result.Language_Count := Request.Language_Count;
+      for Index in 1 .. Request.Language_Count loop
+         Result.Language_Selections (Index) := Request.Language_Selections (Index);
+      end loop;
+
+      Result.Code_Point_Range_Count := Request.Code_Point_Range_Count;
+      for Index in 1 .. Request.Code_Point_Range_Count loop
+         Result.Code_Point_Ranges (Index) := Request.Code_Point_Ranges (Index);
+      end loop;
+
+      Result.Name_Count := Request.Name_Count;
+      for Index in 1 .. Request.Name_Count loop
+         Result.Names (Index) := Request.Names (Index);
+      end loop;
+   end Publish_Request_Metadata;
 
    function Defaults return Subset_Request
      with SPARK_Mode
@@ -1026,32 +1129,7 @@ package body Shaping.Subsetting is
       Has_Head_Adjustment : Boolean := False;
       Reopened : Faces.Face;
    begin
-      Result := (Successful => False,
-                 Written => 0,
-                 Tables => 0,
-                 Glyphs => [others => 0],
-                 Glyph_Count => 0,
-                 Glyph_Ranges => [others => <>],
-                 Glyph_Range_Count => 0,
-                 Axes => [others => [others => 0]],
-                 Axis_Count => 0,
-                 Named_Instances => [others => Fonts.No_Named_Instance],
-                 Named_Instance_Count => 0,
-                 Axis_Pins => [others => <>],
-                 Axis_Pin_Count => 0,
-                 Palettes => [others => Palette_Index'Last],
-                 Palette_Count => 0,
-                 Feature_Selections => Features.Empty,
-                 Script_Selections => [others => Scripts.Unknown_Script],
-                 Script_Count => 0,
-                 Language_Selections => [others => Languages.Default_Language],
-                 Language_Count => 0,
-                 Code_Point_Ranges => [others => <>],
-                 Code_Point_Range_Count => 0,
-                 Names => [others => OpenType.Names.Copyright_Notice],
-                 Name_Count => 0,
-                 Policy => Request.Glyph_Policy,
-                 Face => Faces.Empty);
+      Clear_Result (Request, Result);
       Reset (Workspace);
 
       if not Faces.Is_Valid (Source) or else Faces.Face_Count (Source) = 0 then
@@ -1217,58 +1295,202 @@ package body Shaping.Subsetting is
       Result.Successful := True;
       Result.Tables := Retained_Count;
       Result.Face := Reopened;
-      Result.Policy := Request.Glyph_Policy;
-      Result.Glyph_Count := Request.Glyph_Count;
-      for Index in 1 .. Request.Glyph_Count loop
-         Result.Glyphs (Index) := Request.Glyphs (Index);
-      end loop;
-      Result.Glyph_Range_Count := Request.Glyph_Range_Count;
-      for Index in 1 .. Request.Glyph_Range_Count loop
-         Result.Glyph_Ranges (Index) := Request.Glyph_Ranges (Index);
-      end loop;
-
-      Result.Axis_Count := Request.Axis_Count;
-      for Index in 1 .. Request.Axis_Count loop
-         Result.Axes (Index) := Request.Axes (Index);
-      end loop;
-
-      Result.Named_Instance_Count := Request.Named_Instance_Count;
-      for Index in 1 .. Request.Named_Instance_Count loop
-         Result.Named_Instances (Index) := Request.Named_Instances (Index);
-      end loop;
-
-      Result.Axis_Pin_Count := Request.Axis_Pin_Count;
-      for Index in 1 .. Request.Axis_Pin_Count loop
-         Result.Axis_Pins (Index) := Request.Axis_Pins (Index);
-      end loop;
-
-      Result.Palette_Count := Request.Palette_Count;
-      for Index in 1 .. Request.Palette_Count loop
-         Result.Palettes (Index) := Request.Palettes (Index);
-      end loop;
-      Result.Feature_Selections := Request.Feature_Selections;
-      Result.Script_Count := Request.Script_Count;
-      for Index in 1 .. Request.Script_Count loop
-         Result.Script_Selections (Index) := Request.Script_Selections (Index);
-      end loop;
-
-      Result.Language_Count := Request.Language_Count;
-      for Index in 1 .. Request.Language_Count loop
-         Result.Language_Selections (Index) := Request.Language_Selections (Index);
-      end loop;
-
-      Result.Code_Point_Range_Count := Request.Code_Point_Range_Count;
-      for Index in 1 .. Request.Code_Point_Range_Count loop
-         Result.Code_Point_Ranges (Index) := Request.Code_Point_Ranges (Index);
-      end loop;
-
-      Result.Name_Count := Request.Name_Count;
-      for Index in 1 .. Request.Name_Count loop
-         Result.Names (Index) := Request.Names (Index);
-      end loop;
+      Publish_Request_Metadata (Request, Result);
 
       return Results.Success;
    end Subset_To_SFNT;
+
+   function Subset_To_WOFF
+     (Source    : Faces.Face;
+      Request   : Subset_Request;
+      Workspace : in out Subset_Workspace;
+      Output    : not null Output_Buffer_Access;
+      Result    : out Subset_Result) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Writer : Internal.Byte_Writers.Byte_Writer :=
+        Internal.Byte_Writers.Create (Internal.Byte_Writers.Writable_Byte_Array_Access (Output));
+      Tables : Table_Selection_Array;
+      Source_Table_Count : Natural;
+      Retained_Count : Natural := 0;
+      Status : Results.Status;
+      Payload_Offset : Byte_Count;
+      Cursor : Byte_Count;
+      Total_SFNT_Size : Byte_Count;
+      Reopened : Faces.Face;
+      Stored_Checksum : Interfaces.Unsigned_32;
+   begin
+      Clear_Result (Request, Result);
+      Reset (Workspace);
+
+      if not Faces.Is_Valid (Source) or else Faces.Face_Count (Source) = 0 then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Status := Faces.Table_Count (Source, 0, Source_Table_Count);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if Source_Table_Count = 0 or else Source_Table_Count > Max_Subset_Tables then
+         return Results.Failure (Errors.Capacity_Exceeded);
+      end if;
+
+      for Index in 1 .. Source_Table_Count loop
+         declare
+            Info : Faces.Table_Info;
+         begin
+            Status := Faces.Table (Source, 0, Index, Info);
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            if Request.Table_Policy = Retain_All_Tables
+              or else Contains_Table (Request, Faces.Tag (Info))
+            then
+               Retained_Count := Retained_Count + 1;
+               Tables (Retained_Count) := (Info => Info, Retained => True);
+            end if;
+         end;
+      end loop;
+
+      if Retained_Count = 0 then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Payload_Offset := WOFF_Header_Size + Byte_Count (Retained_Count) * WOFF_Record_Size;
+      Cursor := Payload_Offset;
+      Total_SFNT_Size := Header_Size + Byte_Count (Retained_Count) * Record_Size;
+
+      for Rank in 1 .. Retained_Count loop
+         declare
+            Index : constant Positive := Rank_Index (Tables, Retained_Count, Rank);
+            Info : constant Faces.Table_Info := Tables (Index).Info;
+         begin
+            Total_SFNT_Size := Total_SFNT_Size + Aligned_Length (Byte_Count (Faces.Length (Info)));
+            Cursor := Cursor + Aligned_Length (Byte_Count (Faces.Length (Info)));
+         end;
+      end loop;
+
+      Status := Internal.Byte_Writers.Write_U32_BE (Writer, Signature_WOFF);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Internal.Byte_Writers.Write_U32_BE (Writer, Signature_TrueType);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Internal.Byte_Writers.Write_U32_BE (Writer, Interfaces.Unsigned_32 (Cursor));
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Internal.Byte_Writers.Write_U16_BE (Writer, Retained_Count);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Internal.Byte_Writers.Write_U32_BE (Writer, Interfaces.Unsigned_32 (Total_SFNT_Size));
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      for Ignored in 1 .. 5 loop
+         Status := Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
+      end loop;
+
+      Cursor := Payload_Offset;
+      for Rank in 1 .. Retained_Count loop
+         declare
+            Index : constant Positive := Rank_Index (Tables, Retained_Count, Rank);
+            Info : constant Faces.Table_Info := Tables (Index).Info;
+            Length : constant Byte_Count := Byte_Count (Faces.Length (Info));
+         begin
+            Status := Table_Checksum (Source, Info, Stored_Checksum);
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            Status := Internal.Byte_Writers.Write_U32_BE (Writer, Packed_Tag (Faces.Tag (Info)));
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            Status := Internal.Byte_Writers.Write_U32_BE (Writer, Interfaces.Unsigned_32 (Cursor));
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            Status := Internal.Byte_Writers.Write_U32_BE (Writer, Interfaces.Unsigned_32 (Length));
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            Status := Internal.Byte_Writers.Write_U32_BE (Writer, Interfaces.Unsigned_32 (Length));
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            Status := Internal.Byte_Writers.Write_U32_BE (Writer, Stored_Checksum);
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            Cursor := Cursor + Aligned_Length (Length);
+         end;
+      end loop;
+
+      for Rank in 1 .. Retained_Count loop
+         declare
+            Index : constant Positive := Rank_Index (Tables, Retained_Count, Rank);
+         begin
+            Status := Write_Table (Source, Tables (Index).Info, Writer);
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            Status := Internal.Byte_Writers.Pad_To (Writer, 4);
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+         end;
+      end loop;
+
+      Result.Written := Internal.Byte_Writers.Length (Writer);
+      Status := Faces.From_Borrowed_Bytes (Output.all'Unrestricted_Access, Reopened);
+      if not Results.Is_Success (Status) then
+         Result.Written := 0;
+         return Status;
+      end if;
+
+      Workspace.Retained_Tables := Retained_Count;
+      Workspace.Closure_Rounds := 1;
+      Result.Successful := True;
+      Result.Tables := Retained_Count;
+      Result.Face := Reopened;
+      Publish_Request_Metadata (Request, Result);
+      return Results.Success;
+   end Subset_To_WOFF;
 
    function Is_Success (Result : Subset_Result) return Boolean
      with SPARK_Mode

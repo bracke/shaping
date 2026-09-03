@@ -21,6 +21,7 @@ Stage 12 adds the first bounded public subsetting API.
 * requested OpenType name retention;
 * reusable subset workspace accounting;
 * caller-owned SFNT output storage;
+* caller-owned uncompressed WOFF output storage;
 * immutable subset results;
 * reopened output-face validation;
 * old-to-new glyph map queries.
@@ -28,9 +29,13 @@ Stage 12 adds the first bounded public subsetting API.
 The current implementation operates on already validated `Shaping.Faces.Face`
 objects.  It retains all validated tables by default, or only explicitly
 requested tables when `Retain_Requested_Tables` is selected.  Output is
-serialized deterministically as SFNT, sorted by table tag, with table checksums
-and `head.checkSumAdjustment` handled by the same checked byte primitives used
-elsewhere in the font container layer.
+serialized deterministically as SFNT or uncompressed WOFF, sorted by table tag,
+with table checksums handled by the same checked byte primitives used elsewhere
+in the font container layer.  SFNT output writes `head.checkSumAdjustment`;
+WOFF output records uncompressed table payloads and validates by reopening
+through the same face path.  In this foundation pass the WOFF output buffer is
+validated as a whole borrowed container, so callers provide exact-size WOFF
+storage for successful reopening.
 
 A successful subset result guarantees that the bytes written to caller storage
 can be reopened by `shaping`.  Capacity or validation failures leave the result

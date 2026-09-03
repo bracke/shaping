@@ -627,10 +627,11 @@
         "Language-system selections are bounded request metadata copied into successful results",
         "Unicode scalar ranges are bounded request metadata copied into successful results",
         "Glyph ranges are bounded request metadata copied into successful results",
-        "OpenType name selections are bounded request metadata copied into successful results"
+        "OpenType name selections are bounded request metadata copied into successful results",
+        "Subset_To_WOFF writes uncompressed WOFF records and reopens output before publication"
       ],
       "unproved_checks": [],
-      "justification": "Bounded subset request, workspace, and result model target"
+      "justification": "Bounded subset request, workspace, SFNT output, WOFF output, and result model target"
     },
     {
       "package": "Shaping.Compatibility",

@@ -1046,6 +1046,15 @@
       "failure_behavior": "structured failure with unsuccessful result"
     },
     {
+      "id": "INV-SUBSET-WOFF-OUTPUT-001",
+      "statement": "WOFF subset output writes bounded records and is published only after reopening validation.",
+      "enforcing_package": "Shaping.Subsetting",
+      "aunit_coverage": ["Subsetting_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "structured failure with unsuccessful result"
+    },
+    {
       "id": "INV-SUBSET-CAPACITY-001",
       "statement": "Bounded subsetting reports capacity failure without publishing a successful partial result.",
       "enforcing_package": "Shaping.Subsetting",
