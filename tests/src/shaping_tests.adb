@@ -6638,10 +6638,12 @@ begin
       Feature_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
       Script_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
       Language_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
+      Code_Point_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
       Workspace : Shaping.Subsetting.Subset_Workspace;
       Subset_Result : Shaping.Subsetting.Subset_Result;
       Subset_Face : Shaping.Faces.Face;
       Axis_Pin : Shaping.Subsetting.Axis_Pin;
+      Scalar_Range : Shaping.Subsetting.Code_Point_Range;
    begin
       Status :=
         Shaping.Subsetting.Include_Glyph
@@ -6939,6 +6941,53 @@ begin
            Result => Updated_Request);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
               "subset language capacity failure");
+      Status :=
+        Shaping.Subsetting.Include_Code_Point
+          (Request => Request,
+           Scalar => 16#0041#,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "subset code point include");
+      Request := Updated_Request;
+      Status :=
+        Shaping.Subsetting.Include_Code_Point
+          (Request => Request,
+           Scalar => 16#0041#,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "subset duplicate code point include");
+      Request := Updated_Request;
+      Status :=
+        Shaping.Subsetting.Include_Code_Point_Range
+          (Request => Request,
+           First => 16#0300#,
+           Last => 16#036F#,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "subset code point range include");
+      Request := Updated_Request;
+      Status :=
+        Shaping.Subsetting.Include_Code_Point_Range
+          (Request => Request,
+           First => 16#036F#,
+           Last => 16#0300#,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "subset rejects reversed code point range");
+      for Range_Number in 1 .. Shaping.Subsetting.Max_Subset_Code_Point_Ranges loop
+         Status :=
+           Shaping.Subsetting.Include_Code_Point_Range
+             (Request => Code_Point_Request,
+              First => Shaping.Code_Point (Range_Number * 2),
+              Last => Shaping.Code_Point (Range_Number * 2 + 1),
+              Result => Updated_Request);
+         Assert (Shaping.Results.Is_Success (Status), "subset code point ranges fill");
+         Code_Point_Request := Updated_Request;
+      end loop;
+      Status :=
+        Shaping.Subsetting.Include_Code_Point
+          (Request => Code_Point_Request,
+           Scalar => 16#1000#,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "subset code point range capacity failure");
 
       Status :=
         Shaping.Subsetting.Subset_To_SFNT
@@ -7030,6 +7079,17 @@ begin
         (Shaping.Subsetting.Retained_Language (Subset_Result, 2)
          = Shaping.Languages.Default_Language,
          "subset out-of-range language is default");
+      Assert (Shaping.Subsetting.Retained_Code_Point_Range_Count (Subset_Result) = 2,
+              "subset retained code point range count");
+      Scalar_Range := Shaping.Subsetting.Retained_Code_Point_Range (Subset_Result, 1);
+      Assert (Scalar_Range.First = 16#0041#, "subset retained code point first");
+      Assert (Scalar_Range.Last = 16#0041#, "subset retained code point last");
+      Scalar_Range := Shaping.Subsetting.Retained_Code_Point_Range (Subset_Result, 2);
+      Assert (Scalar_Range.First = 16#0300#, "subset retained range first");
+      Assert (Scalar_Range.Last = 16#036F#, "subset retained range last");
+      Scalar_Range := Shaping.Subsetting.Retained_Code_Point_Range (Subset_Result, 3);
+      Assert (Scalar_Range.First = 0, "subset out-of-range code point first");
+      Assert (Scalar_Range.Last = 0, "subset out-of-range code point last");
       Subset_Face := Shaping.Subsetting.Reopened_Face (Subset_Result);
       Assert (Shaping.Faces.Is_Valid (Subset_Face), "subset output reopens");
       Assert (Shaping.Faces.First_Table_Count (Subset_Face) = 1,

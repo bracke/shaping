@@ -60,6 +60,12 @@ package body Shaping.Subsetting is
       Language : Languages.Language_ID) return Boolean
      with SPARK_Mode;
 
+   function Contains_Code_Point_Range
+     (Request : Subset_Request;
+      First   : Code_Point;
+      Last    : Code_Point) return Boolean
+     with SPARK_Mode;
+
    function Aligned_Length (Length : Byte_Count) return Byte_Count;
 
    function Rank_Index
@@ -200,6 +206,24 @@ package body Shaping.Subsetting is
 
       return False;
    end Contains_Language;
+
+   function Contains_Code_Point_Range
+     (Request : Subset_Request;
+      First   : Code_Point;
+      Last    : Code_Point) return Boolean
+     with SPARK_Mode
+   is
+   begin
+      for Index in 1 .. Request.Code_Point_Range_Count loop
+         if Request.Code_Point_Ranges (Index).First = First
+           and then Request.Code_Point_Ranges (Index).Last = Last
+         then
+            return True;
+         end if;
+      end loop;
+
+      return False;
+   end Contains_Code_Point_Range;
 
    function Aligned_Length (Length : Byte_Count) return Byte_Count is
       Remainder : constant Byte_Count := Length mod 4;
@@ -346,7 +370,9 @@ package body Shaping.Subsetting is
               Script_Selections => [others => Scripts.Unknown_Script],
               Script_Count => 0,
               Language_Selections => [others => Languages.Default_Language],
-              Language_Count => 0);
+              Language_Count => 0,
+              Code_Point_Ranges => [others => <>],
+              Code_Point_Range_Count => 0);
    end Defaults;
 
    function With_Glyph_ID_Policy
@@ -770,6 +796,72 @@ package body Shaping.Subsetting is
       Status := Results.Success;
    end Include_Language_Checked;
 
+   function Include_Code_Point
+     (Request : Subset_Request;
+      Scalar  : Code_Point;
+      Result  : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off
+   is
+   begin
+      return Include_Code_Point_Range (Request, Scalar, Scalar, Result);
+   end Include_Code_Point;
+
+   procedure Include_Code_Point_Checked
+     (Request : Subset_Request;
+      Scalar  : Code_Point;
+      Result  : out Subset_Request;
+      Status  : out Results.Status)
+     with SPARK_Mode
+   is
+   begin
+      Include_Code_Point_Range_Checked (Request, Scalar, Scalar, Result, Status);
+   end Include_Code_Point_Checked;
+
+   function Include_Code_Point_Range
+     (Request : Subset_Request;
+      First   : Code_Point;
+      Last    : Code_Point;
+      Result  : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Include_Code_Point_Range_Checked (Request, First, Last, Result, Status);
+      return Status;
+   end Include_Code_Point_Range;
+
+   procedure Include_Code_Point_Range_Checked
+     (Request : Subset_Request;
+      First   : Code_Point;
+      Last    : Code_Point;
+      Result  : out Subset_Request;
+      Status  : out Results.Status)
+     with SPARK_Mode
+   is
+   begin
+      Result := Request;
+      if First > Last then
+         Status := Results.Failure (Errors.Invalid_Argument);
+         return;
+      end if;
+
+      if Contains_Code_Point_Range (Request, First, Last) then
+         Status := Results.Success;
+         return;
+      end if;
+
+      if Request.Code_Point_Range_Count = Max_Subset_Code_Point_Ranges then
+         Result := Request;
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
+      end if;
+
+      Result.Code_Point_Range_Count := Request.Code_Point_Range_Count + 1;
+      Result.Code_Point_Ranges (Result.Code_Point_Range_Count) :=
+        (First => First, Last => Last);
+      Status := Results.Success;
+   end Include_Code_Point_Range_Checked;
+
    procedure Reset (Workspace : out Subset_Workspace)
      with SPARK_Mode
    is
@@ -822,6 +914,8 @@ package body Shaping.Subsetting is
                  Script_Count => 0,
                  Language_Selections => [others => Languages.Default_Language],
                  Language_Count => 0,
+                 Code_Point_Ranges => [others => <>],
+                 Code_Point_Range_Count => 0,
                  Policy => Request.Glyph_Policy,
                  Face => Faces.Empty);
       Reset (Workspace);
@@ -1025,6 +1119,11 @@ package body Shaping.Subsetting is
          Result.Language_Selections (Index) := Request.Language_Selections (Index);
       end loop;
 
+      Result.Code_Point_Range_Count := Request.Code_Point_Range_Count;
+      for Index in 1 .. Request.Code_Point_Range_Count loop
+         Result.Code_Point_Ranges (Index) := Request.Code_Point_Ranges (Index);
+      end loop;
+
       return Results.Success;
    end Subset_To_SFNT;
 
@@ -1211,6 +1310,26 @@ package body Shaping.Subsetting is
 
       return Result.Language_Selections (Index);
    end Retained_Language;
+
+   function Retained_Code_Point_Range_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode
+   is
+   begin
+      return Result.Code_Point_Range_Count;
+   end Retained_Code_Point_Range_Count;
+
+   function Retained_Code_Point_Range
+     (Result : Subset_Result;
+      Index  : Positive) return Code_Point_Range
+     with SPARK_Mode
+   is
+   begin
+      if Index > Result.Code_Point_Range_Count then
+         return (First => 0, Last => 0);
+      end if;
+
+      return Result.Code_Point_Ranges (Index);
+   end Retained_Code_Point_Range;
 
    function Reopened_Face (Result : Subset_Result) return Faces.Face
      with SPARK_Mode => Off

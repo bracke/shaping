@@ -16,6 +16,7 @@ package Shaping.Subsetting is
    Max_Subset_Features : constant Positive := Features.Max_Features;
    Max_Subset_Scripts : constant Positive := 128;
    Max_Subset_Languages : constant Positive := 128;
+   Max_Subset_Code_Point_Ranges : constant Positive := 256;
 
    type Output_Buffer_Access is access all Byte_Array
      with Storage_Size => 0;
@@ -29,6 +30,11 @@ package Shaping.Subsetting is
    type Axis_Pin is record
       Tag : Tags.Axis_Tag := [others => 0];
       Coordinate : Variation_Coordinate := 0;
+   end record;
+
+   type Code_Point_Range is record
+      First : Code_Point := 0;
+      Last : Code_Point := 0;
    end record;
 
    type Subset_Request is private;
@@ -304,6 +310,56 @@ package Shaping.Subsetting is
       Status   : out Results.Status)
      with SPARK_Mode;
 
+   --  Add one Unicode scalar value to a subset request.
+   --  @param Request Existing request.
+   --  @param Scalar Unicode scalar value to retain.
+   --  @param Result Updated request when successful.
+   --  @return Success unless request capacity is exhausted.
+   function Include_Code_Point
+     (Request : Subset_Request;
+      Scalar  : Code_Point;
+      Result  : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off;
+
+   --  Add one Unicode scalar value through a SPARK-compatible procedure profile.
+   --  @param Request Existing request.
+   --  @param Scalar Unicode scalar value to retain.
+   --  @param Result Updated request when successful.
+   --  @param Status Success unless request capacity is exhausted.
+   procedure Include_Code_Point_Checked
+     (Request : Subset_Request;
+      Scalar  : Code_Point;
+      Result  : out Subset_Request;
+      Status  : out Results.Status)
+     with SPARK_Mode;
+
+   --  Add one Unicode scalar range to a subset request.
+   --  @param Request Existing request.
+   --  @param First First Unicode scalar value to retain.
+   --  @param Last Last Unicode scalar value to retain.
+   --  @param Result Updated request when successful.
+   --  @return Success unless range validation or request capacity fails.
+   function Include_Code_Point_Range
+     (Request : Subset_Request;
+      First   : Code_Point;
+      Last    : Code_Point;
+      Result  : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off;
+
+   --  Add one Unicode scalar range through a SPARK-compatible procedure profile.
+   --  @param Request Existing request.
+   --  @param First First Unicode scalar value to retain.
+   --  @param Last Last Unicode scalar value to retain.
+   --  @param Result Updated request when successful.
+   --  @param Status Success unless range validation or request capacity fails.
+   procedure Include_Code_Point_Range_Checked
+     (Request : Subset_Request;
+      First   : Code_Point;
+      Last    : Code_Point;
+      Result  : out Subset_Request;
+      Status  : out Results.Status)
+     with SPARK_Mode;
+
    --  Reset reusable subset workspace storage.
    --  @param Workspace Workspace to reset.
    procedure Reset (Workspace : out Subset_Workspace)
@@ -474,6 +530,21 @@ package Shaping.Subsetting is
       Index  : Positive) return Languages.Language_ID
      with SPARK_Mode;
 
+   --  Return the number of retained Unicode scalar ranges.
+   --  @param Result Subset result to inspect.
+   --  @return Retained Unicode scalar range count.
+   function Retained_Code_Point_Range_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode;
+
+   --  Return one retained Unicode scalar range.
+   --  @param Result Subset result to inspect.
+   --  @param Index One-based range index.
+   --  @return Unicode scalar range, or U+0000..U+0000 when out of range.
+   function Retained_Code_Point_Range
+     (Result : Subset_Result;
+      Index  : Positive) return Code_Point_Range
+     with SPARK_Mode;
+
    --  Return the reopened subset face.
    --  @param Result Subset result to inspect.
    --  @return Valid reopened face on success, otherwise an invalid face.
@@ -514,6 +585,8 @@ private
    type Script_Array is array (Positive range 1 .. Max_Subset_Scripts) of Scripts.Script_ID;
    type Language_Array is array
      (Positive range 1 .. Max_Subset_Languages) of Languages.Language_ID;
+   type Code_Point_Range_Array is array
+     (Positive range 1 .. Max_Subset_Code_Point_Ranges) of Code_Point_Range;
 
    type Subset_Request is record
       Glyph_Policy : Glyph_ID_Policy := Retain_Original_Glyph_IDs;
@@ -535,6 +608,8 @@ private
       Script_Count : Natural range 0 .. Max_Subset_Scripts := 0;
       Language_Selections : Language_Array := [others => Languages.Default_Language];
       Language_Count : Natural range 0 .. Max_Subset_Languages := 0;
+      Code_Point_Ranges : Code_Point_Range_Array := [others => <>];
+      Code_Point_Range_Count : Natural range 0 .. Max_Subset_Code_Point_Ranges := 0;
    end record;
 
    type Subset_Workspace is record
@@ -561,6 +636,8 @@ private
       Script_Count : Natural range 0 .. Max_Subset_Scripts := 0;
       Language_Selections : Language_Array := [others => Languages.Default_Language];
       Language_Count : Natural range 0 .. Max_Subset_Languages := 0;
+      Code_Point_Ranges : Code_Point_Range_Array := [others => <>];
+      Code_Point_Range_Count : Natural range 0 .. Max_Subset_Code_Point_Ranges := 0;
       Policy : Glyph_ID_Policy := Retain_Original_Glyph_IDs;
       Face : Faces.Face := Faces.Empty;
    end record;

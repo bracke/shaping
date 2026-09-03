@@ -7,6 +7,7 @@ Stage 12 adds the first bounded public subsetting API.
 * immutable subset requests;
 * explicit glyph-ID policy;
 * explicit table-retention policy;
+* requested Unicode scalar and range retention;
 * requested glyph retention;
 * requested table retention;
 * requested variation-axis retention;
@@ -33,12 +34,13 @@ A successful subset result guarantees that the bytes written to caller storage
 can be reopened by `shaping`.  Capacity or validation failures leave the result
 unsuccessful and report zero output length.
 
-Variation axis selections, named-instance selections, axis pins, color palette
-selections, feature selections, script selections, and language-system
-selections are stored in the request and copied into successful results so later
-layout, variable, and color subsetting closure can retain, drop, pin, or
-restrict axes, instances, palette data, feature records, script systems, and
-language systems without changing the public request/result ownership model.
+Unicode scalar ranges, variation axis selections, named-instance selections,
+axis pins, color palette selections, feature selections, script selections, and
+language-system selections are stored in the request and copied into successful
+results so later layout, variable, and color subsetting closure can retain,
+drop, pin, or restrict characters, axes, instances, palette data, feature
+records, script systems, and language systems without changing the public
+request/result ownership model.
 
 This stage establishes the ownership, bounded output, deterministic
 serialization, and result contracts.  Later passes will add full outline,
