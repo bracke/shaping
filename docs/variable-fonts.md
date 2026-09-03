@@ -34,13 +34,14 @@ The reader publishes parsed output only after full validation succeeds.
 
 ## Font Integration
 
-`Shaping.Fonts` stores immutable variation coordinate sets and exposes
-one-based coordinate lookup functions.  Functional font updates preserve the
-existing face, scale, and service values while replacing the variation set.
+`Shaping.Fonts` stores immutable variation coordinate sets and named-instance
+selectors, and exposes one-based coordinate lookup functions.  Functional font
+updates preserve the existing face, scale, named instance, variation set, and
+service values except for the field being replaced.
 
 ## Current Scope
 
 This stage does not yet implement generated `avar`, `gvar`, HVAR/VVAR/MVAR
 table codecs, feature variations, variable color paints, static instancing, or
-variable subsetting.  Those build on the axis, normalized-coordinate,
-axis-map, and variation-store boundary established here.
+variable subsetting.  Those build on the named-instance, axis,
+normalized-coordinate, axis-map, and variation-store boundary established here.

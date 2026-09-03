@@ -893,6 +893,15 @@
       "failure_behavior": "original font remains reusable"
     },
     {
+      "id": "INV-FONT-NAMED-INSTANCE-001",
+      "statement": "Named-instance updates are functional and preserve other immutable font fields.",
+      "enforcing_package": "Shaping.Fonts",
+      "aunit_coverage": ["Font_Model_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "original font remains reusable"
+    },
+    {
       "id": "INV-CPAL-BOUNDS-001",
       "statement": "CPAL parsing validates palette color record bounds before publishing colors.",
       "enforcing_package": "Shaping.Generated.OpenType_CPAL",

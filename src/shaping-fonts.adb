@@ -15,6 +15,7 @@ package body Shaping.Fonts is
          X_Scale => 0,
          Y_Scale => 0,
          Variations => Empty_Variations,
+         Instance => No_Named_Instance,
          Service => null);
    end Create;
 
@@ -39,6 +40,7 @@ package body Shaping.Fonts is
          X_Scale => X_Scale,
          Y_Scale => Y_Scale,
          Variations => Item.Variations,
+         Instance => Item.Instance,
          Service => Item.Service);
    end With_Scale;
 
@@ -145,6 +147,7 @@ package body Shaping.Fonts is
          X_Scale => Item.X_Scale,
          Y_Scale => Item.Y_Scale,
          Variations => Variations,
+         Instance => Item.Instance,
          Service => Item.Service);
    end With_Variations;
 
@@ -158,6 +161,7 @@ package body Shaping.Fonts is
          X_Scale => Item.X_Scale,
          Y_Scale => Item.Y_Scale,
          Variations => Item.Variations,
+         Instance => Item.Instance,
          Service => Service);
    end With_Service;
 
@@ -186,6 +190,30 @@ package body Shaping.Fonts is
    begin
       return Variation_Coordinate_At (Item.Variations, Index);
    end Variation_Coordinate_At;
+
+   function With_Named_Instance
+     (Item     : Font;
+      Instance : Named_Instance_ID) return Font
+   is
+   begin
+      return
+        (Source_Face => Item.Source_Face,
+         X_Scale => Item.X_Scale,
+         Y_Scale => Item.Y_Scale,
+         Variations => Item.Variations,
+         Instance => Instance,
+         Service => Item.Service);
+   end With_Named_Instance;
+
+   function Named_Instance (Item : Font) return Named_Instance_ID is
+   begin
+      return Item.Instance;
+   end Named_Instance;
+
+   function Has_Named_Instance (Item : Font) return Boolean is
+   begin
+      return Item.Instance /= No_Named_Instance;
+   end Has_Named_Instance;
 
    function Units_Per_Em
      (Item  : Font;

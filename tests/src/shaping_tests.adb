@@ -98,6 +98,7 @@ procedure Shaping_Tests is
    use type Shaping.Direction;
    use type Shaping.Faces.Fingerprints.SHA256_Fingerprint;
    use type Shaping.Fonts.Mapping_Status;
+   use type Shaping.Fonts.Named_Instance_ID;
    use type Shaping.Features.Feature_Value;
    use type Shaping.Tags.Feature_Tag;
    use type Shaping.Tags.Table_Tag;
@@ -618,6 +619,7 @@ procedure Shaping_Tests is
    Font : Shaping.Fonts.Font;
    Scaled_Font : Shaping.Fonts.Font;
    Varied_Font : Shaping.Fonts.Font;
+   Instance_Font : Shaping.Fonts.Font;
    Variations : Shaping.Fonts.Variation_Set;
    Updated_Variations : Shaping.Fonts.Variation_Set;
    Glyph : Shaping.Glyph_ID;
@@ -3647,6 +3649,9 @@ begin
       Assert (Shaping.Fonts.X_Scale (Font) = 0, "font scale update is functional");
       Assert (Shaping.Fonts.X_Scale (Scaled_Font) = 2_048, "font x scale updates");
       Assert (Shaping.Fonts.Y_Scale (Scaled_Font) = 2_048, "font y scale updates");
+      Assert
+        (Shaping.Fonts.Named_Instance (Scaled_Font) = Shaping.Fonts.No_Named_Instance,
+         "font default named instance is empty");
       Variations := Shaping.Fonts.Empty_Variations;
       Status :=
         Shaping.Fonts.Include
@@ -3672,6 +3677,20 @@ begin
          "font stores variation tag");
       Assert (Shaping.Fonts.Variation_Coordinate_At (Varied_Font, 1) = 16#0001_0000#,
               "font stores variation coordinate");
+      Instance_Font := Shaping.Fonts.With_Named_Instance (Varied_Font, 2);
+      Assert
+        (not Shaping.Fonts.Has_Named_Instance (Varied_Font),
+         "named instance update is functional");
+      Assert (Shaping.Fonts.Has_Named_Instance (Instance_Font), "font stores named instance");
+      Assert
+        (Shaping.Fonts.Named_Instance (Instance_Font) = 2,
+         "font named instance is inspectable");
+      Assert
+        (Shaping.Fonts.Variation_Count (Instance_Font) = 1,
+         "named instance update preserves variations");
+      Assert
+        (Shaping.Fonts.X_Scale (Instance_Font) = 2_048,
+         "named instance update preserves scale");
       Assert
         (Shaping.Fonts.Map_Nominal_Glyph (Varied_Font, 16#0041#, Glyph)
          = Shaping.Fonts.Unsupported_Mapping,

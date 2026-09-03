@@ -6,6 +6,10 @@ package Shaping.Fonts
 is
    Max_Variation_Coordinates : constant Positive := 16;
 
+   type Named_Instance_ID is new Natural;
+
+   No_Named_Instance : constant Named_Instance_ID := 0;
+
    type Mapping_Status is
      (Mapped,
       Missing_Glyph,
@@ -164,6 +168,24 @@ is
      (Item  : Font;
       Index : Positive) return Variation_Coordinate;
 
+   --  Return a font with an updated named-instance selector.
+   --  @param Item Font to copy.
+   --  @param Instance Named instance identifier, or No_Named_Instance.
+   --  @return Updated immutable font value.
+   function With_Named_Instance
+     (Item     : Font;
+      Instance : Named_Instance_ID) return Font;
+
+   --  Return the selected named-instance identifier.
+   --  @param Item Font to inspect.
+   --  @return Named instance identifier, or No_Named_Instance.
+   function Named_Instance (Item : Font) return Named_Instance_ID;
+
+   --  Return whether a font selects a named instance.
+   --  @param Item Font to inspect.
+   --  @return True when the font selects a named instance.
+   function Has_Named_Instance (Item : Font) return Boolean;
+
    --  Read unitsPerEm from the validated head table.
    --  @param Item Font to inspect.
    --  @param Units Units per em when successful.
@@ -201,6 +223,7 @@ private
       X_Scale : Design_Units := 0;
       Y_Scale : Design_Units := 0;
       Variations : Variation_Set;
+      Instance : Named_Instance_ID := No_Named_Instance;
       Service : Font_Service_Access := null;
    end record;
 end Shaping.Fonts;

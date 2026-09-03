@@ -2330,6 +2330,29 @@
       }
     },
     {
+      "id": "CAP-FONT-NAMED-INSTANCES",
+      "description": "Immutable named-instance selection on font values",
+      "status": "foundation",
+      "public_api": ["Shaping.Fonts"],
+      "implementation_packages": ["Shaping.Fonts"],
+      "tests": ["shaping_tests"],
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-fonts.ads", "src/shaping-fonts.adb"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": [
+          "docs/variable-fonts.md",
+          "ai/api_manifest.json"
+        ],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
+    },
+    {
       "id": "CAP-COLOR-VALUES",
       "description": "Renderer-neutral public color, paint, SVG, and bitmap metadata value types",
       "status": "foundation",

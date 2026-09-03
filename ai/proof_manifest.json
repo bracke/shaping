@@ -389,10 +389,11 @@
       "proof_level": "flow",
       "assumptions": [
         "Variation-set storage and lookup operations are flow proved through checked operations",
-        "Font wrappers remain outside SPARK due service access fields; AUnit covers immutable storage"
+        "Font wrappers remain outside SPARK due service access fields; AUnit covers immutable storage",
+        "Named-instance selection is an immutable scalar field covered by AUnit"
       ],
       "unproved_checks": [],
-      "justification": "Immutable font updates, generated head metrics, and status mapping target"
+      "justification": "Immutable font updates, named instances, generated head metrics, and status mapping target"
     },
     {
       "package": "Shaping.Text",
