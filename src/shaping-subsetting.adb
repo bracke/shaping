@@ -1580,6 +1580,26 @@ package body Shaping.Subsetting is
       return Result.Tables;
    end Retained_Table_Count;
 
+   function Retained_Glyph_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode
+   is
+   begin
+      return Result.Glyph_Count;
+   end Retained_Glyph_Count;
+
+   function Retained_Glyph
+     (Result : Subset_Result;
+      Index  : Positive) return Glyph_ID
+     with SPARK_Mode
+   is
+   begin
+      if Index > Result.Glyph_Count then
+         return 0;
+      end if;
+
+      return Result.Glyphs (Index);
+   end Retained_Glyph;
+
    function Retained_Glyph_Range_Count (Result : Subset_Result) return Natural
      with SPARK_Mode
    is
@@ -1900,6 +1920,8 @@ package body Shaping.Subsetting is
       Put_U64 (Interfaces.Unsigned_64 (Result.Written), Status);
       Put (",""table_count"":", Status);
       Put_U64 (Interfaces.Unsigned_64 (Result.Tables), Status);
+      Put (",""glyph_count"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Result.Glyph_Count), Status);
       Put (",""glyph_range_count"":", Status);
       Put_U64 (Interfaces.Unsigned_64 (Result.Glyph_Range_Count), Status);
       Put (",""code_point_range_count"":", Status);

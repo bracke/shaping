@@ -511,6 +511,21 @@ package Shaping.Subsetting is
    function Retained_Table_Count (Result : Subset_Result) return Natural
      with SPARK_Mode;
 
+   --  Return the number of retained explicit glyph IDs.
+   --  @param Result Subset result to inspect.
+   --  @return Retained glyph count.
+   function Retained_Glyph_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode;
+
+   --  Return one retained explicit glyph ID.
+   --  @param Result Subset result to inspect.
+   --  @param Index One-based glyph index.
+   --  @return Glyph ID, or zero when out of range.
+   function Retained_Glyph
+     (Result : Subset_Result;
+      Index  : Positive) return Glyph_ID
+     with SPARK_Mode;
+
    --  Return the number of retained glyph ranges.
    --  @param Result Subset result to inspect.
    --  @return Retained glyph range count.

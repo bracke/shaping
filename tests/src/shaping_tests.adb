@@ -7120,6 +7120,12 @@ begin
       Assert (Shaping.Subsetting.Output_Length (Subset_Result) = 32, "subset output length");
       Assert (Shaping.Subsetting.Retained_Table_Count (Subset_Result) = 1,
               "subset retained table count");
+      Assert (Shaping.Subsetting.Retained_Glyph_Count (Subset_Result) = 1,
+              "subset retained glyph count");
+      Assert (Shaping.Subsetting.Retained_Glyph (Subset_Result, 1) = 42,
+              "subset retained glyph value");
+      Assert (Shaping.Subsetting.Retained_Glyph (Subset_Result, 2) = 0,
+              "subset out-of-range glyph is zero");
       Assert (Shaping.Subsetting.Retained_Glyph_Range_Count (Subset_Result) = 1,
               "subset retained glyph range count");
       Glyph_Range_Result := Shaping.Subsetting.Retained_Glyph_Range (Subset_Result, 1);
@@ -7283,6 +7289,9 @@ begin
       Assert
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """output_length"":68"),
          "subset result json output length");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """glyph_count"":1"),
+         "subset result json glyph count");
       Assert
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """dependency_count"":1"),
          "subset result json dependency count");

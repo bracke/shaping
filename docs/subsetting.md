@@ -26,6 +26,7 @@ Stage 12 adds the first bounded public subsetting API.
 * immutable subset results;
 * canonical subset-result JSON reports;
 * reopened output-face validation;
+* retained glyph queries;
 * old-to-new glyph map queries.
 
 The current implementation operates on already validated `Shaping.Faces.Face`

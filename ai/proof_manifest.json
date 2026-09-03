@@ -618,6 +618,7 @@
       "assumptions": [
         "Subset_To_SFNT, checksum helpers, and reopened-face access remain SPARK_Mode Off",
         "Checked request operations and result metadata cover the bounded subsetting model",
+        "Glyph selections are bounded request metadata copied into successful results",
         "Axis selections are bounded request metadata copied into successful results",
         "Named-instance selections are bounded request metadata copied into successful results",
         "Axis pins are bounded request metadata copied into successful results",
