@@ -857,6 +857,15 @@
       "failure_behavior": "invalid-argument failure"
     },
     {
+      "id": "INV-VARIATION-STORE-001",
+      "statement": "Variation stores reject invalid regions and evaluate deltas with fixed-point arithmetic.",
+      "enforcing_package": "Shaping.OpenType.Variations",
+      "aunit_coverage": ["Variable_Font_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "invalid-argument, capacity, or arithmetic failure"
+    },
+    {
       "id": "INV-FVAR-NO-PARTIAL-001",
       "statement": "Generated fvar parsing publishes no axis records until full validation succeeds.",
       "enforcing_package": "Shaping.Generated.OpenType_Fvar",

@@ -2239,6 +2239,29 @@
       }
     },
     {
+      "id": "CAP-VARIATION-STORES",
+      "description": "Bounded variation regions and deterministic one-axis adjustment evaluation",
+      "status": "foundation",
+      "public_api": ["Shaping.OpenType.Variations"],
+      "implementation_packages": ["Shaping.OpenType.Variations"],
+      "tests": ["shaping_tests"],
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-opentype-variations.ads",
+          "src/shaping-opentype-variations.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/variable-fonts.md", "ai/api_manifest.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
+    },
+    {
       "id": "CAP-OPENTYPE-FVAR-CODEC",
       "description": "Generated OpenType 1.9.1 fvar table reader and axis validator",
       "status": "foundation",

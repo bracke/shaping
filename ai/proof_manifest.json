@@ -518,7 +518,7 @@
       "proof_level": "flow",
       "assumptions": [],
       "unproved_checks": [],
-      "justification": "Variable axis validation and normalization target"
+      "justification": "Variable axis and bounded variation-store target"
     },
     {
       "package": "Shaping.Generated.OpenType_Fvar",

@@ -12,6 +12,8 @@ of immutable font variation coordinates.
 * normalized OpenType 2.14 coordinates;
 * axis records with minimum, default, and maximum values;
 * deterministic clamping and normalization.
+* bounded one-axis variation regions and stores;
+* deterministic fixed-point variation adjustment evaluation.
 
 Normalization uses integer arithmetic only.  Host floating-point behavior does
 not affect results.
@@ -37,7 +39,7 @@ existing face, scale, and service values while replacing the variation set.
 
 ## Current Scope
 
-This stage does not yet implement `avar`, `gvar`, `HVAR`, `VVAR`, `MVAR`, item
-variation stores, feature variations, variable color paints, static instancing,
-or variable subsetting.  Those build on the axis and normalized-coordinate
+This stage does not yet implement `avar`, `gvar`, HVAR/VVAR/MVAR table codecs,
+feature variations, variable color paints, static instancing, or variable
+subsetting.  Those build on the axis, normalized-coordinate, and variation-store
 boundary established here.

@@ -972,6 +972,22 @@ begin
       Broken_Fvar_Data : aliased Shaping.Byte_Array := [1 .. 36 => 0];
       Fvar_Table : Shaping.Generated.OpenType_Fvar.Fvar_Table;
       Fvar_Axis : Shaping.OpenType.Variations.Axis_Record;
+      Region : constant Shaping.OpenType.Variations.Variation_Region :=
+        (Axis_Tag => Shaping.Tags.Axis_Tag (Shaping.Tags.Make ('w', 'g', 'h', 't')),
+         Start_Coordinate => 0,
+         Peak_Coordinate => 16#2000#,
+         End_Coordinate => 16#4000#,
+         Adjustment_Delta => 20);
+      Broken_Region : constant Shaping.OpenType.Variations.Variation_Region :=
+        (Axis_Tag => Shaping.Tags.Axis_Tag (Shaping.Tags.Make ('w', 'g', 'h', 't')),
+         Start_Coordinate => 16#2000#,
+         Peak_Coordinate => 0,
+         End_Coordinate => 16#4000#,
+         Adjustment_Delta => 20);
+      Store : Shaping.OpenType.Variations.Variation_Store;
+      Next_Store : Shaping.OpenType.Variations.Variation_Store;
+      Stored_Region : Shaping.OpenType.Variations.Variation_Region;
+      Adjustment : Shaping.Design_Units;
    begin
       Status := Shaping.OpenType.Variations.Validate_Axis (Axis);
       Assert (Shaping.Results.Is_Success (Status), "variation axis validates");
@@ -1026,6 +1042,70 @@ begin
          Assert (Normalized = 16#4000#,
                  "variation extreme maximum normalized value");
       end;
+
+      Status := Shaping.OpenType.Variations.Validate_Region (Region);
+      Assert (Shaping.Results.Is_Success (Status), "variation region validates");
+      Status := Shaping.OpenType.Variations.Validate_Region (Broken_Region);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "variation region rejects invalid peak interval");
+      Store := Shaping.OpenType.Variations.Empty_Store;
+      Assert (Shaping.OpenType.Variations.Region_Count (Store) = 0,
+              "variation store starts empty");
+      Status :=
+        Shaping.OpenType.Variations.Include_Region
+          (Store => Store,
+           Region => Region,
+           Result => Next_Store);
+      Assert (Shaping.Results.Is_Success (Status), "variation region include succeeds");
+      Store := Next_Store;
+      Assert (Shaping.OpenType.Variations.Region_Count (Store) = 1,
+              "variation store region count");
+      Stored_Region := Shaping.OpenType.Variations.Region_At (Store, 1);
+      Assert (Stored_Region.Adjustment_Delta = 20,
+              "variation store region delta retained");
+      Status :=
+        Shaping.OpenType.Variations.Evaluate_Adjustment
+          (Store => Store,
+           Axis_Tag => Shaping.Tags.Axis_Tag (Shaping.Tags.Make ('w', 'g', 'h', 't')),
+           Coordinate => 16#2000#,
+           Adjustment => Adjustment);
+      Assert (Shaping.Results.Is_Success (Status), "variation adjustment evaluates");
+      Assert (Adjustment = 20, "variation peak adjustment");
+      Status :=
+        Shaping.OpenType.Variations.Evaluate_Adjustment
+          (Store => Store,
+           Axis_Tag => Shaping.Tags.Axis_Tag (Shaping.Tags.Make ('w', 'g', 'h', 't')),
+           Coordinate => 16#1000#,
+           Adjustment => Adjustment);
+      Assert (Shaping.Results.Is_Success (Status), "variation midpoint evaluates");
+      Assert (Adjustment = 10, "variation midpoint adjustment");
+      Status :=
+        Shaping.OpenType.Variations.Evaluate_Adjustment
+          (Store => Store,
+           Axis_Tag => Shaping.Tags.Axis_Tag (Shaping.Tags.Make ('w', 'd', 't', 'h')),
+           Coordinate => 16#2000#,
+           Adjustment => Adjustment);
+      Assert (Shaping.Results.Is_Success (Status), "variation unmatched axis evaluates");
+      Assert (Adjustment = 0, "variation unmatched axis adjustment");
+      Store := Shaping.OpenType.Variations.Empty_Store;
+      for Region_Index in 1 .. Shaping.OpenType.Variations.Max_Variation_Regions loop
+         Status :=
+           Shaping.OpenType.Variations.Include_Region
+             (Store => Store,
+              Region => Region,
+              Result => Next_Store);
+         Assert (Shaping.Results.Is_Success (Status), "variation store fills bounded regions");
+         Store := Next_Store;
+      end loop;
+      Status :=
+        Shaping.OpenType.Variations.Include_Region
+          (Store => Store,
+           Region => Region,
+           Result => Next_Store);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "variation store rejects over-capacity region");
+      Assert (Shaping.OpenType.Variations.Region_Count (Next_Store) = 0,
+              "variation store capacity failure clears result");
 
       declare
          Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=

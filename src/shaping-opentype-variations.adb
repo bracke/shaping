@@ -5,6 +5,19 @@ package body Shaping.OpenType.Variations
 is
    subtype Wide_Coordinate is Long_Long_Integer;
 
+   function Empty_Region return Variation_Region is
+     ((Axis_Tag => [others => 0],
+       Start_Coordinate => 0,
+       Peak_Coordinate => 0,
+       End_Coordinate => 0,
+       Adjustment_Delta => 0));
+
+   procedure Region_Scalar_Checked
+     (Region     : Variation_Region;
+      Coordinate : Normalized_Coordinate;
+      Scalar     : out Natural;
+      Status     : out Results.Status);
+
    function Validate_Axis (Axis : Axis_Record) return Results.Status is
    begin
       if Axis.Minimum > Axis.Default or else Axis.Default > Axis.Maximum then
@@ -90,4 +103,191 @@ is
 
       Status := Results.Success;
    end Normalize_Checked;
+
+   function Validate_Region (Region : Variation_Region) return Results.Status is
+   begin
+      if Region.Start_Coordinate > Region.Peak_Coordinate
+        or else Region.Peak_Coordinate > Region.End_Coordinate
+        or else Region.Start_Coordinate = Region.End_Coordinate
+        or else Region.Peak_Coordinate = 0
+      then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      return Results.Success;
+   end Validate_Region;
+
+   function Empty_Store return Variation_Store is
+   begin
+      return (Regions => [others => Empty_Region], Total => 0);
+   end Empty_Store;
+
+   function Region_Count (Store : Variation_Store) return Natural is
+   begin
+      return Store.Total;
+   end Region_Count;
+
+   function Region_At
+     (Store : Variation_Store;
+      Index : Positive) return Variation_Region
+   is
+   begin
+      if Index > Store.Total then
+         return Empty_Region;
+      end if;
+
+      return Store.Regions (Index);
+   end Region_At;
+
+   function Include_Region
+     (Store  : Variation_Store;
+      Region : Variation_Region;
+      Result : out Variation_Store) return Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Include_Region_Checked
+        (Store => Store,
+         Region => Region,
+         Result => Result,
+         Status => Status);
+      return Status;
+   end Include_Region;
+
+   procedure Include_Region_Checked
+     (Store  : Variation_Store;
+      Region : Variation_Region;
+      Result : out Variation_Store;
+      Status : out Results.Status)
+   is
+   begin
+      Result := Store;
+      Status := Validate_Region (Region);
+      if not Results.Is_Success (Status) then
+         Result := Empty_Store;
+         return;
+      end if;
+
+      if Store.Total = Max_Variation_Regions then
+         Result := Empty_Store;
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
+      end if;
+
+      Result.Total := Store.Total + 1;
+      Result.Regions (Result.Total) := Region;
+      Status := Results.Success;
+   end Include_Region_Checked;
+
+   procedure Region_Scalar_Checked
+     (Region     : Variation_Region;
+      Coordinate : Normalized_Coordinate;
+      Scalar     : out Natural;
+      Status     : out Results.Status)
+   is
+      Numerator : Wide_Coordinate;
+      Denominator : Wide_Coordinate;
+      Scaled : Wide_Coordinate;
+   begin
+      Scalar := 0;
+      Status := Validate_Region (Region);
+      if not Results.Is_Success (Status) then
+         return;
+      end if;
+
+      if Coordinate < Region.Start_Coordinate
+        or else Coordinate > Region.End_Coordinate
+        or else Coordinate = 0
+      then
+         Status := Results.Success;
+         return;
+      elsif Coordinate = Region.Peak_Coordinate then
+         Scalar := 16#4000#;
+         Status := Results.Success;
+         return;
+      elsif Coordinate < Region.Peak_Coordinate then
+         Numerator := Wide_Coordinate (Coordinate) - Wide_Coordinate (Region.Start_Coordinate);
+         Denominator := Wide_Coordinate (Region.Peak_Coordinate) - Wide_Coordinate (Region.Start_Coordinate);
+      else
+         Numerator := Wide_Coordinate (Region.End_Coordinate) - Wide_Coordinate (Coordinate);
+         Denominator := Wide_Coordinate (Region.End_Coordinate) - Wide_Coordinate (Region.Peak_Coordinate);
+      end if;
+
+      if Denominator <= 0 then
+         Status := Results.Failure (Errors.Invalid_Argument);
+         return;
+      end if;
+
+      Scaled := (Numerator * 16#4000#) / Denominator;
+      if Scaled < 0 or else Scaled > 16#4000# then
+         Status := Results.Failure (Errors.Arithmetic_Overflow);
+         return;
+      end if;
+
+      Scalar := Natural (Scaled);
+      Status := Results.Success;
+   end Region_Scalar_Checked;
+
+   function Evaluate_Adjustment
+     (Store      : Variation_Store;
+      Axis_Tag   : Tags.Axis_Tag;
+      Coordinate : Normalized_Coordinate;
+      Adjustment : out Design_Units) return Results.Status
+      with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Evaluate_Adjustment_Checked
+        (Store => Store,
+         Axis_Tag => Axis_Tag,
+         Coordinate => Coordinate,
+         Adjustment => Adjustment,
+         Status => Status);
+      return Status;
+   end Evaluate_Adjustment;
+
+   procedure Evaluate_Adjustment_Checked
+     (Store      : Variation_Store;
+      Axis_Tag   : Tags.Axis_Tag;
+      Coordinate : Normalized_Coordinate;
+      Adjustment : out Design_Units;
+      Status     : out Results.Status)
+   is
+      use type Tags.Axis_Tag;
+
+      Scalar : Natural;
+      Term : Wide_Coordinate;
+      Sum : Wide_Coordinate := 0;
+   begin
+      Adjustment := 0;
+      for Index in 1 .. Store.Total loop
+         if Store.Regions (Index).Axis_Tag = Axis_Tag then
+            Region_Scalar_Checked
+              (Region => Store.Regions (Index),
+               Coordinate => Coordinate,
+               Scalar => Scalar,
+               Status => Status);
+            if not Results.Is_Success (Status) then
+               return;
+            end if;
+
+            Term :=
+              (Wide_Coordinate (Store.Regions (Index).Adjustment_Delta)
+               * Wide_Coordinate (Scalar))
+              / 16#4000#;
+            Sum := Sum + Term;
+            if Sum < Wide_Coordinate (Design_Units'First)
+              or else Sum > Wide_Coordinate (Design_Units'Last)
+            then
+               Adjustment := 0;
+               Status := Results.Failure (Errors.Arithmetic_Overflow);
+               return;
+            end if;
+         end if;
+      end loop;
+
+      Adjustment := Design_Units (Sum);
+      Status := Results.Success;
+   end Evaluate_Adjustment_Checked;
 end Shaping.OpenType.Variations;
