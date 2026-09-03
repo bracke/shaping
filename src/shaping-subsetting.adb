@@ -30,6 +30,12 @@ package body Shaping.Subsetting is
       Glyph   : Glyph_ID) return Boolean
      with SPARK_Mode;
 
+   function Contains_Glyph_Range
+     (Request : Subset_Request;
+      First   : Glyph_ID;
+      Last    : Glyph_ID) return Boolean
+     with SPARK_Mode;
+
    function Contains_Table
      (Request : Subset_Request;
       Tag     : Tags.Table_Tag) return Boolean
@@ -114,6 +120,24 @@ package body Shaping.Subsetting is
 
       return False;
    end Contains_Glyph;
+
+   function Contains_Glyph_Range
+     (Request : Subset_Request;
+      First   : Glyph_ID;
+      Last    : Glyph_ID) return Boolean
+     with SPARK_Mode
+   is
+   begin
+      for Index in 1 .. Request.Glyph_Range_Count loop
+         if Request.Glyph_Ranges (Index).First = First
+           and then Request.Glyph_Ranges (Index).Last = Last
+         then
+            return True;
+         end if;
+      end loop;
+
+      return False;
+   end Contains_Glyph_Range;
 
    function Contains_Table
      (Request : Subset_Request;
@@ -356,6 +380,8 @@ package body Shaping.Subsetting is
               Table_Policy => Retain_All_Tables,
               Glyphs => [others => 0],
               Glyph_Count => 0,
+              Glyph_Ranges => [others => <>],
+              Glyph_Range_Count => 0,
               Tables => [others => Tags.Table_GDEF],
               Table_Count => 0,
               Axes => [others => [others => 0]],
@@ -433,6 +459,50 @@ package body Shaping.Subsetting is
       Result.Glyphs (Result.Glyph_Count) := Glyph;
       Status := Results.Success;
    end Include_Glyph_Checked;
+
+   function Include_Glyph_Range
+     (Request : Subset_Request;
+      First   : Glyph_ID;
+      Last    : Glyph_ID;
+      Result  : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Include_Glyph_Range_Checked (Request, First, Last, Result, Status);
+      return Status;
+   end Include_Glyph_Range;
+
+   procedure Include_Glyph_Range_Checked
+     (Request : Subset_Request;
+      First   : Glyph_ID;
+      Last    : Glyph_ID;
+      Result  : out Subset_Request;
+      Status  : out Results.Status)
+     with SPARK_Mode
+   is
+   begin
+      Result := Request;
+      if First > Last then
+         Status := Results.Failure (Errors.Invalid_Argument);
+         return;
+      end if;
+
+      if Contains_Glyph_Range (Request, First, Last) then
+         Status := Results.Success;
+         return;
+      end if;
+
+      if Request.Glyph_Range_Count = Max_Subset_Glyph_Ranges then
+         Result := Request;
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
+      end if;
+
+      Result.Glyph_Range_Count := Request.Glyph_Range_Count + 1;
+      Result.Glyph_Ranges (Result.Glyph_Range_Count) := (First => First, Last => Last);
+      Status := Results.Success;
+   end Include_Glyph_Range_Checked;
 
    function Include_Table
      (Request : Subset_Request;
@@ -901,6 +971,8 @@ package body Shaping.Subsetting is
                  Tables => 0,
                  Glyphs => [others => 0],
                  Glyph_Count => 0,
+                 Glyph_Ranges => [others => <>],
+                 Glyph_Range_Count => 0,
                  Axes => [others => [others => 0]],
                  Axis_Count => 0,
                  Named_Instances => [others => Fonts.No_Named_Instance],
@@ -1088,6 +1160,10 @@ package body Shaping.Subsetting is
       for Index in 1 .. Request.Glyph_Count loop
          Result.Glyphs (Index) := Request.Glyphs (Index);
       end loop;
+      Result.Glyph_Range_Count := Request.Glyph_Range_Count;
+      for Index in 1 .. Request.Glyph_Range_Count loop
+         Result.Glyph_Ranges (Index) := Request.Glyph_Ranges (Index);
+      end loop;
 
       Result.Axis_Count := Request.Axis_Count;
       for Index in 1 .. Request.Axis_Count loop
@@ -1147,6 +1223,26 @@ package body Shaping.Subsetting is
    begin
       return Result.Tables;
    end Retained_Table_Count;
+
+   function Retained_Glyph_Range_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode
+   is
+   begin
+      return Result.Glyph_Range_Count;
+   end Retained_Glyph_Range_Count;
+
+   function Retained_Glyph_Range
+     (Result : Subset_Result;
+      Index  : Positive) return Glyph_Range
+     with SPARK_Mode
+   is
+   begin
+      if Index > Result.Glyph_Range_Count then
+         return (First => 0, Last => 0);
+      end if;
+
+      return Result.Glyph_Ranges (Index);
+   end Retained_Glyph_Range;
 
    function Retained_Axis_Count (Result : Subset_Result) return Natural
      with SPARK_Mode

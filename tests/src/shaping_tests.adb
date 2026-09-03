@@ -6639,11 +6639,13 @@ begin
       Script_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
       Language_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
       Code_Point_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
+      Glyph_Range_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
       Workspace : Shaping.Subsetting.Subset_Workspace;
       Subset_Result : Shaping.Subsetting.Subset_Result;
       Subset_Face : Shaping.Faces.Face;
       Axis_Pin : Shaping.Subsetting.Axis_Pin;
       Scalar_Range : Shaping.Subsetting.Code_Point_Range;
+      Glyph_Range_Result : Shaping.Subsetting.Glyph_Range;
    begin
       Status :=
         Shaping.Subsetting.Include_Glyph
@@ -6653,6 +6655,48 @@ begin
       Assert (Shaping.Results.Is_Success (Status), "subset glyph include");
       Request := Shaping.Subsetting.With_Glyph_ID_Policy (Updated_Request,
                                                           Shaping.Subsetting.Dense_Renumbering);
+      Status :=
+        Shaping.Subsetting.Include_Glyph_Range
+          (Request => Request,
+           First => 50,
+           Last => 55,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "subset glyph range include");
+      Request := Updated_Request;
+      Status :=
+        Shaping.Subsetting.Include_Glyph_Range
+          (Request => Request,
+           First => 50,
+           Last => 55,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "subset duplicate glyph range include");
+      Request := Updated_Request;
+      Status :=
+        Shaping.Subsetting.Include_Glyph_Range
+          (Request => Request,
+           First => 55,
+           Last => 50,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "subset rejects reversed glyph range");
+      for Glyph_Range_Number in 1 .. Shaping.Subsetting.Max_Subset_Glyph_Ranges loop
+         Status :=
+           Shaping.Subsetting.Include_Glyph_Range
+             (Request => Glyph_Range_Request,
+              First => Shaping.Glyph_ID (Glyph_Range_Number * 2),
+              Last => Shaping.Glyph_ID (Glyph_Range_Number * 2 + 1),
+              Result => Updated_Request);
+         Assert (Shaping.Results.Is_Success (Status), "subset glyph ranges fill");
+         Glyph_Range_Request := Updated_Request;
+      end loop;
+      Status :=
+        Shaping.Subsetting.Include_Glyph_Range
+          (Request => Glyph_Range_Request,
+           First => 16#1000#,
+           Last => 16#1001#,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "subset glyph range capacity failure");
       Request := Shaping.Subsetting.With_Table_Retention
         (Request, Shaping.Subsetting.Retain_Requested_Tables);
       Status :=
@@ -7001,6 +7045,14 @@ begin
       Assert (Shaping.Subsetting.Output_Length (Subset_Result) = 32, "subset output length");
       Assert (Shaping.Subsetting.Retained_Table_Count (Subset_Result) = 1,
               "subset retained table count");
+      Assert (Shaping.Subsetting.Retained_Glyph_Range_Count (Subset_Result) = 1,
+              "subset retained glyph range count");
+      Glyph_Range_Result := Shaping.Subsetting.Retained_Glyph_Range (Subset_Result, 1);
+      Assert (Glyph_Range_Result.First = 50, "subset retained glyph range first");
+      Assert (Glyph_Range_Result.Last = 55, "subset retained glyph range last");
+      Glyph_Range_Result := Shaping.Subsetting.Retained_Glyph_Range (Subset_Result, 2);
+      Assert (Glyph_Range_Result.First = 0, "subset out-of-range glyph range first");
+      Assert (Glyph_Range_Result.Last = 0, "subset out-of-range glyph range last");
       Assert (Shaping.Subsetting.Retained_Axis_Count (Subset_Result) = 1,
               "subset retained axis count");
       Assert

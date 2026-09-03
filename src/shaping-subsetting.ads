@@ -17,6 +17,7 @@ package Shaping.Subsetting is
    Max_Subset_Scripts : constant Positive := 128;
    Max_Subset_Languages : constant Positive := 128;
    Max_Subset_Code_Point_Ranges : constant Positive := 256;
+   Max_Subset_Glyph_Ranges : constant Positive := 256;
 
    type Output_Buffer_Access is access all Byte_Array
      with Storage_Size => 0;
@@ -35,6 +36,11 @@ package Shaping.Subsetting is
    type Code_Point_Range is record
       First : Code_Point := 0;
       Last : Code_Point := 0;
+   end record;
+
+   type Glyph_Range is record
+      First : Glyph_ID := 0;
+      Last : Glyph_ID := 0;
    end record;
 
    type Subset_Request is private;
@@ -83,6 +89,33 @@ package Shaping.Subsetting is
    procedure Include_Glyph_Checked
      (Request : Subset_Request;
       Glyph   : Glyph_ID;
+      Result  : out Subset_Request;
+      Status  : out Results.Status)
+     with SPARK_Mode;
+
+   --  Add one glyph range to a subset request.
+   --  @param Request Existing request.
+   --  @param First First glyph ID to retain.
+   --  @param Last Last glyph ID to retain.
+   --  @param Result Updated request when successful.
+   --  @return Success unless range validation or request capacity fails.
+   function Include_Glyph_Range
+     (Request : Subset_Request;
+      First   : Glyph_ID;
+      Last    : Glyph_ID;
+      Result  : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off;
+
+   --  Add one glyph range through a SPARK-compatible procedure profile.
+   --  @param Request Existing request.
+   --  @param First First glyph ID to retain.
+   --  @param Last Last glyph ID to retain.
+   --  @param Result Updated request when successful.
+   --  @param Status Success unless range validation or request capacity fails.
+   procedure Include_Glyph_Range_Checked
+     (Request : Subset_Request;
+      First   : Glyph_ID;
+      Last    : Glyph_ID;
       Result  : out Subset_Request;
       Status  : out Results.Status)
      with SPARK_Mode;
@@ -398,6 +431,21 @@ package Shaping.Subsetting is
    function Retained_Table_Count (Result : Subset_Result) return Natural
      with SPARK_Mode;
 
+   --  Return the number of retained glyph ranges.
+   --  @param Result Subset result to inspect.
+   --  @return Retained glyph range count.
+   function Retained_Glyph_Range_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode;
+
+   --  Return one retained glyph range.
+   --  @param Result Subset result to inspect.
+   --  @param Index One-based glyph range index.
+   --  @return Glyph range, or glyph 0..0 when out of range.
+   function Retained_Glyph_Range
+     (Result : Subset_Result;
+      Index  : Positive) return Glyph_Range
+     with SPARK_Mode;
+
    --  Return the number of retained variation axes.
    --  @param Result Subset result to inspect.
    --  @return Retained axis count.
@@ -587,12 +635,16 @@ private
      (Positive range 1 .. Max_Subset_Languages) of Languages.Language_ID;
    type Code_Point_Range_Array is array
      (Positive range 1 .. Max_Subset_Code_Point_Ranges) of Code_Point_Range;
+   type Glyph_Range_Array is array
+     (Positive range 1 .. Max_Subset_Glyph_Ranges) of Glyph_Range;
 
    type Subset_Request is record
       Glyph_Policy : Glyph_ID_Policy := Retain_Original_Glyph_IDs;
       Table_Policy : Table_Retention_Policy := Retain_All_Tables;
       Glyphs : Glyph_Array := [others => 0];
       Glyph_Count : Natural range 0 .. Max_Subset_Glyphs := 0;
+      Glyph_Ranges : Glyph_Range_Array := [others => <>];
+      Glyph_Range_Count : Natural range 0 .. Max_Subset_Glyph_Ranges := 0;
       Tables : Tag_Array := [others => Tags.Table_GDEF];
       Table_Count : Natural range 0 .. Max_Subset_Tables := 0;
       Axes : Axis_Array := [others => [others => 0]];
@@ -623,6 +675,8 @@ private
       Tables : Natural range 0 .. Max_Subset_Tables := 0;
       Glyphs : Glyph_Array := [others => 0];
       Glyph_Count : Natural range 0 .. Max_Subset_Glyphs := 0;
+      Glyph_Ranges : Glyph_Range_Array := [others => <>];
+      Glyph_Range_Count : Natural range 0 .. Max_Subset_Glyph_Ranges := 0;
       Axes : Axis_Array := [others => [others => 0]];
       Axis_Count : Natural range 0 .. Max_Subset_Axes := 0;
       Named_Instances : Named_Instance_Array := [others => Fonts.No_Named_Instance];
