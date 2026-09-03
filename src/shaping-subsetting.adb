@@ -299,7 +299,8 @@ package body Shaping.Subsetting is
               Axis_Pins => [others => <>],
               Axis_Pin_Count => 0,
               Palettes => [others => Palette_Index'Last],
-              Palette_Count => 0);
+              Palette_Count => 0,
+              Feature_Selections => Features.Empty);
    end Defaults;
 
    function With_Glyph_ID_Policy
@@ -561,6 +562,89 @@ package body Shaping.Subsetting is
       Status := Results.Success;
    end Include_Palette_Checked;
 
+   function Include_Feature
+     (Request : Subset_Request;
+      Tag     : Tags.Feature_Tag;
+      Value   : Features.Feature_Value;
+      Result  : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Include_Feature_Checked (Request, Tag, Value, Result, Status);
+      return Status;
+   end Include_Feature;
+
+   procedure Include_Feature_Checked
+     (Request : Subset_Request;
+      Tag     : Tags.Feature_Tag;
+      Value   : Features.Feature_Value;
+      Result  : out Subset_Request;
+      Status  : out Results.Status)
+     with SPARK_Mode
+   is
+   begin
+      Result := Request;
+      Features.Include_Checked
+        (Set => Request.Feature_Selections,
+         Tag => Tag,
+         Value => Value,
+         Result => Result.Feature_Selections,
+         Status => Status);
+
+      if not Results.Is_Success (Status) then
+         Result := Request;
+      end if;
+   end Include_Feature_Checked;
+
+   function Include_Feature_Range
+     (Request       : Subset_Request;
+      Tag           : Tags.Feature_Tag;
+      Value         : Features.Feature_Value;
+      First_Cluster : Cluster_ID;
+      Last_Cluster  : Cluster_ID;
+      Result        : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Include_Feature_Range_Checked
+        (Request => Request,
+         Tag => Tag,
+         Value => Value,
+         First_Cluster => First_Cluster,
+         Last_Cluster => Last_Cluster,
+         Result => Result,
+         Status => Status);
+      return Status;
+   end Include_Feature_Range;
+
+   procedure Include_Feature_Range_Checked
+     (Request       : Subset_Request;
+      Tag           : Tags.Feature_Tag;
+      Value         : Features.Feature_Value;
+      First_Cluster : Cluster_ID;
+      Last_Cluster  : Cluster_ID;
+      Result        : out Subset_Request;
+      Status        : out Results.Status)
+     with SPARK_Mode
+   is
+   begin
+      Result := Request;
+      Features.Include_Range_Checked
+        (Set => Request.Feature_Selections,
+         Tag => Tag,
+         Value => Value,
+         First_Cluster => First_Cluster,
+         Last_Cluster => Last_Cluster,
+         Result => Result.Feature_Selections,
+         Status => Status);
+
+      if not Results.Is_Success (Status) then
+         Result := Request;
+      end if;
+   end Include_Feature_Range_Checked;
+
    procedure Reset (Workspace : out Subset_Workspace)
      with SPARK_Mode
    is
@@ -608,6 +692,7 @@ package body Shaping.Subsetting is
                  Axis_Pin_Count => 0,
                  Palettes => [others => Palette_Index'Last],
                  Palette_Count => 0,
+                 Feature_Selections => Features.Empty,
                  Policy => Request.Glyph_Policy,
                  Face => Faces.Empty);
       Reset (Workspace);
@@ -800,6 +885,7 @@ package body Shaping.Subsetting is
       for Index in 1 .. Request.Palette_Count loop
          Result.Palettes (Index) := Request.Palettes (Index);
       end loop;
+      Result.Feature_Selections := Request.Feature_Selections;
 
       return Results.Success;
    end Subset_To_SFNT;
@@ -904,6 +990,49 @@ package body Shaping.Subsetting is
 
       return Result.Palettes (Index);
    end Retained_Palette;
+
+   function Retained_Feature_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode
+   is
+   begin
+      return Features.Count (Result.Feature_Selections);
+   end Retained_Feature_Count;
+
+   function Retained_Feature_Tag
+     (Result : Subset_Result;
+      Index  : Positive) return Tags.Feature_Tag
+     with SPARK_Mode
+   is
+   begin
+      return Features.Tag_At (Result.Feature_Selections, Index);
+   end Retained_Feature_Tag;
+
+   function Retained_Feature_Value
+     (Result : Subset_Result;
+      Index  : Positive) return Features.Feature_Value
+     with SPARK_Mode
+   is
+   begin
+      return Features.Value_At (Result.Feature_Selections, Index);
+   end Retained_Feature_Value;
+
+   function Retained_Feature_First_Cluster
+     (Result : Subset_Result;
+      Index  : Positive) return Cluster_ID
+     with SPARK_Mode
+   is
+   begin
+      return Features.First_Cluster_At (Result.Feature_Selections, Index);
+   end Retained_Feature_First_Cluster;
+
+   function Retained_Feature_Last_Cluster
+     (Result : Subset_Result;
+      Index  : Positive) return Cluster_ID
+     with SPARK_Mode
+   is
+   begin
+      return Features.Last_Cluster_At (Result.Feature_Selections, Index);
+   end Retained_Feature_Last_Cluster;
 
    function Reopened_Face (Result : Subset_Result) return Faces.Face
      with SPARK_Mode => Off

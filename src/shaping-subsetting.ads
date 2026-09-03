@@ -1,4 +1,5 @@
 with Shaping.Faces;
+with Shaping.Features;
 with Shaping.Fonts;
 with Shaping.Results;
 with Shaping.Tags;
@@ -10,6 +11,7 @@ package Shaping.Subsetting is
    Max_Subset_Named_Instances : constant Positive := 32;
    Max_Subset_Axis_Pins : constant Positive := 32;
    Max_Subset_Palettes : constant Positive := 64;
+   Max_Subset_Features : constant Positive := Features.Max_Features;
 
    type Output_Buffer_Access is access all Byte_Array
      with Storage_Size => 0;
@@ -190,6 +192,68 @@ package Shaping.Subsetting is
       Status  : out Results.Status)
      with SPARK_Mode;
 
+   --  Add or replace one whole-run feature to retain during subsetting.
+   --  @param Request Existing request.
+   --  @param Tag Feature tag to retain.
+   --  @param Value Feature value to retain.
+   --  @param Result Updated request when successful.
+   --  @return Success unless request capacity is exhausted.
+   function Include_Feature
+     (Request : Subset_Request;
+      Tag     : Tags.Feature_Tag;
+      Value   : Features.Feature_Value;
+      Result  : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off;
+
+   --  Add or replace one whole-run feature through a SPARK-compatible procedure profile.
+   --  @param Request Existing request.
+   --  @param Tag Feature tag to retain.
+   --  @param Value Feature value to retain.
+   --  @param Result Updated request when successful.
+   --  @param Status Success unless request capacity is exhausted.
+   procedure Include_Feature_Checked
+     (Request : Subset_Request;
+      Tag     : Tags.Feature_Tag;
+      Value   : Features.Feature_Value;
+      Result  : out Subset_Request;
+      Status  : out Results.Status)
+     with SPARK_Mode;
+
+   --  Add or replace one ranged feature to retain during subsetting.
+   --  @param Request Existing request.
+   --  @param Tag Feature tag to retain.
+   --  @param Value Feature value to retain.
+   --  @param First_Cluster First cluster covered by the feature.
+   --  @param Last_Cluster Last cluster covered by the feature.
+   --  @param Result Updated request when successful.
+   --  @return Success unless range validation or request capacity fails.
+   function Include_Feature_Range
+     (Request       : Subset_Request;
+      Tag           : Tags.Feature_Tag;
+      Value         : Features.Feature_Value;
+      First_Cluster : Cluster_ID;
+      Last_Cluster  : Cluster_ID;
+      Result        : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off;
+
+   --  Add or replace one ranged feature through a SPARK-compatible procedure profile.
+   --  @param Request Existing request.
+   --  @param Tag Feature tag to retain.
+   --  @param Value Feature value to retain.
+   --  @param First_Cluster First cluster covered by the feature.
+   --  @param Last_Cluster Last cluster covered by the feature.
+   --  @param Result Updated request when successful.
+   --  @param Status Success unless range validation or request capacity fails.
+   procedure Include_Feature_Range_Checked
+     (Request       : Subset_Request;
+      Tag           : Tags.Feature_Tag;
+      Value         : Features.Feature_Value;
+      First_Cluster : Cluster_ID;
+      Last_Cluster  : Cluster_ID;
+      Result        : out Subset_Request;
+      Status        : out Results.Status)
+     with SPARK_Mode;
+
    --  Reset reusable subset workspace storage.
    --  @param Workspace Workspace to reset.
    procedure Reset (Workspace : out Subset_Workspace)
@@ -288,6 +352,48 @@ package Shaping.Subsetting is
       Index  : Positive) return Palette_Index
      with SPARK_Mode;
 
+   --  Return the number of retained feature entries.
+   --  @param Result Subset result to inspect.
+   --  @return Retained feature entry count.
+   function Retained_Feature_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode;
+
+   --  Return one retained feature tag.
+   --  @param Result Subset result to inspect.
+   --  @param Index One-based feature index.
+   --  @return Feature tag, or liga when out of range.
+   function Retained_Feature_Tag
+     (Result : Subset_Result;
+      Index  : Positive) return Tags.Feature_Tag
+     with SPARK_Mode;
+
+   --  Return one retained feature value.
+   --  @param Result Subset result to inspect.
+   --  @param Index One-based feature index.
+   --  @return Feature value, or zero when out of range.
+   function Retained_Feature_Value
+     (Result : Subset_Result;
+      Index  : Positive) return Features.Feature_Value
+     with SPARK_Mode;
+
+   --  Return the first cluster for one retained feature.
+   --  @param Result Subset result to inspect.
+   --  @param Index One-based feature index.
+   --  @return First cluster, or zero when out of range.
+   function Retained_Feature_First_Cluster
+     (Result : Subset_Result;
+      Index  : Positive) return Cluster_ID
+     with SPARK_Mode;
+
+   --  Return the last cluster for one retained feature.
+   --  @param Result Subset result to inspect.
+   --  @param Index One-based feature index.
+   --  @return Last cluster, or zero when out of range.
+   function Retained_Feature_Last_Cluster
+     (Result : Subset_Result;
+      Index  : Positive) return Cluster_ID
+     with SPARK_Mode;
+
    --  Return the reopened subset face.
    --  @param Result Subset result to inspect.
    --  @return Valid reopened face on success, otherwise an invalid face.
@@ -341,6 +447,7 @@ private
       Axis_Pin_Count : Natural range 0 .. Max_Subset_Axis_Pins := 0;
       Palettes : Palette_Array := [others => Palette_Index'Last];
       Palette_Count : Natural range 0 .. Max_Subset_Palettes := 0;
+      Feature_Selections : Features.Feature_Set := Features.Empty;
    end record;
 
    type Subset_Workspace is record
@@ -362,6 +469,7 @@ private
       Axis_Pin_Count : Natural range 0 .. Max_Subset_Axis_Pins := 0;
       Palettes : Palette_Array := [others => Palette_Index'Last];
       Palette_Count : Natural range 0 .. Max_Subset_Palettes := 0;
+      Feature_Selections : Features.Feature_Set := Features.Empty;
       Policy : Glyph_ID_Policy := Retain_Original_Glyph_IDs;
       Face : Faces.Face := Faces.Empty;
    end record;

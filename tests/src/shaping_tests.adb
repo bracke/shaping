@@ -6635,6 +6635,7 @@ begin
       Instance_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
       Pin_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
       Palette_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
+      Feature_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
       Workspace : Shaping.Subsetting.Subset_Workspace;
       Subset_Result : Shaping.Subsetting.Subset_Result;
       Subset_Face : Shaping.Faces.Face;
@@ -6810,6 +6811,65 @@ begin
            Result => Updated_Request);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
               "subset palette capacity failure");
+      Status :=
+        Shaping.Subsetting.Include_Feature
+          (Request => Request,
+           Tag => Shaping.Tags.Feature_Liga,
+           Value => 1,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "subset feature include");
+      Request := Updated_Request;
+      Status :=
+        Shaping.Subsetting.Include_Feature
+          (Request => Request,
+           Tag => Shaping.Tags.Feature_Liga,
+           Value => 0,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "subset duplicate feature replaces");
+      Request := Updated_Request;
+      Status :=
+        Shaping.Subsetting.Include_Feature_Range
+          (Request => Request,
+           Tag => Shaping.Tags.Feature_Rlig,
+           Value => 1,
+           First_Cluster => 2,
+           Last_Cluster => 5,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "subset ranged feature include");
+      Request := Updated_Request;
+      Status :=
+        Shaping.Subsetting.Include_Feature_Range
+          (Request => Request,
+           Tag => Shaping.Tags.Feature_Rlig,
+           Value => 1,
+           First_Cluster => 5,
+           Last_Cluster => 2,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "subset invalid ranged feature rejected");
+      for Feature_Number in 1 .. Shaping.Subsetting.Max_Subset_Features loop
+         Status :=
+           Shaping.Subsetting.Include_Feature
+             (Request => Feature_Request,
+              Tag => Shaping.Tags.Feature_Tag
+                (Shaping.Tags.Make
+                   ('f',
+                    Character'Val (64 + Feature_Number / 16),
+                    Character'Val (64 + Feature_Number mod 16),
+                    't')),
+              Value => Shaping.Features.Feature_Value (Feature_Number),
+              Result => Updated_Request);
+         Assert (Shaping.Results.Is_Success (Status), "subset feature request fills");
+         Feature_Request := Updated_Request;
+      end loop;
+      Status :=
+        Shaping.Subsetting.Include_Feature
+          (Request => Feature_Request,
+           Tag => Shaping.Tags.Feature_Tag (Shaping.Tags.Make ('o', 'v', 'r', 'f')),
+           Value => 1,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "subset feature capacity failure");
 
       Status :=
         Shaping.Subsetting.Subset_To_SFNT
@@ -6858,6 +6918,32 @@ begin
       Assert
         (Shaping.Subsetting.Retained_Palette (Subset_Result, 2) = Shaping.Palette_Index'Last,
          "subset out-of-range palette is sentinel");
+      Assert (Shaping.Subsetting.Retained_Feature_Count (Subset_Result) = 2,
+              "subset retained feature count");
+      Assert (Shaping.Subsetting.Retained_Feature_Tag (Subset_Result, 1) = Shaping.Tags.Feature_Liga,
+              "subset retained feature tag");
+      Assert (Shaping.Subsetting.Retained_Feature_Value (Subset_Result, 1) = 0,
+              "subset retained feature replacement value");
+      Assert
+        (Shaping.Subsetting.Retained_Feature_First_Cluster (Subset_Result, 1)
+         = Shaping.Features.Whole_Run_First,
+         "subset retained feature first cluster");
+      Assert
+        (Shaping.Subsetting.Retained_Feature_Last_Cluster (Subset_Result, 1)
+         = Shaping.Features.Whole_Run_Last,
+         "subset retained feature last cluster");
+      Assert (Shaping.Subsetting.Retained_Feature_Tag (Subset_Result, 2) = Shaping.Tags.Feature_Rlig,
+              "subset retained ranged feature tag");
+      Assert (Shaping.Subsetting.Retained_Feature_Value (Subset_Result, 2) = 1,
+              "subset retained ranged feature value");
+      Assert (Shaping.Subsetting.Retained_Feature_First_Cluster (Subset_Result, 2) = 2,
+              "subset retained ranged feature first cluster");
+      Assert (Shaping.Subsetting.Retained_Feature_Last_Cluster (Subset_Result, 2) = 5,
+              "subset retained ranged feature last cluster");
+      Assert (Shaping.Subsetting.Retained_Feature_Tag (Subset_Result, 3) = Shaping.Tags.Feature_Liga,
+              "subset out-of-range feature tag is sentinel");
+      Assert (Shaping.Subsetting.Retained_Feature_Value (Subset_Result, 3) = 0,
+              "subset out-of-range feature value is zero");
       Subset_Face := Shaping.Subsetting.Reopened_Face (Subset_Result);
       Assert (Shaping.Faces.Is_Valid (Subset_Face), "subset output reopens");
       Assert (Shaping.Faces.First_Table_Count (Subset_Face) = 1,
