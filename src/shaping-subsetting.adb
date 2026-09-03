@@ -81,6 +81,11 @@ package body Shaping.Subsetting is
       Name    : OpenType.Names.Name_ID) return Boolean
      with SPARK_Mode;
 
+   function Contains_Dependency
+     (Request    : Subset_Request;
+      Dependency : Explicit_Dependency) return Boolean
+     with SPARK_Mode;
+
    function Aligned_Length (Length : Byte_Count) return Byte_Count;
 
    function Rank_Index
@@ -281,6 +286,21 @@ package body Shaping.Subsetting is
       return False;
    end Contains_Name;
 
+   function Contains_Dependency
+     (Request    : Subset_Request;
+      Dependency : Explicit_Dependency) return Boolean
+     with SPARK_Mode
+   is
+   begin
+      for Index in 1 .. Request.Dependency_Count loop
+         if Request.Dependencies (Index) = Dependency then
+            return True;
+         end if;
+      end loop;
+
+      return False;
+   end Contains_Dependency;
+
    function Aligned_Length (Length : Byte_Count) return Byte_Count is
       Remainder : constant Byte_Count := Length mod 4;
    begin
@@ -433,6 +453,8 @@ package body Shaping.Subsetting is
                  Code_Point_Range_Count => 0,
                  Names => [others => OpenType.Names.Copyright_Notice],
                  Name_Count => 0,
+                 Dependencies => [others => <>],
+                 Dependency_Count => 0,
                  Policy => Request.Glyph_Policy,
                  Face => Faces.Empty);
    end Clear_Result;
@@ -494,6 +516,11 @@ package body Shaping.Subsetting is
       for Index in 1 .. Request.Name_Count loop
          Result.Names (Index) := Request.Names (Index);
       end loop;
+
+      Result.Dependency_Count := Request.Dependency_Count;
+      for Index in 1 .. Request.Dependency_Count loop
+         Result.Dependencies (Index) := Request.Dependencies (Index);
+      end loop;
    end Publish_Request_Metadata;
 
    function Defaults return Subset_Request
@@ -524,7 +551,9 @@ package body Shaping.Subsetting is
               Code_Point_Ranges => [others => <>],
               Code_Point_Range_Count => 0,
               Names => [others => OpenType.Names.Copyright_Notice],
-              Name_Count => 0);
+              Name_Count => 0,
+              Dependencies => [others => <>],
+              Dependency_Count => 0);
    end Defaults;
 
    function With_Glyph_ID_Policy
@@ -1094,6 +1123,43 @@ package body Shaping.Subsetting is
       Result.Names (Result.Name_Count) := Name;
       Status := Results.Success;
    end Include_Name_Checked;
+
+   function Include_Dependency
+     (Request    : Subset_Request;
+      Dependency : Explicit_Dependency;
+      Result     : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Include_Dependency_Checked (Request, Dependency, Result, Status);
+      return Status;
+   end Include_Dependency;
+
+   procedure Include_Dependency_Checked
+     (Request    : Subset_Request;
+      Dependency : Explicit_Dependency;
+      Result     : out Subset_Request;
+      Status     : out Results.Status)
+     with SPARK_Mode
+   is
+   begin
+      Result := Request;
+      if Contains_Dependency (Request, Dependency) then
+         Status := Results.Success;
+         return;
+      end if;
+
+      if Request.Dependency_Count = Max_Subset_Dependencies then
+         Result := Request;
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
+      end if;
+
+      Result.Dependency_Count := Request.Dependency_Count + 1;
+      Result.Dependencies (Result.Dependency_Count) := Dependency;
+      Status := Results.Success;
+   end Include_Dependency_Checked;
 
    procedure Reset (Workspace : out Subset_Workspace)
      with SPARK_Mode
@@ -1735,6 +1801,26 @@ package body Shaping.Subsetting is
 
       return Result.Names (Index);
    end Retained_Name;
+
+   function Retained_Dependency_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode
+   is
+   begin
+      return Result.Dependency_Count;
+   end Retained_Dependency_Count;
+
+   function Retained_Dependency
+     (Result : Subset_Result;
+      Index  : Positive) return Explicit_Dependency
+     with SPARK_Mode
+   is
+   begin
+      if Index > Result.Dependency_Count then
+         return (Kind => Glyph_Dependency, Identifier => 0);
+      end if;
+
+      return Result.Dependencies (Index);
+   end Retained_Dependency;
 
    function Reopened_Face (Result : Subset_Result) return Faces.Face
      with SPARK_Mode => Off

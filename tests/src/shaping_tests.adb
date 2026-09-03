@@ -138,6 +138,8 @@ procedure Shaping_Tests is
    use type Shaping.Position_Value;
    use type Shaping.Scripts.Script_ID;
    use type Shaping.Scripts.Pipeline_Kind;
+   use type Shaping.Subsetting.Dependency_ID;
+   use type Shaping.Subsetting.Dependency_Kind;
    use type Shaping.Shape_Results.Fingerprint_Bytes;
    use type Shaping.Table_Length;
    use type Shaping.Table_Offset;
@@ -6643,12 +6645,14 @@ begin
       Code_Point_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
       Glyph_Range_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
       Name_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
+      Dependency_Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
       Workspace : Shaping.Subsetting.Subset_Workspace;
       Subset_Result : Shaping.Subsetting.Subset_Result;
       Subset_Face : Shaping.Faces.Face;
       Axis_Pin : Shaping.Subsetting.Axis_Pin;
       Scalar_Range : Shaping.Subsetting.Code_Point_Range;
       Glyph_Range_Result : Shaping.Subsetting.Glyph_Range;
+      Dependency_Result : Shaping.Subsetting.Explicit_Dependency;
    begin
       Status :=
         Shaping.Subsetting.Include_Glyph
@@ -7065,6 +7069,41 @@ begin
            Result => Updated_Request);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
               "subset name capacity failure");
+      Status :=
+        Shaping.Subsetting.Include_Dependency
+          (Request => Request,
+           Dependency => (Kind => Shaping.Subsetting.Color_Dependency, Identifier => 7),
+           Result => Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "subset dependency include");
+      Request := Updated_Request;
+      Status :=
+        Shaping.Subsetting.Include_Dependency
+          (Request => Request,
+           Dependency => (Kind => Shaping.Subsetting.Color_Dependency, Identifier => 7),
+           Result => Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "subset duplicate dependency include");
+      Request := Updated_Request;
+      for Dependency_Number in 1 .. Shaping.Subsetting.Max_Subset_Dependencies loop
+         Status :=
+           Shaping.Subsetting.Include_Dependency
+             (Request => Dependency_Request,
+              Dependency =>
+                (Kind => Shaping.Subsetting.Layout_Dependency,
+                 Identifier => Shaping.Subsetting.Dependency_ID (Dependency_Number)),
+              Result => Updated_Request);
+         Assert (Shaping.Results.Is_Success (Status), "subset dependency request fills");
+         Dependency_Request := Updated_Request;
+      end loop;
+      Status :=
+        Shaping.Subsetting.Include_Dependency
+          (Request => Dependency_Request,
+           Dependency =>
+             (Kind => Shaping.Subsetting.Layout_Dependency,
+              Identifier => Shaping.Subsetting.Dependency_ID
+                (Shaping.Subsetting.Max_Subset_Dependencies + 1)),
+           Result => Updated_Request);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "subset dependency capacity failure");
 
       Status :=
         Shaping.Subsetting.Subset_To_SFNT
@@ -7185,6 +7224,18 @@ begin
         (Shaping.Subsetting.Retained_Name (Subset_Result, 2)
          = Shaping.OpenType.Names.Copyright_Notice,
          "subset out-of-range name is sentinel");
+      Assert (Shaping.Subsetting.Retained_Dependency_Count (Subset_Result) = 1,
+              "subset retained dependency count");
+      Dependency_Result := Shaping.Subsetting.Retained_Dependency (Subset_Result, 1);
+      Assert (Dependency_Result.Kind = Shaping.Subsetting.Color_Dependency,
+              "subset retained dependency kind");
+      Assert (Dependency_Result.Identifier = 7,
+              "subset retained dependency identifier");
+      Dependency_Result := Shaping.Subsetting.Retained_Dependency (Subset_Result, 2);
+      Assert (Dependency_Result.Kind = Shaping.Subsetting.Glyph_Dependency,
+              "subset out-of-range dependency kind");
+      Assert (Dependency_Result.Identifier = 0,
+              "subset out-of-range dependency identifier");
       Subset_Face := Shaping.Subsetting.Reopened_Face (Subset_Result);
       Assert (Shaping.Faces.Is_Valid (Subset_Face), "subset output reopens");
       Assert (Shaping.Faces.First_Table_Count (Subset_Face) = 1,

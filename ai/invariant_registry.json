@@ -1091,6 +1091,15 @@
       "failure_behavior": "capacity failure with original request preserved"
     },
     {
+      "id": "INV-SUBSET-EXPLICIT-DEPENDENCY-001",
+      "statement": "Subset explicit dependency roots are deduplicated, bounded, and copied into results.",
+      "enforcing_package": "Shaping.Subsetting",
+      "aunit_coverage": ["Subsetting_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "capacity failure with original request preserved"
+    },
+    {
       "id": "INV-SUBSET-AXIS-SELECTION-001",
       "statement": "Subset axis selections are deduplicated, bounded, and copied into successful results.",
       "enforcing_package": "Shaping.Subsetting",

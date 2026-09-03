@@ -20,6 +20,7 @@ package Shaping.Subsetting is
    Max_Subset_Code_Point_Ranges : constant Positive := 256;
    Max_Subset_Glyph_Ranges : constant Positive := 256;
    Max_Subset_Names : constant Positive := 128;
+   Max_Subset_Dependencies : constant Positive := 256;
 
    type Output_Buffer_Access is access all Byte_Array
      with Storage_Size => 0;
@@ -43,6 +44,22 @@ package Shaping.Subsetting is
    type Glyph_Range is record
       First : Glyph_ID := 0;
       Last : Glyph_ID := 0;
+   end record;
+
+   type Dependency_Kind is
+     (Unicode_Dependency,
+      Glyph_Dependency,
+      Layout_Dependency,
+      Color_Dependency,
+      Variation_Dependency,
+      Metadata_Dependency,
+      Table_Dependency);
+
+   type Dependency_ID is new Natural;
+
+   type Explicit_Dependency is record
+      Kind : Dependency_Kind := Glyph_Dependency;
+      Identifier : Dependency_ID := 0;
    end record;
 
    type Subset_Request is private;
@@ -418,6 +435,29 @@ package Shaping.Subsetting is
       Status  : out Results.Status)
      with SPARK_Mode;
 
+   --  Add one explicit dependency root to a subset request.
+   --  @param Request Existing request.
+   --  @param Dependency Dependency root to retain.
+   --  @param Result Updated request when successful.
+   --  @return Success unless request capacity is exhausted.
+   function Include_Dependency
+     (Request    : Subset_Request;
+      Dependency : Explicit_Dependency;
+      Result     : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off;
+
+   --  Add one explicit dependency root through a SPARK-compatible procedure profile.
+   --  @param Request Existing request.
+   --  @param Dependency Dependency root to retain.
+   --  @param Result Updated request when successful.
+   --  @param Status Success unless request capacity is exhausted.
+   procedure Include_Dependency_Checked
+     (Request    : Subset_Request;
+      Dependency : Explicit_Dependency;
+      Result     : out Subset_Request;
+      Status     : out Results.Status)
+     with SPARK_Mode;
+
    --  Reset reusable subset workspace storage.
    --  @param Workspace Workspace to reset.
    procedure Reset (Workspace : out Subset_Workspace)
@@ -648,6 +688,21 @@ package Shaping.Subsetting is
       Index  : Positive) return OpenType.Names.Name_ID
      with SPARK_Mode;
 
+   --  Return the number of retained explicit dependency roots.
+   --  @param Result Subset result to inspect.
+   --  @return Retained explicit dependency count.
+   function Retained_Dependency_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode;
+
+   --  Return one retained explicit dependency root.
+   --  @param Result Subset result to inspect.
+   --  @param Index One-based dependency index.
+   --  @return Dependency root, or glyph dependency zero when out of range.
+   function Retained_Dependency
+     (Result : Subset_Result;
+      Index  : Positive) return Explicit_Dependency
+     with SPARK_Mode;
+
    --  Return the reopened subset face.
    --  @param Result Subset result to inspect.
    --  @return Valid reopened face on success, otherwise an invalid face.
@@ -693,6 +748,8 @@ private
    type Glyph_Range_Array is array
      (Positive range 1 .. Max_Subset_Glyph_Ranges) of Glyph_Range;
    type Name_Array is array (Positive range 1 .. Max_Subset_Names) of OpenType.Names.Name_ID;
+   type Dependency_Array is array
+     (Positive range 1 .. Max_Subset_Dependencies) of Explicit_Dependency;
 
    type Subset_Request is record
       Glyph_Policy : Glyph_ID_Policy := Retain_Original_Glyph_IDs;
@@ -720,6 +777,8 @@ private
       Code_Point_Range_Count : Natural range 0 .. Max_Subset_Code_Point_Ranges := 0;
       Names : Name_Array := [others => OpenType.Names.Copyright_Notice];
       Name_Count : Natural range 0 .. Max_Subset_Names := 0;
+      Dependencies : Dependency_Array := [others => <>];
+      Dependency_Count : Natural range 0 .. Max_Subset_Dependencies := 0;
    end record;
 
    type Subset_Workspace is record
@@ -752,6 +811,8 @@ private
       Code_Point_Range_Count : Natural range 0 .. Max_Subset_Code_Point_Ranges := 0;
       Names : Name_Array := [others => OpenType.Names.Copyright_Notice];
       Name_Count : Natural range 0 .. Max_Subset_Names := 0;
+      Dependencies : Dependency_Array := [others => <>];
+      Dependency_Count : Natural range 0 .. Max_Subset_Dependencies := 0;
       Policy : Glyph_ID_Policy := Retain_Original_Glyph_IDs;
       Face : Faces.Face := Faces.Empty;
    end record;
