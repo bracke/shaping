@@ -33,6 +33,7 @@ is
          Last_Glyph => 0,
          Pixels_Per_Em_X => 0,
          Pixels_Per_Em_Y => 0,
+         Pixels_Per_Inch => 0,
          Glyph_Count => 0,
          Bit_Depth => 0,
          Flags => 0);

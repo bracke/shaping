@@ -8,6 +8,7 @@ with Shaping.Generated.OpenType_Fvar;
 with Shaping.Generated.OpenType_Gvar;
 with Shaping.Generated.OpenType_Hvar;
 with Shaping.Generated.OpenType_Mvar;
+with Shaping.Generated.OpenType_Sbix;
 with Shaping.Generated.OpenType_Vvar;
 with Shaping.Generated.OpenType_COLR;
 with Shaping.Generated.OpenType_CPAL;
@@ -1647,6 +1648,9 @@ begin
       CBLC_Data : aliased Shaping.Byte_Array := [1 .. 56 => 0];
       Broken_CBLC_Data : aliased Shaping.Byte_Array := [1 .. 56 => 0];
       CBLC_Table : Shaping.Generated.OpenType_CBLC.CBLC_Table;
+      Sbix_Data : aliased Shaping.Byte_Array := [1 .. 16 => 0];
+      Broken_Sbix_Data : aliased Shaping.Byte_Array := [1 .. 16 => 0];
+      Sbix_Table : Shaping.Generated.OpenType_Sbix.Sbix_Table;
       Strike : Shaping.OpenType.Color.Bitmap_Strike;
       SVG_Data : aliased Shaping.Byte_Array := [1 .. 32 => 0];
       Broken_SVG_Data : aliased Shaping.Byte_Array := [1 .. 32 => 0];
@@ -1929,6 +1933,48 @@ begin
               "generated cblc rejects reversed glyph range");
       Assert (Shaping.Generated.OpenType_CBLC.Strike_Count (CBLC_Table) = 0,
               "failed generated cblc clears output");
+
+      declare
+         Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
+           Shaping.Internal.Byte_Writers.Create (Sbix_Data'Unchecked_Access);
+      begin
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "sbix version");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "sbix flags");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "sbix strike count");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 12);
+         Assert (Shaping.Results.Is_Success (Status), "sbix strike offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16);
+         Assert (Shaping.Results.Is_Success (Status), "sbix ppem");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 72);
+         Assert (Shaping.Results.Is_Success (Status), "sbix ppi");
+         Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 16, "sbix fixture length");
+      end;
+
+      Status :=
+        Shaping.Generated.OpenType_Sbix.Read
+          (View => Shaping.Internal.Byte_Views.Borrow (Sbix_Data'Unchecked_Access),
+           Table => Sbix_Table);
+      Assert (Shaping.Results.Is_Success (Status), "generated sbix reads");
+      Assert (Shaping.Generated.OpenType_Sbix.Strike_Count (Sbix_Table) = 1,
+              "generated sbix strike count");
+      Strike := Shaping.Generated.OpenType_Sbix.Strike (Sbix_Table, 1);
+      Assert (Strike.Pixels_Per_Em_X = 16, "generated sbix ppem x");
+      Assert (Strike.Pixels_Per_Em_Y = 16, "generated sbix ppem y");
+      Assert (Strike.Pixels_Per_Inch = 72, "generated sbix ppi");
+      Assert (Strike.Flags = 1, "generated sbix flags");
+      Broken_Sbix_Data := Sbix_Data;
+      Broken_Sbix_Data (12) := 17;
+      Status :=
+        Shaping.Generated.OpenType_Sbix.Read
+          (View => Shaping.Internal.Byte_Views.Borrow (Broken_Sbix_Data'Unchecked_Access),
+           Table => Sbix_Table);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+              "generated sbix rejects out-of-bounds strike offset");
+      Assert (Shaping.Generated.OpenType_Sbix.Strike_Count (Sbix_Table) = 0,
+              "failed generated sbix clears output");
 
       declare
          Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=

@@ -599,6 +599,13 @@
       "justification": "Generated CBLC bitmap strike bounds and no-partial-output target"
     },
     {
+      "package": "Shaping.Generated.OpenType_Sbix",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Generated sbix strike bounds and no-partial-output target"
+    },
+    {
       "package": "Shaping.Subsetting",
       "proof_level": "flow",
       "assumptions": [

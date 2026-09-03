@@ -56,6 +56,7 @@ is
       Last_Glyph : Glyph_ID := 0;
       Pixels_Per_Em_X : Natural := 0;
       Pixels_Per_Em_Y : Natural := 0;
+      Pixels_Per_Inch : Natural := 0;
       Glyph_Count : Natural := 0;
       Bit_Depth : Natural := 0;
       Flags : Natural := 0;

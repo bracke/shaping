@@ -67,6 +67,11 @@ metadata through checked byte views.  It validates:
 * index table bounds;
 * glyph range ordering.
 
+`Shaping.Generated.OpenType_Sbix` reads OpenType 1.9.1 sbix strike metadata
+through the same checked byte-view boundary.  It validates table version,
+bounded strike count, strike offset array bounds, and every strike offset before
+publishing ppem, ppi, and table flags.
+
 `Shaping.OpenType.Color` defines renderer-neutral bitmap strike metadata for
 CBDT/CBLC and sbix inspection APIs.  Bitmap payload decoding remains outside
 the shaping core; generated table readers expose immutable payload metadata
