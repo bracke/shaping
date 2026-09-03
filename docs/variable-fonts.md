@@ -1,8 +1,9 @@
 # Variable Fonts
 
 Stage 9 establishes the first variable-font foundation.  It provides
-deterministic axis math, generated-style `fvar`, `avar`, `MVAR`, `HVAR`, and
-`VVAR` readers, and public inspection of immutable font variation coordinates.
+deterministic axis math, generated-style `fvar`, `avar`, `MVAR`, `HVAR`,
+`VVAR`, and `gvar` readers, and public inspection of immutable font variation
+coordinates.
 
 ## Axis Coordinates
 
@@ -74,6 +75,20 @@ They validate:
 
 Each reader publishes no offsets until every declared Offset32 field validates.
 
+## gvar Foundation
+
+`Shaping.Generated.OpenType_Gvar` reads the OpenType 1.9.1 `gvar` table header
+through checked byte views.  It validates:
+
+* table version;
+* bounded axis count;
+* shared tuple offset bounds;
+* glyph variation data offset bounds;
+* required shared tuple offset presence when shared tuples are declared.
+
+The reader publishes no tuple or glyph variation metadata until full validation
+succeeds.
+
 ## Font Integration
 
 `Shaping.Fonts` stores immutable variation coordinate sets and named-instance
@@ -83,8 +98,8 @@ service values except for the field being replaced.
 
 ## Current Scope
 
-This stage does not yet implement generated `gvar`, feature variations,
-variable color paints, static instancing, or variable subsetting.  Those build
-on the named-instance, axis, normalized-coordinate, axis-map, delta-set index
-map, variation-store, MVAR value-record, and HVAR/VVAR directory boundary
-established here.
+This stage does not yet implement feature variations, variable color paints,
+static instancing, or variable subsetting.  Those build on the named-instance,
+axis, normalized-coordinate, axis-map, delta-set index map, variation-store,
+MVAR value-record, HVAR/VVAR directory, and gvar header boundary established
+here.

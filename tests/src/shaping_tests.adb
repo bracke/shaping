@@ -4,6 +4,7 @@ with AUnit.Assertions;
 with Interfaces;
 with Shaping.Generated.OpenType_Avar;
 with Shaping.Generated.OpenType_Fvar;
+with Shaping.Generated.OpenType_Gvar;
 with Shaping.Generated.OpenType_Hvar;
 with Shaping.Generated.OpenType_Mvar;
 with Shaping.Generated.OpenType_Vvar;
@@ -992,6 +993,9 @@ begin
       Vvar_Data : aliased Shaping.Byte_Array := [1 .. 24 => 0];
       Broken_Vvar_Data : aliased Shaping.Byte_Array := [1 .. 24 => 0];
       Vvar_Table : Shaping.Generated.OpenType_Vvar.Vvar_Table;
+      Gvar_Data : aliased Shaping.Byte_Array := [1 .. 28 => 0];
+      Broken_Gvar_Data : aliased Shaping.Byte_Array := [1 .. 28 => 0];
+      Gvar_Table : Shaping.Generated.OpenType_Gvar.Gvar_Table;
       Region : constant Shaping.OpenType.Variations.Variation_Region :=
         (Axis_Tag => Shaping.Tags.Axis_Tag (Shaping.Tags.Make ('w', 'g', 'h', 't')),
          Start_Coordinate => 0,
@@ -1501,6 +1505,63 @@ begin
       Assert
         (Shaping.Generated.OpenType_Vvar.Item_Variation_Store_Offset (Vvar_Table) = 0,
          "failed generated vvar clears output");
+
+      declare
+         Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
+           Shaping.Internal.Byte_Writers.Create (Gvar_Data'Unchecked_Access);
+      begin
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "gvar major");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "gvar minor");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "gvar axis count");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "gvar shared tuple count");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 20);
+         Assert (Shaping.Results.Is_Success (Status), "gvar shared tuple offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 2);
+         Assert (Shaping.Results.Is_Success (Status), "gvar glyph count");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "gvar flags");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 24);
+         Assert (Shaping.Results.Is_Success (Status), "gvar glyph data offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "gvar shared tuple bytes");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "gvar glyph data bytes");
+         Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 28, "gvar fixture length");
+      end;
+
+      Status :=
+        Shaping.Generated.OpenType_Gvar.Read
+          (View => Shaping.Internal.Byte_Views.Borrow (Gvar_Data'Unchecked_Access),
+           Table => Gvar_Table);
+      Assert (Shaping.Results.Is_Success (Status), "generated gvar reads");
+      Assert (Shaping.Generated.OpenType_Gvar.Axis_Count (Gvar_Table) = 1,
+              "generated gvar axis count");
+      Assert (Shaping.Generated.OpenType_Gvar.Shared_Tuple_Count (Gvar_Table) = 1,
+              "generated gvar shared tuple count");
+      Assert (Shaping.Generated.OpenType_Gvar.Glyph_Count (Gvar_Table) = 2,
+              "generated gvar glyph count");
+      Assert (Shaping.Generated.OpenType_Gvar.Flags (Gvar_Table) = 1,
+              "generated gvar flags");
+      Assert (Shaping.Generated.OpenType_Gvar.Shared_Tuple_Offset (Gvar_Table) = 20,
+              "generated gvar shared tuple offset");
+      Assert
+        (Shaping.Generated.OpenType_Gvar.Glyph_Variation_Data_Offset (Gvar_Table) = 24,
+         "generated gvar glyph variation offset");
+
+      Broken_Gvar_Data := Gvar_Data;
+      Broken_Gvar_Data (12) := 0;
+      Status :=
+        Shaping.Generated.OpenType_Gvar.Read
+          (View => Shaping.Internal.Byte_Views.Borrow (Broken_Gvar_Data'Unchecked_Access),
+           Table => Gvar_Table);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+              "generated gvar rejects missing shared tuple offset");
+      Assert (Shaping.Generated.OpenType_Gvar.Axis_Count (Gvar_Table) = 0,
+              "failed generated gvar clears output");
    end;
 
    declare
