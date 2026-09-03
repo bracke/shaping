@@ -27,6 +27,7 @@ Stage 12 adds the first bounded public subsetting API.
 * immutable subset results;
 * canonical subset-result JSON reports;
 * reopened output-face validation;
+* retained table tags and retention reasons;
 * retained glyph queries;
 * old-to-new glyph map queries.
 
@@ -55,6 +56,12 @@ buffer is too small.
 table-retention policy and aligned table-length rules as the writers.  They
 return the exact byte count required for deterministic output when the source
 face and request are valid.
+
+Successful results expose retained table tags and a typed retention reason.
+Requested-table subsets currently mark selected tables as `Directly_Requested`;
+retain-all subsets mark selected tables as `Policy_Retained`.  Later closure
+passes can add transitively required and compatibility-retained records without
+changing the public result model.
 
 Unicode scalar ranges, variation axis selections, named-instance selections,
 glyph ranges, axis pins, color palette selections, feature selections, script

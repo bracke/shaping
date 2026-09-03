@@ -31,6 +31,12 @@ package Shaping.Subsetting is
    type Table_Retention_Policy is
      (Retain_All_Tables, Retain_Requested_Tables);
 
+   type Retention_Reason is
+     (Directly_Requested,
+      Transitively_Required,
+      Policy_Retained,
+      Compatibility_Retained);
+
    type Axis_Pin is record
       Tag : Tags.Axis_Tag := [others => 0];
       Coordinate : Variation_Coordinate := 0;
@@ -533,6 +539,24 @@ package Shaping.Subsetting is
    function Retained_Table_Count (Result : Subset_Result) return Natural
      with SPARK_Mode;
 
+   --  Return one retained table tag.
+   --  @param Result Subset result to inspect.
+   --  @param Index One-based table index.
+   --  @return Table tag, or GDEF when out of range.
+   function Retained_Table
+     (Result : Subset_Result;
+      Index  : Positive) return Tags.Table_Tag
+     with SPARK_Mode;
+
+   --  Return the reason one table was retained.
+   --  @param Result Subset result to inspect.
+   --  @param Index One-based table index.
+   --  @return Retention reason, or Policy_Retained when out of range.
+   function Retained_Table_Reason
+     (Result : Subset_Result;
+      Index  : Positive) return Retention_Reason
+     with SPARK_Mode;
+
    --  Return the number of retained explicit glyph IDs.
    --  @param Result Subset result to inspect.
    --  @return Retained glyph count.
@@ -795,6 +819,7 @@ package Shaping.Subsetting is
 private
    type Glyph_Array is array (Positive range 1 .. Max_Subset_Glyphs) of Glyph_ID;
    type Tag_Array is array (Positive range 1 .. Max_Subset_Tables) of Tags.Table_Tag;
+   type Table_Reason_Array is array (Positive range 1 .. Max_Subset_Tables) of Retention_Reason;
    type Axis_Array is array (Positive range 1 .. Max_Subset_Axes) of Tags.Axis_Tag;
    type Named_Instance_Array is array
      (Positive range 1 .. Max_Subset_Named_Instances) of Fonts.Named_Instance_ID;
@@ -850,6 +875,8 @@ private
       Successful : Boolean := False;
       Written : Byte_Count := 0;
       Tables : Natural range 0 .. Max_Subset_Tables := 0;
+      Table_Tags : Tag_Array := [others => Tags.Table_GDEF];
+      Table_Reasons : Table_Reason_Array := [others => Policy_Retained];
       Glyphs : Glyph_Array := [others => 0];
       Glyph_Count : Natural range 0 .. Max_Subset_Glyphs := 0;
       Glyph_Ranges : Glyph_Range_Array := [others => <>];

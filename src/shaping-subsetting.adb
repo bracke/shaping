@@ -433,6 +433,8 @@ package body Shaping.Subsetting is
       Result := (Successful => False,
                  Written => 0,
                  Tables => 0,
+                 Table_Tags => [others => Tags.Table_GDEF],
+                 Table_Reasons => [others => Policy_Retained],
                  Glyphs => [others => 0],
                  Glyph_Count => 0,
                  Glyph_Ranges => [others => <>],
@@ -1475,6 +1477,18 @@ package body Shaping.Subsetting is
       Workspace.Closure_Rounds := 1;
       Result.Successful := True;
       Result.Tables := Retained_Count;
+      for Rank in 1 .. Retained_Count loop
+         declare
+            Index : constant Positive := Rank_Index (Tables, Retained_Count, Rank);
+            Tag : constant Tags.Table_Tag := Faces.Tag (Tables (Index).Info);
+         begin
+            Result.Table_Tags (Rank) := Tag;
+            Result.Table_Reasons (Rank) :=
+              (if Request.Table_Policy = Retain_Requested_Tables
+               then Directly_Requested
+               else Policy_Retained);
+         end;
+      end loop;
       Result.Face := Reopened;
       Publish_Request_Metadata (Request, Result);
 
@@ -1668,6 +1682,18 @@ package body Shaping.Subsetting is
       Workspace.Closure_Rounds := 1;
       Result.Successful := True;
       Result.Tables := Retained_Count;
+      for Rank in 1 .. Retained_Count loop
+         declare
+            Index : constant Positive := Rank_Index (Tables, Retained_Count, Rank);
+            Tag : constant Tags.Table_Tag := Faces.Tag (Tables (Index).Info);
+         begin
+            Result.Table_Tags (Rank) := Tag;
+            Result.Table_Reasons (Rank) :=
+              (if Request.Table_Policy = Retain_Requested_Tables
+               then Directly_Requested
+               else Policy_Retained);
+         end;
+      end loop;
       Result.Face := Reopened;
       Publish_Request_Metadata (Request, Result);
       return Results.Success;
@@ -1693,6 +1719,32 @@ package body Shaping.Subsetting is
    begin
       return Result.Tables;
    end Retained_Table_Count;
+
+   function Retained_Table
+     (Result : Subset_Result;
+      Index  : Positive) return Tags.Table_Tag
+     with SPARK_Mode
+   is
+   begin
+      if Index > Result.Tables then
+         return Tags.Table_GDEF;
+      end if;
+
+      return Result.Table_Tags (Index);
+   end Retained_Table;
+
+   function Retained_Table_Reason
+     (Result : Subset_Result;
+      Index  : Positive) return Retention_Reason
+     with SPARK_Mode
+   is
+   begin
+      if Index > Result.Tables then
+         return Policy_Retained;
+      end if;
+
+      return Result.Table_Reasons (Index);
+   end Retained_Table_Reason;
 
    function Retained_Glyph_Count (Result : Subset_Result) return Natural
      with SPARK_Mode

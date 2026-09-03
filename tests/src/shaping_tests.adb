@@ -140,6 +140,7 @@ procedure Shaping_Tests is
    use type Shaping.Scripts.Pipeline_Kind;
    use type Shaping.Subsetting.Dependency_ID;
    use type Shaping.Subsetting.Dependency_Kind;
+   use type Shaping.Subsetting.Retention_Reason;
    use type Shaping.Shape_Results.Fingerprint_Bytes;
    use type Shaping.Table_Length;
    use type Shaping.Table_Offset;
@@ -7128,6 +7129,21 @@ begin
       Assert (Shaping.Subsetting.Output_Length (Subset_Result) = 32, "subset output length");
       Assert (Shaping.Subsetting.Retained_Table_Count (Subset_Result) = 1,
               "subset retained table count");
+      Assert
+        (Shaping.Subsetting.Retained_Table (Subset_Result, 1)
+         = Shaping.Tags.Table_Tag (Shaping.Tags.Make ('h', 'e', 'a', 'd')),
+         "subset retained table tag accessor");
+      Assert
+        (Shaping.Subsetting.Retained_Table_Reason (Subset_Result, 1)
+         = Shaping.Subsetting.Directly_Requested,
+         "subset retained table reason is direct");
+      Assert
+        (Shaping.Subsetting.Retained_Table (Subset_Result, 2) = Shaping.Tags.Table_GDEF,
+         "subset out-of-range table tag is sentinel");
+      Assert
+        (Shaping.Subsetting.Retained_Table_Reason (Subset_Result, 2)
+         = Shaping.Subsetting.Policy_Retained,
+         "subset out-of-range table reason is policy");
       Assert (Shaping.Subsetting.Retained_Glyph_Count (Subset_Result) = 1,
               "subset retained glyph count");
       Assert (Shaping.Subsetting.Retained_Glyph (Subset_Result, 1) = 42,
@@ -7284,6 +7300,10 @@ begin
               "woff subset container");
       Assert (Shaping.Faces.First_Table_Count (Subset_Face) = 1,
               "woff subset reopened table count");
+      Assert
+        (Shaping.Subsetting.Retained_Table_Reason (Subset_Result, 1)
+         = Shaping.Subsetting.Directly_Requested,
+         "woff subset retained table reason is direct");
       Status := Shaping.Faces.Table (Subset_Face, 0, 1, Table_Info);
       Assert (Shaping.Results.Is_Success (Status), "woff subset table metadata");
       Assert (Shaping.Tags.Image (Shaping.Tags.Tag_Value (Shaping.Faces.Tag (Table_Info))) = "head",
@@ -7339,6 +7359,18 @@ begin
               "failed subset result not successful");
       Assert (Shaping.Subsetting.Output_Length (Subset_Result) = 0,
               "failed subset clears output length");
+      Status :=
+        Shaping.Subsetting.Subset_To_SFNT
+          (Source => Face,
+           Request => Shaping.Subsetting.Defaults,
+           Workspace => Workspace,
+           Output => Subset_Output'Unchecked_Access,
+           Result => Subset_Result);
+      Assert (Shaping.Results.Is_Success (Status), "policy subset succeeds");
+      Assert
+        (Shaping.Subsetting.Retained_Table_Reason (Subset_Result, 1)
+         = Shaping.Subsetting.Policy_Retained,
+         "policy subset retained table reason");
    end;
 
    Status :=

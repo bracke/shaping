@@ -372,7 +372,7 @@ procedure Shaping_Tool is
       use type Shaping.Internal.Release_Qualification.Qualification_Status;
 
       Gate_Buffer : String (1 .. 4_096) := [others => Character'Val (0)];
-      Capability_Buffer : String (1 .. 131_072) := [others => Character'Val (0)];
+      Capability_Buffer : String (1 .. 262_144) := [others => Character'Val (0)];
       Report_Buffer : String (1 .. 4_096) := [others => Character'Val (0)];
       Gate_Last : Natural := 0;
       Capability_Last : Natural := 0;
