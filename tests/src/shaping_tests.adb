@@ -7337,6 +7337,15 @@ begin
       Assert
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """reason"":0"),
          "subset result json table reason");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """glyphs"":[42]"),
+         "subset result json glyphs");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """glyph_ranges"":[{""first"":50,""last"":55}]"),
+         "subset result json glyph ranges");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """code_point_ranges"":[{""first"":65,""last"":65}"),
+         "subset result json code point ranges");
       Status :=
         Shaping.Subsetting.Serialize_Result
           (Result => Subset_Result,

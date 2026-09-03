@@ -2159,6 +2159,41 @@ package body Shaping.Subsetting is
          Put ("}", Status);
       end loop;
       Put ("]", Status);
+      Put (",""glyphs"":[", Status);
+      for Index in 1 .. Result.Glyph_Count loop
+         if Index > 1 then
+            Put (",", Status);
+         end if;
+
+         Put_U64 (Interfaces.Unsigned_64 (Result.Glyphs (Index)), Status);
+      end loop;
+      Put ("]", Status);
+      Put (",""glyph_ranges"":[", Status);
+      for Index in 1 .. Result.Glyph_Range_Count loop
+         if Index > 1 then
+            Put (",", Status);
+         end if;
+
+         Put ("{""first"":", Status);
+         Put_U64 (Interfaces.Unsigned_64 (Result.Glyph_Ranges (Index).First), Status);
+         Put (",""last"":", Status);
+         Put_U64 (Interfaces.Unsigned_64 (Result.Glyph_Ranges (Index).Last), Status);
+         Put ("}", Status);
+      end loop;
+      Put ("]", Status);
+      Put (",""code_point_ranges"":[", Status);
+      for Index in 1 .. Result.Code_Point_Range_Count loop
+         if Index > 1 then
+            Put (",", Status);
+         end if;
+
+         Put ("{""first"":", Status);
+         Put_U64 (Interfaces.Unsigned_64 (Result.Code_Point_Ranges (Index).First), Status);
+         Put (",""last"":", Status);
+         Put_U64 (Interfaces.Unsigned_64 (Result.Code_Point_Ranges (Index).Last), Status);
+         Put ("}", Status);
+      end loop;
+      Put ("]", Status);
       Put ("}", Status);
 
       if not Results.Is_Success (Status) then

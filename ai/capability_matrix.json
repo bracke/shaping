@@ -697,7 +697,7 @@
     },
     {
       "id": "CAP-SUBSETTING-JSON-REPORT",
-      "description": "Bounded canonical JSON serialization for subset results and table provenance",
+      "description": "Bounded canonical JSON serialization for subset results and retention roots",
       "status": "foundation",
       "public_api": ["Shaping.Subsetting"],
       "implementation_packages": ["Shaping.Subsetting"],

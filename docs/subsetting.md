@@ -49,9 +49,9 @@ unsuccessful and report zero output length.
 `Shaping.Subsetting.Serialize_Result` writes a canonical JSON report with
 schema version 1, success status, output length, retained table count, and
 retained selection counts.  It also includes retained table tag bytes and typed
-retention reason codes.  The serializer writes into caller-owned `String`
-storage and returns a structured capacity failure with `Written = 0` when the
-buffer is too small.
+retention reason codes, explicit glyph IDs, glyph ranges, and Unicode scalar
+ranges.  The serializer writes into caller-owned `String` storage and returns a
+structured capacity failure with `Written = 0` when the buffer is too small.
 
 `Estimate_SFNT_Output_Length` and `Estimate_WOFF_Output_Length` use the same
 table-retention policy and aligned table-length rules as the writers.  They
