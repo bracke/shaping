@@ -54,6 +54,8 @@ records, explicit unknown-tag records, and reopening validation.  Transformed
 table reconstruction and Brotli compression remain isolated behind the
 container boundary so later compression work cannot bypass directory
 validation.
+The WOFF2 subset tests cover both one-byte and multi-byte Base128 length
+encodings.
 
 `Shaping.Containers.WOFF2` exposes the public WOFF2 signature and status
 predicates for inspected, valid, and invalid structural states.

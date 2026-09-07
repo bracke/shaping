@@ -7804,6 +7804,55 @@ begin
               "explicit-tag woff2 table tag");
    end;
 
+   declare
+      Large_Payload : aliased constant Shaping.Byte_Array := [1 .. 128 => 16#AB#];
+      Large_Font_Data : aliased Shaping.Byte_Array := [1 .. 156 => 0];
+      Large_WOFF2_Output : aliased Shaping.Byte_Array := [1 .. 179 => 0];
+      Request : Shaping.Subsetting.Subset_Request :=
+        Shaping.Subsetting.With_Table_Retention
+          (Shaping.Subsetting.Defaults,
+           Shaping.Subsetting.Retain_Requested_Tables);
+      Updated_Request : Shaping.Subsetting.Subset_Request;
+      Workspace : Shaping.Subsetting.Subset_Workspace;
+      Result : Shaping.Subsetting.Subset_Result;
+      Estimated_Length : Shaping.Byte_Count;
+      Cmap_Tag : constant Shaping.Tags.Table_Tag :=
+        Shaping.Tags.Table_Tag (Shaping.Tags.Make ('c', 'm', 'a', 'p'));
+   begin
+      Status :=
+        Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+          (Output => Large_Font_Data'Unchecked_Access,
+           Table_Tag => 16#636D_6170#,
+           Payload => Large_Payload,
+           Written => Written);
+      Assert (Shaping.Results.Is_Success (Status), "large cmap sfnt builds");
+      Status := Shaping.Faces.From_Owned_Bytes (Large_Font_Data'Unchecked_Access, Face);
+      Assert (Shaping.Results.Is_Success (Status), "large cmap face validates");
+      Status := Shaping.Subsetting.Include_Table (Request, Cmap_Tag, Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "large cmap request includes table");
+      Request := Updated_Request;
+      Status :=
+        Shaping.Subsetting.Estimate_WOFF2_Output_Length
+          (Source => Face,
+           Request => Request,
+           Required => Estimated_Length);
+      Assert (Shaping.Results.Is_Success (Status), "large cmap woff2 estimate succeeds");
+      Assert (Estimated_Length = 179, "large cmap woff2 estimate value");
+      Status :=
+        Shaping.Subsetting.Subset_To_WOFF2
+          (Source => Face,
+           Request => Request,
+           Workspace => Workspace,
+           Output => Large_WOFF2_Output'Unchecked_Access,
+           Result => Result);
+      Assert (Shaping.Results.Is_Success (Status), "large cmap woff2 subset succeeds");
+      Assert (Large_WOFF2_Output (49) = 0, "large cmap woff2 compact cmap tag");
+      Assert (Large_WOFF2_Output (50) = 16#81#, "large cmap woff2 base128 first byte");
+      Assert (Large_WOFF2_Output (51) = 0, "large cmap woff2 base128 second byte");
+      Assert (Shaping.Subsetting.Output_Length (Result) = 179,
+              "large cmap woff2 subset output length");
+   end;
+
    Status :=
      Shaping.Internal.Synthetic_SFNT.Build_Two_Tables
        (Output => Duplicate_Table_Data'Unchecked_Access,

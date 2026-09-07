@@ -750,7 +750,7 @@
     },
     {
       "id": "CAP-SUBSETTING-WOFF2-OUTPUT",
-      "description": "Deterministic bounded untransformed WOFF2 subset output with reopening validation",
+      "description": "Deterministic bounded untransformed WOFF2 output with canonical Base128 lengths",
       "status": "foundation",
       "public_api": ["Shaping.Subsetting", "Shaping.Containers.WOFF2"],
       "implementation_packages": ["Shaping.Subsetting", "Shaping.Faces"],
