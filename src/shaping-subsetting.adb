@@ -834,6 +834,7 @@ package body Shaping.Subsetting is
                  Unknown_Policy => Request.Unknown_Policy,
                  Output_Limit => Request.Output_Limit,
                  Source_Face => Request.Source_Face,
+                 Source_Fingerprint_Value => [others => 0],
                  Fingerprint => [others => 0],
                  Diagnostic_Items => Diagnostics.Empty_Buffer,
                  Closure_Nodes => 0,
@@ -2338,6 +2339,12 @@ package body Shaping.Subsetting is
          Result.Successful := False;
          return Status;
       end if;
+      Status := Faces.Fingerprints.SHA256 (Source, Result.Source_Fingerprint_Value);
+      if not Results.Is_Success (Status) then
+         Result.Written := 0;
+         Result.Successful := False;
+         return Status;
+      end if;
       Publish_Request_Metadata (Request, Result);
       Workspace.Retained_Tables := Retained_Count;
       Publish_Closure_Metadata (Request, Tables, Retained_Count, Workspace, Result, Status);
@@ -2529,6 +2536,12 @@ package body Shaping.Subsetting is
          Result.Successful := False;
          return Status;
       end if;
+      Status := Faces.Fingerprints.SHA256 (Source, Result.Source_Fingerprint_Value);
+      if not Results.Is_Success (Status) then
+         Result.Written := 0;
+         Result.Successful := False;
+         return Status;
+      end if;
       Publish_Request_Metadata (Request, Result);
       Workspace.Retained_Tables := Retained_Count;
       Publish_Closure_Metadata (Request, Tables, Retained_Count, Workspace, Result, Status);
@@ -2700,6 +2713,12 @@ package body Shaping.Subsetting is
          Result.Successful := False;
          return Status;
       end if;
+      Status := Faces.Fingerprints.SHA256 (Source, Result.Source_Fingerprint_Value);
+      if not Results.Is_Success (Status) then
+         Result.Written := 0;
+         Result.Successful := False;
+         return Status;
+      end if;
       Publish_Request_Metadata (Request, Result);
       Workspace.Retained_Tables := Retained_Count;
       Publish_Closure_Metadata (Request, Tables, Retained_Count, Workspace, Result, Status);
@@ -2831,6 +2850,18 @@ package body Shaping.Subsetting is
 
       return Result.Fingerprint;
    end Output_Fingerprint;
+
+   function Source_Fingerprint
+     (Result : Subset_Result) return Faces.Fingerprints.SHA256_Fingerprint
+     with SPARK_Mode
+   is
+   begin
+      if not Result.Successful then
+         return [others => 0];
+      end if;
+
+      return Result.Source_Fingerprint_Value;
+   end Source_Fingerprint;
 
    function Diagnostic_Count (Result : Subset_Result) return Natural
      with SPARK_Mode
@@ -3425,6 +3456,8 @@ package body Shaping.Subsetting is
         (Interfaces.Unsigned_64 (Unknown_Table_Policy'Pos (Output_Unknown_Table_Policy (Result))), Status);
       Put (",""output_fingerprint"":", Status);
       Put_Fingerprint (Output_Fingerprint (Result), Status);
+      Put (",""source_fingerprint"":", Status);
+      Put_Fingerprint (Source_Fingerprint (Result), Status);
       Put (",""closure_node_count"":", Status);
       Put_U64 (Interfaces.Unsigned_64 (Result.Closure_Nodes), Status);
       Put (",""closure_edge_count"":", Status);

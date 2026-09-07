@@ -739,6 +739,13 @@ package Shaping.Subsetting is
      (Result : Subset_Result) return Faces.Fingerprints.SHA256_Fingerprint
      with SPARK_Mode;
 
+   --  Return the SHA-256 fingerprint of the validated subset source.
+   --  @param Result Subset result to inspect.
+   --  @return Source fingerprint when successful, otherwise all zero bytes.
+   function Source_Fingerprint
+     (Result : Subset_Result) return Faces.Fingerprints.SHA256_Fingerprint
+     with SPARK_Mode;
+
    --  Return the number of diagnostics stored in a subset result.
    --  @param Result Subset result to inspect.
    --  @return Stored diagnostic count.
@@ -1242,6 +1249,7 @@ private
       Unknown_Policy : Unknown_Table_Policy := Preserve_Unknown_Tables_When_Glyph_IDs_Stable;
       Output_Limit : Byte_Count := Default_Max_Subset_Output_Length;
       Source_Face : Face_Index := 0;
+      Source_Fingerprint_Value : Faces.Fingerprints.SHA256_Fingerprint := [others => 0];
       Fingerprint : Faces.Fingerprints.SHA256_Fingerprint := [others => 0];
       Diagnostic_Items : Diagnostics.Diagnostic_Buffer := Diagnostics.Empty_Buffer;
       Closure_Nodes : Natural range 0 .. Max_Subset_Closure_Nodes := 0;

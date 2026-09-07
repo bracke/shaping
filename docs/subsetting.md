@@ -42,6 +42,7 @@ Stage 12 adds the first bounded public subsetting API.
 * output length-limit reporting;
 * output source-face reporting;
 * cryptolib-backed output fingerprint reporting;
+* cryptolib-backed source fingerprint reporting;
 * structured subset diagnostics;
 * closure graph node, edge, and round reporting;
 * reopened output-face validation;
@@ -96,8 +97,9 @@ unsuccessful and report zero output length.
 schema version 1, success status, output length, output container format,
 output length limit, source face index, glyph-ID policy,
 table-retention policy, unknown-table policy, output fingerprint, closure
-graph counters, retained table count, and retained selection counts.  It also
-includes retained table tag bytes and typed retention reason codes, closure
+graph counters, retained table count, and retained selection counts.  The
+report also includes the validated source fingerprint used to produce the
+subset.  It also includes retained table tag bytes and typed retention reason codes, closure
 graph nodes and edges, retained table lengths and OpenType checksums, explicit
 glyph IDs, glyph ranges, compact glyph-map entries, glyph and glyph-range
 reason arrays, and Unicode scalar ranges.  The same report includes retained

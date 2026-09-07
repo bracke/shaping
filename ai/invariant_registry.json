@@ -1361,6 +1361,15 @@
       "failure_behavior": "invalid source face fails before serialization"
     },
     {
+      "id": "INV-SUBSET-SOURCE-FINGERPRINT-001",
+      "statement": "Successful subset results publish the validated source fingerprint before result publication.",
+      "enforcing_package": "Shaping.Subsetting",
+      "aunit_coverage": ["Subsetting_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "fingerprint computation failure prevents successful result publication"
+    },
+    {
       "id": "INV-COMPAT-COMPARE-001",
       "statement": "Compatibility comparison reports the first material shape-result difference deterministically.",
       "enforcing_package": "Shaping.Compatibility",

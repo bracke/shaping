@@ -6675,6 +6675,8 @@ begin
       Estimated_Subset_Length : Shaping.Byte_Count;
       Output_Fingerprint : Shaping.Faces.Fingerprints.SHA256_Fingerprint;
       Expected_Output_Fingerprint : Shaping.Faces.Fingerprints.SHA256_Fingerprint;
+      Source_Fingerprint : Shaping.Faces.Fingerprints.SHA256_Fingerprint;
+      Expected_Source_Fingerprint : Shaping.Faces.Fingerprints.SHA256_Fingerprint;
       Axis_Pin : Shaping.Subsetting.Axis_Pin;
       Scalar_Range : Shaping.Subsetting.Code_Point_Range;
       Glyph_Range_Result : Shaping.Subsetting.Glyph_Range;
@@ -7457,6 +7459,13 @@ begin
               "subset output fingerprint matches reopened face");
       Assert (Output_Fingerprint /= [1 .. 32 => 0],
               "subset output fingerprint is nonzero");
+      Source_Fingerprint := Shaping.Subsetting.Source_Fingerprint (Subset_Result);
+      Status := Shaping.Faces.Fingerprints.SHA256 (Face, Expected_Source_Fingerprint);
+      Assert (Shaping.Results.Is_Success (Status), "subset source fingerprint computes");
+      Assert (Source_Fingerprint = Expected_Source_Fingerprint,
+              "subset source fingerprint matches input face");
+      Assert (Source_Fingerprint /= [1 .. 32 => 0],
+              "subset source fingerprint is nonzero");
       Status := Shaping.Faces.Table (Subset_Face, 0, 1, Table_Info);
       Assert (Shaping.Results.Is_Success (Status), "subset table metadata");
       Assert (Shaping.Tags.Image (Shaping.Tags.Tag_Value (Shaping.Faces.Tag (Table_Info))) = "head",
@@ -7611,6 +7620,9 @@ begin
       Assert
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """output_fingerprint"":"""),
          "subset result json output fingerprint");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """source_fingerprint"":"""),
+         "subset result json source fingerprint");
       Assert
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """closure_node_count"":17"),
          "subset result json closure nodes");
@@ -7833,6 +7845,8 @@ begin
          "failed subset reports default table retention policy");
       Assert (Shaping.Subsetting.Output_Fingerprint (Subset_Result) = [1 .. 32 => 0],
               "failed subset clears output fingerprint");
+      Assert (Shaping.Subsetting.Source_Fingerprint (Subset_Result) = [1 .. 32 => 0],
+              "failed subset clears source fingerprint");
       Assert (Shaping.Subsetting.Closure_Node_Count (Subset_Result) = 0,
               "failed subset clears closure nodes");
       Status :=
