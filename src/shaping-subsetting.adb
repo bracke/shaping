@@ -520,6 +520,7 @@ package body Shaping.Subsetting is
      with SPARK_Mode => Off
    is
       Source_Table_Count : Natural;
+      Source_Face_Count : Natural;
       Changed : Boolean;
 
       function Selected_Index (Tag : Tags.Table_Tag) return Natural;
@@ -555,7 +556,7 @@ package body Shaping.Subsetting is
          Local_Status : Results.Status;
       begin
          for Index in 1 .. Source_Table_Count loop
-            Local_Status := Faces.Table (Source, 0, Index, Candidate);
+            Local_Status := Faces.Table (Source, Request.Source_Face, Index, Candidate);
             if not Results.Is_Success (Local_Status) then
                Status := Local_Status;
                Info := Candidate;
@@ -608,8 +609,15 @@ package body Shaping.Subsetting is
          Status := Results.Failure (Errors.Invalid_Argument);
          return;
       end if;
+      Source_Face_Count := Faces.Face_Count (Source);
+      if Interfaces.Unsigned_32 (Request.Source_Face)
+        >= Interfaces.Unsigned_32 (Source_Face_Count)
+      then
+         Status := Results.Failure (Errors.Invalid_Argument);
+         return;
+      end if;
 
-      Status := Faces.Table_Count (Source, 0, Source_Table_Count);
+      Status := Faces.Table_Count (Source, Request.Source_Face, Source_Table_Count);
       if not Results.Is_Success (Status) then
          return;
       end if;
@@ -623,7 +631,7 @@ package body Shaping.Subsetting is
          declare
             Info : Faces.Table_Info;
          begin
-            Status := Faces.Table (Source, 0, Index, Info);
+            Status := Faces.Table (Source, Request.Source_Face, Index, Info);
             if not Results.Is_Success (Status) then
                return;
             end if;
@@ -825,6 +833,7 @@ package body Shaping.Subsetting is
                  Format => Containers.SFNT_Format,
                  Unknown_Policy => Request.Unknown_Policy,
                  Output_Limit => Request.Output_Limit,
+                 Source_Face => Request.Source_Face,
                  Fingerprint => [others => 0],
                  Diagnostic_Items => Diagnostics.Empty_Buffer,
                  Closure_Nodes => 0,
@@ -874,6 +883,7 @@ package body Shaping.Subsetting is
       Result.Table_Policy := Request.Table_Policy;
       Result.Unknown_Policy := Request.Unknown_Policy;
       Result.Output_Limit := Request.Output_Limit;
+      Result.Source_Face := Request.Source_Face;
       Result.Glyph_Count := Request.Glyph_Count;
       for Index in 1 .. Request.Glyph_Count loop
          Result.Glyphs (Index) := Request.Glyphs (Index);
@@ -1243,6 +1253,7 @@ package body Shaping.Subsetting is
               Target_Format => Containers.SFNT_Format,
               Unknown_Policy => Preserve_Unknown_Tables_When_Glyph_IDs_Stable,
               Output_Limit => Default_Max_Subset_Output_Length,
+              Source_Face => 0,
               Glyphs => [others => 0],
               Glyph_Count => 0,
               Glyph_Ranges => [others => <>],
@@ -1302,6 +1313,17 @@ package body Shaping.Subsetting is
       Updated.Unknown_Policy := Policy;
       return Updated;
    end With_Unknown_Table_Policy;
+
+   function With_Source_Face_Index
+     (Request : Subset_Request;
+      Index   : Face_Index) return Subset_Request
+     with SPARK_Mode
+   is
+      Updated : Subset_Request := Request;
+   begin
+      Updated.Source_Face := Index;
+      return Updated;
+   end With_Source_Face_Index;
 
    function Set_Output_Format
      (Request : Subset_Request;
@@ -1386,6 +1408,13 @@ package body Shaping.Subsetting is
    begin
       return Request.Output_Limit;
    end Requested_Output_Length_Limit;
+
+   function Requested_Source_Face_Index (Request : Subset_Request) return Face_Index
+     with SPARK_Mode
+   is
+   begin
+      return Request.Source_Face;
+   end Requested_Source_Face_Index;
 
    function Include_Glyph
      (Request : Subset_Request;
@@ -2780,6 +2809,17 @@ package body Shaping.Subsetting is
       return Result.Output_Limit;
    end Output_Length_Limit;
 
+   function Output_Source_Face_Index (Result : Subset_Result) return Face_Index
+     with SPARK_Mode
+   is
+   begin
+      if not Result.Successful then
+         return 0;
+      end if;
+
+      return Result.Source_Face;
+   end Output_Source_Face_Index;
+
    function Output_Fingerprint
      (Result : Subset_Result) return Faces.Fingerprints.SHA256_Fingerprint
      with SPARK_Mode
@@ -3371,6 +3411,8 @@ package body Shaping.Subsetting is
       Put_U64 (Interfaces.Unsigned_64 (Result.Written), Status);
       Put (",""output_length_limit"":", Status);
       Put_U64 (Interfaces.Unsigned_64 (Output_Length_Limit (Result)), Status);
+      Put (",""source_face_index"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Output_Source_Face_Index (Result)), Status);
       Put (",""output_format"":", Status);
       Put_U64 (Interfaces.Unsigned_64 (Containers.Container_Format'Pos (Output_Format (Result))), Status);
       Put (",""glyph_id_policy"":", Status);

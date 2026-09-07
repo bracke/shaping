@@ -105,6 +105,7 @@ procedure Shaping_Tests is
    use type Shaping.Errors.Error_Code;
    use type Shaping.Errors.Severity;
    use type Shaping.Direction;
+   use type Shaping.Face_Index;
    use type Shaping.Faces.Fingerprints.SHA256_Fingerprint;
    use type Shaping.Fonts.Mapping_Status;
    use type Shaping.Fonts.Named_Instance_ID;
@@ -584,6 +585,7 @@ procedure Shaping_Tests is
      & "   end Compose;" & Character'Val (10)
      & Character'Val (10)
      & "end Shaping.Generated.Test_Composition;" & Character'Val (10);
+
    Font_Data : aliased Shaping.Byte_Array := [1 .. 32 => 0];
    Owned_Copy_Data : aliased Shaping.Byte_Array := [1 .. 32 => 0];
    Borrowed_Data : aliased Shaping.Byte_Array := [1 .. 32 => 0];
@@ -721,6 +723,7 @@ procedure Shaping_Tests is
 
       return False;
    end Contains;
+
 begin
    Assert
      (Shaping.Results.Is_Success (Shaping.Results.Success),
@@ -6689,6 +6692,8 @@ begin
         (Shaping.Subsetting.Requested_Output_Length_Limit (Request)
          = Shaping.Subsetting.Default_Max_Subset_Output_Length,
          "subset default output length limit");
+      Assert (Shaping.Subsetting.Requested_Source_Face_Index (Request) = 0,
+              "subset default source face index");
       Status :=
         Shaping.Subsetting.Set_Output_Length_Limit
           (Request => Request,
@@ -7255,6 +7260,8 @@ begin
         (Shaping.Subsetting.Output_Length_Limit (Subset_Result)
          = Shaping.Subsetting.Default_Max_Subset_Output_Length,
          "subset output length limit");
+      Assert (Shaping.Subsetting.Output_Source_Face_Index (Subset_Result) = 0,
+              "subset output source face index");
       Assert (Shaping.Subsetting.Closure_Node_Count (Subset_Result) = 17,
               "subset closure node count");
       Assert (Shaping.Subsetting.Closure_Edge_Count (Subset_Result) = 0,
@@ -7586,6 +7593,9 @@ begin
       Assert
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """output_length_limit"":67108864"),
          "subset result json output length limit");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """source_face_index"":0"),
+         "subset result json source face index");
       Assert
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """output_format"":4"),
          "subset result json output format");
@@ -8165,6 +8175,51 @@ begin
    Status := Shaping.Faces.Table_Count (Face, 1, Count);
    Assert (Shaping.Results.Is_Success (Status), "second ttc face table count");
    Assert (Count = 1, "second ttc face table count value");
+   declare
+      Request : Shaping.Subsetting.Subset_Request :=
+        Shaping.Subsetting.With_Source_Face_Index (Shaping.Subsetting.Defaults, 1);
+      Workspace : Shaping.Subsetting.Subset_Workspace;
+      Result : Shaping.Subsetting.Subset_Result;
+      Subset_Face : Shaping.Faces.Face;
+      Estimated_Length : Shaping.Byte_Count;
+   begin
+      Assert (Shaping.Subsetting.Requested_Source_Face_Index (Request) = 1,
+              "ttc subset request source face");
+      Status :=
+        Shaping.Subsetting.Estimate_SFNT_Output_Length
+          (Source => Face,
+           Request => Request,
+           Required => Estimated_Length);
+      Assert (Shaping.Results.Is_Success (Status), "ttc second-face subset estimate succeeds");
+      Assert (Estimated_Length = 32, "ttc second-face subset estimate value");
+      Status :=
+        Shaping.Subsetting.Subset_To_SFNT
+          (Source => Face,
+           Request => Request,
+           Workspace => Workspace,
+           Output => Subset_Output'Unchecked_Access,
+           Result => Result);
+      Assert (Shaping.Results.Is_Success (Status), "ttc second-face subset succeeds");
+      Assert (Shaping.Subsetting.Output_Source_Face_Index (Result) = 1,
+              "ttc subset result source face");
+      Assert
+        (Shaping.Subsetting.Retained_Table (Result, 1)
+         = Shaping.Tags.Table_Tag (Shaping.Tags.Make ('h', 'e', 'a', 'd')),
+         "ttc subset retains second-face table");
+      Subset_Face := Shaping.Subsetting.Reopened_Face (Result);
+      Status := Shaping.Faces.Table (Subset_Face, 0, 1, Table_Info);
+      Assert (Shaping.Results.Is_Success (Status), "ttc subset reopened table metadata");
+      Assert (Shaping.Faces.Tag (Table_Info) = Shaping.Subsetting.Retained_Table (Result, 1),
+              "ttc subset reopened table tag");
+      Request := Shaping.Subsetting.With_Source_Face_Index (Request, 2);
+      Status :=
+        Shaping.Subsetting.Estimate_SFNT_Output_Length
+          (Source => Face,
+           Request => Request,
+           Required => Estimated_Length);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "ttc subset rejects missing source face");
+   end;
 
    Status :=
      Shaping.Internal.Synthetic_SFNT.Build_TTC_Two_Faces

@@ -23,6 +23,7 @@ Stage 12 adds the first bounded public subsetting API.
 * requested output container format;
 * requested unknown-table retention policy;
 * requested maximum output length;
+* requested source face index;
 * typed internal subset dependency graphs;
 * reusable subset workspace accounting;
 * deterministic request-format output length estimation;
@@ -39,6 +40,7 @@ Stage 12 adds the first bounded public subsetting API.
 * output table-retention policy reporting;
 * output unknown-table policy reporting;
 * output length-limit reporting;
+* output source-face reporting;
 * cryptolib-backed output fingerprint reporting;
 * structured subset diagnostics;
 * closure graph node, edge, and round reporting;
@@ -81,15 +83,20 @@ limit while leaving the computed required byte count available to the caller.
 Writers enforce the same limit before touching output storage and record
 diagnostic ID `12002` in the failed result.
 
+Requests select one zero-based source face from the validated input container.
+The default is face 0.  Collection inputs can be subset by choosing a different
+source face; out-of-range source face indexes fail with `Invalid_Argument`
+before table selection.
+
 A successful subset result guarantees that the bytes written to caller storage
 can be reopened by `shaping`.  Capacity or validation failures leave the result
 unsuccessful and report zero output length.
 
 `Shaping.Subsetting.Serialize_Result` writes a canonical JSON report with
 schema version 1, success status, output length, output container format,
-output length limit, glyph-ID policy, table-retention policy,
-unknown-table policy, output fingerprint, closure graph counters, retained
-table count, and retained selection counts.  It also
+output length limit, source face index, glyph-ID policy,
+table-retention policy, unknown-table policy, output fingerprint, closure
+graph counters, retained table count, and retained selection counts.  It also
 includes retained table tag bytes and typed retention reason codes, closure
 graph nodes and edges, retained table lengths and OpenType checksums, explicit
 glyph IDs, glyph ranges, compact glyph-map entries, glyph and glyph-range

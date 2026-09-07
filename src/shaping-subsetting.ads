@@ -123,6 +123,15 @@ package Shaping.Subsetting is
       Policy  : Unknown_Table_Policy) return Subset_Request
      with SPARK_Mode;
 
+   --  Set the zero-based source face index on a subset request.
+   --  @param Request Existing request.
+   --  @param Index Source face index inside the validated input container.
+   --  @return Updated request.
+   function With_Source_Face_Index
+     (Request : Subset_Request;
+      Index   : Face_Index) return Subset_Request
+     with SPARK_Mode;
+
    --  Set the deterministic subset output format on a request.
    --  @param Request Existing request.
    --  @param Format Output container format to produce.
@@ -187,6 +196,12 @@ package Shaping.Subsetting is
    --  @param Request Request to inspect.
    --  @return Maximum permitted output length in bytes.
    function Requested_Output_Length_Limit (Request : Subset_Request) return Byte_Count
+     with SPARK_Mode;
+
+   --  Return the requested source face index.
+   --  @param Request Request to inspect.
+   --  @return Zero-based source face index.
+   function Requested_Source_Face_Index (Request : Subset_Request) return Face_Index
      with SPARK_Mode;
 
    --  Add one glyph to a subset request.
@@ -711,6 +726,12 @@ package Shaping.Subsetting is
    function Output_Length_Limit (Result : Subset_Result) return Byte_Count
      with SPARK_Mode;
 
+   --  Return the source face index used by the subset result.
+   --  @param Result Subset result to inspect.
+   --  @return Source face index copied from the request when successful.
+   function Output_Source_Face_Index (Result : Subset_Result) return Face_Index
+     with SPARK_Mode;
+
    --  Return the SHA-256 fingerprint of the reopened subset output.
    --  @param Result Subset result to inspect.
    --  @return Output fingerprint when successful, otherwise all zero bytes.
@@ -1147,6 +1168,7 @@ private
       Target_Format : Containers.Container_Format := Containers.SFNT_Format;
       Unknown_Policy : Unknown_Table_Policy := Preserve_Unknown_Tables_When_Glyph_IDs_Stable;
       Output_Limit : Byte_Count := Default_Max_Subset_Output_Length;
+      Source_Face : Face_Index := 0;
       Glyphs : Glyph_Array := [others => 0];
       Glyph_Count : Natural range 0 .. Max_Subset_Glyphs := 0;
       Glyph_Ranges : Glyph_Range_Array := [others => <>];
@@ -1219,6 +1241,7 @@ private
       Format : Containers.Container_Format := Containers.SFNT_Format;
       Unknown_Policy : Unknown_Table_Policy := Preserve_Unknown_Tables_When_Glyph_IDs_Stable;
       Output_Limit : Byte_Count := Default_Max_Subset_Output_Length;
+      Source_Face : Face_Index := 0;
       Fingerprint : Faces.Fingerprints.SHA256_Fingerprint := [others => 0];
       Diagnostic_Items : Diagnostics.Diagnostic_Buffer := Diagnostics.Empty_Buffer;
       Closure_Nodes : Natural range 0 .. Max_Subset_Closure_Nodes := 0;
