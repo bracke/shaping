@@ -3316,6 +3316,27 @@
         "documentation": ["docs/subsetting.md"],
         "release_gate": ["tools/bin/shaping_tool release-check"]
       }
+    },
+    {
+      "id": "CAP-SUBSETTING-UNKNOWN-TABLE-POLICY",
+      "description": "Explicit unknown-table policy for automatic subset table retention",
+      "status": "foundation",
+      "public_api": ["Shaping.Subsetting"],
+      "implementation_packages": ["Shaping.Subsetting"],
+      "generated_definitions": [],
+      "tests": ["shaping_tests", "shaping_tool release-check"],
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-subsetting.ads", "src/shaping-subsetting.adb"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/subsetting.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     }
   ]
 }

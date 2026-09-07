@@ -115,6 +115,11 @@ package body Shaping.Subsetting is
      (Tag   : Tags.Table_Tag;
       Index : out Natural) return Boolean;
 
+   function Is_Known_Subset_Table (Tag : Tags.Table_Tag) return Boolean;
+
+   function Preserve_Automatic_Unknown_Table
+     (Request : Subset_Request) return Boolean;
+
    function Rank_Index
      (Tables : Table_Selection_Array;
       Count  : Natural;
@@ -410,6 +415,46 @@ package body Shaping.Subsetting is
       return False;
    end WOFF2_Known_Tag_Index;
 
+   function Is_Known_Subset_Table (Tag : Tags.Table_Tag) return Boolean is
+   begin
+      return
+        Tag = Tag_Head
+        or else Tag = Tag_CBDT
+        or else Tag = Tag_CBLC
+        or else Tag = Tag_CFF
+        or else Tag = Tag_CFF2
+        or else Tag = Tag_COLR
+        or else Tag = Tag_CPAL
+        or else Tag = Tag_Cmap
+        or else Tag = Tags.Table_GDEF
+        or else Tag = Tags.Table_GPOS
+        or else Tag = Tags.Table_GSUB
+        or else Tag = Tag_Glyf
+        or else Tag = Tag_Hhea
+        or else Tag = Tag_Hmtx
+        or else Tag = Tag_Loca
+        or else Tag = Tag_Maxp
+        or else Tag = Tag_Sbix
+        or else Tag = Tag_Vhea
+        or else Tag = Tag_Vmtx;
+   end Is_Known_Subset_Table;
+
+   function Preserve_Automatic_Unknown_Table
+     (Request : Subset_Request) return Boolean
+   is
+   begin
+      case Request.Unknown_Policy is
+         when Drop_Unknown_Tables =>
+            return False;
+
+         when Preserve_Unknown_Tables_When_Glyph_IDs_Stable =>
+            return Request.Glyph_Policy = Retain_Original_Glyph_IDs;
+
+         when Preserve_Unknown_Tables_Unconditionally =>
+            return True;
+      end case;
+   end Preserve_Automatic_Unknown_Table;
+
    function Rank_Index
      (Tables : Table_Selection_Array;
       Count  : Natural;
@@ -556,7 +601,11 @@ package body Shaping.Subsetting is
                return;
             end if;
 
-            if Request.Table_Policy = Retain_All_Tables then
+            if Request.Table_Policy = Retain_All_Tables
+              and then
+                (Is_Known_Subset_Table (Faces.Tag (Info))
+                 or else Preserve_Automatic_Unknown_Table (Request))
+            then
                Add_Table (Info, Policy_Retained);
             elsif Contains_Table (Request, Faces.Tag (Info)) then
                Add_Table (Info, Directly_Requested);
@@ -743,6 +792,7 @@ package body Shaping.Subsetting is
                  Policy => Request.Glyph_Policy,
                  Table_Policy => Request.Table_Policy,
                  Format => Containers.SFNT_Format,
+                 Unknown_Policy => Request.Unknown_Policy,
                  Fingerprint => [others => 0],
                  Diagnostic_Items => Diagnostics.Empty_Buffer,
                  Closure_Nodes => 0,
@@ -775,6 +825,7 @@ package body Shaping.Subsetting is
    begin
       Result.Policy := Request.Glyph_Policy;
       Result.Table_Policy := Request.Table_Policy;
+      Result.Unknown_Policy := Request.Unknown_Policy;
       Result.Glyph_Count := Request.Glyph_Count;
       for Index in 1 .. Request.Glyph_Count loop
          Result.Glyphs (Index) := Request.Glyphs (Index);
@@ -1109,6 +1160,7 @@ package body Shaping.Subsetting is
       return (Glyph_Policy => Retain_Original_Glyph_IDs,
               Table_Policy => Retain_All_Tables,
               Target_Format => Containers.SFNT_Format,
+              Unknown_Policy => Preserve_Unknown_Tables_When_Glyph_IDs_Stable,
               Glyphs => [others => 0],
               Glyph_Count => 0,
               Glyph_Ranges => [others => <>],
@@ -1158,6 +1210,17 @@ package body Shaping.Subsetting is
       return Updated;
    end With_Table_Retention;
 
+   function With_Unknown_Table_Policy
+     (Request : Subset_Request;
+      Policy  : Unknown_Table_Policy) return Subset_Request
+     with SPARK_Mode
+   is
+      Updated : Subset_Request := Request;
+   begin
+      Updated.Unknown_Policy := Policy;
+      return Updated;
+   end With_Unknown_Table_Policy;
+
    function Set_Output_Format
      (Request : Subset_Request;
       Format  : Containers.Container_Format;
@@ -1196,6 +1259,14 @@ package body Shaping.Subsetting is
    begin
       return Request.Target_Format;
    end Requested_Output_Format;
+
+   function Requested_Unknown_Table_Policy
+     (Request : Subset_Request) return Unknown_Table_Policy
+     with SPARK_Mode
+   is
+   begin
+      return Request.Unknown_Policy;
+   end Requested_Unknown_Table_Policy;
 
    function Include_Glyph
      (Request : Subset_Request;
@@ -2570,6 +2641,18 @@ package body Shaping.Subsetting is
       return Result.Table_Policy;
    end Output_Table_Retention_Policy;
 
+   function Output_Unknown_Table_Policy
+     (Result : Subset_Result) return Unknown_Table_Policy
+     with SPARK_Mode
+   is
+   begin
+      if not Result.Successful then
+         return Preserve_Unknown_Tables_When_Glyph_IDs_Stable;
+      end if;
+
+      return Result.Unknown_Policy;
+   end Output_Unknown_Table_Policy;
+
    function Output_Fingerprint
      (Result : Subset_Result) return Faces.Fingerprints.SHA256_Fingerprint
      with SPARK_Mode
@@ -3113,6 +3196,9 @@ package body Shaping.Subsetting is
       Put (",""table_retention_policy"":", Status);
       Put_U64
         (Interfaces.Unsigned_64 (Table_Retention_Policy'Pos (Output_Table_Retention_Policy (Result))), Status);
+      Put (",""unknown_table_policy"":", Status);
+      Put_U64
+        (Interfaces.Unsigned_64 (Unknown_Table_Policy'Pos (Output_Unknown_Table_Policy (Result))), Status);
       Put (",""output_fingerprint"":", Status);
       Put_Fingerprint (Output_Fingerprint (Result), Status);
       Put (",""closure_node_count"":", Status);

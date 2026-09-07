@@ -21,6 +21,7 @@ Stage 12 adds the first bounded public subsetting API.
 * requested OpenType name retention;
 * requested explicit dependency roots;
 * requested output container format;
+* requested unknown-table retention policy;
 * typed internal subset dependency graphs;
 * reusable subset workspace accounting;
 * deterministic request-format output length estimation;
@@ -35,6 +36,7 @@ Stage 12 adds the first bounded public subsetting API.
 * output container format reporting;
 * output glyph-ID policy reporting;
 * output table-retention policy reporting;
+* output unknown-table policy reporting;
 * cryptolib-backed output fingerprint reporting;
 * structured subset diagnostics;
 * closure graph node, edge, and round reporting;
@@ -62,14 +64,21 @@ WOFF2 output targets and rejects collection formats with a structured
 dispatch through the request output format while preserving the same bounded
 writer and reopening guarantees as the format-specific APIs.
 
+Requests also carry an explicit unknown-table policy.  The default preserves
+unknown tables only when glyph IDs remain stable.  Automatic retain-all
+selection drops unknown tables when dense glyph renumbering is selected unless
+the caller deliberately selects unconditional preservation.  Explicitly
+requested table tags remain direct selections.
+
 A successful subset result guarantees that the bytes written to caller storage
 can be reopened by `shaping`.  Capacity or validation failures leave the result
 unsuccessful and report zero output length.
 
 `Shaping.Subsetting.Serialize_Result` writes a canonical JSON report with
 schema version 1, success status, output length, output container format,
-glyph-ID policy, table-retention policy, output fingerprint, closure graph
-counters, retained table count, and retained selection counts.  It also
+glyph-ID policy, table-retention policy, unknown-table policy, output
+fingerprint, closure graph counters, retained table count, and retained
+selection counts.  It also
 includes retained table tag bytes and typed retention reason codes, closure
 graph nodes and edges, explicit glyph IDs, glyph ranges, and Unicode scalar
 ranges.  The same report includes retained axes, named instances, axis pins,

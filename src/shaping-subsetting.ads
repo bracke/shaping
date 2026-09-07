@@ -36,6 +36,11 @@ package Shaping.Subsetting is
    type Table_Retention_Policy is
      (Retain_All_Tables, Retain_Requested_Tables);
 
+   type Unknown_Table_Policy is
+     (Drop_Unknown_Tables,
+      Preserve_Unknown_Tables_When_Glyph_IDs_Stable,
+      Preserve_Unknown_Tables_Unconditionally);
+
    type Retention_Reason is
      (Directly_Requested,
       Transitively_Required,
@@ -105,6 +110,15 @@ package Shaping.Subsetting is
       Policy  : Table_Retention_Policy) return Subset_Request
      with SPARK_Mode;
 
+   --  Return a request with a different unknown-table policy.
+   --  @param Request Existing request.
+   --  @param Policy Unknown-table policy to apply during automatic table retention.
+   --  @return Updated request.
+   function With_Unknown_Table_Policy
+     (Request : Subset_Request;
+      Policy  : Unknown_Table_Policy) return Subset_Request
+     with SPARK_Mode;
+
    --  Set the deterministic subset output format on a request.
    --  @param Request Existing request.
    --  @param Format Output container format to produce.
@@ -133,6 +147,13 @@ package Shaping.Subsetting is
    --  @return Requested output container format.
    function Requested_Output_Format
      (Request : Subset_Request) return Containers.Container_Format
+     with SPARK_Mode;
+
+   --  Return the unknown-table policy requested by a request.
+   --  @param Request Request to inspect.
+   --  @return Requested unknown-table policy.
+   function Requested_Unknown_Table_Policy
+     (Request : Subset_Request) return Unknown_Table_Policy
      with SPARK_Mode;
 
    --  Add one glyph to a subset request.
@@ -644,6 +665,13 @@ package Shaping.Subsetting is
      (Result : Subset_Result) return Table_Retention_Policy
      with SPARK_Mode;
 
+   --  Return the effective unknown-table policy used by the subset result.
+   --  @param Result Subset result to inspect.
+   --  @return Unknown-table policy copied from the request.
+   function Output_Unknown_Table_Policy
+     (Result : Subset_Result) return Unknown_Table_Policy
+     with SPARK_Mode;
+
    --  Return the SHA-256 fingerprint of the reopened subset output.
    --  @param Result Subset result to inspect.
    --  @return Output fingerprint when successful, otherwise all zero bytes.
@@ -1036,6 +1064,7 @@ private
       Glyph_Policy : Glyph_ID_Policy := Retain_Original_Glyph_IDs;
       Table_Policy : Table_Retention_Policy := Retain_All_Tables;
       Target_Format : Containers.Container_Format := Containers.SFNT_Format;
+      Unknown_Policy : Unknown_Table_Policy := Preserve_Unknown_Tables_When_Glyph_IDs_Stable;
       Glyphs : Glyph_Array := [others => 0];
       Glyph_Count : Natural range 0 .. Max_Subset_Glyphs := 0;
       Glyph_Ranges : Glyph_Range_Array := [others => <>];
@@ -1102,6 +1131,7 @@ private
       Policy : Glyph_ID_Policy := Retain_Original_Glyph_IDs;
       Table_Policy : Table_Retention_Policy := Retain_All_Tables;
       Format : Containers.Container_Format := Containers.SFNT_Format;
+      Unknown_Policy : Unknown_Table_Policy := Preserve_Unknown_Tables_When_Glyph_IDs_Stable;
       Fingerprint : Faces.Fingerprints.SHA256_Fingerprint := [others => 0];
       Diagnostic_Items : Diagnostics.Diagnostic_Buffer := Diagnostics.Empty_Buffer;
       Closure_Nodes : Natural range 0 .. Max_Subset_Closure_Nodes := 0;

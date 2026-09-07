@@ -145,6 +145,7 @@ procedure Shaping_Tests is
    use type Shaping.Subsetting.Dependency_Kind;
    use type Shaping.Subsetting.Retention_Reason;
    use type Shaping.Subsetting.Table_Retention_Policy;
+   use type Shaping.Subsetting.Unknown_Table_Policy;
    use type Shaping.Shape_Results.Fingerprint_Bytes;
    use type Shaping.Table_Length;
    use type Shaping.Table_Offset;
@@ -6679,6 +6680,10 @@ begin
       Assert
         (Shaping.Subsetting.Requested_Output_Format (Request) = Shaping.Containers.SFNT_Format,
          "subset default output format");
+      Assert
+        (Shaping.Subsetting.Requested_Unknown_Table_Policy (Request)
+         = Shaping.Subsetting.Preserve_Unknown_Tables_When_Glyph_IDs_Stable,
+         "subset default unknown table policy");
       Status :=
         Shaping.Subsetting.Set_Output_Format
           (Request => Request,
@@ -7546,6 +7551,9 @@ begin
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """table_retention_policy"":1"),
          "subset result json table retention policy");
       Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """unknown_table_policy"":1"),
+         "subset result json unknown table policy");
+      Assert
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """output_fingerprint"":"""),
          "subset result json output fingerprint");
       Assert
@@ -7892,6 +7900,57 @@ begin
       Assert (Shaping.Results.Is_Success (Status), "explicit-tag woff2 table metadata");
       Assert (Shaping.Faces.Tag (Table_Info) = Explicit_Tag,
               "explicit-tag woff2 table tag");
+   end;
+
+   declare
+      Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
+      Workspace : Shaping.Subsetting.Subset_Workspace;
+      Result : Shaping.Subsetting.Subset_Result;
+      Subset_Face : Shaping.Faces.Face;
+      Estimated_Length : Shaping.Byte_Count;
+      Explicit_Tag : constant Shaping.Tags.Table_Tag :=
+        Shaping.Tags.Table_Tag (Shaping.Tags.Make ('Z', 'Z', 'Z', 'Z'));
+   begin
+      Status := Shaping.Faces.From_Owned_Bytes (Explicit_Tag_Font_Data'Unchecked_Access, Face);
+      Assert (Shaping.Results.Is_Success (Status), "unknown-policy face validates");
+      Status :=
+        Shaping.Subsetting.Estimate_SFNT_Output_Length
+          (Source => Face,
+           Request => Request,
+           Required => Estimated_Length);
+      Assert (Shaping.Results.Is_Success (Status), "unknown-policy stable estimate succeeds");
+      Assert (Estimated_Length = 32, "unknown-policy stable estimate value");
+      Request :=
+        Shaping.Subsetting.With_Glyph_ID_Policy
+          (Request, Shaping.Subsetting.Dense_Renumbering);
+      Status :=
+        Shaping.Subsetting.Estimate_SFNT_Output_Length
+          (Source => Face,
+           Request => Request,
+           Required => Estimated_Length);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "unknown-policy dense default drops unknown table");
+      Request :=
+        Shaping.Subsetting.With_Unknown_Table_Policy
+          (Request, Shaping.Subsetting.Preserve_Unknown_Tables_Unconditionally);
+      Status :=
+        Shaping.Subsetting.Subset_To_SFNT
+          (Source => Face,
+           Request => Request,
+           Workspace => Workspace,
+           Output => Subset_Output'Unchecked_Access,
+           Result => Result);
+      Assert (Shaping.Results.Is_Success (Status), "unknown-policy forced subset succeeds");
+      Assert
+        (Shaping.Subsetting.Output_Unknown_Table_Policy (Result)
+         = Shaping.Subsetting.Preserve_Unknown_Tables_Unconditionally,
+         "unknown-policy result reports forced preservation");
+      Subset_Face := Shaping.Subsetting.Reopened_Face (Result);
+      Assert (Shaping.Faces.Is_Valid (Subset_Face), "unknown-policy subset reopens");
+      Status := Shaping.Faces.Table (Subset_Face, 0, 1, Table_Info);
+      Assert (Shaping.Results.Is_Success (Status), "unknown-policy subset table metadata");
+      Assert (Shaping.Faces.Tag (Table_Info) = Explicit_Tag,
+              "unknown-policy subset preserves unknown tag");
    end;
 
    declare
