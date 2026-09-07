@@ -520,8 +520,17 @@ package body Shaping.Fonts is
 
    function Create (Source : Faces.Face) return Font is
    begin
+      return Create (Source, 0);
+   end Create;
+
+   function Create
+     (Source : Faces.Face;
+      Index  : Face_Index) return Font
+   is
+   begin
       return
         (Source_Face => Source,
+         Source_Index => Index,
          X_Scale => 0,
          Y_Scale => 0,
          Variations => Empty_Variations,
@@ -539,6 +548,11 @@ package body Shaping.Fonts is
       return Item.Source_Face;
    end Source_Face;
 
+   function Face_Number (Item : Font) return Face_Index is
+   begin
+      return Item.Source_Index;
+   end Face_Number;
+
    function With_Scale
      (Item    : Font;
       X_Scale : Design_Units;
@@ -547,6 +561,7 @@ package body Shaping.Fonts is
    begin
       return
         (Source_Face => Item.Source_Face,
+         Source_Index => Item.Source_Index,
          X_Scale => X_Scale,
          Y_Scale => Y_Scale,
          Variations => Item.Variations,
@@ -654,6 +669,7 @@ package body Shaping.Fonts is
    begin
       return
         (Source_Face => Item.Source_Face,
+         Source_Index => Item.Source_Index,
          X_Scale => Item.X_Scale,
          Y_Scale => Item.Y_Scale,
          Variations => Variations,
@@ -668,6 +684,7 @@ package body Shaping.Fonts is
    begin
       return
         (Source_Face => Item.Source_Face,
+         Source_Index => Item.Source_Index,
          X_Scale => Item.X_Scale,
          Y_Scale => Item.Y_Scale,
          Variations => Item.Variations,
@@ -708,6 +725,7 @@ package body Shaping.Fonts is
    begin
       return
         (Source_Face => Item.Source_Face,
+         Source_Index => Item.Source_Index,
          X_Scale => Item.X_Scale,
          Y_Scale => Item.Y_Scale,
          Variations => Item.Variations,
@@ -743,7 +761,7 @@ package body Shaping.Fonts is
          return Results.Failure (Errors.Invalid_Argument);
       end if;
 
-      Status := Faces.Find_Table (Item.Source_Face, 0, Head_Tag, Info);
+      Status := Faces.Find_Table (Item.Source_Face, Item.Source_Index, Head_Tag, Info);
       if not Results.Is_Success (Status) then
          return Status;
       end if;
@@ -800,7 +818,7 @@ package body Shaping.Fonts is
          return Nominal_Glyph (Item.Service.all, Value, Glyph);
       end if;
 
-      Status := Faces.Find_Table (Item.Source_Face, 0, Cmap_Tag, Info);
+      Status := Faces.Find_Table (Item.Source_Face, Item.Source_Index, Cmap_Tag, Info);
       if not Results.Is_Success (Status) then
          return Unsupported_Mapping;
       end if;
@@ -894,7 +912,7 @@ package body Shaping.Fonts is
          return Font_Invalid;
       end if;
 
-      Status := Faces.Find_Table (Item.Source_Face, 0, Cmap_Tag, Info);
+      Status := Faces.Find_Table (Item.Source_Face, Item.Source_Index, Cmap_Tag, Info);
       if not Results.Is_Success (Status) then
          return Unsupported_Mapping;
       end if;

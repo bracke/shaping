@@ -4243,6 +4243,7 @@ begin
       Assert (Shaping.Results.Is_Success (Status), "font model face validates");
       Font := Shaping.Fonts.Create (Face);
       Assert (Shaping.Fonts.Is_Valid (Font), "font model is valid");
+      Assert (Shaping.Fonts.Face_Number (Font) = 0, "font default face number");
       Assert (Shaping.Faces.Is_Valid (Shaping.Fonts.Source_Face (Font)),
               "font source face is retained");
       Status := Shaping.Fonts.Units_Per_Em (Font, Units);
@@ -4281,6 +4282,8 @@ begin
       Assert (Shaping.Fonts.Variation_Coordinate_At (Varied_Font, 1) = 16#0001_0000#,
               "font stores variation coordinate");
       Instance_Font := Shaping.Fonts.With_Named_Instance (Varied_Font, 2);
+      Assert (Shaping.Fonts.Face_Number (Instance_Font) = 0,
+              "font updates preserve face number");
       Assert
         (not Shaping.Fonts.Has_Named_Instance (Varied_Font),
          "named instance update is functional");
@@ -8238,6 +8241,71 @@ begin
    end;
 
    declare
+      Cmap_Format_4 : aliased Shaping.Byte_Array := [1 .. 44 => 0];
+      Cmap_Font_Data : aliased Shaping.Byte_Array := [1 .. 72 => 0];
+      Cmap_Subset_Output : aliased Shaping.Byte_Array := [1 .. 72 => 0];
+      Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
+      Updated_Request : Shaping.Subsetting.Subset_Request;
+      Workspace : Shaping.Subsetting.Subset_Workspace;
+      Result : Shaping.Subsetting.Subset_Result;
+      New_Glyph : Shaping.Glyph_ID;
+   begin
+      Cmap_Format_4 (4) := 1;
+      Cmap_Format_4 (5) := 0;
+      Cmap_Format_4 (6) := 3;
+      Cmap_Format_4 (8) := 1;
+      Cmap_Format_4 (12) := 12;
+      Cmap_Format_4 (14) := 4;
+      Cmap_Format_4 (16) := 32;
+      Cmap_Format_4 (20) := 4;
+      Cmap_Format_4 (22) := 4;
+      Cmap_Format_4 (24) := 1;
+      Cmap_Format_4 (28) := 16#41#;
+      Cmap_Format_4 (29) := 16#FF#;
+      Cmap_Format_4 (30) := 16#FF#;
+      Cmap_Format_4 (34) := 16#41#;
+      Cmap_Format_4 (35) := 16#FF#;
+      Cmap_Format_4 (36) := 16#FF#;
+      Cmap_Format_4 (37) := 16#FF#;
+      Cmap_Format_4 (38) := 16#E4#;
+      Cmap_Format_4 (40) := 1;
+
+      Status :=
+        Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+          (Output => Cmap_Font_Data'Unchecked_Access,
+           Table_Tag => 16#636D_6170#,
+           Payload => Cmap_Format_4,
+           Written => Written);
+      Assert (Shaping.Results.Is_Success (Status), "subset cmap glyph-root sfnt builds");
+      Status := Shaping.Faces.From_Owned_Bytes (Cmap_Font_Data'Unchecked_Access, Face);
+      Assert (Shaping.Results.Is_Success (Status), "subset cmap glyph-root face validates");
+      Status := Shaping.Subsetting.Include_Code_Point (Request, 16#0041#, Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "subset cmap glyph-root code point request");
+      Request := Updated_Request;
+      Status :=
+        Shaping.Subsetting.Subset_To_SFNT
+          (Source => Face,
+           Request => Request,
+           Workspace => Workspace,
+           Output => Cmap_Subset_Output'Unchecked_Access,
+           Result => Result);
+      Assert (Shaping.Results.Is_Success (Status), "subset cmap glyph-root succeeds");
+      Assert (Shaping.Subsetting.Retained_Code_Point_Range_Count (Result) = 1,
+              "subset cmap glyph-root scalar range count");
+      Assert (Shaping.Subsetting.Retained_Glyph_Count (Result) = 1,
+              "subset cmap glyph-root glyph count");
+      Assert (Shaping.Subsetting.Retained_Glyph (Result, 1) = 37,
+              "subset cmap glyph-root glyph value");
+      Assert
+        (Shaping.Subsetting.Retained_Glyph_Reason (Result, 1)
+         = Shaping.Subsetting.Transitively_Required,
+         "subset cmap glyph-root glyph reason");
+      Status := Shaping.Subsetting.Old_To_New_Glyph (Result, 37, New_Glyph);
+      Assert (Shaping.Results.Is_Success (Status), "subset cmap glyph-root glyph map");
+      Assert (New_Glyph = 37, "subset cmap glyph-root keeps glyph id");
+   end;
+
+   declare
       Request : Shaping.Subsetting.Subset_Request :=
         Shaping.Subsetting.With_Table_Retention
           (Shaping.Subsetting.Defaults,
@@ -8541,6 +8609,11 @@ begin
    Status := Shaping.Faces.Table_Count (Face, 1, Count);
    Assert (Shaping.Results.Is_Success (Status), "second ttc face table count");
    Assert (Count = 1, "second ttc face table count value");
+   Font := Shaping.Fonts.Create (Face, 1);
+   Assert (Shaping.Fonts.Face_Number (Font) = 1, "font selected ttc face number");
+   Status := Shaping.Fonts.Units_Per_Em (Font, Count);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+           "font selected ttc face reads selected head table");
    declare
       Request : Shaping.Subsetting.Subset_Request :=
         Shaping.Subsetting.With_Source_Face_Index (Shaping.Subsetting.Defaults, 1);

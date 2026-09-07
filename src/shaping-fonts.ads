@@ -40,6 +40,14 @@ is
    --  @return Font value.
    function Create (Source : Faces.Face) return Font;
 
+   --  Build a default immutable font from one face in a validated container.
+   --  @param Source Face container used by the font.
+   --  @param Index Zero-based face index inside Source.
+   --  @return Font value.
+   function Create
+     (Source : Faces.Face;
+      Index  : Face_Index) return Font;
+
    --  Return whether a font has a valid face and effective configuration.
    --  @param Item Font to inspect.
    --  @return True when the font is valid.
@@ -49,6 +57,11 @@ is
    --  @param Item Font to inspect.
    --  @return Source face.
    function Source_Face (Item : Font) return Faces.Face;
+
+   --  Return the selected source face index used by a font.
+   --  @param Item Font to inspect.
+   --  @return Zero-based face index inside the source container.
+   function Face_Number (Item : Font) return Face_Index;
 
    --  Return a font with updated x and y scale values.
    --  @param Item Font to copy.
@@ -232,6 +245,7 @@ private
 
    type Font is record
       Source_Face : Faces.Face;
+      Source_Index : Face_Index := 0;
       X_Scale : Design_Units := 0;
       Y_Scale : Design_Units := 0;
       Variations : Variation_Set;

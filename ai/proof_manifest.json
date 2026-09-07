@@ -391,6 +391,7 @@
         "Variation-set storage and lookup operations are flow proved through checked operations",
         "Font wrappers remain outside SPARK due service access fields; AUnit covers immutable storage",
         "Named-instance selection is an immutable scalar field covered by AUnit",
+        "Font table access uses the selected validated source face index",
         "Built-in cmap format 0 mapping reads through validated table views",
         "Built-in cmap format 4 mapping bounds segment arrays before table reads",
         "Built-in cmap format 12 mapping bounds group records before table reads",
@@ -665,6 +666,7 @@
         "Subset estimators and writers enforce the request output length limit before serialization",
         "Subset table metadata publication computes source table lengths and checksums before success",
         "Subset table selection validates and uses the request source face index",
+        "Unicode subset selections add mapped glyph roots through the selected source face",
         "Subset source fingerprints are computed from the validated input face before success",
         "Subset file publication writes caller-owned successful output through a temporary path",
         "Subset sink publication forwards only the successful caller-owned output byte range"

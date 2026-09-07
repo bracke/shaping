@@ -17,16 +17,20 @@ borrowed path is treated as an advanced API with explicit lifetime obligations.
 
 ## Font Values
 
-`Shaping.Fonts.Create` derives an immutable font from a validated face.  The
-font stores:
+`Shaping.Fonts.Create` derives an immutable font from face 0 of a validated
+container.  `Create (Source, Index)` selects another zero-based face in a
+validated collection, and `Face_Number` reports the selected index.  The font
+stores:
 
 * the source face;
+* the selected source face index;
 * horizontal and vertical design-unit scales;
 * a bounded variation coordinate set;
 * an optional caller-owned Ada font service.
 
-Update operations are functional.  `With_Scale`, `With_Variations`, and
-`With_Service` return a new font value and leave the input font unchanged.
+Update operations are functional.  `With_Scale`, `With_Variations`,
+`With_Named_Instance`, and `With_Service` return a new font value, preserve the
+selected source face index, and leave the input font unchanged.
 
 ## Variation Coordinates
 
@@ -51,13 +55,14 @@ classifies font-specific IDs without rejecting unknown future identifiers.
 
 ## Font Services
 
-The built-in mapping service reads validated `cmap` table data and supports
-bounded OpenType format 0, format 4, and format 12 nominal glyph mapping.  It
-also exposes `Map_Variation_Glyph` for bounded cmap format 14 non-default
-variation-selector mappings and default-UVS fallback to nominal glyph mapping.
-Unsupported cmap formats continue to report `Unsupported_Mapping` until their
-generated codecs are added.  Nominal glyph mapping returns a `Mapping_Status`
-rather than using glyph zero as the sole missing-glyph signal.
+The built-in mapping service reads validated `cmap` table data from the
+selected source face and supports bounded OpenType format 0, format 4, and
+format 12 nominal glyph mapping.  It also exposes `Map_Variation_Glyph` for
+bounded cmap format 14 non-default variation-selector mappings and default-UVS
+fallback to nominal glyph mapping.  Unsupported cmap formats continue to report
+`Unsupported_Mapping` until their generated codecs are added.  Nominal glyph
+mapping returns a `Mapping_Status` rather than using glyph zero as the sole
+missing-glyph signal.
 
 A caller may attach a custom Ada `Font_Service` that must outlive the returned
 font.  Service dispatch returns structured mapping statuses and clears the

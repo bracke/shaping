@@ -91,6 +91,12 @@ The default is face 0.  Collection inputs can be subset by choosing a different
 source face; out-of-range source face indexes fail with `Invalid_Argument`
 before table selection.
 
+Unicode scalar selections are also resolved through the selected source face's
+built-in `cmap` mapping service.  Successful mappings add glyph roots to the
+retained glyph set with retention reason `Transitively_Required`; missing or
+unsupported mappings leave the scalar request recorded without inventing a
+glyph.
+
 A successful subset result guarantees that the bytes written to caller storage
 can be reopened by `shaping`.  Capacity or validation failures leave the result
 unsuccessful and report zero output length.

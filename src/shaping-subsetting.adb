@@ -14,6 +14,7 @@ package body Shaping.Subsetting is
    use type Languages.Language_ID;
    use type OpenType.Names.Name_ID;
    use type Scripts.Script_ID;
+   use type Fonts.Mapping_Status;
    use type Tags.Table_Tag;
 
    Header_Size : constant Byte_Count := 12;
@@ -173,8 +174,11 @@ package body Shaping.Subsetting is
    procedure Append_Output_Limit_Diagnostic (Result : in out Subset_Result);
 
    procedure Publish_Request_Metadata
-     (Request : Subset_Request;
-      Result  : in out Subset_Result);
+     (Source  : Faces.Face;
+      Request : Subset_Request;
+      Result  : in out Subset_Result;
+      Status  : out Results.Status)
+     with SPARK_Mode => Off;
 
    procedure Publish_Table_Metadata
      (Source         : Faces.Face;
@@ -879,10 +883,66 @@ package body Shaping.Subsetting is
    end Append_Output_Limit_Diagnostic;
 
    procedure Publish_Request_Metadata
-     (Request : Subset_Request;
-      Result  : in out Subset_Result)
+     (Source  : Faces.Face;
+      Request : Subset_Request;
+      Result  : in out Subset_Result;
+      Status  : out Results.Status)
+     with SPARK_Mode => Off
    is
+      Font : constant Fonts.Font := Fonts.Create (Source, Request.Source_Face);
+
+      procedure Add_Glyph
+        (Glyph  : Glyph_ID;
+         Reason : Retention_Reason);
+
+      function Covered_By_Glyph_Range (Glyph : Glyph_ID) return Boolean;
+
+      function Is_Surrogate (Value : Interfaces.Unsigned_32) return Boolean;
+
+      procedure Add_Glyph
+        (Glyph  : Glyph_ID;
+         Reason : Retention_Reason)
+      is
+      begin
+         if Glyph = 0 or else Covered_By_Glyph_Range (Glyph) then
+            return;
+         end if;
+
+         for Index in 1 .. Result.Glyph_Count loop
+            if Result.Glyphs (Index) = Glyph then
+               return;
+            end if;
+         end loop;
+
+         if Result.Glyph_Count = Max_Subset_Glyphs then
+            Status := Results.Failure (Errors.Capacity_Exceeded);
+            return;
+         end if;
+
+         Result.Glyph_Count := Result.Glyph_Count + 1;
+         Result.Glyphs (Result.Glyph_Count) := Glyph;
+         Result.Glyph_Reasons (Result.Glyph_Count) := Reason;
+      end Add_Glyph;
+
+      function Covered_By_Glyph_Range (Glyph : Glyph_ID) return Boolean is
+      begin
+         for Index in 1 .. Result.Glyph_Range_Count loop
+            if Glyph >= Result.Glyph_Ranges (Index).First
+              and then Glyph <= Result.Glyph_Ranges (Index).Last
+            then
+               return True;
+            end if;
+         end loop;
+
+         return False;
+      end Covered_By_Glyph_Range;
+
+      function Is_Surrogate (Value : Interfaces.Unsigned_32) return Boolean is
+      begin
+         return Value in 16#D800# .. 16#DFFF#;
+      end Is_Surrogate;
    begin
+      Status := Results.Success;
       Result.Policy := Request.Glyph_Policy;
       Result.Table_Policy := Request.Table_Policy;
       Result.Unknown_Policy := Request.Unknown_Policy;
@@ -898,6 +958,32 @@ package body Shaping.Subsetting is
       for Index in 1 .. Request.Glyph_Range_Count loop
          Result.Glyph_Ranges (Index) := Request.Glyph_Ranges (Index);
          Result.Glyph_Range_Reasons (Index) := Directly_Requested;
+      end loop;
+
+      for Range_Index in 1 .. Request.Code_Point_Range_Count loop
+         declare
+            Current : Interfaces.Unsigned_32 :=
+              Interfaces.Unsigned_32 (Request.Code_Point_Ranges (Range_Index).First);
+            Last : constant Interfaces.Unsigned_32 :=
+              Interfaces.Unsigned_32 (Request.Code_Point_Ranges (Range_Index).Last);
+            Glyph : Glyph_ID;
+            Mapping : Fonts.Mapping_Status;
+         begin
+            while Current <= Last loop
+               if not Is_Surrogate (Current) then
+                  Mapping := Fonts.Map_Nominal_Glyph (Font, Code_Point (Current), Glyph);
+                  if Mapping = Fonts.Mapped then
+                     Add_Glyph (Glyph, Transitively_Required);
+                     if not Results.Is_Success (Status) then
+                        return;
+                     end if;
+                  end if;
+               end if;
+
+               exit when Current = Last;
+               Current := Current + 1;
+            end loop;
+         end;
       end loop;
 
       Result.Axis_Count := Request.Axis_Count;
@@ -2348,7 +2434,12 @@ package body Shaping.Subsetting is
          Result.Successful := False;
          return Status;
       end if;
-      Publish_Request_Metadata (Request, Result);
+      Publish_Request_Metadata (Source, Request, Result, Status);
+      if not Results.Is_Success (Status) then
+         Result.Written := 0;
+         Result.Successful := False;
+         return Status;
+      end if;
       Workspace.Retained_Tables := Retained_Count;
       Publish_Closure_Metadata (Request, Tables, Retained_Count, Workspace, Result, Status);
       if not Results.Is_Success (Status) then
@@ -2545,7 +2636,12 @@ package body Shaping.Subsetting is
          Result.Successful := False;
          return Status;
       end if;
-      Publish_Request_Metadata (Request, Result);
+      Publish_Request_Metadata (Source, Request, Result, Status);
+      if not Results.Is_Success (Status) then
+         Result.Written := 0;
+         Result.Successful := False;
+         return Status;
+      end if;
       Workspace.Retained_Tables := Retained_Count;
       Publish_Closure_Metadata (Request, Tables, Retained_Count, Workspace, Result, Status);
       if not Results.Is_Success (Status) then
@@ -2722,7 +2818,12 @@ package body Shaping.Subsetting is
          Result.Successful := False;
          return Status;
       end if;
-      Publish_Request_Metadata (Request, Result);
+      Publish_Request_Metadata (Source, Request, Result, Status);
+      if not Results.Is_Success (Status) then
+         Result.Written := 0;
+         Result.Successful := False;
+         return Status;
+      end if;
       Workspace.Retained_Tables := Retained_Count;
       Publish_Closure_Metadata (Request, Tables, Retained_Count, Workspace, Result, Status);
       if not Results.Is_Success (Status) then

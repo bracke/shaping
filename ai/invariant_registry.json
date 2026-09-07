@@ -488,6 +488,15 @@
       "failure_behavior": "original font remains reusable"
     },
     {
+      "id": "INV-FONT-SOURCE-FACE-001",
+      "statement": "Font table access uses the selected validated source face index.",
+      "enforcing_package": "Shaping.Fonts",
+      "aunit_coverage": ["Font_Model_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "structured failure or missing mapping"
+    },
+    {
       "id": "INV-FONT-METRICS-001",
       "statement": "Units-per-em is read from a validated head table through the generated codec.",
       "enforcing_package": "Shaping.Fonts",
@@ -1404,6 +1413,15 @@
       "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "invalid source face fails before serialization"
+    },
+    {
+      "id": "INV-SUBSET-UNICODE-GLYPH-CLOSURE-001",
+      "statement": "Unicode scalar subset selections publish mapped glyph roots with transitive retention reasons.",
+      "enforcing_package": "Shaping.Subsetting",
+      "aunit_coverage": ["Subsetting_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "capacity exhaustion returns structured failure before successful publication"
     },
     {
       "id": "INV-SUBSET-SOURCE-FINGERPRINT-001",
