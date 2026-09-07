@@ -688,6 +688,9 @@ package body Shaping.Shaping is
       Is_Missing : Boolean;
       Insert_Dotted_Circle : Boolean := False;
       Required_Glyphs : Natural;
+      Scalar_Index : Natural;
+      Last_Source_Index : Source_Index;
+      Variation_Mapped : Boolean;
    begin
       Count := 0;
       Buffers.Reset (Workspace);
@@ -794,7 +797,8 @@ package body Shaping.Shaping is
          end if;
       end if;
 
-      for Index in 1 .. Scalar_Count loop
+      Scalar_Index := 1;
+      while Scalar_Index <= Scalar_Count loop
          if Options.Cancellation /= null
            and then Options.Cancellation.Cancelled
          then
@@ -808,10 +812,32 @@ package body Shaping.Shaping is
             return Status;
          end if;
 
+         Last_Source_Index := Source_Index (Scalar_Index);
+         Variation_Mapped := False;
          declare
-            Mapping : constant Fonts.Mapping_Status :=
-              Fonts.Map_Nominal_Glyph (Font, Scalars (Index), Glyph_ID_Value);
+            Mapping : Fonts.Mapping_Status;
          begin
+            if Scalar_Index < Scalar_Count
+              and then Unicode.Is_Variation_Selector (Scalars (Scalar_Index + 1))
+            then
+               Mapping :=
+                 Fonts.Map_Variation_Glyph
+                   (Item => Font,
+                    Base => Scalars (Scalar_Index),
+                    Selector => Scalars (Scalar_Index + 1),
+                    Glyph => Glyph_ID_Value);
+               if Mapping = Fonts.Mapped then
+                  Last_Source_Index := Source_Index (Scalar_Index + 1);
+                  Variation_Mapped := True;
+               end if;
+            else
+               Mapping := Fonts.Unsupported_Mapping;
+            end if;
+
+            if Mapping /= Fonts.Mapped then
+               Mapping := Fonts.Map_Nominal_Glyph (Font, Scalars (Scalar_Index), Glyph_ID_Value);
+            end if;
+
             if Mapping = Fonts.Font_Invalid then
                Count := 0;
                return Results.Failure (Errors.Invalid_Argument);
@@ -826,7 +852,7 @@ package body Shaping.Shaping is
 
          Positioned :=
            (ID => Glyph_ID_Value,
-            Cluster => Scalar_Clusters (Index),
+            Cluster => Scalar_Clusters (Scalar_Index),
             X_Advance => 0,
             Y_Advance => 0,
             X_Offset => 0,
@@ -841,12 +867,18 @@ package body Shaping.Shaping is
            Internal.Glyph_Buffers.Append
              (Buffer => Glyph_Buffer,
               Glyph => Positioned,
-              First_Source => Source_Index (Index),
-              Last_Source => Source_Index (Index),
+              First_Source => Source_Index (Scalar_Index),
+              Last_Source => Last_Source_Index,
               Workspace => Workspace);
          if not Results.Is_Success (Status) then
             Count := 0;
             return Status;
+         end if;
+
+         if Variation_Mapped then
+            Scalar_Index := Scalar_Index + 2;
+         else
+            Scalar_Index := Scalar_Index + 1;
          end if;
       end loop;
 

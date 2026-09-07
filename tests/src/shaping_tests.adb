@@ -4555,6 +4555,8 @@ begin
         [1 => 16#41#, 2 => 16#C2#, 3 => 16#AD#, 4 => 16#42#];
       ZWJ_Text_Data : aliased constant Shaping.Byte_Array :=
         [1 => 16#41#, 2 => 16#E2#, 3 => 16#80#, 4 => 16#8D#, 5 => 16#42#];
+      Variation_Text_Data : aliased constant Shaping.Byte_Array :=
+        [1 => 16#E2#, 2 => 16#9D#, 3 => 16#A4#, 4 => 16#EF#, 5 => 16#B8#, 6 => 16#8F#];
       Shape_UTF16_Data : aliased constant Shaping.UTF_16_Code_Unit_Array :=
         [1 => 16#0041#, 2 => 16#0042#];
       Shape_UTF32_Data : aliased constant Shaping.UTF_32_Code_Unit_Array :=
@@ -4578,6 +4580,8 @@ begin
         Shaping.Text.From_UTF_8 (Soft_Hyphen_Text_Data'Unchecked_Access);
       ZWJ_Text_View : constant Shaping.Text.Text_View :=
         Shaping.Text.From_UTF_8 (ZWJ_Text_Data'Unchecked_Access);
+      Variation_Text_View : constant Shaping.Text.Text_View :=
+        Shaping.Text.From_UTF_8 (Variation_Text_Data'Unchecked_Access);
       Shape_UTF16_View : constant Shaping.Text.Text_View :=
         Shaping.Text.From_UTF_16 (Shape_UTF16_Data'Unchecked_Access);
       Shape_UTF32_View : constant Shaping.Text.Text_View :=
@@ -4631,6 +4635,10 @@ begin
       Small_Output : Shaping.Shape_Results.Glyph_Array (1 .. 1);
       Workspace : Shaping.Buffers.Shape_Workspace;
       Output_Count : Natural;
+      Cmap14_Payload : aliased Shaping.Byte_Array := [1 .. 42 => 0];
+      Cmap14_Font_Data : aliased Shaping.Byte_Array := [1 .. 72 => 0];
+      Cmap14_Face : Shaping.Faces.Face;
+      Cmap14_Font : Shaping.Fonts.Font;
    begin
       Status := Shaping.Features.Parse ("+liga", Feature_Tag, Feature_Value);
       Assert (Shaping.Results.Is_Success (Status), "feature plus parse");
@@ -4838,6 +4846,30 @@ begin
       Assert (Shaping.Features.Value_At (Protected_Features, 1) = 1,
               "checked mandatory feature protection value");
 
+      Cmap14_Payload (4) := 1;
+      Cmap14_Payload (8) := 5;
+      Cmap14_Payload (12) := 12;
+      Cmap14_Payload (14) := 14;
+      Cmap14_Payload (18) := 30;
+      Cmap14_Payload (22) := 1;
+      Cmap14_Payload (24) := 16#FE#;
+      Cmap14_Payload (25) := 16#0F#;
+      Cmap14_Payload (33) := 21;
+      Cmap14_Payload (37) := 1;
+      Cmap14_Payload (39) := 16#27#;
+      Cmap14_Payload (40) := 16#64#;
+      Cmap14_Payload (42) := 55;
+      Status :=
+        Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+          (Output => Cmap14_Font_Data'Unchecked_Access,
+           Table_Tag => 16#636D_6170#,
+           Payload => Cmap14_Payload,
+           Written => Written);
+      Assert (Shaping.Results.Is_Success (Status), "generic shaping cmap14 sfnt builds");
+      Status := Shaping.Faces.From_Owned_Bytes (Cmap14_Font_Data'Unchecked_Access, Cmap14_Face);
+      Assert (Shaping.Results.Is_Success (Status), "generic shaping cmap14 face validates");
+      Cmap14_Font := Shaping.Fonts.Create (Cmap14_Face);
+
       Service_Font := Shaping.Fonts.With_Service (Font, Service'Unchecked_Access);
       Options := Shaping.Shaping.Defaults;
       Assert (Shaping.Shaping.Operation_Limit (Options) = 4_096,
@@ -4906,6 +4938,21 @@ begin
       Assert (Output_Count = 0, "glyph-output limit clears bounded count");
       Assert (Shaping.Buffers.Mutation_Count (Workspace) = 0,
               "glyph-output limit fails before mutation");
+      Status :=
+        Shaping.Shaping.Shape_Bounded
+          (Font => Cmap14_Font,
+           Input_Text => Variation_Text_View,
+           Properties => Properties,
+           Active_Features => Shaping.Features.Empty,
+           Options => Options,
+           Workspace => Workspace,
+           Output => Output,
+           Count => Output_Count);
+      Assert (Shaping.Results.Is_Success (Status), "variation selector shaping succeeds");
+      Assert (Output_Count = 1, "variation selector shaping consumes selector");
+      Assert (Output (1).ID = 55, "variation selector shaping glyph");
+      Assert (Output (1).Cluster = 0, "variation selector shaping cluster");
+      Assert (not Output (1).Flags.Missing, "variation selector shaping not missing");
       Shape_Result :=
         Shaping.Shaping.Shape
           (Font => Service_Font,

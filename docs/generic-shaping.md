@@ -104,6 +104,12 @@ select a drop policy that removes droppable default-ignorables before glyph
 mapping while preserving variation selectors, ZWJ, and ZWNJ so shaping controls
 are not discarded merely because they are default-ignorable.
 
+When a scalar is followed by a Unicode variation selector, the generic pipeline
+first asks the font for a cmap format 14 variation glyph.  A successful
+variation mapping emits one glyph for the sequence, keeps the base cluster, and
+consumes the selector as part of the same provenance span.  Missing variation
+mappings fall back to the ordinary nominal mapping path.
+
 Broken leading mark clusters are preserved by default.  A dotted-circle policy
 can insert a synthetic dotted-circle glyph before an initial nonspacing mark.
 The synthetic glyph carries the mark cluster, is flagged synthetic and unsafe to

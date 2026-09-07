@@ -866,6 +866,15 @@
       "failure_behavior": "structured failure"
     },
     {
+      "id": "INV-SHAPE-VARIATION-SELECTOR-001",
+      "statement": "Mapped variation-selector sequences emit one glyph with the base cluster.",
+      "enforcing_package": "Shaping.Shaping",
+      "aunit_coverage": ["Generic_Shaping_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "unmapped selectors fall back to nominal scalar mapping"
+    },
+    {
       "id": "INV-SCRIPT-PIPELINE-001",
       "statement": "Every generated supported script has an explicit pipeline descriptor.",
       "enforcing_package": "Shaping.Generated.Script_Pipelines",

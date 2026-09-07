@@ -485,7 +485,8 @@
       "package": "Shaping.Shaping",
       "proof_level": "flow",
       "assumptions": [
-        "Cancellation and profile limit helpers are flow proved; AUnit covers shaping wrappers"
+        "Cancellation and profile limit helpers are flow proved; AUnit covers shaping wrappers",
+        "Mapped variation-selector sequences consume the selector with the base cluster"
       ],
       "unproved_checks": [],
       "justification": "Cancellation source state, resource-limit profile, and bounded shaping behavior target"
