@@ -16,6 +16,33 @@ package body Shaping.Fonts is
       Value : Code_Point;
       Glyph : out Glyph_ID) return Mapping_Status;
 
+   function Map_Cmap_Format_4
+     (View  : Faces.Table_View;
+      Start : Table_Offset;
+      Value : Code_Point;
+      Glyph : out Glyph_ID) return Mapping_Status;
+
+   function Apply_Cmap_Delta
+     (Glyph : Natural;
+      Delta_Value : Natural) return Glyph_ID;
+
+   function Apply_Cmap_Delta
+     (Glyph : Natural;
+      Delta_Value : Natural) return Glyph_ID
+   is
+      Signed_Delta : Integer;
+      Mapped_Value : Integer;
+   begin
+      if Delta_Value >= 16#8000# then
+         Signed_Delta := Delta_Value - 16#1_0000#;
+      else
+         Signed_Delta := Delta_Value;
+      end if;
+
+      Mapped_Value := (Glyph + Signed_Delta) mod 16#1_0000#;
+      return Glyph_ID (Mapped_Value);
+   end Apply_Cmap_Delta;
+
    function Map_Cmap_Format_0
      (View  : Faces.Table_View;
       Start : Table_Offset;
@@ -61,6 +88,134 @@ package body Shaping.Fonts is
       Glyph := Glyph_ID (Byte_Value);
       return Mapped;
    end Map_Cmap_Format_0;
+
+   function Map_Cmap_Format_4
+     (View  : Faces.Table_View;
+      Start : Table_Offset;
+      Value : Code_Point;
+      Glyph : out Glyph_ID) return Mapping_Status
+   is
+      Format : Natural;
+      Length : Natural;
+      Seg_Count_X2 : Natural;
+      Seg_Count : Natural;
+      Scalar : constant Natural := Natural (Value);
+      End_Array : Table_Offset;
+      Start_Array : Table_Offset;
+      Delta_Array : Table_Offset;
+      Range_Array : Table_Offset;
+      End_Code : Natural;
+      Start_Code : Natural;
+      Delta_Value : Natural;
+      Range_Offset : Natural;
+      Glyph_Value : Natural;
+      Glyph_Offset : Table_Offset;
+      Status : Results.Status;
+   begin
+      Glyph := 0;
+
+      if Value > 16#FFFF# then
+         return Unsupported_Mapping;
+      elsif Faces.Byte_Length (View) < Table_Length (Start + 16) then
+         return Unsupported_Mapping;
+      end if;
+
+      Status := Faces.Read_U16_BE (View, Start, Format);
+      if not Results.Is_Success (Status) then
+         return Unsupported_Mapping;
+      elsif Format /= 4 then
+         return Unsupported_Mapping;
+      end if;
+
+      Status := Faces.Read_U16_BE (View, Start + 2, Length);
+      if not Results.Is_Success (Status) then
+         return Unsupported_Mapping;
+      elsif Length < 16
+        or else Table_Length (Start + Table_Offset (Length)) > Faces.Byte_Length (View)
+      then
+         return Unsupported_Mapping;
+      end if;
+
+      Status := Faces.Read_U16_BE (View, Start + 6, Seg_Count_X2);
+      if not Results.Is_Success (Status) then
+         return Unsupported_Mapping;
+      elsif Seg_Count_X2 = 0 or else Seg_Count_X2 mod 2 /= 0 then
+         return Unsupported_Mapping;
+      end if;
+
+      Seg_Count := Seg_Count_X2 / 2;
+      if 16 + 8 * Seg_Count > Length then
+         return Unsupported_Mapping;
+      end if;
+
+      End_Array := Start + 14;
+      Start_Array := End_Array + Table_Offset (2 * Seg_Count + 2);
+      Delta_Array := Start_Array + Table_Offset (2 * Seg_Count);
+      Range_Array := Delta_Array + Table_Offset (2 * Seg_Count);
+
+      for Segment in 0 .. Seg_Count - 1 loop
+         Status :=
+           Faces.Read_U16_BE
+             (View, End_Array + Table_Offset (2 * Segment), End_Code);
+         if not Results.Is_Success (Status) then
+            return Unsupported_Mapping;
+         end if;
+
+         if Scalar <= End_Code then
+            Status :=
+              Faces.Read_U16_BE
+                (View, Start_Array + Table_Offset (2 * Segment), Start_Code);
+            if not Results.Is_Success (Status) then
+               return Unsupported_Mapping;
+            elsif Scalar < Start_Code then
+               return Missing_Glyph;
+            end if;
+
+            Status :=
+              Faces.Read_U16_BE
+                (View, Delta_Array + Table_Offset (2 * Segment), Delta_Value);
+            if Results.Is_Success (Status) then
+               Status :=
+                 Faces.Read_U16_BE
+                   (View, Range_Array + Table_Offset (2 * Segment), Range_Offset);
+            end if;
+            if not Results.Is_Success (Status) then
+               return Unsupported_Mapping;
+            end if;
+
+            if Range_Offset = 0 then
+               Glyph := Apply_Cmap_Delta (Scalar, Delta_Value);
+            else
+               Glyph_Offset :=
+                 Range_Array
+                 + Table_Offset (2 * Segment)
+                 + Table_Offset (Range_Offset)
+                 + Table_Offset (2 * (Scalar - Start_Code));
+
+               if Glyph_Offset + 2 > Start + Table_Offset (Length) then
+                  return Unsupported_Mapping;
+               end if;
+
+               Status := Faces.Read_U16_BE (View, Glyph_Offset, Glyph_Value);
+               if not Results.Is_Success (Status) then
+                  return Unsupported_Mapping;
+               elsif Glyph_Value = 0 then
+                  return Missing_Glyph;
+               end if;
+
+               Glyph := Apply_Cmap_Delta (Glyph_Value, Delta_Value);
+            end if;
+
+            if Glyph = 0 then
+               return Missing_Glyph;
+            end if;
+
+            return Mapped;
+         end if;
+      end loop;
+
+      return Missing_Glyph;
+   end Map_Cmap_Format_4;
 
    function Create (Source : Faces.Face) return Font is
    begin
@@ -390,6 +545,14 @@ package body Shaping.Fonts is
                        Start => Table_Offset (Subtable_Offset),
                        Value => Value,
                        Glyph => Glyph);
+                  if Mapping = Unsupported_Mapping then
+                     Mapping :=
+                       Map_Cmap_Format_4
+                         (View => View,
+                          Start => Table_Offset (Subtable_Offset),
+                          Value => Value,
+                          Glyph => Glyph);
+                  end if;
                   if Mapping /= Unsupported_Mapping then
                      return Mapping;
                   end if;
