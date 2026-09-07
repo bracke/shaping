@@ -390,7 +390,8 @@
       "assumptions": [
         "Variation-set storage and lookup operations are flow proved through checked operations",
         "Font wrappers remain outside SPARK due service access fields; AUnit covers immutable storage",
-        "Named-instance selection is an immutable scalar field covered by AUnit"
+        "Named-instance selection is an immutable scalar field covered by AUnit",
+        "Built-in cmap format 0 mapping reads through validated table views"
       ],
       "unproved_checks": [],
       "justification": "Immutable font updates, named instances, generated head metrics, and status mapping target"

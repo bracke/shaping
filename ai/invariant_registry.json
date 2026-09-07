@@ -506,6 +506,15 @@
       "failure_behavior": "structured mapping status"
     },
     {
+      "id": "INV-FONT-CMAP-FORMAT-0-001",
+      "statement": "Built-in cmap format 0 mapping reads only validated bounded table bytes.",
+      "enforcing_package": "Shaping.Fonts",
+      "aunit_coverage": ["Font_Model_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "unsupported or missing mappings clear the glyph output"
+    },
+    {
       "id": "INV-TEXT-UTF8-001",
       "statement": "UTF-8 decoding rejects malformed input and clears decoded count on failure.",
       "enforcing_package": "Shaping.Text",

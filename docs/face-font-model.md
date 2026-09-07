@@ -51,14 +51,19 @@ classifies font-specific IDs without rejecting unknown future identifiers.
 
 ## Font Services
 
-The built-in mapping service is still a foundation path in this stage.  Nominal
-glyph mapping returns a `Mapping_Status` rather than using glyph zero as the
-sole missing-glyph signal.  A caller may attach a custom Ada `Font_Service`
-that must outlive the returned font.  Service dispatch returns structured
-mapping statuses and clears the output glyph on default failure paths.
+The built-in mapping service reads validated `cmap` table data and supports
+bounded OpenType format 0 nominal glyph mapping for byte-range Unicode scalars.
+Unsupported cmap formats continue to report `Unsupported_Mapping` until their
+generated codecs are added.  Nominal glyph mapping returns a `Mapping_Status`
+rather than using glyph zero as the sole missing-glyph signal.
+
+A caller may attach a custom Ada `Font_Service` that must outlive the returned
+font.  Service dispatch returns structured mapping statuses and clears the
+output glyph on default failure paths.
 
 ## Current Scope
 
-This foundation intentionally stops before cmap execution, variation-store
-resolution, metrics interpolation, and shaping-plan construction.  Those
-systems build on the immutable face and font contracts established here.
+This foundation intentionally stops before generated cmap format 4, 12, and 14
+execution, variation-store resolution, metrics interpolation, and shaping-plan
+construction.  Those systems build on the immutable face and font contracts
+established here.

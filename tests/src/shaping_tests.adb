@@ -4300,6 +4300,40 @@ begin
          "font nominal mapping status is structured");
       Assert (Glyph = 0, "unsupported nominal mapping clears glyph");
       declare
+         Cmap_Payload : aliased Shaping.Byte_Array := [1 .. 274 => 0];
+         Cmap_Font_Data : aliased Shaping.Byte_Array := [1 .. 304 => 0];
+         Cmap_Font : Shaping.Fonts.Font;
+      begin
+         Cmap_Payload (4) := 1;
+         Cmap_Payload (5) := 0;
+         Cmap_Payload (6) := 3;
+         Cmap_Payload (8) := 1;
+         Cmap_Payload (12) := 12;
+         Cmap_Payload (15) := 1;
+         Cmap_Payload (16) := 6;
+         Cmap_Payload (84) := 37;
+         Status :=
+           Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+             (Output => Cmap_Font_Data'Unchecked_Access,
+              Table_Tag => 16#636D_6170#,
+              Payload => Cmap_Payload,
+              Written => Written);
+         Assert (Shaping.Results.Is_Success (Status), "font cmap format 0 sfnt builds");
+         Status := Shaping.Faces.From_Owned_Bytes (Cmap_Font_Data'Unchecked_Access, Face);
+         Assert (Shaping.Results.Is_Success (Status), "font cmap format 0 face validates");
+         Cmap_Font := Shaping.Fonts.Create (Face);
+         Assert
+           (Shaping.Fonts.Map_Nominal_Glyph (Cmap_Font, 16#0041#, Glyph)
+            = Shaping.Fonts.Mapped,
+            "font cmap format 0 maps glyph");
+         Assert (Glyph = 37, "font cmap format 0 glyph value");
+         Assert
+           (Shaping.Fonts.Map_Nominal_Glyph (Cmap_Font, 16#0042#, Glyph)
+            = Shaping.Fonts.Missing_Glyph,
+            "font cmap format 0 reports missing glyph");
+         Assert (Glyph = 0, "font cmap format 0 missing glyph clears glyph");
+      end;
+      declare
          type Fixed_Service is limited new Shaping.Fonts.Font_Service with null record;
 
          overriding
