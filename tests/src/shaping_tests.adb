@@ -4418,6 +4418,49 @@ begin
          Assert (Glyph = 0, "font cmap format 12 missing glyph clears glyph");
       end;
       declare
+         Cmap_Payload : aliased Shaping.Byte_Array := [1 .. 42 => 0];
+         Cmap_Font_Data : aliased Shaping.Byte_Array := [1 .. 72 => 0];
+         Cmap_Font : Shaping.Fonts.Font;
+      begin
+         Cmap_Payload (4) := 1;
+         Cmap_Payload (8) := 5;
+         Cmap_Payload (12) := 12;
+         Cmap_Payload (14) := 14;
+         Cmap_Payload (18) := 30;
+         Cmap_Payload (22) := 1;
+         Cmap_Payload (24) := 16#FE#;
+         Cmap_Payload (25) := 16#0F#;
+         Cmap_Payload (33) := 21;
+         Cmap_Payload (37) := 1;
+         Cmap_Payload (39) := 16#27#;
+         Cmap_Payload (40) := 16#64#;
+         Cmap_Payload (42) := 55;
+         Status :=
+           Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+             (Output => Cmap_Font_Data'Unchecked_Access,
+              Table_Tag => 16#636D_6170#,
+              Payload => Cmap_Payload,
+              Written => Written);
+         Assert (Shaping.Results.Is_Success (Status), "font cmap format 14 sfnt builds");
+         Status := Shaping.Faces.From_Owned_Bytes (Cmap_Font_Data'Unchecked_Access, Face);
+         Assert (Shaping.Results.Is_Success (Status), "font cmap format 14 face validates");
+         Cmap_Font := Shaping.Fonts.Create (Face);
+         Assert
+           (Shaping.Fonts.Map_Variation_Glyph (Cmap_Font, 16#2764#, 16#FE0F#, Glyph)
+            = Shaping.Fonts.Mapped,
+            "font cmap format 14 maps glyph");
+         Assert (Glyph = 55, "font cmap format 14 glyph value");
+         Assert
+           (Shaping.Fonts.Map_Variation_Glyph (Cmap_Font, 16#2765#, 16#FE0F#, Glyph)
+            = Shaping.Fonts.Missing_Glyph,
+            "font cmap format 14 reports missing glyph");
+         Assert (Glyph = 0, "font cmap format 14 missing glyph clears glyph");
+         Assert
+           (Shaping.Fonts.Map_Variation_Glyph (Cmap_Font, 16#2764#, 16#FE0E#, Glyph)
+            = Shaping.Fonts.Missing_Glyph,
+            "font cmap format 14 reports missing selector");
+      end;
+      declare
          type Fixed_Service is limited new Shaping.Fonts.Font_Service with null record;
 
          overriding

@@ -204,6 +204,18 @@ is
       Value : Code_Point;
       Glyph : out Glyph_ID) return Mapping_Status;
 
+   --  Map a Unicode scalar plus variation selector to a glyph ID.
+   --  @param Item Font to inspect.
+   --  @param Base Unicode base scalar value.
+   --  @param Selector Unicode variation selector scalar value.
+   --  @param Glyph Variation glyph ID when mapped.
+   --  @return Structured mapping status.
+   function Map_Variation_Glyph
+     (Item     : Font;
+      Base     : Code_Point;
+      Selector : Code_Point;
+      Glyph    : out Glyph_ID) return Mapping_Status;
+
 private
    type Variation_Entry is record
       Tag : Tags.Axis_Tag := [others => 0];

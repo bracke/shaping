@@ -28,9 +28,21 @@ package body Shaping.Fonts is
       Value : Code_Point;
       Glyph : out Glyph_ID) return Mapping_Status;
 
+   function Map_Cmap_Format_14
+     (View     : Faces.Table_View;
+      Start    : Table_Offset;
+      Base     : Code_Point;
+      Selector : Code_Point;
+      Glyph    : out Glyph_ID) return Mapping_Status;
+
    function Apply_Cmap_Delta
      (Glyph : Natural;
       Delta_Value : Natural) return Glyph_ID;
+
+   function Read_U24_BE
+     (View   : Faces.Table_View;
+      Offset : Table_Offset;
+      Value  : out Interfaces.Unsigned_32) return Results.Status;
 
    function Apply_Cmap_Delta
      (Glyph : Natural;
@@ -48,6 +60,37 @@ package body Shaping.Fonts is
       Mapped_Value := (Glyph + Signed_Delta) mod 16#1_0000#;
       return Glyph_ID (Mapped_Value);
    end Apply_Cmap_Delta;
+
+   function Read_U24_BE
+     (View   : Faces.Table_View;
+      Offset : Table_Offset;
+      Value  : out Interfaces.Unsigned_32) return Results.Status
+   is
+      use type Interfaces.Unsigned_32;
+
+      First : Byte;
+      Second : Byte;
+      Third : Byte;
+      Status : Results.Status;
+   begin
+      Value := 0;
+      Status := Faces.Read_Byte (View, Offset, First);
+      if Results.Is_Success (Status) then
+         Status := Faces.Read_Byte (View, Offset + 1, Second);
+      end if;
+      if Results.Is_Success (Status) then
+         Status := Faces.Read_Byte (View, Offset + 2, Third);
+      end if;
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Value :=
+        Interfaces.Unsigned_32 (First) * Interfaces.Unsigned_32 (16#1_0000#)
+        + Interfaces.Unsigned_32 (Second) * Interfaces.Unsigned_32 (16#100#)
+        + Interfaces.Unsigned_32 (Third);
+      return Results.Success;
+   end Read_U24_BE;
 
    function Map_Cmap_Format_0
      (View  : Faces.Table_View;
@@ -308,6 +351,128 @@ package body Shaping.Fonts is
 
       return Missing_Glyph;
    end Map_Cmap_Format_12;
+
+   function Map_Cmap_Format_14
+     (View     : Faces.Table_View;
+      Start    : Table_Offset;
+      Base     : Code_Point;
+      Selector : Code_Point;
+      Glyph    : out Glyph_ID) return Mapping_Status
+   is
+      use type Interfaces.Unsigned_32;
+      use type Interfaces.Unsigned_64;
+
+      Format : Natural;
+      Length : Interfaces.Unsigned_32;
+      Record_Count : Interfaces.Unsigned_32;
+      Selector_Value : Interfaces.Unsigned_32;
+      Default_Offset : Interfaces.Unsigned_32;
+      Mapping_Offset : Interfaces.Unsigned_32;
+      Mapping_Count : Interfaces.Unsigned_32;
+      Entry_Base : Interfaces.Unsigned_32;
+      Entry_Glyph : Natural;
+      Record_Offset : Table_Offset;
+      Entry_Offset : Table_Offset;
+      Base_Value : constant Interfaces.Unsigned_32 := Interfaces.Unsigned_32 (Base);
+      Requested_Selector : constant Interfaces.Unsigned_32 := Interfaces.Unsigned_32 (Selector);
+      Status : Results.Status;
+   begin
+      Glyph := 0;
+
+      if Base_Value > 16#FF_FFFF#
+        or else Requested_Selector > 16#FF_FFFF#
+        or else Faces.Byte_Length (View) < Table_Length (Start + 10)
+      then
+         return Unsupported_Mapping;
+      end if;
+
+      Status := Faces.Read_U16_BE (View, Start, Format);
+      if not Results.Is_Success (Status) then
+         return Unsupported_Mapping;
+      elsif Format /= 14 then
+         return Unsupported_Mapping;
+      end if;
+
+      Status := Faces.Read_U32_BE (View, Start + 2, Length);
+      if not Results.Is_Success (Status) then
+         return Unsupported_Mapping;
+      elsif Length < 10
+        or else Table_Length (Start + Table_Offset (Length)) > Faces.Byte_Length (View)
+      then
+         return Unsupported_Mapping;
+      end if;
+
+      Status := Faces.Read_U32_BE (View, Start + 6, Record_Count);
+      if not Results.Is_Success (Status) then
+         return Unsupported_Mapping;
+      elsif Record_Count = 0 then
+         return Missing_Glyph;
+      elsif Interfaces.Unsigned_64 (10) + Interfaces.Unsigned_64 (Record_Count) * 11
+        > Interfaces.Unsigned_64 (Length)
+      then
+         return Unsupported_Mapping;
+      end if;
+
+      for Index in 0 .. Natural (Record_Count) - 1 loop
+         Record_Offset := Start + 10 + Table_Offset (Index * 11);
+         Status := Read_U24_BE (View, Record_Offset, Selector_Value);
+         if Results.Is_Success (Status) then
+            Status := Faces.Read_U32_BE (View, Record_Offset + 3, Default_Offset);
+         end if;
+         if Results.Is_Success (Status) then
+            Status := Faces.Read_U32_BE (View, Record_Offset + 7, Mapping_Offset);
+         end if;
+         if not Results.Is_Success (Status) then
+            return Unsupported_Mapping;
+         elsif Selector_Value = Requested_Selector then
+            if Mapping_Offset = 0 then
+               return Missing_Glyph;
+            elsif Mapping_Offset > Length - 4 then
+               return Unsupported_Mapping;
+            end if;
+
+            Status :=
+              Faces.Read_U32_BE
+                (View, Start + Table_Offset (Mapping_Offset), Mapping_Count);
+            if not Results.Is_Success (Status) then
+               return Unsupported_Mapping;
+            elsif Interfaces.Unsigned_64 (Mapping_Offset)
+              + 4
+              + Interfaces.Unsigned_64 (Mapping_Count) * 5
+              > Interfaces.Unsigned_64 (Length)
+            then
+               return Unsupported_Mapping;
+            end if;
+
+            for Mapping_Index in 0 .. Natural (Mapping_Count) - 1 loop
+               Entry_Offset :=
+                 Start + Table_Offset (Mapping_Offset) + 4 + Table_Offset (Mapping_Index * 5);
+               Status := Read_U24_BE (View, Entry_Offset, Entry_Base);
+               if Results.Is_Success (Status) then
+                  Status := Faces.Read_U16_BE (View, Entry_Offset + 3, Entry_Glyph);
+               end if;
+               if not Results.Is_Success (Status) then
+                  return Unsupported_Mapping;
+               elsif Entry_Base = Base_Value then
+                  if Entry_Glyph = 0 then
+                     return Missing_Glyph;
+                  end if;
+
+                  Glyph := Glyph_ID (Entry_Glyph);
+                  return Mapped;
+               end if;
+            end loop;
+
+            if Default_Offset = 0 then
+               return Missing_Glyph;
+            end if;
+
+            return Unsupported_Mapping;
+         end if;
+      end loop;
+
+      return Missing_Glyph;
+   end Map_Cmap_Format_14;
 
    function Create (Source : Faces.Face) return Font is
    begin
@@ -664,5 +829,68 @@ package body Shaping.Fonts is
 
       return Unsupported_Mapping;
    end Map_Nominal_Glyph;
+
+   function Map_Variation_Glyph
+     (Item     : Font;
+      Base     : Code_Point;
+      Selector : Code_Point;
+      Glyph    : out Glyph_ID) return Mapping_Status
+   is
+      Info : Faces.Table_Info;
+      View : Faces.Table_View;
+      Table_Count : Natural;
+      Subtable_Offset : Interfaces.Unsigned_32;
+      Status : Results.Status;
+      Mapping : Mapping_Status;
+   begin
+      Glyph := 0;
+
+      if not Is_Valid (Item) then
+         return Font_Invalid;
+      end if;
+
+      Status := Faces.Find_Table (Item.Source_Face, 0, Cmap_Tag, Info);
+      if not Results.Is_Success (Status) then
+         return Unsupported_Mapping;
+      end if;
+
+      Status := Faces.Table_Data (Item.Source_Face, Info, View);
+      if not Results.Is_Success (Status) then
+         return Unsupported_Mapping;
+      elsif Faces.Byte_Length (View) < 12 then
+         return Unsupported_Mapping;
+      end if;
+
+      Status := Faces.Read_U16_BE (View, 2, Table_Count);
+      if not Results.Is_Success (Status) then
+         return Unsupported_Mapping;
+      elsif Table_Count = 0
+        or else Byte_Count (4 + Table_Count * 8) > Byte_Count (Faces.Byte_Length (View))
+      then
+         return Unsupported_Mapping;
+      end if;
+
+      for Index in 0 .. Table_Count - 1 loop
+         declare
+            Record_Offset : constant Table_Offset := Table_Offset (4 + Index * 8);
+         begin
+            Status := Faces.Read_U32_BE (View, Record_Offset + 4, Subtable_Offset);
+            if Results.Is_Success (Status) then
+               Mapping :=
+                 Map_Cmap_Format_14
+                   (View => View,
+                    Start => Table_Offset (Subtable_Offset),
+                    Base => Base,
+                    Selector => Selector,
+                    Glyph => Glyph);
+               if Mapping /= Unsupported_Mapping then
+                  return Mapping;
+               end if;
+            end if;
+         end;
+      end loop;
+
+      return Unsupported_Mapping;
+   end Map_Variation_Glyph;
 
 end Shaping.Fonts;

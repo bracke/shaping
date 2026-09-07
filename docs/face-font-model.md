@@ -52,10 +52,12 @@ classifies font-specific IDs without rejecting unknown future identifiers.
 ## Font Services
 
 The built-in mapping service reads validated `cmap` table data and supports
-bounded OpenType format 0, format 4, and format 12 nominal glyph mapping.
-Unsupported cmap formats continue to report `Unsupported_Mapping` until their
-generated codecs are added.  Nominal glyph mapping returns a `Mapping_Status`
-rather than using glyph zero as the sole missing-glyph signal.
+bounded OpenType format 0, format 4, and format 12 nominal glyph mapping.  It
+also exposes `Map_Variation_Glyph` for bounded cmap format 14 non-default
+variation-selector mappings.  Unsupported cmap formats continue to report
+`Unsupported_Mapping` until their generated codecs are added.  Nominal glyph
+mapping returns a `Mapping_Status` rather than using glyph zero as the sole
+missing-glyph signal.
 
 A caller may attach a custom Ada `Font_Service` that must outlive the returned
 font.  Service dispatch returns structured mapping statuses and clears the
@@ -63,7 +65,7 @@ output glyph on default failure paths.
 
 ## Current Scope
 
-This foundation intentionally stops before generated cmap format 14 execution,
+This foundation intentionally stops before cmap format 14 default-UVS fallback,
 variation-store resolution, metrics interpolation, and shaping-plan
 construction.  Those systems build on the immutable face and font contracts
 established here.

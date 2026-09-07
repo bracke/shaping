@@ -17,7 +17,10 @@
     {"name": "Shaping.Diagnostics", "role": "locale-neutral structured diagnostics and bounded buffers"},
     {"name": "Shaping.Faces", "role": "validated immutable face foundation"},
     {"name": "Shaping.Faces.Fingerprints", "role": "cryptolib-backed face fingerprints"},
-    {"name": "Shaping.Fonts", "role": "immutable font values, scale, named instances, variations, and font service"},
+    {
+      "name": "Shaping.Fonts",
+      "role": "immutable font values, scale, named instances, variations, cmap mapping, and font service"
+    },
     {"name": "Shaping.Buffers", "role": "shape workspace and mutation accounting"},
     {"name": "Shaping.Shape_Results", "role": "immutable shape results, diagnostics, usage, and missing data"},
     {"name": "Shaping.Shaping", "role": "public generic shaping operations and shaping text policies"},
