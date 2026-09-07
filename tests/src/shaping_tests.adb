@@ -700,9 +700,20 @@ procedure Shaping_Tests is
    Subset_Graph_Added : Boolean;
    Subset_Graph_Rounds : Natural;
 
+   type Test_Output_Sink is new Shaping.Subsetting.Output_Sink with record
+      Stored : Shaping.Byte_Array (1 .. 64) := [others => 0];
+      Written : Natural := 0;
+      Fail : Boolean := False;
+   end record;
+
    function Contains
      (Text    : String;
       Pattern : String) return Boolean;
+
+   overriding
+   function Write
+     (Sink : in out Test_Output_Sink;
+      Data : Shaping.Byte_Array) return Shaping.Results.Status;
 
    function Contains
      (Text    : String;
@@ -725,6 +736,28 @@ procedure Shaping_Tests is
 
       return False;
    end Contains;
+
+   overriding
+   function Write
+     (Sink : in out Test_Output_Sink;
+      Data : Shaping.Byte_Array) return Shaping.Results.Status
+   is
+   begin
+      if Sink.Fail then
+         Sink.Written := 0;
+         return Shaping.Results.Failure (Shaping.Errors.Capacity_Exceeded);
+      elsif Data'Length > Sink.Stored'Length then
+         Sink.Written := 0;
+         return Shaping.Results.Failure (Shaping.Errors.Capacity_Exceeded);
+      end if;
+
+      Sink.Written := Data'Length;
+      for Index in Data'Range loop
+         Sink.Stored (Index - Data'First + 1) := Data (Index);
+      end loop;
+
+      return Shaping.Results.Success;
+   end Write;
 
 begin
    Assert
@@ -6686,6 +6719,7 @@ begin
       Closure_Edge_Result : Shaping.Subsetting.Closure_Edge;
       Atomic_Path : constant String := "/tmp/shaping_subset_atomic_output.sfnt";
       Atomic_Temporary_Path : constant String := "/tmp/shaping_subset_atomic_output.sfnt.tmp";
+      Sink : Test_Output_Sink;
    begin
       Assert
         (Shaping.Subsetting.Requested_Output_Format (Request) = Shaping.Containers.SFNT_Format,
@@ -7470,6 +7504,25 @@ begin
               "subset source fingerprint matches input face");
       Assert (Source_Fingerprint /= [1 .. 32 => 0],
               "subset source fingerprint is nonzero");
+      Status :=
+        Shaping.Subsetting.Write_Output
+          (Result => Subset_Result,
+           Output => Subset_Output'Unchecked_Access,
+           Sink => Sink);
+      Assert (Shaping.Results.Is_Success (Status), "subset sink write succeeds");
+      Assert (Sink.Written = Natural (Shaping.Subsetting.Output_Length (Subset_Result)),
+              "subset sink write length");
+      Assert (Sink.Stored (1 .. Sink.Written) = Subset_Output (1 .. Sink.Written),
+              "subset sink write bytes");
+      Sink.Fail := True;
+      Status :=
+        Shaping.Subsetting.Write_Output
+          (Result => Subset_Result,
+           Output => Subset_Output'Unchecked_Access,
+           Sink => Sink);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "subset sink write propagates sink failure");
+      Sink.Fail := False;
       if Ada.Directories.Exists (Atomic_Path) then
          Ada.Directories.Delete_File (Atomic_Path);
       end if;
@@ -7871,6 +7924,13 @@ begin
               "failed subset clears output fingerprint");
       Assert (Shaping.Subsetting.Source_Fingerprint (Subset_Result) = [1 .. 32 => 0],
               "failed subset clears source fingerprint");
+      Status :=
+        Shaping.Subsetting.Write_Output
+          (Result => Subset_Result,
+           Output => Subset_Output'Unchecked_Access,
+           Sink => Sink);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "failed subset rejects sink write");
       Status :=
         Shaping.Subsetting.Write_Output_File
           (Result => Subset_Result,

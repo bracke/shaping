@@ -2760,6 +2760,26 @@ package body Shaping.Subsetting is
       end case;
    end Subset_To_Output;
 
+   function Write_Output
+     (Result : Subset_Result;
+      Output : not null Output_Buffer_Access;
+      Sink   : in out Output_Sink'Class) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Last : constant Byte_Count := Output_Length (Result);
+      Last_Index : Positive;
+   begin
+      if not Is_Success (Result)
+        or else Last = 0
+        or else Last > Byte_Count (Output.all'Length)
+      then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Last_Index := Output.all'First + Natural (Last) - 1;
+      return Write (Sink, Output.all (Output.all'First .. Last_Index));
+   end Write_Output;
+
    function Write_Output_File
      (Result         : Subset_Result;
       Output         : not null Output_Buffer_Access;

@@ -33,6 +33,7 @@ Stage 12 adds the first bounded public subsetting API.
 * caller-owned SFNT output storage;
 * caller-owned uncompressed WOFF output storage;
 * caller-owned untransformed WOFF2 output storage;
+* caller-owned output sinks for successful subset bytes;
 * explicit temporary-file publication for successful subset bytes;
 * immutable subset results;
 * canonical subset-result JSON reports;
@@ -93,6 +94,11 @@ before table selection.
 A successful subset result guarantees that the bytes written to caller storage
 can be reopened by `shaping`.  Capacity or validation failures leave the result
 unsuccessful and report zero output length.
+
+`Write_Output` copies successful subset bytes from caller-owned output storage
+into a caller-owned Ada sink interface.  The helper rejects unsuccessful
+results and output buffers shorter than the successful result length, and it
+propagates structured sink failures unchanged.
 
 `Write_Output_File` publishes successful subset bytes from caller-owned output
 storage to a final path by first writing a caller-specified temporary file and

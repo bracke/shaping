@@ -661,7 +661,8 @@
         "Subset table metadata publication computes source table lengths and checksums before success",
         "Subset table selection validates and uses the request source face index",
         "Subset source fingerprints are computed from the validated input face before success",
-        "Subset file publication writes caller-owned successful output through a temporary path"
+        "Subset file publication writes caller-owned successful output through a temporary path",
+        "Subset sink publication forwards only the successful caller-owned output byte range"
       ],
       "unproved_checks": [],
       "justification": "Bounded subset request, workspace, SFNT output, WOFF output, and result model target"

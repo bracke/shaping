@@ -32,6 +32,16 @@ package Shaping.Subsetting is
    type Output_Buffer_Access is access all Byte_Array
      with Storage_Size => 0;
 
+   type Output_Sink is limited interface;
+
+   --  Write one contiguous subset output byte slice to a caller-owned sink.
+   --  @param Sink Caller-owned sink to receive bytes.
+   --  @param Data Contiguous subset output bytes.
+   --  @return Success unless the sink rejects the bytes.
+   function Write
+     (Sink : in out Output_Sink;
+      Data : Byte_Array) return Results.Status is abstract;
+
    type Glyph_ID_Policy is
      (Retain_Original_Glyph_IDs, Dense_Renumbering);
 
@@ -680,6 +690,17 @@ package Shaping.Subsetting is
       Workspace : in out Subset_Workspace;
       Output    : not null Output_Buffer_Access;
       Result    : out Subset_Result) return Results.Status
+     with SPARK_Mode => Off;
+
+   --  Write successful subset output bytes to a caller-owned sink.
+   --  @param Result Successful subset result describing Output.
+   --  @param Output Caller-provided output bytes used to create Result.
+   --  @param Sink Caller-owned sink to receive the successful output bytes.
+   --  @return Success unless Result is unsuccessful or the sink rejects the bytes.
+   function Write_Output
+     (Result : Subset_Result;
+      Output : not null Output_Buffer_Access;
+      Sink   : in out Output_Sink'Class) return Results.Status
      with SPARK_Mode => Off;
 
    --  Atomically publish successful subset output bytes to a destination file.
