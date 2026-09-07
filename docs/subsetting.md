@@ -22,6 +22,7 @@ Stage 12 adds the first bounded public subsetting API.
 * requested explicit dependency roots;
 * requested output container format;
 * requested unknown-table retention policy;
+* requested maximum output length;
 * typed internal subset dependency graphs;
 * reusable subset workspace accounting;
 * deterministic request-format output length estimation;
@@ -37,6 +38,7 @@ Stage 12 adds the first bounded public subsetting API.
 * output glyph-ID policy reporting;
 * output table-retention policy reporting;
 * output unknown-table policy reporting;
+* output length-limit reporting;
 * cryptolib-backed output fingerprint reporting;
 * structured subset diagnostics;
 * closure graph node, edge, and round reporting;
@@ -72,15 +74,21 @@ selection drops unknown tables when dense glyph renumbering is selected unless
 the caller deliberately selects unconditional preservation.  Explicitly
 requested table tags remain direct selections.
 
+Requests carry a finite maximum output length.  Estimators return
+`Resource_Limit_Exceeded` when the deterministic output size exceeds this
+limit while leaving the computed required byte count available to the caller.
+Writers enforce the same limit before touching output storage and record
+diagnostic ID `12002` in the failed result.
+
 A successful subset result guarantees that the bytes written to caller storage
 can be reopened by `shaping`.  Capacity or validation failures leave the result
 unsuccessful and report zero output length.
 
 `Shaping.Subsetting.Serialize_Result` writes a canonical JSON report with
 schema version 1, success status, output length, output container format,
-glyph-ID policy, table-retention policy, unknown-table policy, output
-fingerprint, closure graph counters, retained table count, and retained
-selection counts.  It also
+output length limit, glyph-ID policy, table-retention policy,
+unknown-table policy, output fingerprint, closure graph counters, retained
+table count, and retained selection counts.  It also
 includes retained table tag bytes and typed retention reason codes, closure
 graph nodes and edges, explicit glyph IDs, glyph ranges, compact glyph-map
 entries, glyph and glyph-range reason arrays, and Unicode scalar ranges.  The
@@ -92,6 +100,8 @@ capacity failure with `Written = 0` when the buffer is too small.
 
 Subset output capacity failures record diagnostic ID `12001` with subsystem
 `Subsetting`, severity `Error`, and code `Capacity_Exceeded`.
+Subset output resource-limit failures record diagnostic ID `12002` with
+subsystem `Subsetting`, severity `Error`, and code `Resource_Limit_Exceeded`.
 
 `Estimate_SFNT_Output_Length`, `Estimate_WOFF_Output_Length`, and
 `Estimate_WOFF2_Output_Length` use the same table-retention policy and

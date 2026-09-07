@@ -6684,6 +6684,17 @@ begin
         (Shaping.Subsetting.Requested_Unknown_Table_Policy (Request)
          = Shaping.Subsetting.Preserve_Unknown_Tables_When_Glyph_IDs_Stable,
          "subset default unknown table policy");
+      Assert
+        (Shaping.Subsetting.Requested_Output_Length_Limit (Request)
+         = Shaping.Subsetting.Default_Max_Subset_Output_Length,
+         "subset default output length limit");
+      Status :=
+        Shaping.Subsetting.Set_Output_Length_Limit
+          (Request => Request,
+           Limit => 0,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "subset rejects zero output length limit");
       Status :=
         Shaping.Subsetting.Set_Output_Format
           (Request => Request,
@@ -7239,6 +7250,10 @@ begin
         (Shaping.Subsetting.Output_Table_Retention_Policy (Subset_Result)
          = Shaping.Subsetting.Retain_Requested_Tables,
          "subset table retention policy");
+      Assert
+        (Shaping.Subsetting.Output_Length_Limit (Subset_Result)
+         = Shaping.Subsetting.Default_Max_Subset_Output_Length,
+         "subset output length limit");
       Assert (Shaping.Subsetting.Closure_Node_Count (Subset_Result) = 17,
               "subset closure node count");
       Assert (Shaping.Subsetting.Closure_Edge_Count (Subset_Result) = 0,
@@ -7558,6 +7573,9 @@ begin
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """output_length"":54"),
          "subset result json output length");
       Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """output_length_limit"":67108864"),
+         "subset result json output length limit");
+      Assert
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """output_format"":4"),
          "subset result json output format");
       Assert
@@ -7689,6 +7707,39 @@ begin
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
               "subset missing glyph map fails");
       Assert (New_Glyph = 0, "subset missing glyph clears output");
+      Status :=
+        Shaping.Subsetting.Set_Output_Length_Limit
+          (Request => Request,
+           Limit => 31,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "subset sets low output length limit");
+      Status :=
+        Shaping.Subsetting.Estimate_SFNT_Output_Length
+          (Source => Face,
+           Request => Updated_Request,
+           Required => Estimated_Subset_Length);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Resource_Limit_Exceeded,
+              "subset estimate enforces output length limit");
+      Assert (Estimated_Subset_Length = 32,
+              "subset limited estimate still reports required length");
+      Status :=
+        Shaping.Subsetting.Subset_To_SFNT
+          (Source => Face,
+           Request => Updated_Request,
+           Workspace => Workspace,
+           Output => Subset_Output'Unchecked_Access,
+           Result => Subset_Result);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Resource_Limit_Exceeded,
+              "subset writer enforces output length limit");
+      Assert (not Shaping.Subsetting.Is_Success (Subset_Result),
+              "limited subset result is not successful");
+      Assert (Shaping.Subsetting.Diagnostic_Count (Subset_Result) = 1,
+              "limited subset records diagnostic");
+      Diagnostic := Shaping.Subsetting.Diagnostic_At (Subset_Result, 1);
+      Assert (Shaping.Diagnostics.ID (Diagnostic) = 12_002,
+              "limited subset diagnostic id");
+      Assert (Shaping.Diagnostics.Code (Diagnostic) = Shaping.Errors.Resource_Limit_Exceeded,
+              "limited subset diagnostic code");
       Status :=
         Shaping.Subsetting.Subset_To_WOFF2
           (Source => Face,

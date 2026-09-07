@@ -26,6 +26,7 @@ package Shaping.Subsetting is
    Max_Subset_Dependencies : constant Positive := 256;
    Max_Subset_Closure_Nodes : constant Positive := 512;
    Max_Subset_Closure_Edges : constant Positive := 1_024;
+   Default_Max_Subset_Output_Length : constant Byte_Count := 64 * 1_024 * 1_024;
 
    type Output_Buffer_Access is access all Byte_Array
      with Storage_Size => 0;
@@ -154,6 +155,35 @@ package Shaping.Subsetting is
    --  @return Requested unknown-table policy.
    function Requested_Unknown_Table_Policy
      (Request : Subset_Request) return Unknown_Table_Policy
+     with SPARK_Mode;
+
+   --  Set the maximum allowed subset output length on a request.
+   --  @param Request Existing request.
+   --  @param Limit Maximum permitted output length in bytes.
+   --  @param Result Updated request when successful.
+   --  @return Success unless Limit is zero.
+   function Set_Output_Length_Limit
+     (Request : Subset_Request;
+      Limit   : Byte_Count;
+      Result  : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off;
+
+   --  Set the maximum allowed subset output length through a SPARK-compatible profile.
+   --  @param Request Existing request.
+   --  @param Limit Maximum permitted output length in bytes.
+   --  @param Result Updated request when successful.
+   --  @param Status Success unless Limit is zero.
+   procedure Set_Output_Length_Limit_Checked
+     (Request : Subset_Request;
+      Limit   : Byte_Count;
+      Result  : out Subset_Request;
+      Status  : out Results.Status)
+     with SPARK_Mode;
+
+   --  Return the requested maximum subset output length.
+   --  @param Request Request to inspect.
+   --  @return Maximum permitted output length in bytes.
+   function Requested_Output_Length_Limit (Request : Subset_Request) return Byte_Count
      with SPARK_Mode;
 
    --  Add one glyph to a subset request.
@@ -672,6 +702,12 @@ package Shaping.Subsetting is
      (Result : Subset_Result) return Unknown_Table_Policy
      with SPARK_Mode;
 
+   --  Return the output length limit used by the subset result.
+   --  @param Result Subset result to inspect.
+   --  @return Output length limit copied from the request.
+   function Output_Length_Limit (Result : Subset_Result) return Byte_Count
+     with SPARK_Mode;
+
    --  Return the SHA-256 fingerprint of the reopened subset output.
    --  @param Result Subset result to inspect.
    --  @return Output fingerprint when successful, otherwise all zero bytes.
@@ -1086,6 +1122,7 @@ private
       Table_Policy : Table_Retention_Policy := Retain_All_Tables;
       Target_Format : Containers.Container_Format := Containers.SFNT_Format;
       Unknown_Policy : Unknown_Table_Policy := Preserve_Unknown_Tables_When_Glyph_IDs_Stable;
+      Output_Limit : Byte_Count := Default_Max_Subset_Output_Length;
       Glyphs : Glyph_Array := [others => 0];
       Glyph_Count : Natural range 0 .. Max_Subset_Glyphs := 0;
       Glyph_Ranges : Glyph_Range_Array := [others => <>];
@@ -1155,6 +1192,7 @@ private
       Table_Policy : Table_Retention_Policy := Retain_All_Tables;
       Format : Containers.Container_Format := Containers.SFNT_Format;
       Unknown_Policy : Unknown_Table_Policy := Preserve_Unknown_Tables_When_Glyph_IDs_Stable;
+      Output_Limit : Byte_Count := Default_Max_Subset_Output_Length;
       Fingerprint : Faces.Fingerprints.SHA256_Fingerprint := [others => 0];
       Diagnostic_Items : Diagnostics.Diagnostic_Buffer := Diagnostics.Empty_Buffer;
       Closure_Nodes : Natural range 0 .. Max_Subset_Closure_Nodes := 0;

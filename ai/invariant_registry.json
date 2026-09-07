@@ -1334,6 +1334,15 @@
       "failure_behavior": "out-of-range reason accessors return deterministic Policy_Retained sentinels"
     },
     {
+      "id": "INV-SUBSET-OUTPUT-LIMIT-001",
+      "statement": "Subset output writers fail before serialization when the request output length limit is exceeded.",
+      "enforcing_package": "Shaping.Subsetting",
+      "aunit_coverage": ["Subsetting_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "failed result exposes diagnostic ID 12002"
+    },
+    {
       "id": "INV-COMPAT-COMPARE-001",
       "statement": "Compatibility comparison reports the first material shape-result difference deterministically.",
       "enforcing_package": "Shaping.Compatibility",

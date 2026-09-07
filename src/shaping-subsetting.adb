@@ -8,6 +8,7 @@ with Shaping.Internal.Subset_Graphs;
 package body Shaping.Subsetting is
    use type Interfaces.Unsigned_32;
    use type Interfaces.Unsigned_64;
+   use type Errors.Error_Code;
    use type Languages.Language_ID;
    use type OpenType.Names.Name_ID;
    use type Scripts.Script_ID;
@@ -39,6 +40,7 @@ package body Shaping.Subsetting is
    Tag_Vmtx : constant Tags.Table_Tag := Tags.Table_Tag (Tags.Make ('v', 'm', 't', 'x'));
    Checksum_Adjustment_Target : constant Interfaces.Unsigned_32 := 16#B1B0_AFBA#;
    Output_Capacity_Diagnostic : constant Diagnostics.Diagnostic_ID := 12_001;
+   Output_Limit_Diagnostic : constant Diagnostics.Diagnostic_ID := 12_002;
 
    type Table_Selection is record
       Info : Faces.Table_Info;
@@ -120,6 +122,10 @@ package body Shaping.Subsetting is
    function Preserve_Automatic_Unknown_Table
      (Request : Subset_Request) return Boolean;
 
+   function Check_Output_Limit
+     (Request  : Subset_Request;
+      Required : Byte_Count) return Results.Status;
+
    function Rank_Index
      (Tables : Table_Selection_Array;
       Count  : Natural;
@@ -161,6 +167,8 @@ package body Shaping.Subsetting is
       Result  : out Subset_Result);
 
    procedure Append_Output_Capacity_Diagnostic (Result : in out Subset_Result);
+
+   procedure Append_Output_Limit_Diagnostic (Result : in out Subset_Result);
 
    procedure Publish_Request_Metadata
      (Request : Subset_Request;
@@ -454,6 +462,18 @@ package body Shaping.Subsetting is
             return True;
       end case;
    end Preserve_Automatic_Unknown_Table;
+
+   function Check_Output_Limit
+     (Request  : Subset_Request;
+      Required : Byte_Count) return Results.Status
+   is
+   begin
+      if Required > Request.Output_Limit then
+         return Results.Failure (Errors.Resource_Limit_Exceeded);
+      end if;
+
+      return Results.Success;
+   end Check_Output_Limit;
 
    function Rank_Index
      (Tables : Table_Selection_Array;
@@ -795,6 +815,7 @@ package body Shaping.Subsetting is
                  Table_Policy => Request.Table_Policy,
                  Format => Containers.SFNT_Format,
                  Unknown_Policy => Request.Unknown_Policy,
+                 Output_Limit => Request.Output_Limit,
                  Fingerprint => [others => 0],
                  Diagnostic_Items => Diagnostics.Empty_Buffer,
                  Closure_Nodes => 0,
@@ -820,6 +841,21 @@ package body Shaping.Subsetting is
       pragma Unreferenced (Status);
    end Append_Output_Capacity_Diagnostic;
 
+   procedure Append_Output_Limit_Diagnostic (Result : in out Subset_Result) is
+      Status : Results.Status;
+   begin
+      Status :=
+        Diagnostics.Append
+          (Buffer => Result.Diagnostic_Items,
+           Item =>
+             Diagnostics.Create
+               (ID => Output_Limit_Diagnostic,
+                Level => Errors.Error,
+                Area => Diagnostics.Subsetting,
+                Code => Errors.Resource_Limit_Exceeded));
+      pragma Unreferenced (Status);
+   end Append_Output_Limit_Diagnostic;
+
    procedure Publish_Request_Metadata
      (Request : Subset_Request;
       Result  : in out Subset_Result)
@@ -828,6 +864,7 @@ package body Shaping.Subsetting is
       Result.Policy := Request.Glyph_Policy;
       Result.Table_Policy := Request.Table_Policy;
       Result.Unknown_Policy := Request.Unknown_Policy;
+      Result.Output_Limit := Request.Output_Limit;
       Result.Glyph_Count := Request.Glyph_Count;
       for Index in 1 .. Request.Glyph_Count loop
          Result.Glyphs (Index) := Request.Glyphs (Index);
@@ -1165,6 +1202,7 @@ package body Shaping.Subsetting is
               Table_Policy => Retain_All_Tables,
               Target_Format => Containers.SFNT_Format,
               Unknown_Policy => Preserve_Unknown_Tables_When_Glyph_IDs_Stable,
+              Output_Limit => Default_Max_Subset_Output_Length,
               Glyphs => [others => 0],
               Glyph_Count => 0,
               Glyph_Ranges => [others => <>],
@@ -1271,6 +1309,43 @@ package body Shaping.Subsetting is
    begin
       return Request.Unknown_Policy;
    end Requested_Unknown_Table_Policy;
+
+   function Set_Output_Length_Limit
+     (Request : Subset_Request;
+      Limit   : Byte_Count;
+      Result  : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Set_Output_Length_Limit_Checked (Request, Limit, Result, Status);
+      return Status;
+   end Set_Output_Length_Limit;
+
+   procedure Set_Output_Length_Limit_Checked
+     (Request : Subset_Request;
+      Limit   : Byte_Count;
+      Result  : out Subset_Request;
+      Status  : out Results.Status)
+     with SPARK_Mode
+   is
+   begin
+      Result := Request;
+      if Limit = 0 then
+         Status := Results.Failure (Errors.Invalid_Argument);
+         return;
+      end if;
+
+      Result.Output_Limit := Limit;
+      Status := Results.Success;
+   end Set_Output_Length_Limit_Checked;
+
+   function Requested_Output_Length_Limit (Request : Subset_Request) return Byte_Count
+     with SPARK_Mode
+   is
+   begin
+      return Request.Output_Limit;
+   end Requested_Output_Length_Limit;
 
    function Include_Glyph
      (Request : Subset_Request;
@@ -1900,7 +1975,7 @@ package body Shaping.Subsetting is
       end if;
 
       Required := Byte_Count (Total);
-      return Results.Success;
+      return Check_Output_Limit (Request, Required);
    end Estimate_SFNT_Output_Length;
 
    function Estimate_WOFF_Output_Length
@@ -1938,7 +2013,7 @@ package body Shaping.Subsetting is
       end if;
 
       Required := Byte_Count (Total);
-      return Results.Success;
+      return Check_Output_Limit (Request, Required);
    end Estimate_WOFF_Output_Length;
 
    function Estimate_WOFF2_Output_Length
@@ -1984,7 +2059,7 @@ package body Shaping.Subsetting is
       end if;
 
       Required := Byte_Count (Total);
-      return Results.Success;
+      return Check_Output_Limit (Request, Required);
    end Estimate_WOFF2_Output_Length;
 
    function Estimate_Output_Length
@@ -2042,6 +2117,9 @@ package body Shaping.Subsetting is
 
       Status := Estimate_SFNT_Output_Length (Source, Request, Required);
       if not Results.Is_Success (Status) then
+         if Results.Code (Status) = Errors.Resource_Limit_Exceeded then
+            Append_Output_Limit_Diagnostic (Result);
+         end if;
          return Status;
       elsif Required > Byte_Count (Output.all'Length) then
          Append_Output_Capacity_Diagnostic (Result);
@@ -2232,6 +2310,9 @@ package body Shaping.Subsetting is
 
       Status := Estimate_WOFF_Output_Length (Source, Request, Required);
       if not Results.Is_Success (Status) then
+         if Results.Code (Status) = Errors.Resource_Limit_Exceeded then
+            Append_Output_Limit_Diagnostic (Result);
+         end if;
          return Status;
       elsif Required /= Byte_Count (Output.all'Length) then
          Append_Output_Capacity_Diagnostic (Result);
@@ -2422,6 +2503,9 @@ package body Shaping.Subsetting is
 
       Status := Estimate_WOFF2_Output_Length (Source, Request, Required);
       if not Results.Is_Success (Status) then
+         if Results.Code (Status) = Errors.Resource_Limit_Exceeded then
+            Append_Output_Limit_Diagnostic (Result);
+         end if;
          return Status;
       elsif Required /= Byte_Count (Output.all'Length) then
          Append_Output_Capacity_Diagnostic (Result);
@@ -2656,6 +2740,17 @@ package body Shaping.Subsetting is
 
       return Result.Unknown_Policy;
    end Output_Unknown_Table_Policy;
+
+   function Output_Length_Limit (Result : Subset_Result) return Byte_Count
+     with SPARK_Mode
+   is
+   begin
+      if not Result.Successful then
+         return Default_Max_Subset_Output_Length;
+      end if;
+
+      return Result.Output_Limit;
+   end Output_Length_Limit;
 
    function Output_Fingerprint
      (Result : Subset_Result) return Faces.Fingerprints.SHA256_Fingerprint
@@ -3220,6 +3315,8 @@ package body Shaping.Subsetting is
       Put_Boolean (Result.Successful, Status);
       Put (",""output_length"":", Status);
       Put_U64 (Interfaces.Unsigned_64 (Result.Written), Status);
+      Put (",""output_length_limit"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Output_Length_Limit (Result)), Status);
       Put (",""output_format"":", Status);
       Put_U64 (Interfaces.Unsigned_64 (Containers.Container_Format'Pos (Output_Format (Result))), Status);
       Put (",""glyph_id_policy"":", Status);
