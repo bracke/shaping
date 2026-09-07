@@ -68,9 +68,13 @@ WOFF reopening requires storage exactly matching the estimate.
 
 Successful results expose retained table tags and a typed retention reason.
 Requested-table subsets currently mark selected tables as `Directly_Requested`;
-retain-all subsets mark selected tables as `Policy_Retained`.  Later closure
-passes can add transitively required and compatibility-retained records without
-changing the public result model.
+retain-all subsets mark selected tables as `Policy_Retained`.  Requested-table
+subsets also apply a bounded table-dependency closure for known structural
+relationships and mark added companion tables as `Transitively_Required`.
+Current dependency rules cover common outline, metric, layout, color, bitmap,
+and CFF relationships such as `cmap -> maxp`, `glyf -> loca`, `GSUB -> GDEF`,
+`GPOS -> GDEF`, `COLR -> CPAL`, and `CBDT -> CBLC`.  Later closure passes can
+add compatibility-retained records without changing the public result model.
 
 Successful results also expose deterministic glyph ID maps for retained glyph
 roots.  With `Dense_Renumbering`, individually requested glyphs are assigned
@@ -83,9 +87,9 @@ themselves.  Map queries outside the retained set return a structured
 used by later closure passes.  It stores typed retention nodes and directed
 dependency edges, deduplicates roots and edges deterministically, and computes
 reachability from direct roots with an explicit fixed-point closure pass.
-`Subset_To_SFNT` and `Subset_To_WOFF` build this graph from the retained table
-roots and explicit request roots before publishing closure node, edge, and
-round counters in successful results.
+`Subset_To_SFNT` and `Subset_To_WOFF` build this graph from retained direct
+table roots, transitive table dependency edges, and explicit request roots
+before publishing closure node, edge, and round counters in successful results.
 
 Unicode scalar ranges, variation axis selections, named-instance selections,
 glyph ranges, axis pins, color palette selections, feature selections, script

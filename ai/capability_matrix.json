@@ -518,6 +518,31 @@
       }
     },
     {
+      "id": "CAP-SUBSETTING-TABLE-DEPENDENCY-CLOSURE",
+      "description": "Requested-table subsets retain known structural table dependencies",
+      "status": "foundation",
+      "public_api": ["Shaping.Subsetting"],
+      "implementation_packages": ["Shaping.Subsetting", "Shaping.Internal.Subset_Graphs"],
+      "tests": ["shaping_tests"],
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-subsetting.ads",
+          "src/shaping-subsetting.adb",
+          "src/shaping-internal-subset_graphs.ads",
+          "src/shaping-internal-subset_graphs.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/subsetting.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
+    },
+    {
       "id": "CAP-SUBSETTING-VARIATION-AXIS-SELECTION",
       "description": "Bounded variation-axis selection and result reporting for subsetting",
       "status": "foundation",

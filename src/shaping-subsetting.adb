@@ -20,11 +20,27 @@ package body Shaping.Subsetting is
    Signature_TrueType : constant Interfaces.Unsigned_32 := 16#0001_0000#;
    Signature_WOFF : constant Interfaces.Unsigned_32 := 16#774F_4646#;
    Tag_Head : constant Tags.Table_Tag := Tags.Table_Tag (Tags.Make ('h', 'e', 'a', 'd'));
+   Tag_CBDT : constant Tags.Table_Tag := Tags.Table_Tag (Tags.Make ('C', 'B', 'D', 'T'));
+   Tag_CBLC : constant Tags.Table_Tag := Tags.Table_Tag (Tags.Make ('C', 'B', 'L', 'C'));
+   Tag_CFF : constant Tags.Table_Tag := Tags.Table_Tag (Tags.Make ('C', 'F', 'F', ' '));
+   Tag_CFF2 : constant Tags.Table_Tag := Tags.Table_Tag (Tags.Make ('C', 'F', 'F', '2'));
+   Tag_COLR : constant Tags.Table_Tag := Tags.Table_Tag (Tags.Make ('C', 'O', 'L', 'R'));
+   Tag_CPAL : constant Tags.Table_Tag := Tags.Table_Tag (Tags.Make ('C', 'P', 'A', 'L'));
+   Tag_Cmap : constant Tags.Table_Tag := Tags.Table_Tag (Tags.Make ('c', 'm', 'a', 'p'));
+   Tag_Glyf : constant Tags.Table_Tag := Tags.Table_Tag (Tags.Make ('g', 'l', 'y', 'f'));
+   Tag_Hhea : constant Tags.Table_Tag := Tags.Table_Tag (Tags.Make ('h', 'h', 'e', 'a'));
+   Tag_Hmtx : constant Tags.Table_Tag := Tags.Table_Tag (Tags.Make ('h', 'm', 't', 'x'));
+   Tag_Loca : constant Tags.Table_Tag := Tags.Table_Tag (Tags.Make ('l', 'o', 'c', 'a'));
+   Tag_Maxp : constant Tags.Table_Tag := Tags.Table_Tag (Tags.Make ('m', 'a', 'x', 'p'));
+   Tag_Sbix : constant Tags.Table_Tag := Tags.Table_Tag (Tags.Make ('s', 'b', 'i', 'x'));
+   Tag_Vhea : constant Tags.Table_Tag := Tags.Table_Tag (Tags.Make ('v', 'h', 'e', 'a'));
+   Tag_Vmtx : constant Tags.Table_Tag := Tags.Table_Tag (Tags.Make ('v', 'm', 't', 'x'));
    Checksum_Adjustment_Target : constant Interfaces.Unsigned_32 := 16#B1B0_AFBA#;
 
    type Table_Selection is record
       Info : Faces.Table_Info;
       Retained : Boolean := False;
+      Reason : Retention_Reason := Policy_Retained;
    end record;
 
    type Table_Selection_Array is array (Positive range 1 .. Max_Subset_Tables) of Table_Selection;
@@ -94,6 +110,14 @@ package body Shaping.Subsetting is
      (Tables : Table_Selection_Array;
       Count  : Natural;
       Rank   : Positive) return Positive;
+
+   procedure Select_Tables
+     (Source         : Faces.Face;
+      Request        : Subset_Request;
+      Tables         : out Table_Selection_Array;
+      Retained_Count : out Natural;
+      Status         : out Results.Status)
+     with SPARK_Mode => Off;
 
    function Table_Checksum
      (Source : Faces.Face;
@@ -350,6 +374,160 @@ package body Shaping.Subsetting is
       return Candidate;
    end Rank_Index;
 
+   procedure Select_Tables
+     (Source         : Faces.Face;
+      Request        : Subset_Request;
+      Tables         : out Table_Selection_Array;
+      Retained_Count : out Natural;
+      Status         : out Results.Status)
+     with SPARK_Mode => Off
+   is
+      Source_Table_Count : Natural;
+      Changed : Boolean;
+
+      function Selected_Index (Tag : Tags.Table_Tag) return Natural;
+
+      function Source_Info
+        (Tag  : Tags.Table_Tag;
+         Info : out Faces.Table_Info) return Boolean;
+
+      procedure Add_Table
+        (Info   : Faces.Table_Info;
+         Reason : Retention_Reason);
+
+      procedure Add_Dependency
+        (From : Tags.Table_Tag;
+         To   : Tags.Table_Tag);
+
+      function Selected_Index (Tag : Tags.Table_Tag) return Natural is
+      begin
+         for Index in 1 .. Retained_Count loop
+            if Faces.Tag (Tables (Index).Info) = Tag then
+               return Index;
+            end if;
+         end loop;
+
+         return 0;
+      end Selected_Index;
+
+      function Source_Info
+        (Tag  : Tags.Table_Tag;
+         Info : out Faces.Table_Info) return Boolean
+      is
+         Candidate : Faces.Table_Info;
+         Local_Status : Results.Status;
+      begin
+         for Index in 1 .. Source_Table_Count loop
+            Local_Status := Faces.Table (Source, 0, Index, Candidate);
+            if not Results.Is_Success (Local_Status) then
+               Status := Local_Status;
+               Info := Candidate;
+               return False;
+            end if;
+
+            if Faces.Tag (Candidate) = Tag then
+               Info := Candidate;
+               return True;
+            end if;
+         end loop;
+
+         Info := Candidate;
+         return False;
+      end Source_Info;
+
+      procedure Add_Table
+        (Info   : Faces.Table_Info;
+         Reason : Retention_Reason)
+      is
+      begin
+         if Selected_Index (Faces.Tag (Info)) /= 0 then
+            return;
+         end if;
+
+         Retained_Count := Retained_Count + 1;
+         Tables (Retained_Count) :=
+           (Info => Info, Retained => True, Reason => Reason);
+         Changed := True;
+      end Add_Table;
+
+      procedure Add_Dependency
+        (From : Tags.Table_Tag;
+         To   : Tags.Table_Tag)
+      is
+         Info : Faces.Table_Info;
+      begin
+         if Selected_Index (From) /= 0
+           and then Selected_Index (To) = 0
+           and then Source_Info (To, Info)
+         then
+            Add_Table (Info, Transitively_Required);
+         end if;
+      end Add_Dependency;
+   begin
+      Retained_Count := 0;
+      Status := Results.Success;
+
+      if not Faces.Is_Valid (Source) or else Faces.Face_Count (Source) = 0 then
+         Status := Results.Failure (Errors.Invalid_Argument);
+         return;
+      end if;
+
+      Status := Faces.Table_Count (Source, 0, Source_Table_Count);
+      if not Results.Is_Success (Status) then
+         return;
+      end if;
+
+      if Source_Table_Count = 0 or else Source_Table_Count > Max_Subset_Tables then
+         Status := Results.Failure (Errors.Capacity_Exceeded);
+         return;
+      end if;
+
+      for Index in 1 .. Source_Table_Count loop
+         declare
+            Info : Faces.Table_Info;
+         begin
+            Status := Faces.Table (Source, 0, Index, Info);
+            if not Results.Is_Success (Status) then
+               return;
+            end if;
+
+            if Request.Table_Policy = Retain_All_Tables then
+               Add_Table (Info, Policy_Retained);
+            elsif Contains_Table (Request, Faces.Tag (Info)) then
+               Add_Table (Info, Directly_Requested);
+            end if;
+         end;
+      end loop;
+
+      if Retained_Count = 0 then
+         Status := Results.Failure (Errors.Invalid_Argument);
+         return;
+      end if;
+
+      loop
+         Changed := False;
+
+         Add_Dependency (Tag_Glyf, Tag_Loca);
+         Add_Dependency (Tag_Glyf, Tag_Maxp);
+         Add_Dependency (Tag_Loca, Tag_Head);
+         Add_Dependency (Tag_Loca, Tag_Maxp);
+         Add_Dependency (Tag_Hmtx, Tag_Hhea);
+         Add_Dependency (Tag_Hmtx, Tag_Maxp);
+         Add_Dependency (Tag_Vmtx, Tag_Vhea);
+         Add_Dependency (Tag_Vmtx, Tag_Maxp);
+         Add_Dependency (Tag_Cmap, Tag_Maxp);
+         Add_Dependency (Tags.Table_GSUB, Tags.Table_GDEF);
+         Add_Dependency (Tags.Table_GPOS, Tags.Table_GDEF);
+         Add_Dependency (Tag_COLR, Tag_CPAL);
+         Add_Dependency (Tag_CBDT, Tag_CBLC);
+         Add_Dependency (Tag_Sbix, Tag_Maxp);
+         Add_Dependency (Tag_CFF, Tag_Maxp);
+         Add_Dependency (Tag_CFF2, Tag_Maxp);
+
+         exit when not Changed or else not Results.Is_Success (Status);
+      end loop;
+   end Select_Tables;
+
    function Table_Checksum
      (Source : Faces.Face;
       Info   : Faces.Table_Info;
@@ -553,6 +731,14 @@ package body Shaping.Subsetting is
 
       procedure Add_Root (Node : Internal.Subset_Graphs.Graph_Node);
 
+      function Table_Node (Tag : Tags.Table_Tag) return Internal.Subset_Graphs.Graph_Node;
+
+      function Has_Selected_Table (Tag : Tags.Table_Tag) return Boolean;
+
+      procedure Add_Table_Edge
+        (From : Tags.Table_Tag;
+         To   : Tags.Table_Tag);
+
       function Dependency_Node
         (Dependency : Explicit_Dependency) return Internal.Subset_Graphs.Graph_Node;
 
@@ -562,6 +748,42 @@ package body Shaping.Subsetting is
             Internal.Subset_Graphs.Include_Root (Graph, Node, Added, Status);
          end if;
       end Add_Root;
+
+      function Table_Node (Tag : Tags.Table_Tag) return Internal.Subset_Graphs.Graph_Node is
+      begin
+         return
+           (Kind => Internal.Subset_Graphs.Table_Node,
+            Identifier => Internal.Subset_Graphs.Node_ID (Packed_Tag (Tag)));
+      end Table_Node;
+
+      function Has_Selected_Table (Tag : Tags.Table_Tag) return Boolean is
+      begin
+         for Index in 1 .. Retained_Count loop
+            if Faces.Tag (Tables (Index).Info) = Tag then
+               return True;
+            end if;
+         end loop;
+
+         return False;
+      end Has_Selected_Table;
+
+      procedure Add_Table_Edge
+        (From : Tags.Table_Tag;
+         To   : Tags.Table_Tag)
+      is
+      begin
+         if Results.Is_Success (Status)
+           and then Has_Selected_Table (From)
+           and then Has_Selected_Table (To)
+         then
+            Internal.Subset_Graphs.Include_Edge
+              (Graph => Graph,
+               From => Table_Node (From),
+               To => Table_Node (To),
+               Added => Added,
+               Status => Status);
+         end if;
+      end Add_Table_Edge;
 
       function Dependency_Node
         (Dependency : Explicit_Dependency) return Internal.Subset_Graphs.Graph_Node
@@ -596,11 +818,28 @@ package body Shaping.Subsetting is
             Index : constant Positive := Rank_Index (Tables, Retained_Count, Rank);
             Tag : constant Tags.Table_Tag := Faces.Tag (Tables (Index).Info);
          begin
-            Add_Root
-              ((Kind => Internal.Subset_Graphs.Table_Node,
-                Identifier => Internal.Subset_Graphs.Node_ID (Packed_Tag (Tag))));
+            if Tables (Index).Reason /= Transitively_Required then
+               Add_Root (Table_Node (Tag));
+            end if;
          end;
       end loop;
+
+      Add_Table_Edge (Tag_Glyf, Tag_Loca);
+      Add_Table_Edge (Tag_Glyf, Tag_Maxp);
+      Add_Table_Edge (Tag_Loca, Tag_Head);
+      Add_Table_Edge (Tag_Loca, Tag_Maxp);
+      Add_Table_Edge (Tag_Hmtx, Tag_Hhea);
+      Add_Table_Edge (Tag_Hmtx, Tag_Maxp);
+      Add_Table_Edge (Tag_Vmtx, Tag_Vhea);
+      Add_Table_Edge (Tag_Vmtx, Tag_Maxp);
+      Add_Table_Edge (Tag_Cmap, Tag_Maxp);
+      Add_Table_Edge (Tags.Table_GSUB, Tags.Table_GDEF);
+      Add_Table_Edge (Tags.Table_GPOS, Tags.Table_GDEF);
+      Add_Table_Edge (Tag_COLR, Tag_CPAL);
+      Add_Table_Edge (Tag_CBDT, Tag_CBLC);
+      Add_Table_Edge (Tag_Sbix, Tag_Maxp);
+      Add_Table_Edge (Tag_CFF, Tag_Maxp);
+      Add_Table_Edge (Tag_CFF2, Tag_Maxp);
 
       for Index in 1 .. Request.Glyph_Count loop
          Add_Root
@@ -1355,50 +1594,31 @@ package body Shaping.Subsetting is
       Required : out Byte_Count) return Results.Status
      with SPARK_Mode => Off
    is
-      Source_Table_Count : Natural;
+      Tables : Table_Selection_Array;
       Retained_Count : Natural := 0;
       Status : Results.Status;
       Total : Interfaces.Unsigned_64;
    begin
       Required := 0;
-      if not Faces.Is_Valid (Source) or else Faces.Face_Count (Source) = 0 then
-         return Results.Failure (Errors.Invalid_Argument);
-      end if;
-
-      Status := Faces.Table_Count (Source, 0, Source_Table_Count);
+      Select_Tables (Source, Request, Tables, Retained_Count, Status);
       if not Results.Is_Success (Status) then
          return Status;
       end if;
 
-      if Source_Table_Count = 0 or else Source_Table_Count > Max_Subset_Tables then
-         return Results.Failure (Errors.Capacity_Exceeded);
-      end if;
-
       Total := Interfaces.Unsigned_64 (Header_Size);
-      for Index in 1 .. Source_Table_Count loop
+      for Rank in 1 .. Retained_Count loop
          declare
-            Info : Faces.Table_Info;
+            Index : constant Positive := Rank_Index (Tables, Retained_Count, Rank);
+            Info : constant Faces.Table_Info := Tables (Index).Info;
          begin
-            Status := Faces.Table (Source, 0, Index, Info);
-            if not Results.Is_Success (Status) then
-               return Status;
-            end if;
-
-            if Request.Table_Policy = Retain_All_Tables
-              or else Contains_Table (Request, Faces.Tag (Info))
-            then
-               Retained_Count := Retained_Count + 1;
-               Total :=
-                 Total
-                 + Interfaces.Unsigned_64 (Record_Size)
-                 + Interfaces.Unsigned_64 (Aligned_Length (Byte_Count (Faces.Length (Info))));
-            end if;
+            Total :=
+              Total
+              + Interfaces.Unsigned_64 (Record_Size)
+              + Interfaces.Unsigned_64 (Aligned_Length (Byte_Count (Faces.Length (Info))));
          end;
       end loop;
 
-      if Retained_Count = 0 then
-         return Results.Failure (Errors.Invalid_Argument);
-      elsif Total > Interfaces.Unsigned_64 (Byte_Count'Last) then
+      if Total > Interfaces.Unsigned_64 (Byte_Count'Last) then
          return Results.Failure (Errors.Arithmetic_Overflow);
       end if;
 
@@ -1412,50 +1632,31 @@ package body Shaping.Subsetting is
       Required : out Byte_Count) return Results.Status
      with SPARK_Mode => Off
    is
-      Source_Table_Count : Natural;
+      Tables : Table_Selection_Array;
       Retained_Count : Natural := 0;
       Status : Results.Status;
       Total : Interfaces.Unsigned_64;
    begin
       Required := 0;
-      if not Faces.Is_Valid (Source) or else Faces.Face_Count (Source) = 0 then
-         return Results.Failure (Errors.Invalid_Argument);
-      end if;
-
-      Status := Faces.Table_Count (Source, 0, Source_Table_Count);
+      Select_Tables (Source, Request, Tables, Retained_Count, Status);
       if not Results.Is_Success (Status) then
          return Status;
       end if;
 
-      if Source_Table_Count = 0 or else Source_Table_Count > Max_Subset_Tables then
-         return Results.Failure (Errors.Capacity_Exceeded);
-      end if;
-
       Total := Interfaces.Unsigned_64 (WOFF_Header_Size);
-      for Index in 1 .. Source_Table_Count loop
+      for Rank in 1 .. Retained_Count loop
          declare
-            Info : Faces.Table_Info;
+            Index : constant Positive := Rank_Index (Tables, Retained_Count, Rank);
+            Info : constant Faces.Table_Info := Tables (Index).Info;
          begin
-            Status := Faces.Table (Source, 0, Index, Info);
-            if not Results.Is_Success (Status) then
-               return Status;
-            end if;
-
-            if Request.Table_Policy = Retain_All_Tables
-              or else Contains_Table (Request, Faces.Tag (Info))
-            then
-               Retained_Count := Retained_Count + 1;
-               Total :=
-                 Total
-                 + Interfaces.Unsigned_64 (WOFF_Record_Size)
-                 + Interfaces.Unsigned_64 (Aligned_Length (Byte_Count (Faces.Length (Info))));
-            end if;
+            Total :=
+              Total
+              + Interfaces.Unsigned_64 (WOFF_Record_Size)
+              + Interfaces.Unsigned_64 (Aligned_Length (Byte_Count (Faces.Length (Info))));
          end;
       end loop;
 
-      if Retained_Count = 0 then
-         return Results.Failure (Errors.Invalid_Argument);
-      elsif Total > Interfaces.Unsigned_64 (Byte_Count'Last) then
+      if Total > Interfaces.Unsigned_64 (Byte_Count'Last) then
          return Results.Failure (Errors.Arithmetic_Overflow);
       end if;
 
@@ -1474,7 +1675,6 @@ package body Shaping.Subsetting is
       Writer : Internal.Byte_Writers.Byte_Writer :=
         Internal.Byte_Writers.Create (Internal.Byte_Writers.Writable_Byte_Array_Access (Output));
       Tables : Table_Selection_Array;
-      Source_Table_Count : Natural;
       Retained_Count : Natural := 0;
       Status : Results.Status;
       Search_Range : Natural := 16;
@@ -1501,39 +1701,9 @@ package body Shaping.Subsetting is
          return Results.Failure (Errors.Capacity_Exceeded);
       end if;
 
-      if not Faces.Is_Valid (Source) or else Faces.Face_Count (Source) = 0 then
-         return Results.Failure (Errors.Invalid_Argument);
-      end if;
-
-      Status := Faces.Table_Count (Source, 0, Source_Table_Count);
+      Select_Tables (Source, Request, Tables, Retained_Count, Status);
       if not Results.Is_Success (Status) then
          return Status;
-      end if;
-
-      if Source_Table_Count = 0 or else Source_Table_Count > Max_Subset_Tables then
-         return Results.Failure (Errors.Capacity_Exceeded);
-      end if;
-
-      for Index in 1 .. Source_Table_Count loop
-         declare
-            Info : Faces.Table_Info;
-         begin
-            Status := Faces.Table (Source, 0, Index, Info);
-            if not Results.Is_Success (Status) then
-               return Status;
-            end if;
-
-            if Request.Table_Policy = Retain_All_Tables
-              or else Contains_Table (Request, Faces.Tag (Info))
-            then
-               Retained_Count := Retained_Count + 1;
-               Tables (Retained_Count) := (Info => Info, Retained => True);
-            end if;
-         end;
-      end loop;
-
-      if Retained_Count = 0 then
-         return Results.Failure (Errors.Invalid_Argument);
       end if;
 
       while Power * 2 <= Retained_Count loop
@@ -1668,10 +1838,7 @@ package body Shaping.Subsetting is
             Tag : constant Tags.Table_Tag := Faces.Tag (Tables (Index).Info);
          begin
             Result.Table_Tags (Rank) := Tag;
-            Result.Table_Reasons (Rank) :=
-              (if Request.Table_Policy = Retain_Requested_Tables
-               then Directly_Requested
-               else Policy_Retained);
+            Result.Table_Reasons (Rank) := Tables (Index).Reason;
          end;
       end loop;
       Result.Face := Reopened;
@@ -1698,7 +1865,6 @@ package body Shaping.Subsetting is
       Writer : Internal.Byte_Writers.Byte_Writer :=
         Internal.Byte_Writers.Create (Internal.Byte_Writers.Writable_Byte_Array_Access (Output));
       Tables : Table_Selection_Array;
-      Source_Table_Count : Natural;
       Retained_Count : Natural := 0;
       Status : Results.Status;
       Payload_Offset : Byte_Count;
@@ -1718,39 +1884,9 @@ package body Shaping.Subsetting is
          return Results.Failure (Errors.Capacity_Exceeded);
       end if;
 
-      if not Faces.Is_Valid (Source) or else Faces.Face_Count (Source) = 0 then
-         return Results.Failure (Errors.Invalid_Argument);
-      end if;
-
-      Status := Faces.Table_Count (Source, 0, Source_Table_Count);
+      Select_Tables (Source, Request, Tables, Retained_Count, Status);
       if not Results.Is_Success (Status) then
          return Status;
-      end if;
-
-      if Source_Table_Count = 0 or else Source_Table_Count > Max_Subset_Tables then
-         return Results.Failure (Errors.Capacity_Exceeded);
-      end if;
-
-      for Index in 1 .. Source_Table_Count loop
-         declare
-            Info : Faces.Table_Info;
-         begin
-            Status := Faces.Table (Source, 0, Index, Info);
-            if not Results.Is_Success (Status) then
-               return Status;
-            end if;
-
-            if Request.Table_Policy = Retain_All_Tables
-              or else Contains_Table (Request, Faces.Tag (Info))
-            then
-               Retained_Count := Retained_Count + 1;
-               Tables (Retained_Count) := (Info => Info, Retained => True);
-            end if;
-         end;
-      end loop;
-
-      if Retained_Count = 0 then
-         return Results.Failure (Errors.Invalid_Argument);
       end if;
 
       Payload_Offset := WOFF_Header_Size + Byte_Count (Retained_Count) * WOFF_Record_Size;
@@ -1887,10 +2023,7 @@ package body Shaping.Subsetting is
             Tag : constant Tags.Table_Tag := Faces.Tag (Tables (Index).Info);
          begin
             Result.Table_Tags (Rank) := Tag;
-            Result.Table_Reasons (Rank) :=
-              (if Request.Table_Policy = Retain_Requested_Tables
-               then Directly_Requested
-               else Policy_Retained);
+            Result.Table_Reasons (Rank) := Tables (Index).Reason;
          end;
       end loop;
       Result.Face := Reopened;

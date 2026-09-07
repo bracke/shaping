@@ -644,7 +644,8 @@
         "Output length estimators share retained table and alignment semantics with writers",
         "Subset output writers preflight estimated output sizes before writing caller storage",
         "Subset glyph maps cover explicit glyph selections and glyph-range selections with checked arithmetic",
-        "Subset closure counters are published only after output reopening and graph closure succeed"
+        "Subset closure counters are published only after output reopening and graph closure succeed",
+        "Shared table selection expands known structural table dependencies for estimators and writers"
       ],
       "unproved_checks": [],
       "justification": "Bounded subset request, workspace, SFNT output, WOFF output, and result model target"

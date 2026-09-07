@@ -589,6 +589,7 @@ procedure Shaping_Tests is
    Head_Font_Data : aliased Shaping.Byte_Array := [1 .. 88 => 0];
    Small_Serialized_Data : aliased Shaping.Byte_Array := [1 .. 20 => 0];
    Two_Table_Data : aliased Shaping.Byte_Array := [1 .. 52 => 0];
+   Dependency_Table_Data : aliased Shaping.Byte_Array := [1 .. 52 => 0];
    Duplicate_Table_Data : aliased Shaping.Byte_Array := [1 .. 52 => 0];
    Overlap_Table_Data : aliased Shaping.Byte_Array := [1 .. 52 => 0];
    Subset_Output : aliased Shaping.Byte_Array := [1 .. 64 => 0];
@@ -7563,6 +7564,79 @@ begin
         (Shaping.Subsetting.Retained_Table_Reason (Subset_Result, 1)
          = Shaping.Subsetting.Policy_Retained,
          "policy subset retained table reason");
+   end;
+
+   declare
+      Request : Shaping.Subsetting.Subset_Request :=
+        Shaping.Subsetting.With_Table_Retention
+          (Shaping.Subsetting.Defaults,
+           Shaping.Subsetting.Retain_Requested_Tables);
+      Updated_Request : Shaping.Subsetting.Subset_Request;
+      Workspace : Shaping.Subsetting.Subset_Workspace;
+      Result : Shaping.Subsetting.Subset_Result;
+      Subset_Face : Shaping.Faces.Face;
+      Estimated_Length : Shaping.Byte_Count;
+      Cmap_Tag : constant Shaping.Tags.Table_Tag :=
+        Shaping.Tags.Table_Tag (Shaping.Tags.Make ('c', 'm', 'a', 'p'));
+      Maxp_Tag : constant Shaping.Tags.Table_Tag :=
+        Shaping.Tags.Table_Tag (Shaping.Tags.Make ('m', 'a', 'x', 'p'));
+   begin
+      Status :=
+        Shaping.Internal.Synthetic_SFNT.Build_Two_Tables
+          (Output => Dependency_Table_Data'Unchecked_Access,
+           First_Tag => 16#636D_6170#,
+           First_Payload => Payload,
+           Second_Tag => 16#6D61_7870#,
+           Second_Payload => Other_Payload,
+           Duplicate_Tag => False,
+           Overlap_Tables => False,
+           Written => Written);
+      Assert (Shaping.Results.Is_Success (Status), "dependency-table sfnt builds");
+
+      Status := Shaping.Faces.From_Owned_Bytes (Dependency_Table_Data'Unchecked_Access, Face);
+      Assert (Shaping.Results.Is_Success (Status), "dependency-table face validates");
+      Status := Shaping.Subsetting.Include_Table (Request, Cmap_Tag, Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "dependency table request includes cmap");
+      Request := Updated_Request;
+      Status :=
+        Shaping.Subsetting.Estimate_SFNT_Output_Length
+          (Source => Face,
+           Request => Request,
+           Required => Estimated_Length);
+      Assert (Shaping.Results.Is_Success (Status), "dependency subset estimate succeeds");
+      Assert (Estimated_Length = 52, "dependency subset estimate includes maxp");
+      Status :=
+        Shaping.Subsetting.Subset_To_SFNT
+          (Source => Face,
+           Request => Request,
+           Workspace => Workspace,
+           Output => Subset_Output'Unchecked_Access,
+           Result => Result);
+      Assert (Shaping.Results.Is_Success (Status), "dependency subset succeeds");
+      Assert (Shaping.Subsetting.Retained_Table_Count (Result) = 2,
+              "dependency subset retains two tables");
+      Assert (Shaping.Subsetting.Retained_Table (Result, 1) = Cmap_Tag,
+              "dependency subset direct table");
+      Assert
+        (Shaping.Subsetting.Retained_Table_Reason (Result, 1)
+         = Shaping.Subsetting.Directly_Requested,
+         "dependency subset direct table reason");
+      Assert (Shaping.Subsetting.Retained_Table (Result, 2) = Maxp_Tag,
+              "dependency subset transitive table");
+      Assert
+        (Shaping.Subsetting.Retained_Table_Reason (Result, 2)
+         = Shaping.Subsetting.Transitively_Required,
+         "dependency subset transitive table reason");
+      Assert (Shaping.Subsetting.Closure_Node_Count (Result) = 2,
+              "dependency subset closure node count");
+      Assert (Shaping.Subsetting.Closure_Edge_Count (Result) = 1,
+              "dependency subset closure edge count");
+      Assert (Shaping.Subsetting.Closure_Round_Count (Result) = 1,
+              "dependency subset closure round count");
+      Subset_Face := Shaping.Subsetting.Reopened_Face (Result);
+      Assert (Shaping.Faces.Is_Valid (Subset_Face), "dependency subset reopens");
+      Assert (Shaping.Faces.First_Table_Count (Subset_Face) = 2,
+              "dependency subset reopened table count");
    end;
 
    Status :=

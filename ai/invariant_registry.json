@@ -1235,6 +1235,15 @@
       "failure_behavior": "unsuccessful result with zero closure counters"
     },
     {
+      "id": "INV-SUBSET-TABLE-CLOSURE-001",
+      "statement": "Requested-table subsets retain known present table dependencies as transitive requirements.",
+      "enforcing_package": "Shaping.Subsetting",
+      "aunit_coverage": ["Subsetting_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "transitive table omitted from output and reopened-result validation fails"
+    },
+    {
       "id": "INV-COMPAT-COMPARE-001",
       "statement": "Compatibility comparison reports the first material shape-result difference deterministically.",
       "enforcing_package": "Shaping.Compatibility",
