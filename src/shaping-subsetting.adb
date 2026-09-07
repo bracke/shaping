@@ -3046,6 +3046,7 @@ package body Shaping.Subsetting is
      with SPARK_Mode
    is
       Cursor : Natural := 0;
+      Dense_Base : Interfaces.Unsigned_64;
 
       function Has_Capacity (Length : Natural) return Boolean is
         (Cursor <= Output'Length and then Length <= Output'Length - Cursor);
@@ -3290,6 +3291,48 @@ package body Shaping.Subsetting is
          Put (",""last"":", Status);
          Put_U64 (Interfaces.Unsigned_64 (Result.Glyph_Ranges (Index).Last), Status);
          Put ("}", Status);
+      end loop;
+      Put ("]", Status);
+      Put (",""glyph_map_entries"":[", Status);
+      for Index in 1 .. Result.Glyph_Count loop
+         if Index > 1 then
+            Put (",", Status);
+         end if;
+
+         Put ("{""old_first"":", Status);
+         Put_U64 (Interfaces.Unsigned_64 (Result.Glyphs (Index)), Status);
+         Put (",""old_last"":", Status);
+         Put_U64 (Interfaces.Unsigned_64 (Result.Glyphs (Index)), Status);
+         Put (",""new_first"":", Status);
+         if Result.Policy = Dense_Renumbering then
+            Put_U64 (Interfaces.Unsigned_64 (Index - 1), Status);
+         else
+            Put_U64 (Interfaces.Unsigned_64 (Result.Glyphs (Index)), Status);
+         end if;
+         Put ("}", Status);
+      end loop;
+      Dense_Base := Interfaces.Unsigned_64 (Result.Glyph_Count);
+      for Index in 1 .. Result.Glyph_Range_Count loop
+         if Result.Glyph_Count > 0 or else Index > 1 then
+            Put (",", Status);
+         end if;
+
+         Put ("{""old_first"":", Status);
+         Put_U64 (Interfaces.Unsigned_64 (Result.Glyph_Ranges (Index).First), Status);
+         Put (",""old_last"":", Status);
+         Put_U64 (Interfaces.Unsigned_64 (Result.Glyph_Ranges (Index).Last), Status);
+         Put (",""new_first"":", Status);
+         if Result.Policy = Dense_Renumbering then
+            Put_U64 (Dense_Base, Status);
+         else
+            Put_U64 (Interfaces.Unsigned_64 (Result.Glyph_Ranges (Index).First), Status);
+         end if;
+         Put ("}", Status);
+         Dense_Base :=
+           Dense_Base
+           + Interfaces.Unsigned_64 (Result.Glyph_Ranges (Index).Last)
+           - Interfaces.Unsigned_64 (Result.Glyph_Ranges (Index).First)
+           + 1;
       end loop;
       Put ("]", Status);
       Put (",""code_point_ranges"":[", Status);

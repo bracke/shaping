@@ -7590,6 +7590,17 @@ begin
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """glyph_ranges"":[{""first"":50,""last"":55}]"),
          "subset result json glyph ranges");
       Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """glyph_map_entries"":"),
+         "subset result json glyph map entries");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written),
+                   """old_first"":42,""old_last"":42,""new_first"":0"),
+         "subset result json explicit glyph map");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written),
+                   """old_first"":50,""old_last"":55,""new_first"":1"),
+         "subset result json glyph range map");
+      Assert
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """code_point_ranges"":[{""first"":65,""last"":65}"),
          "subset result json code point ranges");
       Assert

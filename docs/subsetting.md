@@ -43,6 +43,7 @@ Stage 12 adds the first bounded public subsetting API.
 * reopened output-face validation;
 * retained table tags and retention reasons;
 * retained glyph queries;
+* compact glyph-map reporting;
 * old-to-new and new-to-old glyph map queries.
 
 The current implementation operates on already validated `Shaping.Faces.Face`
@@ -80,10 +81,10 @@ glyph-ID policy, table-retention policy, unknown-table policy, output
 fingerprint, closure graph counters, retained table count, and retained
 selection counts.  It also
 includes retained table tag bytes and typed retention reason codes, closure
-graph nodes and edges, explicit glyph IDs, glyph ranges, and Unicode scalar
-ranges.  The same report includes retained axes, named instances, axis pins,
-palettes, feature records, scripts, language systems, names, explicit
-dependency roots, and structured diagnostics.  The
+graph nodes and edges, explicit glyph IDs, glyph ranges, compact glyph-map
+entries, and Unicode scalar ranges.  The same report includes retained axes,
+named instances, axis pins, palettes, feature records, scripts, language
+systems, names, explicit dependency roots, and structured diagnostics.  The
 serializer writes into caller-owned `String` storage and returns a structured
 capacity failure with `Written = 0` when the buffer is too small.
 
@@ -114,6 +115,9 @@ subset glyph IDs first in request order, followed by requested glyph ranges in
 request order.  With `Retain_Original_Glyph_IDs`, retained glyphs map to
 themselves.  Map queries outside the retained set return a structured
 `Invalid_Argument` status and clear the output glyph.
+Subset-result JSON reports publish the same mapping as compact
+`glyph_map_entries` records containing an old glyph range and the first
+corresponding output glyph ID.
 
 `Shaping.Internal.Subset_Graphs` provides the bounded dependency graph kernel
 used by later closure passes.  It stores typed retention nodes and directed

@@ -654,7 +654,8 @@
         "Subset output fingerprints are computed from reopened output bytes through cryptolib",
         "Subset output capacity failures publish bounded structured diagnostics",
         "Subset output dispatch routes only single-face SFNT, WOFF, and WOFF2 request targets",
-        "Automatic unknown-table retention follows the request policy before serialization"
+        "Automatic unknown-table retention follows the request policy before serialization",
+        "Subset-result glyph maps serialize as compact bounded old-range to new-first entries"
       ],
       "unproved_checks": [],
       "justification": "Bounded subset request, workspace, SFNT output, WOFF output, and result model target"
