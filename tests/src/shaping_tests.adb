@@ -7605,6 +7605,17 @@ begin
               "woff2 subset oversized output requires exact length");
       Assert (not Shaping.Subsetting.Is_Success (Subset_Result),
               "failed oversized woff2 subset result not successful");
+      Status :=
+        Shaping.Subsetting.Subset_To_WOFF2
+          (Source => Face,
+           Request => Request,
+           Workspace => Workspace,
+           Output => Small_Subset_Output'Unchecked_Access,
+           Result => Subset_Result);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "woff2 subset small output capacity failure");
+      Assert (not Shaping.Subsetting.Is_Success (Subset_Result),
+              "failed small woff2 subset result not successful");
 
       Status :=
         Shaping.Subsetting.Subset_To_SFNT
