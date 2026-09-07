@@ -20,10 +20,13 @@ Stage 12 adds the first bounded public subsetting API.
 * requested language-system retention;
 * requested OpenType name retention;
 * requested explicit dependency roots;
+* requested output container format;
 * typed internal subset dependency graphs;
 * reusable subset workspace accounting;
+* deterministic request-format output length estimation;
 * deterministic SFNT and WOFF output length estimation;
 * deterministic untransformed WOFF2 output length estimation;
+* caller-owned request-format output storage;
 * caller-owned SFNT output storage;
 * caller-owned uncompressed WOFF output storage;
 * caller-owned untransformed WOFF2 output storage;
@@ -52,6 +55,12 @@ Base128 lengths.  Web-font outputs validate by reopening through the same face
 path.  In this foundation pass the WOFF and WOFF2 output buffers are validated
 as whole borrowed containers, so callers provide exact-size web-font storage
 for successful reopening.
+
+Requests default to SFNT output.  `Set_Output_Format` accepts SFNT, WOFF, and
+WOFF2 output targets and rejects collection formats with a structured
+`Invalid_Argument` status.  `Estimate_Output_Length` and `Subset_To_Output`
+dispatch through the request output format while preserving the same bounded
+writer and reopening guarantees as the format-specific APIs.
 
 A successful subset result guarantees that the bytes written to caller storage
 can be reopened by `shaping`.  Capacity or validation failures leave the result

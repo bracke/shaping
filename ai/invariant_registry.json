@@ -1298,6 +1298,15 @@
       "failure_behavior": "transitive table omitted from output and reopened-result validation fails"
     },
     {
+      "id": "INV-SUBSET-OUTPUT-FORMAT-001",
+      "statement": "Subset request output dispatch accepts only single-face output formats.",
+      "enforcing_package": "Shaping.Subsetting",
+      "aunit_coverage": ["Subsetting_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "collection output requests fail with Invalid_Argument before serialization"
+    },
+    {
       "id": "INV-COMPAT-COMPARE-001",
       "statement": "Compatibility comparison reports the first material shape-result difference deterministically.",
       "enforcing_package": "Shaping.Compatibility",

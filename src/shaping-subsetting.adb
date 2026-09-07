@@ -1108,6 +1108,7 @@ package body Shaping.Subsetting is
    begin
       return (Glyph_Policy => Retain_Original_Glyph_IDs,
               Table_Policy => Retain_All_Tables,
+              Target_Format => Containers.SFNT_Format,
               Glyphs => [others => 0],
               Glyph_Count => 0,
               Glyph_Ranges => [others => <>],
@@ -1156,6 +1157,45 @@ package body Shaping.Subsetting is
       Updated.Table_Policy := Policy;
       return Updated;
    end With_Table_Retention;
+
+   function Set_Output_Format
+     (Request : Subset_Request;
+      Format  : Containers.Container_Format;
+      Result  : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Set_Output_Format_Checked (Request, Format, Result, Status);
+      return Status;
+   end Set_Output_Format;
+
+   procedure Set_Output_Format_Checked
+     (Request : Subset_Request;
+      Format  : Containers.Container_Format;
+      Result  : out Subset_Request;
+      Status  : out Results.Status)
+     with SPARK_Mode
+   is
+   begin
+      Result := Request;
+      case Format is
+         when Containers.SFNT_Format | Containers.WOFF_Format | Containers.WOFF2_Format =>
+            Result.Target_Format := Format;
+            Status := Results.Success;
+
+         when Containers.TTC_Format | Containers.OTC_Format =>
+            Status := Results.Failure (Errors.Invalid_Argument);
+      end case;
+   end Set_Output_Format_Checked;
+
+   function Requested_Output_Format
+     (Request : Subset_Request) return Containers.Container_Format
+     with SPARK_Mode
+   is
+   begin
+      return Request.Target_Format;
+   end Requested_Output_Format;
 
    function Include_Glyph
      (Request : Subset_Request;
@@ -1872,6 +1912,29 @@ package body Shaping.Subsetting is
       return Results.Success;
    end Estimate_WOFF2_Output_Length;
 
+   function Estimate_Output_Length
+     (Source   : Faces.Face;
+      Request  : Subset_Request;
+      Required : out Byte_Count) return Results.Status
+     with SPARK_Mode => Off
+   is
+   begin
+      case Request.Target_Format is
+         when Containers.SFNT_Format =>
+            return Estimate_SFNT_Output_Length (Source, Request, Required);
+
+         when Containers.WOFF_Format =>
+            return Estimate_WOFF_Output_Length (Source, Request, Required);
+
+         when Containers.WOFF2_Format =>
+            return Estimate_WOFF2_Output_Length (Source, Request, Required);
+
+         when Containers.TTC_Format | Containers.OTC_Format =>
+            Required := 0;
+            return Results.Failure (Errors.Invalid_Argument);
+      end case;
+   end Estimate_Output_Length;
+
    function Subset_To_SFNT
      (Source    : Faces.Face;
       Request   : Subset_Request;
@@ -2432,6 +2495,32 @@ package body Shaping.Subsetting is
 
       return Results.Success;
    end Subset_To_WOFF2;
+
+   function Subset_To_Output
+     (Source    : Faces.Face;
+      Request   : Subset_Request;
+      Workspace : in out Subset_Workspace;
+      Output    : not null Output_Buffer_Access;
+      Result    : out Subset_Result) return Results.Status
+     with SPARK_Mode => Off
+   is
+   begin
+      case Request.Target_Format is
+         when Containers.SFNT_Format =>
+            return Subset_To_SFNT (Source, Request, Workspace, Output, Result);
+
+         when Containers.WOFF_Format =>
+            return Subset_To_WOFF (Source, Request, Workspace, Output, Result);
+
+         when Containers.WOFF2_Format =>
+            return Subset_To_WOFF2 (Source, Request, Workspace, Output, Result);
+
+         when Containers.TTC_Format | Containers.OTC_Format =>
+            Clear_Result (Request, Result);
+            Reset (Workspace);
+            return Results.Failure (Errors.Invalid_Argument);
+      end case;
+   end Subset_To_Output;
 
    function Is_Success (Result : Subset_Result) return Boolean
      with SPARK_Mode

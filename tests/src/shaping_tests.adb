@@ -6676,6 +6676,19 @@ begin
       Dependency_Result : Shaping.Subsetting.Explicit_Dependency;
       Closure_Edge_Result : Shaping.Subsetting.Closure_Edge;
    begin
+      Assert
+        (Shaping.Subsetting.Requested_Output_Format (Request) = Shaping.Containers.SFNT_Format,
+         "subset default output format");
+      Status :=
+        Shaping.Subsetting.Set_Output_Format
+          (Request => Request,
+           Format => Shaping.Containers.TTC_Format,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "subset rejects collection output format");
+      Assert
+        (Shaping.Subsetting.Requested_Output_Format (Updated_Request) = Shaping.Containers.SFNT_Format,
+         "subset rejected output format leaves request unchanged");
       Status :=
         Shaping.Subsetting.Include_Glyph
           (Request => Request,
@@ -7478,6 +7491,35 @@ begin
       Assert (Shaping.Results.Is_Success (Status), "woff2 subset table metadata");
       Assert (Shaping.Tags.Image (Shaping.Tags.Tag_Value (Shaping.Faces.Tag (Table_Info))) = "head",
               "woff2 subset retained head tag");
+      Status :=
+        Shaping.Subsetting.Set_Output_Format
+          (Request => Request,
+           Format => Shaping.Containers.WOFF2_Format,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "subset sets woff2 output format");
+      Assert
+        (Shaping.Subsetting.Requested_Output_Format (Updated_Request) = Shaping.Containers.WOFF2_Format,
+         "subset requested woff2 output format");
+      Status :=
+        Shaping.Subsetting.Estimate_Output_Length
+          (Source => Face,
+           Request => Updated_Request,
+           Required => Estimated_Subset_Length);
+      Assert (Shaping.Results.Is_Success (Status), "subset generic estimate succeeds");
+      Assert (Estimated_Subset_Length = 54, "subset generic estimate value");
+      Status :=
+        Shaping.Subsetting.Subset_To_Output
+          (Source => Face,
+           Request => Updated_Request,
+           Workspace => Workspace,
+           Output => WOFF2_Subset_Output'Unchecked_Access,
+           Result => Subset_Result);
+      Assert (Shaping.Results.Is_Success (Status), "subset generic output succeeds");
+      Assert (Shaping.Subsetting.Is_Success (Subset_Result), "generic subset result successful");
+      Assert (Shaping.Subsetting.Output_Length (Subset_Result) = 54,
+              "generic subset output length");
+      Assert (Shaping.Subsetting.Output_Format (Subset_Result) = Shaping.Containers.WOFF2_Format,
+              "generic subset output format");
       Status :=
         Shaping.Subsetting.Serialize_Result
           (Result => Subset_Result,

@@ -105,6 +105,36 @@ package Shaping.Subsetting is
       Policy  : Table_Retention_Policy) return Subset_Request
      with SPARK_Mode;
 
+   --  Set the deterministic subset output format on a request.
+   --  @param Request Existing request.
+   --  @param Format Output container format to produce.
+   --  @param Result Updated request when successful.
+   --  @return Success unless Format is a collection format.
+   function Set_Output_Format
+     (Request : Subset_Request;
+      Format  : Containers.Container_Format;
+      Result  : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off;
+
+   --  Set the deterministic subset output format through a SPARK-compatible profile.
+   --  @param Request Existing request.
+   --  @param Format Output container format to produce.
+   --  @param Result Updated request when successful.
+   --  @param Status Success unless Format is a collection format.
+   procedure Set_Output_Format_Checked
+     (Request : Subset_Request;
+      Format  : Containers.Container_Format;
+      Result  : out Subset_Request;
+      Status  : out Results.Status)
+     with SPARK_Mode;
+
+   --  Return the deterministic subset output format requested by a request.
+   --  @param Request Request to inspect.
+   --  @return Requested output container format.
+   function Requested_Output_Format
+     (Request : Subset_Request) return Containers.Container_Format
+     with SPARK_Mode;
+
    --  Add one glyph to a subset request.
    --  @param Request Existing request.
    --  @param Glyph Glyph ID to retain.
@@ -512,6 +542,17 @@ package Shaping.Subsetting is
       Required : out Byte_Count) return Results.Status
      with SPARK_Mode => Off;
 
+   --  Estimate the deterministic subset output length for the request format.
+   --  @param Source Validated source face.
+   --  @param Request Normalized subset request.
+   --  @param Required Required output byte count when successful.
+   --  @return Success unless validation or request selection fails.
+   function Estimate_Output_Length
+     (Source   : Faces.Face;
+      Request  : Subset_Request;
+      Required : out Byte_Count) return Results.Status
+     with SPARK_Mode => Off;
+
    --  Create a deterministic SFNT subset in caller-provided storage.
    --  @param Source Validated source face.
    --  @param Request Normalized subset request.
@@ -550,6 +591,21 @@ package Shaping.Subsetting is
    --  @param Result Immutable subset result when successful.
    --  @return Success unless validation, capacity, or reopening fails.
    function Subset_To_WOFF2
+     (Source    : Faces.Face;
+      Request   : Subset_Request;
+      Workspace : in out Subset_Workspace;
+      Output    : not null Output_Buffer_Access;
+      Result    : out Subset_Result) return Results.Status
+     with SPARK_Mode => Off;
+
+   --  Create a deterministic subset using the request output format.
+   --  @param Source Validated source face.
+   --  @param Request Normalized subset request.
+   --  @param Workspace Reusable workspace for closure and accounting.
+   --  @param Output Caller-provided output bytes.
+   --  @param Result Immutable subset result when successful.
+   --  @return Success unless validation, capacity, or reopening fails.
+   function Subset_To_Output
      (Source    : Faces.Face;
       Request   : Subset_Request;
       Workspace : in out Subset_Workspace;
@@ -979,6 +1035,7 @@ private
    type Subset_Request is record
       Glyph_Policy : Glyph_ID_Policy := Retain_Original_Glyph_IDs;
       Table_Policy : Table_Retention_Policy := Retain_All_Tables;
+      Target_Format : Containers.Container_Format := Containers.SFNT_Format;
       Glyphs : Glyph_Array := [others => 0];
       Glyph_Count : Natural range 0 .. Max_Subset_Glyphs := 0;
       Glyph_Ranges : Glyph_Range_Array := [others => <>];
