@@ -17,8 +17,10 @@ package body Shaping.Subsetting is
    Record_Size : constant Byte_Count := 16;
    WOFF_Header_Size : constant Byte_Count := 44;
    WOFF_Record_Size : constant Byte_Count := 20;
+   WOFF2_Header_Size : constant Byte_Count := 48;
    Signature_TrueType : constant Interfaces.Unsigned_32 := 16#0001_0000#;
    Signature_WOFF : constant Interfaces.Unsigned_32 := 16#774F_4646#;
+   Signature_WOFF2 : constant Interfaces.Unsigned_32 := 16#774F_4632#;
    Tag_Head : constant Tags.Table_Tag := Tags.Table_Tag (Tags.Make ('h', 'e', 'a', 'd'));
    Tag_CBDT : constant Tags.Table_Tag := Tags.Table_Tag (Tags.Make ('C', 'B', 'D', 'T'));
    Tag_CBLC : constant Tags.Table_Tag := Tags.Table_Tag (Tags.Make ('C', 'B', 'L', 'C'));
@@ -106,6 +108,12 @@ package body Shaping.Subsetting is
 
    function Aligned_Length (Length : Byte_Count) return Byte_Count;
 
+   function Base_128_Length (Value : Byte_Count) return Byte_Count;
+
+   function WOFF2_Known_Tag_Index
+     (Tag   : Tags.Table_Tag;
+      Index : out Natural) return Boolean;
+
    function Rank_Index
      (Tables : Table_Selection_Array;
       Count  : Natural;
@@ -135,6 +143,11 @@ package body Shaping.Subsetting is
      (Source : Faces.Face;
       Info   : Faces.Table_Info;
       Writer : in out Internal.Byte_Writers.Byte_Writer) return Results.Status
+     with SPARK_Mode => Off;
+
+   function Write_Base_128
+     (Writer : in out Internal.Byte_Writers.Byte_Writer;
+      Value  : Byte_Count) return Results.Status
      with SPARK_Mode => Off;
 
    procedure Clear_Result
@@ -344,6 +357,55 @@ package body Shaping.Subsetting is
 
       return Length + (4 - Remainder);
    end Aligned_Length;
+
+   function Base_128_Length (Value : Byte_Count) return Byte_Count is
+   begin
+      if Value <= 16#7F# then
+         return 1;
+      elsif Value <= 16#3F_FF# then
+         return 2;
+      elsif Value <= 16#1F_FF_FF# then
+         return 3;
+      elsif Value <= 16#0F_FF_FF_FF# then
+         return 4;
+      end if;
+
+      return 5;
+   end Base_128_Length;
+
+   function WOFF2_Known_Tag_Index
+     (Tag   : Tags.Table_Tag;
+      Index : out Natural) return Boolean
+   is
+      Known_Tags : constant array (Natural range 0 .. 62) of Interfaces.Unsigned_32 :=
+        [16#636D_6170#, 16#6865_6164#, 16#6868_6561#, 16#686D_7478#,
+         16#6D61_7870#, 16#6E61_6D65#, 16#4F53_2F32#, 16#706F_7374#,
+         16#6376_7420#, 16#6670_676D#, 16#676C_7966#, 16#6C6F_6361#,
+         16#7072_6570#, 16#4346_4620#, 16#564F_5247#, 16#4542_4454#,
+         16#4542_4C43#, 16#6761_7370#, 16#6864_6D78#, 16#6B65_726E#,
+         16#4C54_5348#, 16#5043_4C54#, 16#5644_4D58#, 16#7668_6561#,
+         16#766D_7478#, 16#4241_5345#, 16#4744_4546#, 16#4750_4F53#,
+         16#4753_5542#, 16#4542_5343#, 16#4A53_5446#, 16#4D41_5448#,
+         16#4342_4454#, 16#4342_4C43#, 16#434F_4C52#, 16#4350_414C#,
+         16#5356_4720#, 16#7362_6978#, 16#6163_6E74#, 16#6176_6172#,
+         16#6264_6174#, 16#626C_6F63#, 16#6273_6C6E#, 16#6376_6172#,
+         16#6664_7363#, 16#6665_6174#, 16#666D_7478#, 16#6676_6172#,
+         16#676C_6F63#, 16#6776_6172#, 16#6861_6C74#, 16#6A75_7374#,
+         16#6C63_6172#, 16#6D6F_7274#, 16#6D6F_7278#, 16#6F70_6264#,
+         16#7072_6F70#, 16#7472_616B#, 16#5A61_7066#, 16#5369_6C66#,
+         16#476C_6174#, 16#476C_6F63#, 16#4665_6174#];
+      Packed : constant Interfaces.Unsigned_32 := Packed_Tag (Tag);
+   begin
+      for Candidate in Known_Tags'Range loop
+         if Known_Tags (Candidate) = Packed then
+            Index := Candidate;
+            return True;
+         end if;
+      end loop;
+
+      Index := 0;
+      return False;
+   end WOFF2_Known_Tag_Index;
 
    function Rank_Index
      (Tables : Table_Selection_Array;
@@ -611,6 +673,36 @@ package body Shaping.Subsetting is
 
       return Results.Success;
    end Write_Table;
+
+   function Write_Base_128
+     (Writer : in out Internal.Byte_Writers.Byte_Writer;
+      Value  : Byte_Count) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Length : constant Byte_Count := Base_128_Length (Value);
+      Shift : Natural;
+      Part : Byte;
+      Status : Results.Status;
+   begin
+      if Value = 0 then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      for Index in 1 .. Natural (Length) loop
+         Shift := Natural (Length) - Index;
+         Part := Byte ((Value / (128 ** Shift)) mod 128);
+         if Index < Natural (Length) then
+            Part := Part + 16#80#;
+         end if;
+
+         Status := Internal.Byte_Writers.Write_Byte (Writer, Part);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
+      end loop;
+
+      return Results.Success;
+   end Write_Base_128;
 
    procedure Clear_Result
      (Request : Subset_Request;
@@ -1714,6 +1806,52 @@ package body Shaping.Subsetting is
       return Results.Success;
    end Estimate_WOFF_Output_Length;
 
+   function Estimate_WOFF2_Output_Length
+     (Source   : Faces.Face;
+      Request  : Subset_Request;
+      Required : out Byte_Count) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Tables : Table_Selection_Array;
+      Retained_Count : Natural := 0;
+      Status : Results.Status;
+      Total : Interfaces.Unsigned_64;
+      Tag_Index : Natural;
+   begin
+      Required := 0;
+      Select_Tables (Source, Request, Tables, Retained_Count, Status);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Total := Interfaces.Unsigned_64 (WOFF2_Header_Size);
+      for Rank in 1 .. Retained_Count loop
+         declare
+            Index : constant Positive := Rank_Index (Tables, Retained_Count, Rank);
+            Info : constant Faces.Table_Info := Tables (Index).Info;
+            Length : constant Byte_Count := Byte_Count (Faces.Length (Info));
+         begin
+            if Length = 0 then
+               return Results.Failure (Errors.Invalid_Argument);
+            end if;
+
+            Total := Total + 1 + Interfaces.Unsigned_64 (Base_128_Length (Length));
+            if not WOFF2_Known_Tag_Index (Faces.Tag (Info), Tag_Index) then
+               Total := Total + 4;
+            end if;
+
+            Total := Total + Interfaces.Unsigned_64 (Length);
+         end;
+      end loop;
+
+      if Total > Interfaces.Unsigned_64 (Byte_Count'Last) then
+         return Results.Failure (Errors.Arithmetic_Overflow);
+      end if;
+
+      Required := Byte_Count (Total);
+      return Results.Success;
+   end Estimate_WOFF2_Output_Length;
+
    function Subset_To_SFNT
      (Source    : Faces.Face;
       Request   : Subset_Request;
@@ -2087,6 +2225,172 @@ package body Shaping.Subsetting is
       end if;
       return Results.Success;
    end Subset_To_WOFF;
+
+   function Subset_To_WOFF2
+     (Source    : Faces.Face;
+      Request   : Subset_Request;
+      Workspace : in out Subset_Workspace;
+      Output    : not null Output_Buffer_Access;
+      Result    : out Subset_Result) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Writer : Internal.Byte_Writers.Byte_Writer :=
+        Internal.Byte_Writers.Create (Internal.Byte_Writers.Writable_Byte_Array_Access (Output));
+      Tables : Table_Selection_Array;
+      Retained_Count : Natural := 0;
+      Status : Results.Status;
+      Required : Byte_Count;
+      Total_SFNT_Size : Interfaces.Unsigned_32;
+      Total_Payload_Size : Interfaces.Unsigned_32 := 0;
+      Reopened : Faces.Face;
+      Tag_Index : Natural;
+   begin
+      Clear_Result (Request, Result);
+      Reset (Workspace);
+
+      Status := Estimate_WOFF2_Output_Length (Source, Request, Required);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Required /= Byte_Count (Output.all'Length) then
+         return Results.Failure (Errors.Capacity_Exceeded);
+      end if;
+
+      Select_Tables (Source, Request, Tables, Retained_Count, Status);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Total_SFNT_Size :=
+        Interfaces.Unsigned_32 (Header_Size + Byte_Count (Retained_Count) * Record_Size);
+      for Rank in 1 .. Retained_Count loop
+         declare
+            Index : constant Positive := Rank_Index (Tables, Retained_Count, Rank);
+            Length : constant Byte_Count := Byte_Count (Faces.Length (Tables (Index).Info));
+         begin
+            Total_SFNT_Size := Total_SFNT_Size + Interfaces.Unsigned_32 (Aligned_Length (Length));
+            Total_Payload_Size := Total_Payload_Size + Interfaces.Unsigned_32 (Length);
+         end;
+      end loop;
+
+      Status := Internal.Byte_Writers.Write_U32_BE (Writer, Signature_WOFF2);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Internal.Byte_Writers.Write_U32_BE (Writer, Signature_TrueType);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Internal.Byte_Writers.Write_U32_BE (Writer, Interfaces.Unsigned_32 (Required));
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Internal.Byte_Writers.Write_U16_BE (Writer, Retained_Count);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Internal.Byte_Writers.Write_U32_BE (Writer, Total_SFNT_Size);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Internal.Byte_Writers.Write_U32_BE (Writer, Total_Payload_Size);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      for Ignored in 1 .. 5 loop
+         Status := Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
+      end loop;
+
+      for Rank in 1 .. Retained_Count loop
+         declare
+            Index : constant Positive := Rank_Index (Tables, Retained_Count, Rank);
+            Info : constant Faces.Table_Info := Tables (Index).Info;
+            Length : constant Byte_Count := Byte_Count (Faces.Length (Info));
+         begin
+            if WOFF2_Known_Tag_Index (Faces.Tag (Info), Tag_Index) then
+               Status := Internal.Byte_Writers.Write_Byte (Writer, Byte (Tag_Index));
+            else
+               Status := Internal.Byte_Writers.Write_Byte (Writer, 63);
+               if Results.Is_Success (Status) then
+                  Status := Internal.Byte_Writers.Write_U32_BE (Writer, Packed_Tag (Faces.Tag (Info)));
+               end if;
+            end if;
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            Status := Write_Base_128 (Writer, Length);
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+         end;
+      end loop;
+
+      for Rank in 1 .. Retained_Count loop
+         declare
+            Index : constant Positive := Rank_Index (Tables, Retained_Count, Rank);
+         begin
+            Status := Write_Table (Source, Tables (Index).Info, Writer);
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+         end;
+      end loop;
+
+      Result.Written := Internal.Byte_Writers.Length (Writer);
+      Status := Faces.From_Borrowed_Bytes (Output.all'Unrestricted_Access, Reopened);
+      if not Results.Is_Success (Status) then
+         Result.Written := 0;
+         return Status;
+      end if;
+
+      Result.Successful := True;
+      Result.Tables := Retained_Count;
+      Result.Format := Containers.WOFF2_Format;
+      for Rank in 1 .. Retained_Count loop
+         declare
+            Index : constant Positive := Rank_Index (Tables, Retained_Count, Rank);
+            Tag : constant Tags.Table_Tag := Faces.Tag (Tables (Index).Info);
+         begin
+            Result.Table_Tags (Rank) := Tag;
+            Result.Table_Reasons (Rank) := Tables (Index).Reason;
+         end;
+      end loop;
+      Result.Face := Reopened;
+      Publish_Request_Metadata (Request, Result);
+      Workspace.Retained_Tables := Retained_Count;
+      Publish_Closure_Metadata (Request, Tables, Retained_Count, Workspace, Result, Status);
+      if not Results.Is_Success (Status) then
+         Result.Written := 0;
+         Result.Successful := False;
+         return Status;
+      end if;
+
+      return Results.Success;
+   end Subset_To_WOFF2;
 
    function Is_Success (Result : Subset_Result) return Boolean
      with SPARK_Mode

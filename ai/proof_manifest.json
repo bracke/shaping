@@ -640,6 +640,8 @@
         "OpenType name selections are bounded request metadata copied into successful results",
         "Explicit dependency roots are bounded request metadata copied into successful results",
         "Subset_To_WOFF writes uncompressed WOFF records and reopens output before publication",
+        "Subset_To_WOFF2 writes untransformed WOFF2 records and reopens output before publication",
+        "WOFF2 subset output uses canonical bounded Base128 table-length encoding",
         "Serialize_Result writes bounded subset-report JSON from all immutable retention metadata",
         "Output length estimators share retained table and alignment semantics with writers",
         "Subset output writers preflight estimated output sizes before writing caller storage",

@@ -595,6 +595,7 @@ procedure Shaping_Tests is
    Overlap_Table_Data : aliased Shaping.Byte_Array := [1 .. 52 => 0];
    Subset_Output : aliased Shaping.Byte_Array := [1 .. 64 => 0];
    WOFF_Subset_Output : aliased Shaping.Byte_Array := [1 .. 68 => 0];
+   WOFF2_Subset_Output : aliased Shaping.Byte_Array := [1 .. 54 => 0];
    Oversized_WOFF_Subset_Output : aliased Shaping.Byte_Array := [1 .. 128 => 0];
    Small_Subset_Output : aliased Shaping.Byte_Array := [1 .. 20 => 0];
    Second_Font_Data : aliased Shaping.Byte_Array := [1 .. 32 => 0];
@@ -7430,6 +7431,43 @@ begin
       Assert (Shaping.Tags.Image (Shaping.Tags.Tag_Value (Shaping.Faces.Tag (Table_Info))) = "head",
               "woff subset retained head tag");
       Status :=
+        Shaping.Subsetting.Estimate_WOFF2_Output_Length
+          (Source => Face,
+           Request => Request,
+           Required => Estimated_Subset_Length);
+      Assert (Shaping.Results.Is_Success (Status), "subset woff2 estimate succeeds");
+      Assert (Estimated_Subset_Length = 54, "subset woff2 estimate value");
+      Status :=
+        Shaping.Subsetting.Subset_To_WOFF2
+          (Source => Face,
+           Request => Request,
+           Workspace => Workspace,
+           Output => WOFF2_Subset_Output'Unchecked_Access,
+           Result => Subset_Result);
+      Assert (Shaping.Results.Is_Success (Status), "subset to woff2 succeeds");
+      Assert (Shaping.Subsetting.Is_Success (Subset_Result), "woff2 subset result successful");
+      Assert (Shaping.Subsetting.Output_Length (Subset_Result) = 54, "woff2 subset output length");
+      Assert (Shaping.Subsetting.Output_Format (Subset_Result) = Shaping.Containers.WOFF2_Format,
+              "woff2 subset output format");
+      Assert
+        (Shaping.Subsetting.Output_Glyph_ID_Policy (Subset_Result)
+         = Shaping.Subsetting.Dense_Renumbering,
+         "woff2 subset glyph id policy");
+      Assert
+        (Shaping.Subsetting.Output_Table_Retention_Policy (Subset_Result)
+         = Shaping.Subsetting.Retain_Requested_Tables,
+         "woff2 subset table retention policy");
+      Subset_Face := Shaping.Subsetting.Reopened_Face (Subset_Result);
+      Assert (Shaping.Faces.Is_Valid (Subset_Face), "woff2 subset output reopens");
+      Assert (Shaping.Faces.Container (Subset_Face) = Shaping.Containers.WOFF2_Format,
+              "woff2 subset container");
+      Assert (Shaping.Faces.First_Table_Count (Subset_Face) = 1,
+              "woff2 subset reopened table count");
+      Status := Shaping.Faces.Table (Subset_Face, 0, 1, Table_Info);
+      Assert (Shaping.Results.Is_Success (Status), "woff2 subset table metadata");
+      Assert (Shaping.Tags.Image (Shaping.Tags.Tag_Value (Shaping.Faces.Tag (Table_Info))) = "head",
+              "woff2 subset retained head tag");
+      Status :=
         Shaping.Subsetting.Serialize_Result
           (Result => Subset_Result,
            Output => Subset_JSON,
@@ -7443,10 +7481,10 @@ begin
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """success"":true"),
          "subset result json success");
       Assert
-        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """output_length"":68"),
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """output_length"":54"),
          "subset result json output length");
       Assert
-        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """output_format"":3"),
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """output_format"":4"),
          "subset result json output format");
       Assert
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """glyph_id_policy"":1"),
@@ -7554,6 +7592,17 @@ begin
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
               "subset missing glyph map fails");
       Assert (New_Glyph = 0, "subset missing glyph clears output");
+      Status :=
+        Shaping.Subsetting.Subset_To_WOFF2
+          (Source => Face,
+           Request => Request,
+           Workspace => Workspace,
+           Output => Oversized_WOFF_Subset_Output'Unchecked_Access,
+           Result => Subset_Result);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "woff2 subset oversized output requires exact length");
+      Assert (not Shaping.Subsetting.Is_Success (Subset_Result),
+              "failed oversized woff2 subset result not successful");
 
       Status :=
         Shaping.Subsetting.Subset_To_SFNT

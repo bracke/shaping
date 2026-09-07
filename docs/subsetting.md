@@ -23,8 +23,10 @@ Stage 12 adds the first bounded public subsetting API.
 * typed internal subset dependency graphs;
 * reusable subset workspace accounting;
 * deterministic SFNT and WOFF output length estimation;
+* deterministic untransformed WOFF2 output length estimation;
 * caller-owned SFNT output storage;
 * caller-owned uncompressed WOFF output storage;
+* caller-owned untransformed WOFF2 output storage;
 * immutable subset results;
 * canonical subset-result JSON reports;
 * output container format reporting;
@@ -39,13 +41,15 @@ Stage 12 adds the first bounded public subsetting API.
 The current implementation operates on already validated `Shaping.Faces.Face`
 objects.  It retains all validated tables by default, or only explicitly
 requested tables when `Retain_Requested_Tables` is selected.  Output is
-serialized deterministically as SFNT or uncompressed WOFF, sorted by table tag,
-with table checksums handled by the same checked byte primitives used elsewhere
-in the font container layer.  SFNT output writes `head.checkSumAdjustment`;
-WOFF output records uncompressed table payloads and validates by reopening
-through the same face path.  In this foundation pass the WOFF output buffer is
-validated as a whole borrowed container, so callers provide exact-size WOFF
-storage for successful reopening.
+serialized deterministically as SFNT, uncompressed WOFF, or untransformed
+WOFF2, sorted by table tag, with table checksums handled by the same checked
+byte primitives used elsewhere in the font container layer.  SFNT output
+writes `head.checkSumAdjustment`; WOFF output records uncompressed table
+payloads; WOFF2 output records untransformed table payloads with canonical
+Base128 lengths.  Web-font outputs validate by reopening through the same face
+path.  In this foundation pass the WOFF and WOFF2 output buffers are validated
+as whole borrowed containers, so callers provide exact-size web-font storage
+for successful reopening.
 
 A successful subset result guarantees that the bytes written to caller storage
 can be reopened by `shaping`.  Capacity or validation failures leave the result
@@ -62,12 +66,13 @@ scripts, language systems, names, and explicit dependency roots.  The
 serializer writes into caller-owned `String` storage and returns a structured
 capacity failure with `Written = 0` when the buffer is too small.
 
-`Estimate_SFNT_Output_Length` and `Estimate_WOFF_Output_Length` use the same
-table-retention policy and aligned table-length rules as the writers.  They
-return the exact byte count required for deterministic output when the source
-face and request are valid.  Output writers preflight these sizes before
-writing; SFNT accepts storage at least as large as the estimate, while current
-WOFF reopening requires storage exactly matching the estimate.
+`Estimate_SFNT_Output_Length`, `Estimate_WOFF_Output_Length`, and
+`Estimate_WOFF2_Output_Length` use the same table-retention policy and
+table-dependency closure as the writers.  They return the exact byte count
+required for deterministic output when the source face and request are valid.
+Output writers preflight these sizes before writing; SFNT accepts storage at
+least as large as the estimate, while current web-font reopening requires
+storage exactly matching the estimate.
 
 Successful results expose retained table tags and a typed retention reason.
 Requested-table subsets currently mark selected tables as `Directly_Requested`;

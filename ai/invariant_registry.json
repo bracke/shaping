@@ -1055,6 +1055,15 @@
       "failure_behavior": "structured failure with unsuccessful result"
     },
     {
+      "id": "INV-SUBSET-WOFF2-OUTPUT-001",
+      "statement": "WOFF2 subset output writes bounded records and is published only after reopening validation.",
+      "enforcing_package": "Shaping.Subsetting",
+      "aunit_coverage": ["Subsetting_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "structured failure with unsuccessful result"
+    },
+    {
       "id": "INV-SUBSET-JSON-001",
       "statement": "Subset-result JSON reports status, selection counts, table provenance, and retention roots.",
       "enforcing_package": "Shaping.Serialization",

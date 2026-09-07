@@ -48,8 +48,10 @@ predicates for inspected, valid, and invalid structural states.
 * nonzero original and transformed lengths.
 
 The WOFF2 reader exposes deterministic table metadata and known-tag expansion.
-Transformed-table reconstruction and Brotli decompression remain isolated
-behind the container boundary so later decompression work cannot bypass
+`Shaping.Subsetting.Subset_To_WOFF2` can emit deterministic untransformed WOFF2
+subset containers with canonical Base128 table lengths and reopening
+validation.  Transformed-table reconstruction and Brotli compression remain
+isolated behind the container boundary so later compression work cannot bypass
 directory validation.
 
 `Shaping.Containers.WOFF2` exposes the public WOFF2 signature and status

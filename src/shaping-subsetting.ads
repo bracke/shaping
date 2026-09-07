@@ -499,6 +499,17 @@ package Shaping.Subsetting is
       Required : out Byte_Count) return Results.Status
      with SPARK_Mode => Off;
 
+   --  Estimate the deterministic untransformed WOFF2 subset output length.
+   --  @param Source Validated source face.
+   --  @param Request Normalized subset request.
+   --  @param Required Required output byte count when successful.
+   --  @return Success unless validation or request selection fails.
+   function Estimate_WOFF2_Output_Length
+     (Source   : Faces.Face;
+      Request  : Subset_Request;
+      Required : out Byte_Count) return Results.Status
+     with SPARK_Mode => Off;
+
    --  Create a deterministic SFNT subset in caller-provided storage.
    --  @param Source Validated source face.
    --  @param Request Normalized subset request.
@@ -522,6 +533,21 @@ package Shaping.Subsetting is
    --  @param Result Immutable subset result when successful.
    --  @return Success unless validation, capacity, or reopening fails.
    function Subset_To_WOFF
+     (Source    : Faces.Face;
+      Request   : Subset_Request;
+      Workspace : in out Subset_Workspace;
+      Output    : not null Output_Buffer_Access;
+      Result    : out Subset_Result) return Results.Status
+     with SPARK_Mode => Off;
+
+   --  Create a deterministic untransformed WOFF2 subset in caller-provided storage.
+   --  @param Source Validated source face.
+   --  @param Request Normalized subset request.
+   --  @param Workspace Reusable workspace for closure and accounting.
+   --  @param Output Caller-provided output bytes.
+   --  @param Result Immutable subset result when successful.
+   --  @return Success unless validation, capacity, or reopening fails.
+   function Subset_To_WOFF2
      (Source    : Faces.Face;
       Request   : Subset_Request;
       Workspace : in out Subset_Workspace;
