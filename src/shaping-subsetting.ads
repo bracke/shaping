@@ -1,4 +1,5 @@
 with Shaping.Faces;
+with Shaping.Faces.Fingerprints;
 with Shaping.Features;
 with Shaping.Fonts;
 with Shaping.Containers;
@@ -586,6 +587,13 @@ package Shaping.Subsetting is
      (Result : Subset_Result) return Table_Retention_Policy
      with SPARK_Mode;
 
+   --  Return the SHA-256 fingerprint of the reopened subset output.
+   --  @param Result Subset result to inspect.
+   --  @return Output fingerprint when successful, otherwise all zero bytes.
+   function Output_Fingerprint
+     (Result : Subset_Result) return Faces.Fingerprints.SHA256_Fingerprint
+     with SPARK_Mode;
+
    --  Return the number of nodes in the subset dependency closure graph.
    --  @param Result Subset result to inspect.
    --  @return Closure graph node count when successful.
@@ -1021,6 +1029,7 @@ private
       Policy : Glyph_ID_Policy := Retain_Original_Glyph_IDs;
       Table_Policy : Table_Retention_Policy := Retain_All_Tables;
       Format : Containers.Container_Format := Containers.SFNT_Format;
+      Fingerprint : Faces.Fingerprints.SHA256_Fingerprint := [others => 0];
       Closure_Nodes : Natural range 0 .. Max_Subset_Closure_Nodes := 0;
       Closure_Node_Items : Closure_Node_Array := [others => <>];
       Closure_Edges : Natural range 0 .. Max_Subset_Closure_Edges := 0;

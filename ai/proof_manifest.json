@@ -650,7 +650,8 @@
         "Subset closure details are published only after output reopening and graph closure succeed",
         "Shared table selection expands known structural table dependencies for estimators and writers",
         "Subset results expose the effective glyph-ID policy only after successful output publication",
-        "Subset results expose the effective table-retention policy only after successful output publication"
+        "Subset results expose the effective table-retention policy only after successful output publication",
+        "Subset output fingerprints are computed from reopened output bytes through cryptolib"
       ],
       "unproved_checks": [],
       "justification": "Bounded subset request, workspace, SFNT output, WOFF output, and result model target"

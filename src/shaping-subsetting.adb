@@ -740,6 +740,7 @@ package body Shaping.Subsetting is
                  Policy => Request.Glyph_Policy,
                  Table_Policy => Request.Table_Policy,
                  Format => Containers.SFNT_Format,
+                 Fingerprint => [others => 0],
                  Closure_Nodes => 0,
                  Closure_Node_Items => [others => <>],
                  Closure_Edges => 0,
@@ -2030,6 +2031,12 @@ package body Shaping.Subsetting is
          end;
       end loop;
       Result.Face := Reopened;
+      Status := Faces.Fingerprints.SHA256 (Result.Face, Result.Fingerprint);
+      if not Results.Is_Success (Status) then
+         Result.Written := 0;
+         Result.Successful := False;
+         return Status;
+      end if;
       Publish_Request_Metadata (Request, Result);
       Workspace.Retained_Tables := Retained_Count;
       Publish_Closure_Metadata (Request, Tables, Retained_Count, Workspace, Result, Status);
@@ -2215,6 +2222,12 @@ package body Shaping.Subsetting is
          end;
       end loop;
       Result.Face := Reopened;
+      Status := Faces.Fingerprints.SHA256 (Result.Face, Result.Fingerprint);
+      if not Results.Is_Success (Status) then
+         Result.Written := 0;
+         Result.Successful := False;
+         return Status;
+      end if;
       Publish_Request_Metadata (Request, Result);
       Workspace.Retained_Tables := Retained_Count;
       Publish_Closure_Metadata (Request, Tables, Retained_Count, Workspace, Result, Status);
@@ -2380,6 +2393,12 @@ package body Shaping.Subsetting is
          end;
       end loop;
       Result.Face := Reopened;
+      Status := Faces.Fingerprints.SHA256 (Result.Face, Result.Fingerprint);
+      if not Results.Is_Success (Status) then
+         Result.Written := 0;
+         Result.Successful := False;
+         return Status;
+      end if;
       Publish_Request_Metadata (Request, Result);
       Workspace.Retained_Tables := Retained_Count;
       Publish_Closure_Metadata (Request, Tables, Retained_Count, Workspace, Result, Status);
@@ -2439,6 +2458,18 @@ package body Shaping.Subsetting is
 
       return Result.Table_Policy;
    end Output_Table_Retention_Policy;
+
+   function Output_Fingerprint
+     (Result : Subset_Result) return Faces.Fingerprints.SHA256_Fingerprint
+     with SPARK_Mode
+   is
+   begin
+      if not Result.Successful then
+         return [others => 0];
+      end if;
+
+      return Result.Fingerprint;
+   end Output_Fingerprint;
 
    function Closure_Node_Count (Result : Subset_Result) return Natural
      with SPARK_Mode
@@ -2821,6 +2852,10 @@ package body Shaping.Subsetting is
         (Value  : Tags.Tag_Value;
          Status : in out Results.Status);
 
+      procedure Put_Fingerprint
+        (Value  : Faces.Fingerprints.SHA256_Fingerprint;
+         Status : in out Results.Status);
+
       procedure Put_Dependency
         (Value  : Explicit_Dependency;
          Status : in out Results.Status);
@@ -2891,6 +2926,22 @@ package body Shaping.Subsetting is
          Put ("]", Status);
       end Put_Tag_Bytes;
 
+      procedure Put_Fingerprint
+        (Value  : Faces.Fingerprints.SHA256_Fingerprint;
+         Status : in out Results.Status)
+      is
+         Hex : constant String := "0123456789abcdef";
+      begin
+         Put ("""", Status);
+         for Index in Value'Range loop
+            Put
+              (Hex (Natural (Value (Index) / 16) + 1)
+               & Hex (Natural (Value (Index) mod 16) + 1),
+               Status);
+         end loop;
+         Put ("""", Status);
+      end Put_Fingerprint;
+
       procedure Put_Dependency
         (Value  : Explicit_Dependency;
          Status : in out Results.Status)
@@ -2915,6 +2966,8 @@ package body Shaping.Subsetting is
       Put (",""table_retention_policy"":", Status);
       Put_U64
         (Interfaces.Unsigned_64 (Table_Retention_Policy'Pos (Output_Table_Retention_Policy (Result))), Status);
+      Put (",""output_fingerprint"":", Status);
+      Put_Fingerprint (Output_Fingerprint (Result), Status);
       Put (",""closure_node_count"":", Status);
       Put_U64 (Interfaces.Unsigned_64 (Result.Closure_Nodes), Status);
       Put (",""closure_edge_count"":", Status);

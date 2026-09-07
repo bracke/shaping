@@ -894,6 +894,31 @@
       }
     },
     {
+      "id": "CAP-SUBSETTING-OUTPUT-FINGERPRINT",
+      "description": "Subset results expose cryptolib-backed SHA-256 fingerprints of reopened output bytes",
+      "status": "foundation",
+      "public_api": ["Shaping.Subsetting", "Shaping.Faces.Fingerprints"],
+      "implementation_packages": ["Shaping.Subsetting", "Shaping.Faces.Fingerprints"],
+      "tests": ["shaping_tests"],
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-subsetting.ads",
+          "src/shaping-subsetting.adb",
+          "src/shaping-faces-fingerprints.ads",
+          "src/shaping-faces-fingerprints.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/subsetting.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
+    },
+    {
       "id": "CAP-SUBSETTING-JSON-REPORT",
       "description": "Bounded canonical JSON serialization for subset results and all retained roots",
       "status": "foundation",

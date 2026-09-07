@@ -1253,6 +1253,15 @@
       "failure_behavior": "failed result reports the default retain-all table policy"
     },
     {
+      "id": "INV-SUBSET-FINGERPRINT-001",
+      "statement": "Subset output fingerprints are computed from reopened output bytes through cryptolib.",
+      "enforcing_package": "Shaping.Subsetting",
+      "aunit_coverage": ["Subsetting_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "unsuccessful result with all-zero output fingerprint"
+    },
+    {
       "id": "INV-SUBSET-GRAPH-001",
       "statement": "Subset dependency closure uses a bounded typed graph with deterministic root reachability.",
       "enforcing_package": "Shaping.Internal.Subset_Graphs",
