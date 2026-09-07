@@ -1226,6 +1226,15 @@
       "failure_behavior": "failed result reports the default retain-original glyph policy"
     },
     {
+      "id": "INV-SUBSET-TABLE-POLICY-001",
+      "statement": "Subset results report the effective table-retention policy only for successful outputs.",
+      "enforcing_package": "Shaping.Subsetting",
+      "aunit_coverage": ["Subsetting_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "failed result reports the default retain-all table policy"
+    },
+    {
       "id": "INV-SUBSET-GRAPH-001",
       "statement": "Subset dependency closure uses a bounded typed graph with deterministic root reachability.",
       "enforcing_package": "Shaping.Internal.Subset_Graphs",

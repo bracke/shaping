@@ -144,6 +144,7 @@ procedure Shaping_Tests is
    use type Shaping.Subsetting.Dependency_ID;
    use type Shaping.Subsetting.Dependency_Kind;
    use type Shaping.Subsetting.Retention_Reason;
+   use type Shaping.Subsetting.Table_Retention_Policy;
    use type Shaping.Shape_Results.Fingerprint_Bytes;
    use type Shaping.Table_Length;
    use type Shaping.Table_Offset;
@@ -6660,7 +6661,7 @@ begin
       Workspace : Shaping.Subsetting.Subset_Workspace;
       Subset_Result : Shaping.Subsetting.Subset_Result;
       Subset_Face : Shaping.Faces.Face;
-      Subset_JSON : String (1 .. 1_024);
+      Subset_JSON : String (1 .. 1_536);
       Small_Subset_JSON : String (1 .. 16);
       Subset_JSON_Written : Natural;
       Estimated_Subset_Length : Shaping.Byte_Count;
@@ -7210,6 +7211,10 @@ begin
         (Shaping.Subsetting.Output_Glyph_ID_Policy (Subset_Result)
          = Shaping.Subsetting.Dense_Renumbering,
          "subset glyph id policy");
+      Assert
+        (Shaping.Subsetting.Output_Table_Retention_Policy (Subset_Result)
+         = Shaping.Subsetting.Retain_Requested_Tables,
+         "subset table retention policy");
       Assert (Shaping.Subsetting.Closure_Node_Count (Subset_Result) = 17,
               "subset closure node count");
       Assert (Shaping.Subsetting.Closure_Edge_Count (Subset_Result) = 0,
@@ -7389,6 +7394,10 @@ begin
         (Shaping.Subsetting.Output_Glyph_ID_Policy (Subset_Result)
          = Shaping.Subsetting.Dense_Renumbering,
          "woff subset glyph id policy");
+      Assert
+        (Shaping.Subsetting.Output_Table_Retention_Policy (Subset_Result)
+         = Shaping.Subsetting.Retain_Requested_Tables,
+         "woff subset table retention policy");
       Assert (Shaping.Subsetting.Closure_Node_Count (Subset_Result) = 17,
               "woff subset closure node count");
       Assert (Shaping.Subsetting.Closure_Edge_Count (Subset_Result) = 0,
@@ -7431,6 +7440,9 @@ begin
       Assert
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """glyph_id_policy"":1"),
          "subset result json glyph id policy");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """table_retention_policy"":1"),
+         "subset result json table retention policy");
       Assert
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """closure_node_count"":17"),
          "subset result json closure nodes");
@@ -7543,6 +7555,10 @@ begin
         (Shaping.Subsetting.Output_Glyph_ID_Policy (Subset_Result)
          = Shaping.Subsetting.Retain_Original_Glyph_IDs,
          "failed subset reports default glyph id policy");
+      Assert
+        (Shaping.Subsetting.Output_Table_Retention_Policy (Subset_Result)
+         = Shaping.Subsetting.Retain_All_Tables,
+         "failed subset reports default table retention policy");
       Assert (Shaping.Subsetting.Closure_Node_Count (Subset_Result) = 0,
               "failed subset clears closure nodes");
       Status :=

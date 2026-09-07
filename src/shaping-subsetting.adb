@@ -646,6 +646,7 @@ package body Shaping.Subsetting is
                  Dependencies => [others => <>],
                  Dependency_Count => 0,
                  Policy => Request.Glyph_Policy,
+                 Table_Policy => Request.Table_Policy,
                  Format => Containers.SFNT_Format,
                  Closure_Nodes => 0,
                  Closure_Edges => 0,
@@ -659,6 +660,7 @@ package body Shaping.Subsetting is
    is
    begin
       Result.Policy := Request.Glyph_Policy;
+      Result.Table_Policy := Request.Table_Policy;
       Result.Glyph_Count := Request.Glyph_Count;
       for Index in 1 .. Request.Glyph_Count loop
          Result.Glyphs (Index) := Request.Glyphs (Index);
@@ -2074,6 +2076,18 @@ package body Shaping.Subsetting is
       return Result.Policy;
    end Output_Glyph_ID_Policy;
 
+   function Output_Table_Retention_Policy
+     (Result : Subset_Result) return Table_Retention_Policy
+     with SPARK_Mode
+   is
+   begin
+      if not Result.Successful then
+         return Retain_All_Tables;
+      end if;
+
+      return Result.Table_Policy;
+   end Output_Table_Retention_Policy;
+
    function Closure_Node_Count (Result : Subset_Result) return Natural
      with SPARK_Mode
    is
@@ -2502,6 +2516,9 @@ package body Shaping.Subsetting is
       Put_U64 (Interfaces.Unsigned_64 (Containers.Container_Format'Pos (Output_Format (Result))), Status);
       Put (",""glyph_id_policy"":", Status);
       Put_U64 (Interfaces.Unsigned_64 (Glyph_ID_Policy'Pos (Output_Glyph_ID_Policy (Result))), Status);
+      Put (",""table_retention_policy"":", Status);
+      Put_U64
+        (Interfaces.Unsigned_64 (Table_Retention_Policy'Pos (Output_Table_Retention_Policy (Result))), Status);
       Put (",""closure_node_count"":", Status);
       Put_U64 (Interfaces.Unsigned_64 (Result.Closure_Nodes), Status);
       Put (",""closure_edge_count"":", Status);

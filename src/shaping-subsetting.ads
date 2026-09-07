@@ -546,6 +546,13 @@ package Shaping.Subsetting is
    function Output_Glyph_ID_Policy (Result : Subset_Result) return Glyph_ID_Policy
      with SPARK_Mode;
 
+   --  Return the effective table-retention policy used by the subset result.
+   --  @param Result Subset result to inspect.
+   --  @return Table-retention policy copied from the request.
+   function Output_Table_Retention_Policy
+     (Result : Subset_Result) return Table_Retention_Policy
+     with SPARK_Mode;
+
    --  Return the number of nodes in the subset dependency closure graph.
    --  @param Result Subset result to inspect.
    --  @return Closure graph node count when successful.
@@ -957,6 +964,7 @@ private
       Dependencies : Dependency_Array := [others => <>];
       Dependency_Count : Natural range 0 .. Max_Subset_Dependencies := 0;
       Policy : Glyph_ID_Policy := Retain_Original_Glyph_IDs;
+      Table_Policy : Table_Retention_Policy := Retain_All_Tables;
       Format : Containers.Container_Format := Containers.SFNT_Format;
       Closure_Nodes : Natural range 0 .. 512 := 0;
       Closure_Edges : Natural range 0 .. 1_024 := 0;

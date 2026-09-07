@@ -646,7 +646,8 @@
         "Subset glyph maps cover explicit glyph selections and glyph-range selections with checked arithmetic",
         "Subset closure counters are published only after output reopening and graph closure succeed",
         "Shared table selection expands known structural table dependencies for estimators and writers",
-        "Subset results expose the effective glyph-ID policy only after successful output publication"
+        "Subset results expose the effective glyph-ID policy only after successful output publication",
+        "Subset results expose the effective table-retention policy only after successful output publication"
       ],
       "unproved_checks": [],
       "justification": "Bounded subset request, workspace, SFNT output, WOFF output, and result model target"
