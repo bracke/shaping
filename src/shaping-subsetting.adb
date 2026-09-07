@@ -767,8 +767,10 @@ package body Shaping.Subsetting is
                  Table_Tags => [others => Tags.Table_GDEF],
                  Table_Reasons => [others => Policy_Retained],
                  Glyphs => [others => 0],
+                 Glyph_Reasons => [others => Directly_Requested],
                  Glyph_Count => 0,
                  Glyph_Ranges => [others => <>],
+                 Glyph_Range_Reasons => [others => Directly_Requested],
                  Glyph_Range_Count => 0,
                  Axes => [others => [others => 0]],
                  Axis_Count => 0,
@@ -829,11 +831,13 @@ package body Shaping.Subsetting is
       Result.Glyph_Count := Request.Glyph_Count;
       for Index in 1 .. Request.Glyph_Count loop
          Result.Glyphs (Index) := Request.Glyphs (Index);
+         Result.Glyph_Reasons (Index) := Directly_Requested;
       end loop;
 
       Result.Glyph_Range_Count := Request.Glyph_Range_Count;
       for Index in 1 .. Request.Glyph_Range_Count loop
          Result.Glyph_Ranges (Index) := Request.Glyph_Ranges (Index);
+         Result.Glyph_Range_Reasons (Index) := Directly_Requested;
       end loop;
 
       Result.Axis_Count := Request.Axis_Count;
@@ -2783,6 +2787,19 @@ package body Shaping.Subsetting is
       return Result.Glyphs (Index);
    end Retained_Glyph;
 
+   function Retained_Glyph_Reason
+     (Result : Subset_Result;
+      Index  : Positive) return Retention_Reason
+     with SPARK_Mode
+   is
+   begin
+      if Index > Result.Glyph_Count then
+         return Policy_Retained;
+      end if;
+
+      return Result.Glyph_Reasons (Index);
+   end Retained_Glyph_Reason;
+
    function Retained_Glyph_Range_Count (Result : Subset_Result) return Natural
      with SPARK_Mode
    is
@@ -2802,6 +2819,19 @@ package body Shaping.Subsetting is
 
       return Result.Glyph_Ranges (Index);
    end Retained_Glyph_Range;
+
+   function Retained_Glyph_Range_Reason
+     (Result : Subset_Result;
+      Index  : Positive) return Retention_Reason
+     with SPARK_Mode
+   is
+   begin
+      if Index > Result.Glyph_Range_Count then
+         return Policy_Retained;
+      end if;
+
+      return Result.Glyph_Range_Reasons (Index);
+   end Retained_Glyph_Range_Reason;
 
    function Retained_Axis_Count (Result : Subset_Result) return Natural
      with SPARK_Mode
@@ -3280,6 +3310,15 @@ package body Shaping.Subsetting is
          Put_U64 (Interfaces.Unsigned_64 (Result.Glyphs (Index)), Status);
       end loop;
       Put ("]", Status);
+      Put (",""glyph_reasons"":[", Status);
+      for Index in 1 .. Result.Glyph_Count loop
+         if Index > 1 then
+            Put (",", Status);
+         end if;
+
+         Put_U64 (Interfaces.Unsigned_64 (Retention_Reason'Pos (Result.Glyph_Reasons (Index))), Status);
+      end loop;
+      Put ("]", Status);
       Put (",""glyph_ranges"":[", Status);
       for Index in 1 .. Result.Glyph_Range_Count loop
          if Index > 1 then
@@ -3291,6 +3330,15 @@ package body Shaping.Subsetting is
          Put (",""last"":", Status);
          Put_U64 (Interfaces.Unsigned_64 (Result.Glyph_Ranges (Index).Last), Status);
          Put ("}", Status);
+      end loop;
+      Put ("]", Status);
+      Put (",""glyph_range_reasons"":[", Status);
+      for Index in 1 .. Result.Glyph_Range_Count loop
+         if Index > 1 then
+            Put (",", Status);
+         end if;
+
+         Put_U64 (Interfaces.Unsigned_64 (Retention_Reason'Pos (Result.Glyph_Range_Reasons (Index))), Status);
       end loop;
       Put ("]", Status);
       Put (",""glyph_map_entries"":[", Status);

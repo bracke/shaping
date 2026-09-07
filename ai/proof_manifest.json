@@ -655,7 +655,8 @@
         "Subset output capacity failures publish bounded structured diagnostics",
         "Subset output dispatch routes only single-face SFNT, WOFF, and WOFF2 request targets",
         "Automatic unknown-table retention follows the request policy before serialization",
-        "Subset-result glyph maps serialize as compact bounded old-range to new-first entries"
+        "Subset-result glyph maps serialize as compact bounded old-range to new-first entries",
+        "Subset results publish direct retention reasons for explicit glyph IDs and glyph ranges"
       ],
       "unproved_checks": [],
       "justification": "Bounded subset request, workspace, SFNT output, WOFF output, and result model target"

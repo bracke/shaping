@@ -1325,6 +1325,15 @@
       "failure_behavior": "missing or inconsistent glyph-map report entries"
     },
     {
+      "id": "INV-SUBSET-GLYPH-REASONS-001",
+      "statement": "Successful subset results publish typed reasons for retained glyph IDs and glyph ranges.",
+      "enforcing_package": "Shaping.Subsetting",
+      "aunit_coverage": ["Subsetting_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "out-of-range reason accessors return deterministic Policy_Retained sentinels"
+    },
+    {
       "id": "INV-COMPAT-COMPARE-001",
       "statement": "Compatibility comparison reports the first material shape-result difference deterministically.",
       "enforcing_package": "Shaping.Compatibility",

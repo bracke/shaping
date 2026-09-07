@@ -43,6 +43,7 @@ Stage 12 adds the first bounded public subsetting API.
 * reopened output-face validation;
 * retained table tags and retention reasons;
 * retained glyph queries;
+* retained glyph and glyph-range reasons;
 * compact glyph-map reporting;
 * old-to-new and new-to-old glyph map queries.
 
@@ -82,9 +83,10 @@ fingerprint, closure graph counters, retained table count, and retained
 selection counts.  It also
 includes retained table tag bytes and typed retention reason codes, closure
 graph nodes and edges, explicit glyph IDs, glyph ranges, compact glyph-map
-entries, and Unicode scalar ranges.  The same report includes retained axes,
-named instances, axis pins, palettes, feature records, scripts, language
-systems, names, explicit dependency roots, and structured diagnostics.  The
+entries, glyph and glyph-range reason arrays, and Unicode scalar ranges.  The
+same report includes retained axes, named instances, axis pins, palettes,
+feature records, scripts, language systems, names, explicit dependency roots,
+and structured diagnostics.  The
 serializer writes into caller-owned `String` storage and returns a structured
 capacity failure with `Written = 0` when the buffer is too small.
 

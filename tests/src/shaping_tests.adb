@@ -7276,16 +7276,32 @@ begin
               "subset retained glyph count");
       Assert (Shaping.Subsetting.Retained_Glyph (Subset_Result, 1) = 42,
               "subset retained glyph value");
+      Assert
+        (Shaping.Subsetting.Retained_Glyph_Reason (Subset_Result, 1)
+         = Shaping.Subsetting.Directly_Requested,
+         "subset retained glyph reason");
       Assert (Shaping.Subsetting.Retained_Glyph (Subset_Result, 2) = 0,
               "subset out-of-range glyph is zero");
+      Assert
+        (Shaping.Subsetting.Retained_Glyph_Reason (Subset_Result, 2)
+         = Shaping.Subsetting.Policy_Retained,
+         "subset out-of-range glyph reason is policy");
       Assert (Shaping.Subsetting.Retained_Glyph_Range_Count (Subset_Result) = 1,
               "subset retained glyph range count");
       Glyph_Range_Result := Shaping.Subsetting.Retained_Glyph_Range (Subset_Result, 1);
       Assert (Glyph_Range_Result.First = 50, "subset retained glyph range first");
       Assert (Glyph_Range_Result.Last = 55, "subset retained glyph range last");
+      Assert
+        (Shaping.Subsetting.Retained_Glyph_Range_Reason (Subset_Result, 1)
+         = Shaping.Subsetting.Directly_Requested,
+         "subset retained glyph range reason");
       Glyph_Range_Result := Shaping.Subsetting.Retained_Glyph_Range (Subset_Result, 2);
       Assert (Glyph_Range_Result.First = 0, "subset out-of-range glyph range first");
       Assert (Glyph_Range_Result.Last = 0, "subset out-of-range glyph range last");
+      Assert
+        (Shaping.Subsetting.Retained_Glyph_Range_Reason (Subset_Result, 2)
+         = Shaping.Subsetting.Policy_Retained,
+         "subset out-of-range glyph range reason is policy");
       Assert (Shaping.Subsetting.Retained_Axis_Count (Subset_Result) = 1,
               "subset retained axis count");
       Assert
@@ -7587,8 +7603,14 @@ begin
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """glyphs"":[42]"),
          "subset result json glyphs");
       Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """glyph_reasons"":[0]"),
+         "subset result json glyph reasons");
+      Assert
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """glyph_ranges"":[{""first"":50,""last"":55}]"),
          "subset result json glyph ranges");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """glyph_range_reasons"":[0]"),
+         "subset result json glyph range reasons");
       Assert
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """glyph_map_entries"":"),
          "subset result json glyph map entries");
