@@ -1,3 +1,4 @@
+with Ada.Directories;
 with Ada.Text_IO;
 
 with AUnit.Assertions;
@@ -84,6 +85,7 @@ with Shaping.Unicode;
 
 procedure Shaping_Tests is
    use AUnit.Assertions;
+   use type Ada.Directories.File_Size;
    use type Interfaces.Unsigned_32;
    use type Shaping.Containers.Container_Format;
    use type Shaping.Containers.WOFF.WOFF_Status;
@@ -6682,6 +6684,8 @@ begin
       Glyph_Range_Result : Shaping.Subsetting.Glyph_Range;
       Dependency_Result : Shaping.Subsetting.Explicit_Dependency;
       Closure_Edge_Result : Shaping.Subsetting.Closure_Edge;
+      Atomic_Path : constant String := "/tmp/shaping_subset_atomic_output.sfnt";
+      Atomic_Temporary_Path : constant String := "/tmp/shaping_subset_atomic_output.sfnt.tmp";
    begin
       Assert
         (Shaping.Subsetting.Requested_Output_Format (Request) = Shaping.Containers.SFNT_Format,
@@ -7466,6 +7470,26 @@ begin
               "subset source fingerprint matches input face");
       Assert (Source_Fingerprint /= [1 .. 32 => 0],
               "subset source fingerprint is nonzero");
+      if Ada.Directories.Exists (Atomic_Path) then
+         Ada.Directories.Delete_File (Atomic_Path);
+      end if;
+      if Ada.Directories.Exists (Atomic_Temporary_Path) then
+         Ada.Directories.Delete_File (Atomic_Temporary_Path);
+      end if;
+      Status :=
+        Shaping.Subsetting.Write_Output_File
+          (Result => Subset_Result,
+           Output => Subset_Output'Unchecked_Access,
+           Path => Atomic_Path,
+           Temporary_Path => Atomic_Temporary_Path);
+      Assert (Shaping.Results.Is_Success (Status), "subset atomic file write succeeds");
+      Assert (Ada.Directories.Exists (Atomic_Path), "subset atomic file exists");
+      Assert
+        (Ada.Directories.Size (Atomic_Path)
+         = Ada.Directories.File_Size (Shaping.Subsetting.Output_Length (Subset_Result)),
+         "subset atomic file size");
+      Assert (not Ada.Directories.Exists (Atomic_Temporary_Path), "subset atomic temporary file removed");
+      Ada.Directories.Delete_File (Atomic_Path);
       Status := Shaping.Faces.Table (Subset_Face, 0, 1, Table_Info);
       Assert (Shaping.Results.Is_Success (Status), "subset table metadata");
       Assert (Shaping.Tags.Image (Shaping.Tags.Tag_Value (Shaping.Faces.Tag (Table_Info))) = "head",
@@ -7847,6 +7871,14 @@ begin
               "failed subset clears output fingerprint");
       Assert (Shaping.Subsetting.Source_Fingerprint (Subset_Result) = [1 .. 32 => 0],
               "failed subset clears source fingerprint");
+      Status :=
+        Shaping.Subsetting.Write_Output_File
+          (Result => Subset_Result,
+           Output => Subset_Output'Unchecked_Access,
+           Path => Atomic_Path,
+           Temporary_Path => Atomic_Temporary_Path);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "failed subset rejects atomic file write");
       Assert (Shaping.Subsetting.Closure_Node_Count (Subset_Result) = 0,
               "failed subset clears closure nodes");
       Status :=

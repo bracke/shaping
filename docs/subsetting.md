@@ -33,6 +33,7 @@ Stage 12 adds the first bounded public subsetting API.
 * caller-owned SFNT output storage;
 * caller-owned uncompressed WOFF output storage;
 * caller-owned untransformed WOFF2 output storage;
+* explicit temporary-file publication for successful subset bytes;
 * immutable subset results;
 * canonical subset-result JSON reports;
 * output container format reporting;
@@ -92,6 +93,12 @@ before table selection.
 A successful subset result guarantees that the bytes written to caller storage
 can be reopened by `shaping`.  Capacity or validation failures leave the result
 unsuccessful and report zero output length.
+
+`Write_Output_File` publishes successful subset bytes from caller-owned output
+storage to a final path by first writing a caller-specified temporary file and
+then renaming it to a non-existing destination.  The helper rejects
+unsuccessful results, empty paths, reused temporary paths, existing
+destinations, and output buffers shorter than the successful result length.
 
 `Shaping.Subsetting.Serialize_Result` writes a canonical JSON report with
 schema version 1, success status, output length, output container format,

@@ -682,6 +682,19 @@ package Shaping.Subsetting is
       Result    : out Subset_Result) return Results.Status
      with SPARK_Mode => Off;
 
+   --  Atomically publish successful subset output bytes to a destination file.
+   --  @param Result Successful subset result describing Output.
+   --  @param Output Caller-provided output bytes used to create Result.
+   --  @param Path Final destination path.
+   --  @param Temporary_Path Temporary path on the same filesystem as Path.
+   --  @return Success unless Result is unsuccessful or file publication fails.
+   function Write_Output_File
+     (Result         : Subset_Result;
+      Output         : not null Output_Buffer_Access;
+      Path           : String;
+      Temporary_Path : String) return Results.Status
+     with SPARK_Mode => Off;
+
    --  Return whether a subset result is successful.
    --  @param Result Subset result to inspect.
    --  @return True when Result contains validated output.

@@ -1370,6 +1370,15 @@
       "failure_behavior": "fingerprint computation failure prevents successful result publication"
     },
     {
+      "id": "INV-SUBSET-FILE-PUBLICATION-001",
+      "statement": "Subset file publication writes a complete temporary file before final rename.",
+      "enforcing_package": "Shaping.Subsetting",
+      "aunit_coverage": ["Subsetting_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "file operation failure returns Internal_Error without a successful result"
+    },
+    {
       "id": "INV-COMPAT-COMPARE-001",
       "statement": "Compatibility comparison reports the first material shape-result difference deterministically.",
       "enforcing_package": "Shaping.Compatibility",

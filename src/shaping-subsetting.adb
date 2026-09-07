@@ -1,3 +1,6 @@
+with Ada.Directories;
+with Ada.Streams.Stream_IO;
+
 with Shaping.Errors;
 with Shaping.Internal.Byte_Views;
 with Shaping.Internal.Byte_Writers;
@@ -2756,6 +2759,72 @@ package body Shaping.Subsetting is
             return Results.Failure (Errors.Invalid_Argument);
       end case;
    end Subset_To_Output;
+
+   function Write_Output_File
+     (Result         : Subset_Result;
+      Output         : not null Output_Buffer_Access;
+      Path           : String;
+      Temporary_Path : String) return Results.Status
+     with SPARK_Mode => Off
+   is
+      File : Ada.Streams.Stream_IO.File_Type;
+      Item : Ada.Streams.Stream_Element_Array (1 .. 1);
+      Last : constant Byte_Count := Output_Length (Result);
+   begin
+      if not Is_Success (Result)
+        or else Last = 0
+        or else Last > Byte_Count (Output.all'Length)
+        or else Path'Length = 0
+        or else Temporary_Path'Length = 0
+        or else Path = Temporary_Path
+        or else Ada.Directories.Exists (Path)
+      then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      if Ada.Directories.Exists (Temporary_Path) then
+         Ada.Directories.Delete_File (Temporary_Path);
+      end if;
+
+      Ada.Streams.Stream_IO.Create
+        (File => File,
+         Mode => Ada.Streams.Stream_IO.Out_File,
+         Name => Temporary_Path);
+
+      for Index in 1 .. Last loop
+         Item (1) := Ada.Streams.Stream_Element (Output.all (Positive (Index)));
+         Ada.Streams.Stream_IO.Write (File, Item);
+      end loop;
+
+      Ada.Streams.Stream_IO.Close (File);
+
+      Ada.Directories.Rename
+        (Old_Name => Temporary_Path,
+         New_Name => Path);
+
+      return Results.Success;
+   exception
+      when others =>
+         if Ada.Streams.Stream_IO.Is_Open (File) then
+            begin
+               Ada.Streams.Stream_IO.Close (File);
+            exception
+               when others =>
+                  null;
+            end;
+         end if;
+
+         if Ada.Directories.Exists (Temporary_Path) then
+            begin
+               Ada.Directories.Delete_File (Temporary_Path);
+            exception
+               when others =>
+                  null;
+            end;
+         end if;
+
+         return Results.Failure (Errors.Internal_Error);
+   end Write_Output_File;
 
    function Is_Success (Result : Subset_Result) return Boolean
      with SPARK_Mode
