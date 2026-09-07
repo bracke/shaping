@@ -28,6 +28,7 @@ Stage 12 adds the first bounded public subsetting API.
 * immutable subset results;
 * canonical subset-result JSON reports;
 * output container format reporting;
+* output glyph-ID policy reporting;
 * closure graph node, edge, and round count reporting;
 * reopened output-face validation;
 * retained table tags and retention reasons;
@@ -51,11 +52,12 @@ unsuccessful and report zero output length.
 
 `Shaping.Subsetting.Serialize_Result` writes a canonical JSON report with
 schema version 1, success status, output length, output container format,
-closure graph counters, retained table count, and retained selection counts.
-It also includes retained table tag bytes and typed retention reason codes,
-explicit glyph IDs, glyph ranges, and Unicode scalar ranges.  The same report
-includes retained axes, named instances, axis pins, palettes, feature records,
-scripts, language systems, names, and explicit dependency roots.  The
+glyph-ID policy, closure graph counters, retained table count, and retained
+selection counts.  It also includes retained table tag bytes and typed
+retention reason codes, explicit glyph IDs, glyph ranges, and Unicode scalar
+ranges.  The same report includes retained axes, named instances, axis pins,
+palettes, feature records, scripts, language systems, names, and explicit
+dependency roots.  The
 serializer writes into caller-owned `String` storage and returns a structured
 capacity failure with `Written = 0` when the buffer is too small.
 

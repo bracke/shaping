@@ -1217,6 +1217,15 @@
       "failure_behavior": "invalid-argument or arithmetic-overflow failure with cleared output glyph"
     },
     {
+      "id": "INV-SUBSET-GLYPH-POLICY-001",
+      "statement": "Subset results report the effective glyph-ID policy only for successful outputs.",
+      "enforcing_package": "Shaping.Subsetting",
+      "aunit_coverage": ["Subsetting_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "failed result reports the default retain-original glyph policy"
+    },
+    {
       "id": "INV-SUBSET-GRAPH-001",
       "statement": "Subset dependency closure uses a bounded typed graph with deterministic root reachability.",
       "enforcing_package": "Shaping.Internal.Subset_Graphs",

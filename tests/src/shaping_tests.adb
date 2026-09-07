@@ -7206,6 +7206,10 @@ begin
       Assert (Shaping.Subsetting.Output_Length (Subset_Result) = 32, "subset output length");
       Assert (Shaping.Subsetting.Output_Format (Subset_Result) = Shaping.Containers.SFNT_Format,
               "subset output format");
+      Assert
+        (Shaping.Subsetting.Output_Glyph_ID_Policy (Subset_Result)
+         = Shaping.Subsetting.Dense_Renumbering,
+         "subset glyph id policy");
       Assert (Shaping.Subsetting.Closure_Node_Count (Subset_Result) = 17,
               "subset closure node count");
       Assert (Shaping.Subsetting.Closure_Edge_Count (Subset_Result) = 0,
@@ -7381,6 +7385,10 @@ begin
       Assert (Shaping.Subsetting.Output_Length (Subset_Result) = 68, "woff subset output length");
       Assert (Shaping.Subsetting.Output_Format (Subset_Result) = Shaping.Containers.WOFF_Format,
               "woff subset output format");
+      Assert
+        (Shaping.Subsetting.Output_Glyph_ID_Policy (Subset_Result)
+         = Shaping.Subsetting.Dense_Renumbering,
+         "woff subset glyph id policy");
       Assert (Shaping.Subsetting.Closure_Node_Count (Subset_Result) = 17,
               "woff subset closure node count");
       Assert (Shaping.Subsetting.Closure_Edge_Count (Subset_Result) = 0,
@@ -7420,6 +7428,9 @@ begin
       Assert
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """output_format"":3"),
          "subset result json output format");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """glyph_id_policy"":1"),
+         "subset result json glyph id policy");
       Assert
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """closure_node_count"":17"),
          "subset result json closure nodes");
@@ -7528,6 +7539,10 @@ begin
               "failed subset result not successful");
       Assert (Shaping.Subsetting.Output_Length (Subset_Result) = 0,
               "failed subset clears output length");
+      Assert
+        (Shaping.Subsetting.Output_Glyph_ID_Policy (Subset_Result)
+         = Shaping.Subsetting.Retain_Original_Glyph_IDs,
+         "failed subset reports default glyph id policy");
       Assert (Shaping.Subsetting.Closure_Node_Count (Subset_Result) = 0,
               "failed subset clears closure nodes");
       Status :=

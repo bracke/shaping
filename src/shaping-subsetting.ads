@@ -540,6 +540,12 @@ package Shaping.Subsetting is
    function Output_Format (Result : Subset_Result) return Containers.Container_Format
      with SPARK_Mode;
 
+   --  Return the effective glyph-ID policy used by the subset result.
+   --  @param Result Subset result to inspect.
+   --  @return Glyph-ID policy copied from the request.
+   function Output_Glyph_ID_Policy (Result : Subset_Result) return Glyph_ID_Policy
+     with SPARK_Mode;
+
    --  Return the number of nodes in the subset dependency closure graph.
    --  @param Result Subset result to inspect.
    --  @return Closure graph node count when successful.

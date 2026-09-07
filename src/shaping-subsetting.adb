@@ -2063,6 +2063,17 @@ package body Shaping.Subsetting is
       return Result.Format;
    end Output_Format;
 
+   function Output_Glyph_ID_Policy (Result : Subset_Result) return Glyph_ID_Policy
+     with SPARK_Mode
+   is
+   begin
+      if not Result.Successful then
+         return Retain_Original_Glyph_IDs;
+      end if;
+
+      return Result.Policy;
+   end Output_Glyph_ID_Policy;
+
    function Closure_Node_Count (Result : Subset_Result) return Natural
      with SPARK_Mode
    is
@@ -2489,6 +2500,8 @@ package body Shaping.Subsetting is
       Put_U64 (Interfaces.Unsigned_64 (Result.Written), Status);
       Put (",""output_format"":", Status);
       Put_U64 (Interfaces.Unsigned_64 (Containers.Container_Format'Pos (Output_Format (Result))), Status);
+      Put (",""glyph_id_policy"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Glyph_ID_Policy'Pos (Output_Glyph_ID_Policy (Result))), Status);
       Put (",""closure_node_count"":", Status);
       Put_U64 (Interfaces.Unsigned_64 (Result.Closure_Nodes), Status);
       Put (",""closure_edge_count"":", Status);
