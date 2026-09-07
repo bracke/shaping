@@ -6661,7 +6661,7 @@ begin
       Workspace : Shaping.Subsetting.Subset_Workspace;
       Subset_Result : Shaping.Subsetting.Subset_Result;
       Subset_Face : Shaping.Faces.Face;
-      Subset_JSON : String (1 .. 1_536);
+      Subset_JSON : String (1 .. 3_072);
       Small_Subset_JSON : String (1 .. 16);
       Subset_JSON_Written : Natural;
       Estimated_Subset_Length : Shaping.Byte_Count;
@@ -6669,6 +6669,7 @@ begin
       Scalar_Range : Shaping.Subsetting.Code_Point_Range;
       Glyph_Range_Result : Shaping.Subsetting.Glyph_Range;
       Dependency_Result : Shaping.Subsetting.Explicit_Dependency;
+      Closure_Edge_Result : Shaping.Subsetting.Closure_Edge;
    begin
       Status :=
         Shaping.Subsetting.Include_Glyph
@@ -7221,6 +7222,16 @@ begin
               "subset closure edge count");
       Assert (Shaping.Subsetting.Closure_Round_Count (Subset_Result) = 0,
               "subset closure round count");
+      Dependency_Result := Shaping.Subsetting.Closure_Node (Subset_Result, 1);
+      Assert (Dependency_Result.Kind = Shaping.Subsetting.Table_Dependency,
+              "subset closure first node kind");
+      Assert (Dependency_Result.Identifier = 16#6865_6164#,
+              "subset closure first node identifier");
+      Closure_Edge_Result := Shaping.Subsetting.Closure_Graph_Edge (Subset_Result, 1);
+      Assert (Closure_Edge_Result.From.Kind = Shaping.Subsetting.Glyph_Dependency,
+              "subset closure out-of-range edge from kind");
+      Assert (Closure_Edge_Result.From.Identifier = 0,
+              "subset closure out-of-range edge from identifier");
       Assert (Shaping.Subsetting.Retained_Table_Count (Subset_Result) = 1,
               "subset retained table count");
       Assert
@@ -7453,6 +7464,12 @@ begin
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """closure_round_count"":0"),
          "subset result json closure rounds");
       Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """closure_nodes"":[{""kind"":6"),
+         "subset result json closure nodes");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """closure_edges"":[]"),
+         "subset result json closure edges");
+      Assert
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """glyph_count"":1"),
          "subset result json glyph count");
       Assert
@@ -7606,6 +7623,8 @@ begin
       Workspace : Shaping.Subsetting.Subset_Workspace;
       Result : Shaping.Subsetting.Subset_Result;
       Subset_Face : Shaping.Faces.Face;
+      Edge : Shaping.Subsetting.Closure_Edge;
+      Dependency_Result : Shaping.Subsetting.Explicit_Dependency;
       Estimated_Length : Shaping.Byte_Count;
       Cmap_Tag : constant Shaping.Tags.Table_Tag :=
         Shaping.Tags.Table_Tag (Shaping.Tags.Make ('c', 'm', 'a', 'p'));
@@ -7664,6 +7683,20 @@ begin
               "dependency subset closure edge count");
       Assert (Shaping.Subsetting.Closure_Round_Count (Result) = 1,
               "dependency subset closure round count");
+      Edge := Shaping.Subsetting.Closure_Graph_Edge (Result, 1);
+      Assert (Edge.From.Kind = Shaping.Subsetting.Table_Dependency,
+              "dependency subset edge from kind");
+      Assert (Edge.From.Identifier = 16#636D_6170#,
+              "dependency subset edge from cmap");
+      Assert (Edge.To.Kind = Shaping.Subsetting.Table_Dependency,
+              "dependency subset edge to kind");
+      Assert (Edge.To.Identifier = 16#6D61_7870#,
+              "dependency subset edge to maxp");
+      Dependency_Result := Shaping.Subsetting.Closure_Node (Result, 3);
+      Assert (Dependency_Result.Kind = Shaping.Subsetting.Glyph_Dependency,
+              "dependency subset out-of-range closure node kind");
+      Assert (Dependency_Result.Identifier = 0,
+              "dependency subset out-of-range closure node identifier");
       Subset_Face := Shaping.Subsetting.Reopened_Face (Result);
       Assert (Shaping.Faces.Is_Valid (Subset_Face), "dependency subset reopens");
       Assert (Shaping.Faces.First_Table_Count (Subset_Face) = 2,

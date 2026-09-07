@@ -494,7 +494,7 @@
     },
     {
       "id": "CAP-SUBSETTING-CLOSURE-ACCOUNTING",
-      "description": "Subset results publish dependency-closure node, edge, and round counters",
+      "description": "Subset results publish dependency-closure nodes, edges, and round counters",
       "status": "foundation",
       "public_api": ["Shaping.Subsetting"],
       "implementation_packages": ["Shaping.Subsetting", "Shaping.Internal.Subset_Graphs"],

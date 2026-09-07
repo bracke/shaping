@@ -207,6 +207,21 @@ is
       return Graph.Nodes (Index);
    end Node_At;
 
+   function Edge_At
+     (Graph : Subset_Graph;
+      Index : Positive) return Graph_Edge_Info
+   is
+      Default : constant Graph_Node := (Kind => Glyph_Node, Identifier => 0);
+   begin
+      if Index > Graph.Edge_Total then
+         return (From => Default, To => Default);
+      end if;
+
+      return
+        (From => Graph.Nodes (Graph.Edges (Index).From),
+         To => Graph.Nodes (Graph.Edges (Index).To));
+   end Edge_At;
+
    function Is_Reachable
      (Graph : Subset_Graph;
       Node  : Graph_Node) return Boolean

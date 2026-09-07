@@ -22,6 +22,11 @@ is
       Identifier : Node_ID := 0;
    end record;
 
+   type Graph_Edge_Info is record
+      From : Graph_Node := (Kind => Glyph_Node, Identifier => 0);
+      To : Graph_Node := (Kind => Glyph_Node, Identifier => 0);
+   end record;
+
    type Subset_Graph is private;
 
    --  Remove all nodes, roots, edges, and reachability state from a graph.
@@ -78,6 +83,14 @@ is
    function Node_At
      (Graph : Subset_Graph;
       Index : Positive) return Graph_Node;
+
+   --  Return one stored graph edge by one-based index.
+   --  @param Graph Graph to inspect.
+   --  @param Index One-based edge index.
+   --  @return Stored graph edge, or default glyph-to-glyph edge when out of range.
+   function Edge_At
+     (Graph : Subset_Graph;
+      Index : Positive) return Graph_Edge_Info;
 
    --  Return True when a node is reachable from a direct root after closure.
    --  @param Graph Graph to inspect.

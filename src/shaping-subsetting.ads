@@ -22,6 +22,8 @@ package Shaping.Subsetting is
    Max_Subset_Glyph_Ranges : constant Positive := 256;
    Max_Subset_Names : constant Positive := 128;
    Max_Subset_Dependencies : constant Positive := 256;
+   Max_Subset_Closure_Nodes : constant Positive := 512;
+   Max_Subset_Closure_Edges : constant Positive := 1_024;
 
    type Output_Buffer_Access is access all Byte_Array
      with Storage_Size => 0;
@@ -67,6 +69,11 @@ package Shaping.Subsetting is
    type Explicit_Dependency is record
       Kind : Dependency_Kind := Glyph_Dependency;
       Identifier : Dependency_ID := 0;
+   end record;
+
+   type Closure_Edge is record
+      From : Explicit_Dependency := (Kind => Glyph_Dependency, Identifier => 0);
+      To : Explicit_Dependency := (Kind => Glyph_Dependency, Identifier => 0);
    end record;
 
    type Subset_Request is private;
@@ -559,10 +566,28 @@ package Shaping.Subsetting is
    function Closure_Node_Count (Result : Subset_Result) return Natural
      with SPARK_Mode;
 
+   --  Return one node from the subset dependency closure graph.
+   --  @param Result Subset result to inspect.
+   --  @param Index One-based closure node index.
+   --  @return Closure node, or glyph dependency zero when out of range.
+   function Closure_Node
+     (Result : Subset_Result;
+      Index  : Positive) return Explicit_Dependency
+     with SPARK_Mode;
+
    --  Return the number of edges in the subset dependency closure graph.
    --  @param Result Subset result to inspect.
    --  @return Closure graph edge count when successful.
    function Closure_Edge_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode;
+
+   --  Return one edge from the subset dependency closure graph.
+   --  @param Result Subset result to inspect.
+   --  @param Index One-based closure edge index.
+   --  @return Closure edge, or glyph zero to glyph zero when out of range.
+   function Closure_Graph_Edge
+     (Result : Subset_Result;
+      Index  : Positive) return Closure_Edge
      with SPARK_Mode;
 
    --  Return the number of fixed-point rounds used for subset closure.
@@ -896,6 +921,10 @@ private
    type Name_Array is array (Positive range 1 .. Max_Subset_Names) of OpenType.Names.Name_ID;
    type Dependency_Array is array
      (Positive range 1 .. Max_Subset_Dependencies) of Explicit_Dependency;
+   type Closure_Node_Array is array
+     (Positive range 1 .. Max_Subset_Closure_Nodes) of Explicit_Dependency;
+   type Closure_Edge_Array is array
+     (Positive range 1 .. Max_Subset_Closure_Edges) of Closure_Edge;
 
    type Subset_Request is record
       Glyph_Policy : Glyph_ID_Policy := Retain_Original_Glyph_IDs;
@@ -929,8 +958,8 @@ private
 
    type Subset_Workspace is record
       Retained_Tables : Natural range 0 .. Max_Subset_Tables := 0;
-      Closure_Nodes : Natural range 0 .. 512 := 0;
-      Closure_Edges : Natural range 0 .. 1_024 := 0;
+      Closure_Nodes : Natural range 0 .. Max_Subset_Closure_Nodes := 0;
+      Closure_Edges : Natural range 0 .. Max_Subset_Closure_Edges := 0;
       Closure_Rounds : Natural := 0;
    end record;
 
@@ -966,8 +995,10 @@ private
       Policy : Glyph_ID_Policy := Retain_Original_Glyph_IDs;
       Table_Policy : Table_Retention_Policy := Retain_All_Tables;
       Format : Containers.Container_Format := Containers.SFNT_Format;
-      Closure_Nodes : Natural range 0 .. 512 := 0;
-      Closure_Edges : Natural range 0 .. 1_024 := 0;
+      Closure_Nodes : Natural range 0 .. Max_Subset_Closure_Nodes := 0;
+      Closure_Node_Items : Closure_Node_Array := [others => <>];
+      Closure_Edges : Natural range 0 .. Max_Subset_Closure_Edges := 0;
+      Closure_Edge_Items : Closure_Edge_Array := [others => <>];
       Closure_Rounds : Natural := 0;
       Face : Faces.Face := Faces.Empty;
    end record;

@@ -644,7 +644,7 @@
         "Output length estimators share retained table and alignment semantics with writers",
         "Subset output writers preflight estimated output sizes before writing caller storage",
         "Subset glyph maps cover explicit glyph selections and glyph-range selections with checked arithmetic",
-        "Subset closure counters are published only after output reopening and graph closure succeed",
+        "Subset closure details are published only after output reopening and graph closure succeed",
         "Shared table selection expands known structural table dependencies for estimators and writers",
         "Subset results expose the effective glyph-ID policy only after successful output publication",
         "Subset results expose the effective table-retention policy only after successful output publication"

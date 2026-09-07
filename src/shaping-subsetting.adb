@@ -649,7 +649,9 @@ package body Shaping.Subsetting is
                  Table_Policy => Request.Table_Policy,
                  Format => Containers.SFNT_Format,
                  Closure_Nodes => 0,
+                 Closure_Node_Items => [others => <>],
                  Closure_Edges => 0,
+                 Closure_Edge_Items => [others => <>],
                  Closure_Rounds => 0,
                  Face => Faces.Empty);
    end Clear_Result;
@@ -735,6 +737,9 @@ package body Shaping.Subsetting is
 
       function Table_Node (Tag : Tags.Table_Tag) return Internal.Subset_Graphs.Graph_Node;
 
+      function Public_Node
+        (Node : Internal.Subset_Graphs.Graph_Node) return Explicit_Dependency;
+
       function Has_Selected_Table (Tag : Tags.Table_Tag) return Boolean;
 
       procedure Add_Table_Edge
@@ -757,6 +762,33 @@ package body Shaping.Subsetting is
            (Kind => Internal.Subset_Graphs.Table_Node,
             Identifier => Internal.Subset_Graphs.Node_ID (Packed_Tag (Tag)));
       end Table_Node;
+
+      function Public_Node
+        (Node : Internal.Subset_Graphs.Graph_Node) return Explicit_Dependency
+      is
+         Kind : Dependency_Kind;
+      begin
+         case Node.Kind is
+            when Internal.Subset_Graphs.Unicode_Node =>
+               Kind := Unicode_Dependency;
+            when Internal.Subset_Graphs.Glyph_Node =>
+               Kind := Glyph_Dependency;
+            when Internal.Subset_Graphs.Layout_Node =>
+               Kind := Layout_Dependency;
+            when Internal.Subset_Graphs.Color_Node =>
+               Kind := Color_Dependency;
+            when Internal.Subset_Graphs.Variation_Node =>
+               Kind := Variation_Dependency;
+            when Internal.Subset_Graphs.Metadata_Node =>
+               Kind := Metadata_Dependency;
+            when Internal.Subset_Graphs.Table_Node =>
+               Kind := Table_Dependency;
+         end case;
+
+         return
+           (Kind => Kind,
+            Identifier => Dependency_ID (Node.Identifier));
+      end Public_Node;
 
       function Has_Selected_Table (Tag : Tags.Table_Tag) return Boolean is
       begin
@@ -940,6 +972,22 @@ package body Shaping.Subsetting is
       Result.Closure_Nodes := Workspace.Closure_Nodes;
       Result.Closure_Edges := Workspace.Closure_Edges;
       Result.Closure_Rounds := Workspace.Closure_Rounds;
+
+      for Index in 1 .. Result.Closure_Nodes loop
+         Result.Closure_Node_Items (Index) :=
+           Public_Node (Internal.Subset_Graphs.Node_At (Graph, Index));
+      end loop;
+
+      for Index in 1 .. Result.Closure_Edges loop
+         declare
+            Edge : constant Internal.Subset_Graphs.Graph_Edge_Info :=
+              Internal.Subset_Graphs.Edge_At (Graph, Index);
+         begin
+            Result.Closure_Edge_Items (Index) :=
+              (From => Public_Node (Edge.From),
+               To => Public_Node (Edge.To));
+         end;
+      end loop;
    end Publish_Closure_Metadata;
 
    function Defaults return Subset_Request
@@ -2095,12 +2143,40 @@ package body Shaping.Subsetting is
       return Result.Closure_Nodes;
    end Closure_Node_Count;
 
+   function Closure_Node
+     (Result : Subset_Result;
+      Index  : Positive) return Explicit_Dependency
+     with SPARK_Mode
+   is
+   begin
+      if Index > Result.Closure_Nodes then
+         return (Kind => Glyph_Dependency, Identifier => 0);
+      end if;
+
+      return Result.Closure_Node_Items (Index);
+   end Closure_Node;
+
    function Closure_Edge_Count (Result : Subset_Result) return Natural
      with SPARK_Mode
    is
    begin
       return Result.Closure_Edges;
    end Closure_Edge_Count;
+
+   function Closure_Graph_Edge
+     (Result : Subset_Result;
+      Index  : Positive) return Closure_Edge
+     with SPARK_Mode
+   is
+      Default : constant Explicit_Dependency :=
+        (Kind => Glyph_Dependency, Identifier => 0);
+   begin
+      if Index > Result.Closure_Edges then
+         return (From => Default, To => Default);
+      end if;
+
+      return Result.Closure_Edge_Items (Index);
+   end Closure_Graph_Edge;
 
    function Closure_Round_Count (Result : Subset_Result) return Natural
      with SPARK_Mode
@@ -2441,6 +2517,10 @@ package body Shaping.Subsetting is
         (Value  : Tags.Tag_Value;
          Status : in out Results.Status);
 
+      procedure Put_Dependency
+        (Value  : Explicit_Dependency;
+         Status : in out Results.Status);
+
       procedure Put (Text : String; Status : in out Results.Status) is
       begin
          if not Results.Is_Success (Status) then
@@ -2506,6 +2586,18 @@ package body Shaping.Subsetting is
          end loop;
          Put ("]", Status);
       end Put_Tag_Bytes;
+
+      procedure Put_Dependency
+        (Value  : Explicit_Dependency;
+         Status : in out Results.Status)
+      is
+      begin
+         Put ("{""kind"":", Status);
+         Put_U64 (Interfaces.Unsigned_64 (Dependency_Kind'Pos (Value.Kind)), Status);
+         Put (",""identifier"":", Status);
+         Put_U64 (Interfaces.Unsigned_64 (Value.Identifier), Status);
+         Put ("}", Status);
+      end Put_Dependency;
    begin
       Status := Results.Success;
       Put ("{""schema_version"":1,""kind"":""subset_result"",""success"":", Status);
@@ -2525,6 +2617,28 @@ package body Shaping.Subsetting is
       Put_U64 (Interfaces.Unsigned_64 (Result.Closure_Edges), Status);
       Put (",""closure_round_count"":", Status);
       Put_U64 (Interfaces.Unsigned_64 (Result.Closure_Rounds), Status);
+      Put (",""closure_nodes"":[", Status);
+      for Index in 1 .. Result.Closure_Nodes loop
+         if Index > 1 then
+            Put (",", Status);
+         end if;
+
+         Put_Dependency (Result.Closure_Node_Items (Index), Status);
+      end loop;
+      Put ("]", Status);
+      Put (",""closure_edges"":[", Status);
+      for Index in 1 .. Result.Closure_Edges loop
+         if Index > 1 then
+            Put (",", Status);
+         end if;
+
+         Put ("{""from"":", Status);
+         Put_Dependency (Result.Closure_Edge_Items (Index).From, Status);
+         Put (",""to"":", Status);
+         Put_Dependency (Result.Closure_Edge_Items (Index).To, Status);
+         Put ("}", Status);
+      end loop;
+      Put ("]", Status);
       Put (",""table_count"":", Status);
       Put_U64 (Interfaces.Unsigned_64 (Result.Tables), Status);
       Put (",""glyph_count"":", Status);
@@ -2691,11 +2805,7 @@ package body Shaping.Subsetting is
             Put (",", Status);
          end if;
 
-         Put ("{""kind"":", Status);
-         Put_U64 (Interfaces.Unsigned_64 (Dependency_Kind'Pos (Result.Dependencies (Index).Kind)), Status);
-         Put (",""identifier"":", Status);
-         Put_U64 (Interfaces.Unsigned_64 (Result.Dependencies (Index).Identifier), Status);
-         Put ("}", Status);
+         Put_Dependency (Result.Dependencies (Index), Status);
       end loop;
       Put ("]", Status);
       Put ("}", Status);

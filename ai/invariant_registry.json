@@ -1245,12 +1245,12 @@
     },
     {
       "id": "INV-SUBSET-CLOSURE-ACCOUNTING-001",
-      "statement": "Subset closure counters are published only after output reopening succeeds.",
+      "statement": "Subset closure graph details are published only after output reopening succeeds.",
       "enforcing_package": "Shaping.Subsetting",
       "aunit_coverage": ["Subsetting_Tests"],
       "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
-      "failure_behavior": "unsuccessful result with zero closure counters"
+      "failure_behavior": "unsuccessful result with zero closure counts and empty closure details"
     },
     {
       "id": "INV-SUBSET-TABLE-CLOSURE-001",
