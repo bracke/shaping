@@ -38,6 +38,7 @@ package body Shaping.Subsetting is
    Tag_Vhea : constant Tags.Table_Tag := Tags.Table_Tag (Tags.Make ('v', 'h', 'e', 'a'));
    Tag_Vmtx : constant Tags.Table_Tag := Tags.Table_Tag (Tags.Make ('v', 'm', 't', 'x'));
    Checksum_Adjustment_Target : constant Interfaces.Unsigned_32 := 16#B1B0_AFBA#;
+   Output_Capacity_Diagnostic : constant Diagnostics.Diagnostic_ID := 12_001;
 
    type Table_Selection is record
       Info : Faces.Table_Info;
@@ -153,6 +154,8 @@ package body Shaping.Subsetting is
    procedure Clear_Result
      (Request : Subset_Request;
       Result  : out Subset_Result);
+
+   procedure Append_Output_Capacity_Diagnostic (Result : in out Subset_Result);
 
    procedure Publish_Request_Metadata
      (Request : Subset_Request;
@@ -741,6 +744,7 @@ package body Shaping.Subsetting is
                  Table_Policy => Request.Table_Policy,
                  Format => Containers.SFNT_Format,
                  Fingerprint => [others => 0],
+                 Diagnostic_Items => Diagnostics.Empty_Buffer,
                  Closure_Nodes => 0,
                  Closure_Node_Items => [others => <>],
                  Closure_Edges => 0,
@@ -748,6 +752,21 @@ package body Shaping.Subsetting is
                  Closure_Rounds => 0,
                  Face => Faces.Empty);
    end Clear_Result;
+
+   procedure Append_Output_Capacity_Diagnostic (Result : in out Subset_Result) is
+      Status : Results.Status;
+   begin
+      Status :=
+        Diagnostics.Append
+          (Buffer => Result.Diagnostic_Items,
+           Item =>
+             Diagnostics.Create
+               (ID => Output_Capacity_Diagnostic,
+                Level => Errors.Error,
+                Area => Diagnostics.Subsetting,
+                Code => Errors.Capacity_Exceeded));
+      pragma Unreferenced (Status);
+   end Append_Output_Capacity_Diagnostic;
 
    procedure Publish_Request_Metadata
      (Request : Subset_Request;
@@ -1887,6 +1906,7 @@ package body Shaping.Subsetting is
       if not Results.Is_Success (Status) then
          return Status;
       elsif Required > Byte_Count (Output.all'Length) then
+         Append_Output_Capacity_Diagnostic (Result);
          return Results.Failure (Errors.Capacity_Exceeded);
       end if;
 
@@ -2076,6 +2096,7 @@ package body Shaping.Subsetting is
       if not Results.Is_Success (Status) then
          return Status;
       elsif Required /= Byte_Count (Output.all'Length) then
+         Append_Output_Capacity_Diagnostic (Result);
          return Results.Failure (Errors.Capacity_Exceeded);
       end if;
 
@@ -2265,6 +2286,7 @@ package body Shaping.Subsetting is
       if not Results.Is_Success (Status) then
          return Status;
       elsif Required /= Byte_Count (Output.all'Length) then
+         Append_Output_Capacity_Diagnostic (Result);
          return Results.Failure (Errors.Capacity_Exceeded);
       end if;
 
@@ -2470,6 +2492,22 @@ package body Shaping.Subsetting is
 
       return Result.Fingerprint;
    end Output_Fingerprint;
+
+   function Diagnostic_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode
+   is
+   begin
+      return Diagnostics.Count (Result.Diagnostic_Items);
+   end Diagnostic_Count;
+
+   function Diagnostic_At
+     (Result : Subset_Result;
+      Index  : Positive) return Diagnostics.Diagnostic
+     with SPARK_Mode
+   is
+   begin
+      return Diagnostics.Diagnostic_At (Result.Diagnostic_Items, Index);
+   end Diagnostic_At;
 
    function Closure_Node_Count (Result : Subset_Result) return Natural
      with SPARK_Mode
@@ -2860,6 +2898,10 @@ package body Shaping.Subsetting is
         (Value  : Explicit_Dependency;
          Status : in out Results.Status);
 
+      procedure Put_Diagnostic
+        (Value  : Diagnostics.Diagnostic;
+         Status : in out Results.Status);
+
       procedure Put (Text : String; Status : in out Results.Status) is
       begin
          if not Results.Is_Success (Status) then
@@ -2953,6 +2995,22 @@ package body Shaping.Subsetting is
          Put_U64 (Interfaces.Unsigned_64 (Value.Identifier), Status);
          Put ("}", Status);
       end Put_Dependency;
+
+      procedure Put_Diagnostic
+        (Value  : Diagnostics.Diagnostic;
+         Status : in out Results.Status)
+      is
+      begin
+         Put ("{""id"":", Status);
+         Put_U64 (Interfaces.Unsigned_64 (Diagnostics.ID (Value)), Status);
+         Put (",""severity"":", Status);
+         Put_U64 (Interfaces.Unsigned_64 (Errors.Severity'Pos (Diagnostics.Level (Value))), Status);
+         Put (",""subsystem"":", Status);
+         Put_U64 (Interfaces.Unsigned_64 (Diagnostics.Subsystem'Pos (Diagnostics.Area (Value))), Status);
+         Put (",""code"":", Status);
+         Put_U64 (Interfaces.Unsigned_64 (Errors.Error_Code'Pos (Diagnostics.Code (Value))), Status);
+         Put ("}", Status);
+      end Put_Diagnostic;
    begin
       Status := Results.Success;
       Put ("{""schema_version"":1,""kind"":""subset_result"",""success"":", Status);
@@ -3022,6 +3080,8 @@ package body Shaping.Subsetting is
       Put_U64 (Interfaces.Unsigned_64 (Result.Name_Count), Status);
       Put (",""dependency_count"":", Status);
       Put_U64 (Interfaces.Unsigned_64 (Result.Dependency_Count), Status);
+      Put (",""diagnostic_count"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Diagnostic_Count (Result)), Status);
       Put (",""tables"":[", Status);
       for Index in 1 .. Result.Tables loop
          if Index > 1 then
@@ -3163,6 +3223,15 @@ package body Shaping.Subsetting is
          end if;
 
          Put_Dependency (Result.Dependencies (Index), Status);
+      end loop;
+      Put ("]", Status);
+      Put (",""diagnostics"":[", Status);
+      for Index in 1 .. Diagnostic_Count (Result) loop
+         if Index > 1 then
+            Put (",", Status);
+         end if;
+
+         Put_Diagnostic (Diagnostic_At (Result, Index), Status);
       end loop;
       Put ("]", Status);
       Put ("}", Status);

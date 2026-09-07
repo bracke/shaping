@@ -1262,6 +1262,15 @@
       "failure_behavior": "unsuccessful result with all-zero output fingerprint"
     },
     {
+      "id": "INV-SUBSET-DIAGNOSTICS-001",
+      "statement": "Subset output capacity failures publish bounded structured diagnostics.",
+      "enforcing_package": "Shaping.Subsetting",
+      "aunit_coverage": ["Subsetting_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "failed result exposes diagnostic ID 12001"
+    },
+    {
       "id": "INV-SUBSET-GRAPH-001",
       "statement": "Subset dependency closure uses a bounded typed graph with deterministic root reachability.",
       "enforcing_package": "Shaping.Internal.Subset_Graphs",

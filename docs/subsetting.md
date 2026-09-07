@@ -33,6 +33,7 @@ Stage 12 adds the first bounded public subsetting API.
 * output glyph-ID policy reporting;
 * output table-retention policy reporting;
 * cryptolib-backed output fingerprint reporting;
+* structured subset diagnostics;
 * closure graph node, edge, and round reporting;
 * reopened output-face validation;
 * retained table tags and retention reasons;
@@ -63,10 +64,13 @@ counters, retained table count, and retained selection counts.  It also
 includes retained table tag bytes and typed retention reason codes, closure
 graph nodes and edges, explicit glyph IDs, glyph ranges, and Unicode scalar
 ranges.  The same report includes retained axes, named instances, axis pins,
-palettes, feature records, scripts, language systems, names, and explicit
-dependency roots.  The
+palettes, feature records, scripts, language systems, names, explicit
+dependency roots, and structured diagnostics.  The
 serializer writes into caller-owned `String` storage and returns a structured
 capacity failure with `Written = 0` when the buffer is too small.
+
+Subset output capacity failures record diagnostic ID `12001` with subsystem
+`Subsetting`, severity `Error`, and code `Capacity_Exceeded`.
 
 `Estimate_SFNT_Output_Length`, `Estimate_WOFF_Output_Length`, and
 `Estimate_WOFF2_Output_Length` use the same table-retention policy and

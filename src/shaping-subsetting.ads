@@ -3,6 +3,7 @@ with Shaping.Faces.Fingerprints;
 with Shaping.Features;
 with Shaping.Fonts;
 with Shaping.Containers;
+with Shaping.Diagnostics;
 with Shaping.Languages;
 with Shaping.OpenType.Names;
 with Shaping.Results;
@@ -594,6 +595,21 @@ package Shaping.Subsetting is
      (Result : Subset_Result) return Faces.Fingerprints.SHA256_Fingerprint
      with SPARK_Mode;
 
+   --  Return the number of diagnostics stored in a subset result.
+   --  @param Result Subset result to inspect.
+   --  @return Stored diagnostic count.
+   function Diagnostic_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode;
+
+   --  Return one diagnostic from a subset result.
+   --  @param Result Subset result to inspect.
+   --  @param Index One-based diagnostic index.
+   --  @return Stored diagnostic, or an empty diagnostic when out of range.
+   function Diagnostic_At
+     (Result : Subset_Result;
+      Index  : Positive) return Diagnostics.Diagnostic
+     with SPARK_Mode;
+
    --  Return the number of nodes in the subset dependency closure graph.
    --  @param Result Subset result to inspect.
    --  @return Closure graph node count when successful.
@@ -1030,6 +1046,7 @@ private
       Table_Policy : Table_Retention_Policy := Retain_All_Tables;
       Format : Containers.Container_Format := Containers.SFNT_Format;
       Fingerprint : Faces.Fingerprints.SHA256_Fingerprint := [others => 0];
+      Diagnostic_Items : Diagnostics.Diagnostic_Buffer := Diagnostics.Empty_Buffer;
       Closure_Nodes : Natural range 0 .. Max_Subset_Closure_Nodes := 0;
       Closure_Node_Items : Closure_Node_Array := [others => <>];
       Closure_Edges : Natural range 0 .. Max_Subset_Closure_Edges := 0;

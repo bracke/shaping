@@ -7628,6 +7628,18 @@ begin
               "woff2 subset small output capacity failure");
       Assert (not Shaping.Subsetting.Is_Success (Subset_Result),
               "failed small woff2 subset result not successful");
+      Status :=
+        Shaping.Subsetting.Serialize_Result
+          (Result => Subset_Result,
+           Output => Subset_JSON,
+           Written => Subset_JSON_Written);
+      Assert (Shaping.Results.Is_Success (Status), "failed subset result json serializes");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """diagnostic_count"":1"),
+         "failed subset result json diagnostic count");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """diagnostics"":[{""id"":12001"),
+         "failed subset result json diagnostic id");
 
       Status :=
         Shaping.Subsetting.Subset_To_SFNT
@@ -7642,6 +7654,17 @@ begin
               "failed subset result not successful");
       Assert (Shaping.Subsetting.Output_Length (Subset_Result) = 0,
               "failed subset clears output length");
+      Assert (Shaping.Subsetting.Diagnostic_Count (Subset_Result) = 1,
+              "failed subset records diagnostic");
+      Diagnostic := Shaping.Subsetting.Diagnostic_At (Subset_Result, 1);
+      Assert (Shaping.Diagnostics.ID (Diagnostic) = 12_001,
+              "failed subset diagnostic id");
+      Assert (Shaping.Diagnostics.Level (Diagnostic) = Shaping.Errors.Error,
+              "failed subset diagnostic severity");
+      Assert (Shaping.Diagnostics.Area (Diagnostic) = Shaping.Diagnostics.Subsetting,
+              "failed subset diagnostic subsystem");
+      Assert (Shaping.Diagnostics.Code (Diagnostic) = Shaping.Errors.Capacity_Exceeded,
+              "failed subset diagnostic code");
       Assert
         (Shaping.Subsetting.Output_Glyph_ID_Policy (Subset_Result)
          = Shaping.Subsetting.Retain_Original_Glyph_IDs,
