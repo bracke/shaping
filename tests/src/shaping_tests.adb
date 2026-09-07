@@ -596,6 +596,8 @@ procedure Shaping_Tests is
    Subset_Output : aliased Shaping.Byte_Array := [1 .. 64 => 0];
    WOFF_Subset_Output : aliased Shaping.Byte_Array := [1 .. 68 => 0];
    WOFF2_Subset_Output : aliased Shaping.Byte_Array := [1 .. 54 => 0];
+   Explicit_Tag_Font_Data : aliased Shaping.Byte_Array := [1 .. 32 => 0];
+   Explicit_Tag_WOFF2_Output : aliased Shaping.Byte_Array := [1 .. 58 => 0];
    Oversized_WOFF_Subset_Output : aliased Shaping.Byte_Array := [1 .. 128 => 0];
    Small_Subset_Output : aliased Shaping.Byte_Array := [1 .. 20 => 0];
    Second_Font_Data : aliased Shaping.Byte_Array := [1 .. 32 => 0];
@@ -7750,6 +7752,56 @@ begin
       Assert (Shaping.Faces.Is_Valid (Subset_Face), "dependency subset reopens");
       Assert (Shaping.Faces.First_Table_Count (Subset_Face) = 2,
               "dependency subset reopened table count");
+   end;
+
+   declare
+      Request : Shaping.Subsetting.Subset_Request :=
+        Shaping.Subsetting.With_Table_Retention
+          (Shaping.Subsetting.Defaults,
+           Shaping.Subsetting.Retain_Requested_Tables);
+      Updated_Request : Shaping.Subsetting.Subset_Request;
+      Workspace : Shaping.Subsetting.Subset_Workspace;
+      Result : Shaping.Subsetting.Subset_Result;
+      Subset_Face : Shaping.Faces.Face;
+      Estimated_Length : Shaping.Byte_Count;
+      Explicit_Tag : constant Shaping.Tags.Table_Tag :=
+        Shaping.Tags.Table_Tag (Shaping.Tags.Make ('Z', 'Z', 'Z', 'Z'));
+   begin
+      Status :=
+        Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+          (Output => Explicit_Tag_Font_Data'Unchecked_Access,
+           Table_Tag => 16#5A5A_5A5A#,
+           Payload => Payload,
+           Written => Written);
+      Assert (Shaping.Results.Is_Success (Status), "explicit-tag sfnt builds");
+      Status := Shaping.Faces.From_Owned_Bytes (Explicit_Tag_Font_Data'Unchecked_Access, Face);
+      Assert (Shaping.Results.Is_Success (Status), "explicit-tag face validates");
+      Status := Shaping.Subsetting.Include_Table (Request, Explicit_Tag, Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "explicit-tag request includes table");
+      Request := Updated_Request;
+      Status :=
+        Shaping.Subsetting.Estimate_WOFF2_Output_Length
+          (Source => Face,
+           Request => Request,
+           Required => Estimated_Length);
+      Assert (Shaping.Results.Is_Success (Status), "explicit-tag woff2 estimate succeeds");
+      Assert (Estimated_Length = 58, "explicit-tag woff2 estimate value");
+      Status :=
+        Shaping.Subsetting.Subset_To_WOFF2
+          (Source => Face,
+           Request => Request,
+           Workspace => Workspace,
+           Output => Explicit_Tag_WOFF2_Output'Unchecked_Access,
+           Result => Result);
+      Assert (Shaping.Results.Is_Success (Status), "explicit-tag woff2 subset succeeds");
+      Assert (Shaping.Subsetting.Output_Format (Result) = Shaping.Containers.WOFF2_Format,
+              "explicit-tag woff2 subset format");
+      Subset_Face := Shaping.Subsetting.Reopened_Face (Result);
+      Assert (Shaping.Faces.Is_Valid (Subset_Face), "explicit-tag woff2 subset reopens");
+      Status := Shaping.Faces.Table (Subset_Face, 0, 1, Table_Info);
+      Assert (Shaping.Results.Is_Success (Status), "explicit-tag woff2 table metadata");
+      Assert (Shaping.Faces.Tag (Table_Info) = Explicit_Tag,
+              "explicit-tag woff2 table tag");
    end;
 
    Status :=

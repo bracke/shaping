@@ -1064,6 +1064,15 @@
       "failure_behavior": "structured failure with unsuccessful result"
     },
     {
+      "id": "INV-SUBSET-WOFF2-TAG-001",
+      "statement": "WOFF2 subset output preserves unknown valid four-byte table tags with explicit records.",
+      "enforcing_package": "Shaping.Subsetting",
+      "aunit_coverage": ["Subsetting_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "reopened output lacks the original table tag"
+    },
+    {
       "id": "INV-SUBSET-JSON-001",
       "statement": "Subset-result JSON reports status, selection counts, table provenance, and retention roots.",
       "enforcing_package": "Shaping.Serialization",
