@@ -1217,6 +1217,15 @@
       "failure_behavior": "invalid-argument or arithmetic-overflow failure with cleared output glyph"
     },
     {
+      "id": "INV-SUBSET-GRAPH-001",
+      "statement": "Subset dependency closure uses a bounded typed graph with deterministic root reachability.",
+      "enforcing_package": "Shaping.Internal.Subset_Graphs",
+      "aunit_coverage": ["Subsetting_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "capacity or resource-limit failure without partial public output"
+    },
+    {
       "id": "INV-COMPAT-COMPARE-001",
       "statement": "Compatibility comparison reports the first material shape-result difference deterministically.",
       "enforcing_package": "Shaping.Compatibility",

@@ -53,6 +53,7 @@ with Shaping.Internal.Operation_Budgets;
 with Shaping.Internal.Release_Metadata;
 with Shaping.Internal.Release_Qualification;
 with Shaping.Internal.SFNT_Serialization;
+with Shaping.Internal.Subset_Graphs;
 with Shaping.Internal.Synthetic_SFNT;
 with Shaping.Internal.Unicode_Ada_Generator;
 with Shaping.Internal.Unicode_Composition_Generation;
@@ -114,6 +115,8 @@ procedure Shaping_Tests is
    use type Shaping.Tags.Axis_Tag;
    use type Shaping.Glyph_ID;
    use type Shaping.Internal.Glyph_Buffers.Feature_Mask;
+   use type Shaping.Internal.Subset_Graphs.Node_ID;
+   use type Shaping.Internal.Subset_Graphs.Node_Kind;
    use type Shaping.Source_Index;
    use type Shaping.Shaping.Default_Ignorable_Policy;
    use type Shaping.Shaping.Dotted_Circle_Policy;
@@ -681,6 +684,10 @@ procedure Shaping_Tests is
    Units : Natural;
    New_Glyph : Shaping.Glyph_ID;
    Old_Glyph : Shaping.Glyph_ID;
+   Subset_Graph : Shaping.Internal.Subset_Graphs.Subset_Graph;
+   Subset_Graph_Node : Shaping.Internal.Subset_Graphs.Graph_Node;
+   Subset_Graph_Added : Boolean;
+   Subset_Graph_Rounds : Natural;
 
    function Contains
      (Text    : String;
@@ -7111,6 +7118,73 @@ begin
            Result => Updated_Request);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
               "subset dependency capacity failure");
+
+      Shaping.Internal.Subset_Graphs.Clear (Subset_Graph);
+      Shaping.Internal.Subset_Graphs.Include_Root
+        (Graph => Subset_Graph,
+         Node => (Kind => Shaping.Internal.Subset_Graphs.Glyph_Node, Identifier => 42),
+         Added => Subset_Graph_Added,
+         Status => Status);
+      Assert (Shaping.Results.Is_Success (Status), "subset graph root succeeds");
+      Assert (Subset_Graph_Added, "subset graph root reports added");
+      Shaping.Internal.Subset_Graphs.Include_Root
+        (Graph => Subset_Graph,
+         Node => (Kind => Shaping.Internal.Subset_Graphs.Glyph_Node, Identifier => 42),
+         Added => Subset_Graph_Added,
+         Status => Status);
+      Assert (Shaping.Results.Is_Success (Status), "subset graph duplicate root succeeds");
+      Assert (not Subset_Graph_Added, "subset graph duplicate root reports unchanged");
+      Shaping.Internal.Subset_Graphs.Include_Edge
+        (Graph => Subset_Graph,
+         From => (Kind => Shaping.Internal.Subset_Graphs.Glyph_Node, Identifier => 42),
+         To => (Kind => Shaping.Internal.Subset_Graphs.Color_Node, Identifier => 7),
+         Added => Subset_Graph_Added,
+         Status => Status);
+      Assert (Shaping.Results.Is_Success (Status), "subset graph edge succeeds");
+      Assert (Subset_Graph_Added, "subset graph edge reports added");
+      Shaping.Internal.Subset_Graphs.Include_Edge
+        (Graph => Subset_Graph,
+         From => (Kind => Shaping.Internal.Subset_Graphs.Color_Node, Identifier => 7),
+         To => (Kind => Shaping.Internal.Subset_Graphs.Table_Node, Identifier => 1),
+         Added => Subset_Graph_Added,
+         Status => Status);
+      Assert (Shaping.Results.Is_Success (Status), "subset graph transitive edge succeeds");
+      Shaping.Internal.Subset_Graphs.Include_Edge
+        (Graph => Subset_Graph,
+         From => (Kind => Shaping.Internal.Subset_Graphs.Color_Node, Identifier => 7),
+         To => (Kind => Shaping.Internal.Subset_Graphs.Table_Node, Identifier => 1),
+         Added => Subset_Graph_Added,
+         Status => Status);
+      Assert (Shaping.Results.Is_Success (Status), "subset graph duplicate edge succeeds");
+      Assert (not Subset_Graph_Added, "subset graph duplicate edge reports unchanged");
+      Assert (Shaping.Internal.Subset_Graphs.Node_Count (Subset_Graph) = 3,
+              "subset graph node count");
+      Assert (Shaping.Internal.Subset_Graphs.Edge_Count (Subset_Graph) = 2,
+              "subset graph edge count");
+      Subset_Graph_Node := Shaping.Internal.Subset_Graphs.Node_At (Subset_Graph, 2);
+      Assert (Subset_Graph_Node.Kind = Shaping.Internal.Subset_Graphs.Color_Node,
+              "subset graph node kind");
+      Assert (Subset_Graph_Node.Identifier = 7, "subset graph node identifier");
+      Subset_Graph_Node := Shaping.Internal.Subset_Graphs.Node_At (Subset_Graph, 4);
+      Assert (Subset_Graph_Node.Kind = Shaping.Internal.Subset_Graphs.Glyph_Node,
+              "subset graph out-of-range node kind");
+      Assert (Subset_Graph_Node.Identifier = 0, "subset graph out-of-range node identifier");
+      Shaping.Internal.Subset_Graphs.Compute_Closure
+        (Graph => Subset_Graph,
+         Rounds => Subset_Graph_Rounds,
+         Status => Status);
+      Assert (Shaping.Results.Is_Success (Status), "subset graph closure succeeds");
+      Assert (Subset_Graph_Rounds = 1, "subset graph closure rounds");
+      Assert
+        (Shaping.Internal.Subset_Graphs.Is_Reachable
+           (Graph => Subset_Graph,
+            Node => (Kind => Shaping.Internal.Subset_Graphs.Table_Node, Identifier => 1)),
+         "subset graph transitive dependency is reachable");
+      Assert
+        (not Shaping.Internal.Subset_Graphs.Is_Reachable
+           (Graph => Subset_Graph,
+            Node => (Kind => Shaping.Internal.Subset_Graphs.Table_Node, Identifier => 2)),
+         "subset graph absent dependency is unreachable");
 
       Status :=
         Shaping.Subsetting.Estimate_SFNT_Output_Length

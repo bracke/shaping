@@ -613,6 +613,13 @@
       "justification": "Generated CBDT payload range and no-partial-output target"
     },
     {
+      "package": "Shaping.Internal.Subset_Graphs",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "Bounded typed subset dependency graph and deterministic closure target"
+    },
+    {
       "package": "Shaping.Subsetting",
       "proof_level": "flow",
       "assumptions": [

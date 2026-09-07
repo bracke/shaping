@@ -27,6 +27,7 @@
         "src/shaping-internal-checked_arithmetic.*",
         "src/shaping-internal-opentype_checksums.*",
         "src/shaping-internal-sfnt*",
+        "src/shaping-internal-subset_graphs.*",
         "src/shaping-faces-storage.*"
       ]
     },

@@ -470,6 +470,29 @@
       }
     },
     {
+      "id": "CAP-SUBSETTING-DEPENDENCY-GRAPH",
+      "description": "Bounded typed dependency graph for deterministic subset closure",
+      "status": "foundation",
+      "public_api": [],
+      "implementation_packages": ["Shaping.Internal.Subset_Graphs"],
+      "tests": ["shaping_tests"],
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-internal-subset_graphs.ads",
+          "src/shaping-internal-subset_graphs.adb"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/subsetting.md", "ai/file_role_map.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
+    },
+    {
       "id": "CAP-SUBSETTING-VARIATION-AXIS-SELECTION",
       "description": "Bounded variation-axis selection and result reporting for subsetting",
       "status": "foundation",

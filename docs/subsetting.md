@@ -20,6 +20,7 @@ Stage 12 adds the first bounded public subsetting API.
 * requested language-system retention;
 * requested OpenType name retention;
 * requested explicit dependency roots;
+* typed internal subset dependency graphs;
 * reusable subset workspace accounting;
 * deterministic SFNT and WOFF output length estimation;
 * caller-owned SFNT output storage;
@@ -76,6 +77,11 @@ subset glyph IDs first in request order, followed by requested glyph ranges in
 request order.  With `Retain_Original_Glyph_IDs`, retained glyphs map to
 themselves.  Map queries outside the retained set return a structured
 `Invalid_Argument` status and clear the output glyph.
+
+`Shaping.Internal.Subset_Graphs` provides the bounded dependency graph kernel
+used by later closure passes.  It stores typed retention nodes and directed
+dependency edges, deduplicates roots and edges deterministically, and computes
+reachability from direct roots with an explicit fixed-point closure pass.
 
 Unicode scalar ranges, variation axis selections, named-instance selections,
 glyph ranges, axis pins, color palette selections, feature selections, script
