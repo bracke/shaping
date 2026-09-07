@@ -44,6 +44,7 @@ Stage 12 adds the first bounded public subsetting API.
 * closure graph node, edge, and round reporting;
 * reopened output-face validation;
 * retained table tags and retention reasons;
+* retained table lengths and OpenType checksums;
 * retained glyph queries;
 * retained glyph and glyph-range reasons;
 * compact glyph-map reporting;
@@ -90,11 +91,12 @@ output length limit, glyph-ID policy, table-retention policy,
 unknown-table policy, output fingerprint, closure graph counters, retained
 table count, and retained selection counts.  It also
 includes retained table tag bytes and typed retention reason codes, closure
-graph nodes and edges, explicit glyph IDs, glyph ranges, compact glyph-map
-entries, glyph and glyph-range reason arrays, and Unicode scalar ranges.  The
-same report includes retained axes, named instances, axis pins, palettes,
-feature records, scripts, language systems, names, explicit dependency roots,
-and structured diagnostics.  The
+graph nodes and edges, retained table lengths and OpenType checksums, explicit
+glyph IDs, glyph ranges, compact glyph-map entries, glyph and glyph-range
+reason arrays, and Unicode scalar ranges.  The same report includes retained
+axes, named instances, axis pins, palettes, feature records, scripts,
+language systems, names, explicit dependency roots, and structured diagnostics.
+The
 serializer writes into caller-owned `String` storage and returns a structured
 capacity failure with `Written = 0` when the buffer is too small.
 
@@ -116,6 +118,9 @@ Requested-table subsets currently mark selected tables as `Directly_Requested`;
 retain-all subsets mark selected tables as `Policy_Retained`.  Requested-table
 subsets also apply a bounded table-dependency closure for known structural
 relationships and mark added companion tables as `Transitively_Required`.
+Successful results also expose retained table payload lengths and OpenType
+table checksums computed from the original source table bytes, with
+`head.checkSumAdjustment` treated consistently with SFNT checksum calculation.
 Current dependency rules cover common outline, metric, layout, color, bitmap,
 and CFF relationships such as `cmap -> maxp`, `glyf -> loca`, `GSUB -> GDEF`,
 `GPOS -> GDEF`, `COLR -> CPAL`, and `CBDT -> CBLC`.  Later closure passes can

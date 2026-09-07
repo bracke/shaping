@@ -657,7 +657,8 @@
         "Automatic unknown-table retention follows the request policy before serialization",
         "Subset-result glyph maps serialize as compact bounded old-range to new-first entries",
         "Subset results publish direct retention reasons for explicit glyph IDs and glyph ranges",
-        "Subset estimators and writers enforce the request output length limit before serialization"
+        "Subset estimators and writers enforce the request output length limit before serialization",
+        "Subset table metadata publication computes source table lengths and checksums before success"
       ],
       "unproved_checks": [],
       "justification": "Bounded subset request, workspace, SFNT output, WOFF output, and result model target"

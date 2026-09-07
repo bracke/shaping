@@ -1,4 +1,3 @@
-with Interfaces;
 with Shaping.Errors;
 with Shaping.Internal.Byte_Views;
 with Shaping.Internal.Byte_Writers;
@@ -173,6 +172,14 @@ package body Shaping.Subsetting is
    procedure Publish_Request_Metadata
      (Request : Subset_Request;
       Result  : in out Subset_Result);
+
+   procedure Publish_Table_Metadata
+     (Source         : Faces.Face;
+      Tables         : Table_Selection_Array;
+      Retained_Count : Natural;
+      Result         : in out Subset_Result;
+      Status         : out Results.Status)
+     with SPARK_Mode => Off;
 
    procedure Publish_Closure_Metadata
      (Request        : Subset_Request;
@@ -786,6 +793,8 @@ package body Shaping.Subsetting is
                  Tables => 0,
                  Table_Tags => [others => Tags.Table_GDEF],
                  Table_Reasons => [others => Policy_Retained],
+                 Table_Lengths => [others => 0],
+                 Table_Checksums => [others => 0],
                  Glyphs => [others => 0],
                  Glyph_Reasons => [others => Directly_Requested],
                  Glyph_Count => 0,
@@ -924,6 +933,37 @@ package body Shaping.Subsetting is
          Result.Dependencies (Index) := Request.Dependencies (Index);
       end loop;
    end Publish_Request_Metadata;
+
+   procedure Publish_Table_Metadata
+     (Source         : Faces.Face;
+      Tables         : Table_Selection_Array;
+      Retained_Count : Natural;
+      Result         : in out Subset_Result;
+      Status         : out Results.Status)
+     with SPARK_Mode => Off
+   is
+      Checksum : Interfaces.Unsigned_32;
+   begin
+      Result.Tables := Retained_Count;
+      for Rank in 1 .. Retained_Count loop
+         declare
+            Index : constant Positive := Rank_Index (Tables, Retained_Count, Rank);
+            Info  : constant Faces.Table_Info := Tables (Index).Info;
+         begin
+            Status := Table_Checksum (Source, Info, Checksum);
+            if not Results.Is_Success (Status) then
+               return;
+            end if;
+
+            Result.Table_Tags (Rank) := Faces.Tag (Info);
+            Result.Table_Reasons (Rank) := Tables (Index).Reason;
+            Result.Table_Lengths (Rank) := Faces.Length (Info);
+            Result.Table_Checksums (Rank) := Table_Checksum_Value (Checksum);
+         end;
+      end loop;
+
+      Status := Results.Success;
+   end Publish_Table_Metadata;
 
    procedure Publish_Closure_Metadata
      (Request        : Subset_Request;
@@ -2255,17 +2295,13 @@ package body Shaping.Subsetting is
       end if;
 
       Result.Successful := True;
-      Result.Tables := Retained_Count;
       Result.Format := Containers.SFNT_Format;
-      for Rank in 1 .. Retained_Count loop
-         declare
-            Index : constant Positive := Rank_Index (Tables, Retained_Count, Rank);
-            Tag : constant Tags.Table_Tag := Faces.Tag (Tables (Index).Info);
-         begin
-            Result.Table_Tags (Rank) := Tag;
-            Result.Table_Reasons (Rank) := Tables (Index).Reason;
-         end;
-      end loop;
+      Publish_Table_Metadata (Source, Tables, Retained_Count, Result, Status);
+      if not Results.Is_Success (Status) then
+         Result.Written := 0;
+         Result.Successful := False;
+         return Status;
+      end if;
       Result.Face := Reopened;
       Status := Faces.Fingerprints.SHA256 (Result.Face, Result.Fingerprint);
       if not Results.Is_Success (Status) then
@@ -2450,17 +2486,13 @@ package body Shaping.Subsetting is
       end if;
 
       Result.Successful := True;
-      Result.Tables := Retained_Count;
       Result.Format := Containers.WOFF_Format;
-      for Rank in 1 .. Retained_Count loop
-         declare
-            Index : constant Positive := Rank_Index (Tables, Retained_Count, Rank);
-            Tag : constant Tags.Table_Tag := Faces.Tag (Tables (Index).Info);
-         begin
-            Result.Table_Tags (Rank) := Tag;
-            Result.Table_Reasons (Rank) := Tables (Index).Reason;
-         end;
-      end loop;
+      Publish_Table_Metadata (Source, Tables, Retained_Count, Result, Status);
+      if not Results.Is_Success (Status) then
+         Result.Written := 0;
+         Result.Successful := False;
+         return Status;
+      end if;
       Result.Face := Reopened;
       Status := Faces.Fingerprints.SHA256 (Result.Face, Result.Fingerprint);
       if not Results.Is_Success (Status) then
@@ -2625,17 +2657,13 @@ package body Shaping.Subsetting is
       end if;
 
       Result.Successful := True;
-      Result.Tables := Retained_Count;
       Result.Format := Containers.WOFF2_Format;
-      for Rank in 1 .. Retained_Count loop
-         declare
-            Index : constant Positive := Rank_Index (Tables, Retained_Count, Rank);
-            Tag : constant Tags.Table_Tag := Faces.Tag (Tables (Index).Info);
-         begin
-            Result.Table_Tags (Rank) := Tag;
-            Result.Table_Reasons (Rank) := Tables (Index).Reason;
-         end;
-      end loop;
+      Publish_Table_Metadata (Source, Tables, Retained_Count, Result, Status);
+      if not Results.Is_Success (Status) then
+         Result.Written := 0;
+         Result.Successful := False;
+         return Status;
+      end if;
       Result.Face := Reopened;
       Status := Faces.Fingerprints.SHA256 (Result.Face, Result.Fingerprint);
       if not Results.Is_Success (Status) then
@@ -2861,6 +2889,32 @@ package body Shaping.Subsetting is
 
       return Result.Table_Reasons (Index);
    end Retained_Table_Reason;
+
+   function Retained_Table_Length
+     (Result : Subset_Result;
+      Index  : Positive) return Table_Length
+     with SPARK_Mode
+   is
+   begin
+      if Index > Result.Tables then
+         return 0;
+      end if;
+
+      return Result.Table_Lengths (Index);
+   end Retained_Table_Length;
+
+   function Retained_Table_Checksum
+     (Result : Subset_Result;
+      Index  : Positive) return Table_Checksum_Value
+     with SPARK_Mode
+   is
+   begin
+      if Index > Result.Tables then
+         return 0;
+      end if;
+
+      return Result.Table_Checksums (Index);
+   end Retained_Table_Checksum;
 
    function Retained_Glyph_Count (Result : Subset_Result) return Natural
      with SPARK_Mode
@@ -3395,6 +3449,10 @@ package body Shaping.Subsetting is
          Put_Tag_Bytes (Tags.Tag_Value (Result.Table_Tags (Index)), Status);
          Put (",""reason"":", Status);
          Put_U64 (Interfaces.Unsigned_64 (Retention_Reason'Pos (Result.Table_Reasons (Index))), Status);
+         Put (",""length"":", Status);
+         Put_U64 (Interfaces.Unsigned_64 (Result.Table_Lengths (Index)), Status);
+         Put (",""checksum"":", Status);
+         Put_U64 (Interfaces.Unsigned_64 (Result.Table_Checksums (Index)), Status);
          Put ("}", Status);
       end loop;
       Put ("]", Status);

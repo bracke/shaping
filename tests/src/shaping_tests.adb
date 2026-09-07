@@ -145,6 +145,7 @@ procedure Shaping_Tests is
    use type Shaping.Subsetting.Dependency_Kind;
    use type Shaping.Subsetting.Retention_Reason;
    use type Shaping.Subsetting.Table_Retention_Policy;
+   use type Shaping.Subsetting.Table_Checksum_Value;
    use type Shaping.Subsetting.Unknown_Table_Policy;
    use type Shaping.Shape_Results.Fingerprint_Bytes;
    use type Shaping.Table_Length;
@@ -7280,6 +7281,12 @@ begin
         (Shaping.Subsetting.Retained_Table_Reason (Subset_Result, 1)
          = Shaping.Subsetting.Directly_Requested,
          "subset retained table reason is direct");
+      Assert (Shaping.Subsetting.Retained_Table_Length (Subset_Result, 1) = 4,
+              "subset retained table length");
+      Assert
+        (Shaping.Subsetting.Retained_Table_Checksum (Subset_Result, 1)
+         = Shaping.Subsetting.Table_Checksum_Value (16#1234_5678#),
+         "subset retained table checksum");
       Assert
         (Shaping.Subsetting.Retained_Table (Subset_Result, 2) = Shaping.Tags.Table_GDEF,
          "subset out-of-range table tag is sentinel");
@@ -7287,6 +7294,10 @@ begin
         (Shaping.Subsetting.Retained_Table_Reason (Subset_Result, 2)
          = Shaping.Subsetting.Policy_Retained,
          "subset out-of-range table reason is policy");
+      Assert (Shaping.Subsetting.Retained_Table_Length (Subset_Result, 2) = 0,
+              "subset out-of-range table length");
+      Assert (Shaping.Subsetting.Retained_Table_Checksum (Subset_Result, 2) = 0,
+              "subset out-of-range table checksum");
       Assert (Shaping.Subsetting.Retained_Glyph_Count (Subset_Result) = 1,
               "subset retained glyph count");
       Assert (Shaping.Subsetting.Retained_Glyph (Subset_Result, 1) = 42,
@@ -7617,6 +7628,9 @@ begin
       Assert
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """reason"":0"),
          "subset result json table reason");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """length"":4,""checksum"":305419896"),
+         "subset result json table metadata");
       Assert
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """glyphs"":[42]"),
          "subset result json glyphs");

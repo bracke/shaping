@@ -1343,6 +1343,15 @@
       "failure_behavior": "failed result exposes diagnostic ID 12002"
     },
     {
+      "id": "INV-SUBSET-TABLE-METADATA-001",
+      "statement": "Successful subset results publish deterministic retained table lengths and checksums.",
+      "enforcing_package": "Shaping.Subsetting",
+      "aunit_coverage": ["Subsetting_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "checksum computation failure prevents successful result publication"
+    },
+    {
       "id": "INV-COMPAT-COMPARE-001",
       "statement": "Compatibility comparison reports the first material shape-result difference deterministically.",
       "enforcing_package": "Shaping.Compatibility",

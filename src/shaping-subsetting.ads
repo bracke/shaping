@@ -1,3 +1,4 @@
+with Interfaces;
 with Shaping.Faces;
 with Shaping.Faces.Fingerprints;
 with Shaping.Features;
@@ -41,6 +42,8 @@ package Shaping.Subsetting is
      (Drop_Unknown_Tables,
       Preserve_Unknown_Tables_When_Glyph_IDs_Stable,
       Preserve_Unknown_Tables_Unconditionally);
+
+   type Table_Checksum_Value is new Interfaces.Unsigned_32;
 
    type Retention_Reason is
      (Directly_Requested,
@@ -790,6 +793,24 @@ package Shaping.Subsetting is
       Index  : Positive) return Retention_Reason
      with SPARK_Mode;
 
+   --  Return the original payload length for one retained table.
+   --  @param Result Subset result to inspect.
+   --  @param Index One-based table index.
+   --  @return Table payload length, or zero when out of range.
+   function Retained_Table_Length
+     (Result : Subset_Result;
+      Index  : Positive) return Table_Length
+     with SPARK_Mode;
+
+   --  Return the OpenType checksum for one retained table.
+   --  @param Result Subset result to inspect.
+   --  @param Index One-based table index.
+   --  @return Table checksum, or zero when out of range.
+   function Retained_Table_Checksum
+     (Result : Subset_Result;
+      Index  : Positive) return Table_Checksum_Value
+     with SPARK_Mode;
+
    --  Return the number of retained explicit glyph IDs.
    --  @param Result Subset result to inspect.
    --  @return Retained glyph count.
@@ -1094,6 +1115,9 @@ private
    type Glyph_Array is array (Positive range 1 .. Max_Subset_Glyphs) of Glyph_ID;
    type Tag_Array is array (Positive range 1 .. Max_Subset_Tables) of Tags.Table_Tag;
    type Table_Reason_Array is array (Positive range 1 .. Max_Subset_Tables) of Retention_Reason;
+   type Table_Length_Array is array (Positive range 1 .. Max_Subset_Tables) of Table_Length;
+   type Table_Checksum_Array is array
+     (Positive range 1 .. Max_Subset_Tables) of Table_Checksum_Value;
    type Glyph_Reason_Array is array (Positive range 1 .. Max_Subset_Glyphs) of Retention_Reason;
    type Glyph_Range_Reason_Array is array
      (Positive range 1 .. Max_Subset_Glyph_Ranges) of Retention_Reason;
@@ -1163,6 +1187,8 @@ private
       Tables : Natural range 0 .. Max_Subset_Tables := 0;
       Table_Tags : Tag_Array := [others => Tags.Table_GDEF];
       Table_Reasons : Table_Reason_Array := [others => Policy_Retained];
+      Table_Lengths : Table_Length_Array := [others => 0];
+      Table_Checksums : Table_Checksum_Array := [others => 0];
       Glyphs : Glyph_Array := [others => 0];
       Glyph_Reasons : Glyph_Reason_Array := [others => Directly_Requested];
       Glyph_Count : Natural range 0 .. Max_Subset_Glyphs := 0;
