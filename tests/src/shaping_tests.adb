@@ -4417,6 +4417,42 @@ begin
          Assert (Glyph = 0, "font cmap format 6 missing glyph clears glyph");
       end;
       declare
+         Cmap_Payload : aliased Shaping.Byte_Array := [1 .. 34 => 0];
+         Cmap_Font_Data : aliased Shaping.Byte_Array := [1 .. 64 => 0];
+         Cmap_Font : Shaping.Fonts.Font;
+      begin
+         Cmap_Payload (4) := 1;
+         Cmap_Payload (6) := 3;
+         Cmap_Payload (8) := 10;
+         Cmap_Payload (12) := 12;
+         Cmap_Payload (14) := 10;
+         Cmap_Payload (20) := 22;
+         Cmap_Payload (26) := 1;
+         Cmap_Payload (27) := 16#F6#;
+         Cmap_Payload (32) := 1;
+         Cmap_Payload (34) := 99;
+         Status :=
+           Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+             (Output => Cmap_Font_Data'Unchecked_Access,
+              Table_Tag => 16#636D_6170#,
+              Payload => Cmap_Payload,
+              Written => Written);
+         Assert (Shaping.Results.Is_Success (Status), "font cmap format 10 sfnt builds");
+         Status := Shaping.Faces.From_Owned_Bytes (Cmap_Font_Data'Unchecked_Access, Face);
+         Assert (Shaping.Results.Is_Success (Status), "font cmap format 10 face validates");
+         Cmap_Font := Shaping.Fonts.Create (Face);
+         Assert
+           (Shaping.Fonts.Map_Nominal_Glyph (Cmap_Font, 16#01_F600#, Glyph)
+            = Shaping.Fonts.Mapped,
+            "font cmap format 10 maps glyph");
+         Assert (Glyph = 99, "font cmap format 10 glyph value");
+         Assert
+           (Shaping.Fonts.Map_Nominal_Glyph (Cmap_Font, 16#01_F601#, Glyph)
+            = Shaping.Fonts.Missing_Glyph,
+            "font cmap format 10 reports missing glyph");
+         Assert (Glyph = 0, "font cmap format 10 missing glyph clears glyph");
+      end;
+      declare
          Cmap_Payload : aliased Shaping.Byte_Array := [1 .. 40 => 0];
          Cmap_Font_Data : aliased Shaping.Byte_Array := [1 .. 68 => 0];
          Cmap_Font : Shaping.Fonts.Font;

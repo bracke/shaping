@@ -542,6 +542,15 @@
       "failure_behavior": "unsupported or missing mappings clear the glyph output"
     },
     {
+      "id": "INV-FONT-CMAP-FORMAT-10-001",
+      "statement": "Built-in cmap format 10 mapping bounds the 32-bit trimmed glyph array before reading.",
+      "enforcing_package": "Shaping.Fonts",
+      "aunit_coverage": ["Font_Model_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "unsupported or missing mappings clear the glyph output"
+    },
+    {
       "id": "INV-FONT-CMAP-FORMAT-12-001",
       "statement": "Built-in cmap format 12 mapping bounds group records before reading.",
       "enforcing_package": "Shaping.Fonts",
