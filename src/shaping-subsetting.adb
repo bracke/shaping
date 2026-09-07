@@ -459,6 +459,7 @@ package body Shaping.Subsetting is
                  Dependencies => [others => <>],
                  Dependency_Count => 0,
                  Policy => Request.Glyph_Policy,
+                 Format => Containers.SFNT_Format,
                  Face => Faces.Empty);
    end Clear_Result;
 
@@ -1485,6 +1486,7 @@ package body Shaping.Subsetting is
       Workspace.Closure_Rounds := 1;
       Result.Successful := True;
       Result.Tables := Retained_Count;
+      Result.Format := Containers.SFNT_Format;
       for Rank in 1 .. Retained_Count loop
          declare
             Index : constant Positive := Rank_Index (Tables, Retained_Count, Rank);
@@ -1698,6 +1700,7 @@ package body Shaping.Subsetting is
       Workspace.Closure_Rounds := 1;
       Result.Successful := True;
       Result.Tables := Retained_Count;
+      Result.Format := Containers.WOFF_Format;
       for Rank in 1 .. Retained_Count loop
          declare
             Index : constant Positive := Rank_Index (Tables, Retained_Count, Rank);
@@ -1728,6 +1731,17 @@ package body Shaping.Subsetting is
    begin
       return Result.Written;
    end Output_Length;
+
+   function Output_Format (Result : Subset_Result) return Containers.Container_Format
+     with SPARK_Mode
+   is
+   begin
+      if not Result.Successful then
+         return Containers.SFNT_Format;
+      end if;
+
+      return Result.Format;
+   end Output_Format;
 
    function Retained_Table_Count (Result : Subset_Result) return Natural
      with SPARK_Mode
@@ -2132,6 +2146,8 @@ package body Shaping.Subsetting is
       Put_Boolean (Result.Successful, Status);
       Put (",""output_length"":", Status);
       Put_U64 (Interfaces.Unsigned_64 (Result.Written), Status);
+      Put (",""output_format"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Containers.Container_Format'Pos (Output_Format (Result))), Status);
       Put (",""table_count"":", Status);
       Put_U64 (Interfaces.Unsigned_64 (Result.Tables), Status);
       Put (",""glyph_count"":", Status);

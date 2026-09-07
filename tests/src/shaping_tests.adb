@@ -7128,6 +7128,8 @@ begin
       Assert (Shaping.Results.Is_Success (Status), "subset to sfnt succeeds");
       Assert (Shaping.Subsetting.Is_Success (Subset_Result), "subset result successful");
       Assert (Shaping.Subsetting.Output_Length (Subset_Result) = 32, "subset output length");
+      Assert (Shaping.Subsetting.Output_Format (Subset_Result) = Shaping.Containers.SFNT_Format,
+              "subset output format");
       Assert (Shaping.Subsetting.Retained_Table_Count (Subset_Result) = 1,
               "subset retained table count");
       Assert
@@ -7295,6 +7297,8 @@ begin
       Assert (Shaping.Results.Is_Success (Status), "subset to woff succeeds");
       Assert (Shaping.Subsetting.Is_Success (Subset_Result), "woff subset result successful");
       Assert (Shaping.Subsetting.Output_Length (Subset_Result) = 68, "woff subset output length");
+      Assert (Shaping.Subsetting.Output_Format (Subset_Result) = Shaping.Containers.WOFF_Format,
+              "woff subset output format");
       Subset_Face := Shaping.Subsetting.Reopened_Face (Subset_Result);
       Assert (Shaping.Faces.Is_Valid (Subset_Face), "woff subset output reopens");
       Assert (Shaping.Faces.Container (Subset_Face) = Shaping.Containers.WOFF_Format,
@@ -7325,6 +7329,9 @@ begin
       Assert
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """output_length"":68"),
          "subset result json output length");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """output_format"":3"),
+         "subset result json output format");
       Assert
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """glyph_count"":1"),
          "subset result json glyph count");

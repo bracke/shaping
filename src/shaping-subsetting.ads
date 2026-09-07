@@ -1,6 +1,7 @@
 with Shaping.Faces;
 with Shaping.Features;
 with Shaping.Fonts;
+with Shaping.Containers;
 with Shaping.Languages;
 with Shaping.OpenType.Names;
 with Shaping.Results;
@@ -533,6 +534,12 @@ package Shaping.Subsetting is
    function Output_Length (Result : Subset_Result) return Byte_Count
      with SPARK_Mode;
 
+   --  Return the output container format.
+   --  @param Result Subset result to inspect.
+   --  @return Output format when successful, otherwise SFNT_Format.
+   function Output_Format (Result : Subset_Result) return Containers.Container_Format
+     with SPARK_Mode;
+
    --  Return the number of retained table records.
    --  @param Result Subset result to inspect.
    --  @return Retained table count.
@@ -901,6 +908,7 @@ private
       Dependencies : Dependency_Array := [others => <>];
       Dependency_Count : Natural range 0 .. Max_Subset_Dependencies := 0;
       Policy : Glyph_ID_Policy := Retain_Original_Glyph_IDs;
+      Format : Containers.Container_Format := Containers.SFNT_Format;
       Face : Faces.Face := Faces.Empty;
    end record;
 end Shaping.Subsetting;
