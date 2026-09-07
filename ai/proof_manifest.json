@@ -398,7 +398,8 @@
         "Built-in cmap format 10 mapping bounds the 32-bit trimmed glyph array before table reads",
         "Built-in cmap format 12 mapping bounds group records before table reads",
         "Built-in cmap format 13 mapping bounds many-to-one group records before table reads",
-        "Built-in cmap format 14 mapping bounds UVS records before table reads and default fallback"
+        "Built-in cmap format 14 mapping bounds UVS records before table reads and default fallback",
+        "Nominal cmap mapping continues to later supported subtables after a supported miss"
       ],
       "unproved_checks": [],
       "justification": "Immutable font updates, named instances, generated head metrics, and status mapping target"

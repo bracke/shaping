@@ -63,6 +63,9 @@ variation-selector mappings and default-UVS fallback to nominal glyph mapping.
 Unsupported cmap formats continue to report `Unsupported_Mapping` until their
 generated codecs are added.  Nominal glyph mapping returns a `Mapping_Status`
 rather than using glyph zero as the sole missing-glyph signal.
+When multiple supported `cmap` subtables are present, a mapped glyph is
+returned immediately; a missing result from one supported subtable does not
+prevent a later supported subtable from mapping the scalar.
 
 A caller may attach a custom Ada `Font_Service` that must outlive the returned
 font.  Service dispatch returns structured mapping statuses and clears the

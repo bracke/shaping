@@ -1040,6 +1040,7 @@ package body Shaping.Fonts is
       Subtable_Offset : Interfaces.Unsigned_32;
       Status : Results.Status;
       Mapping : Mapping_Status;
+      Saw_Missing : Boolean := False;
    begin
       Glyph := 0;
 
@@ -1138,13 +1139,20 @@ package body Shaping.Fonts is
                           Value => Value,
                           Glyph => Glyph);
                   end if;
-                  if Mapping /= Unsupported_Mapping then
+                  if Mapping = Mapped then
                      return Mapping;
+                  elsif Mapping = Missing_Glyph then
+                     Saw_Missing := True;
                   end if;
                end if;
             end if;
          end;
       end loop;
+
+      Glyph := 0;
+      if Saw_Missing then
+         return Missing_Glyph;
+      end if;
 
       return Unsupported_Mapping;
    end Map_Nominal_Glyph;

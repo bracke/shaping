@@ -569,6 +569,15 @@
       "failure_behavior": "unsupported or missing mappings clear the glyph output"
     },
     {
+      "id": "INV-FONT-CMAP-SUBTABLE-FALLBACK-001",
+      "statement": "Nominal cmap mapping searches later supported subtables after a supported miss.",
+      "enforcing_package": "Shaping.Fonts",
+      "aunit_coverage": ["Font_Model_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "missing glyph is reported only after all supported subtables miss"
+    },
+    {
       "id": "INV-FONT-CMAP-FORMAT-14-001",
       "statement": "Built-in cmap format 14 UVS mapping bounds records before reading.",
       "enforcing_package": "Shaping.Fonts",
