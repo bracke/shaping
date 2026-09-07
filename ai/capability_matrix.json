@@ -1872,7 +1872,7 @@
     },
     {
       "id": "CAP-FONT-CMAP-FORMAT-14",
-      "description": "Built-in bounded cmap format 14 non-default variation-selector glyph mapping",
+      "description": "Built-in bounded cmap format 14 variation-selector glyph mapping",
       "status": "foundation",
       "public_api": ["Shaping.Fonts"],
       "implementation_packages": ["Shaping.Fonts"],

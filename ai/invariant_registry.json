@@ -534,7 +534,7 @@
     },
     {
       "id": "INV-FONT-CMAP-FORMAT-14-001",
-      "statement": "Built-in cmap format 14 non-default UVS mapping bounds records before reading.",
+      "statement": "Built-in cmap format 14 UVS mapping bounds records before reading.",
       "enforcing_package": "Shaping.Fonts",
       "aunit_coverage": ["Font_Model_Tests"],
       "proof_coverage": "ai/proof_manifest.json",

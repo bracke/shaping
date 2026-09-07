@@ -394,7 +394,7 @@
         "Built-in cmap format 0 mapping reads through validated table views",
         "Built-in cmap format 4 mapping bounds segment arrays before table reads",
         "Built-in cmap format 12 mapping bounds group records before table reads",
-        "Built-in cmap format 14 mapping bounds UVS records before table reads"
+        "Built-in cmap format 14 mapping bounds UVS records before table reads and default fallback"
       ],
       "unproved_checks": [],
       "justification": "Immutable font updates, named instances, generated head metrics, and status mapping target"

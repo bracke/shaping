@@ -4461,6 +4461,58 @@ begin
             "font cmap format 14 reports missing selector");
       end;
       declare
+         Cmap_Payload : aliased Shaping.Byte_Array := [1 .. 81 => 0];
+         Cmap_Font_Data : aliased Shaping.Byte_Array := [1 .. 112 => 0];
+         Cmap_Font : Shaping.Fonts.Font;
+      begin
+         Cmap_Payload (4) := 2;
+         Cmap_Payload (6) := 3;
+         Cmap_Payload (8) := 1;
+         Cmap_Payload (12) := 20;
+         Cmap_Payload (16) := 5;
+         Cmap_Payload (20) := 52;
+         Cmap_Payload (22) := 4;
+         Cmap_Payload (24) := 32;
+         Cmap_Payload (28) := 4;
+         Cmap_Payload (30) := 4;
+         Cmap_Payload (32) := 1;
+         Cmap_Payload (35) := 16#27#;
+         Cmap_Payload (36) := 16#64#;
+         Cmap_Payload (37) := 16#FF#;
+         Cmap_Payload (38) := 16#FF#;
+         Cmap_Payload (41) := 16#27#;
+         Cmap_Payload (42) := 16#64#;
+         Cmap_Payload (43) := 16#FF#;
+         Cmap_Payload (44) := 16#FF#;
+         Cmap_Payload (45) := 16#D8#;
+         Cmap_Payload (46) := 16#C8#;
+         Cmap_Payload (48) := 1;
+         Cmap_Payload (54) := 14;
+         Cmap_Payload (58) := 29;
+         Cmap_Payload (62) := 1;
+         Cmap_Payload (64) := 16#FE#;
+         Cmap_Payload (65) := 16#0E#;
+         Cmap_Payload (69) := 21;
+         Cmap_Payload (77) := 1;
+         Cmap_Payload (79) := 16#27#;
+         Cmap_Payload (80) := 16#64#;
+         Status :=
+           Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+             (Output => Cmap_Font_Data'Unchecked_Access,
+              Table_Tag => 16#636D_6170#,
+              Payload => Cmap_Payload,
+              Written => Written);
+         Assert (Shaping.Results.Is_Success (Status), "font cmap format 14 default sfnt builds");
+         Status := Shaping.Faces.From_Owned_Bytes (Cmap_Font_Data'Unchecked_Access, Face);
+         Assert (Shaping.Results.Is_Success (Status), "font cmap format 14 default face validates");
+         Cmap_Font := Shaping.Fonts.Create (Face);
+         Assert
+           (Shaping.Fonts.Map_Variation_Glyph (Cmap_Font, 16#2764#, 16#FE0E#, Glyph)
+            = Shaping.Fonts.Mapped,
+            "font cmap format 14 default maps nominal glyph");
+         Assert (Glyph = 44, "font cmap format 14 default glyph value");
+      end;
+      declare
          type Fixed_Service is limited new Shaping.Fonts.Font_Service with null record;
 
          overriding
