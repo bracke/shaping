@@ -30,7 +30,7 @@ Stage 12 adds the first bounded public subsetting API.
 * reopened output-face validation;
 * retained table tags and retention reasons;
 * retained glyph queries;
-* old-to-new glyph map queries.
+* old-to-new and new-to-old glyph map queries.
 
 The current implementation operates on already validated `Shaping.Faces.Face`
 objects.  It retains all validated tables by default, or only explicitly
@@ -69,6 +69,13 @@ Requested-table subsets currently mark selected tables as `Directly_Requested`;
 retain-all subsets mark selected tables as `Policy_Retained`.  Later closure
 passes can add transitively required and compatibility-retained records without
 changing the public result model.
+
+Successful results also expose deterministic glyph ID maps for retained glyph
+roots.  With `Dense_Renumbering`, individually requested glyphs are assigned
+subset glyph IDs first in request order, followed by requested glyph ranges in
+request order.  With `Retain_Original_Glyph_IDs`, retained glyphs map to
+themselves.  Map queries outside the retained set return a structured
+`Invalid_Argument` status and clear the output glyph.
 
 Unicode scalar ranges, variation axis selections, named-instance selections,
 glyph ranges, axis pins, color palette selections, feature selections, script

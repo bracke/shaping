@@ -680,6 +680,7 @@ procedure Shaping_Tests is
    Count : Natural;
    Units : Natural;
    New_Glyph : Shaping.Glyph_ID;
+   Old_Glyph : Shaping.Glyph_ID;
 
    function Contains
      (Text    : String;
@@ -7394,6 +7395,25 @@ begin
       Status := Shaping.Subsetting.Old_To_New_Glyph (Subset_Result, 42, New_Glyph);
       Assert (Shaping.Results.Is_Success (Status), "subset glyph map succeeds");
       Assert (New_Glyph = 0, "subset dense glyph map");
+      Status := Shaping.Subsetting.Old_To_New_Glyph (Subset_Result, 50, New_Glyph);
+      Assert (Shaping.Results.Is_Success (Status), "subset first range glyph map succeeds");
+      Assert (New_Glyph = 1, "subset first range glyph dense map");
+      Status := Shaping.Subsetting.Old_To_New_Glyph (Subset_Result, 55, New_Glyph);
+      Assert (Shaping.Results.Is_Success (Status), "subset last range glyph map succeeds");
+      Assert (New_Glyph = 6, "subset last range glyph dense map");
+      Status := Shaping.Subsetting.New_To_Old_Glyph (Subset_Result, 0, Old_Glyph);
+      Assert (Shaping.Results.Is_Success (Status), "subset reverse explicit glyph map succeeds");
+      Assert (Old_Glyph = 42, "subset reverse explicit glyph map");
+      Status := Shaping.Subsetting.New_To_Old_Glyph (Subset_Result, 1, Old_Glyph);
+      Assert (Shaping.Results.Is_Success (Status), "subset reverse first range glyph map succeeds");
+      Assert (Old_Glyph = 50, "subset reverse first range glyph map");
+      Status := Shaping.Subsetting.New_To_Old_Glyph (Subset_Result, 6, Old_Glyph);
+      Assert (Shaping.Results.Is_Success (Status), "subset reverse last range glyph map succeeds");
+      Assert (Old_Glyph = 55, "subset reverse last range glyph map");
+      Status := Shaping.Subsetting.New_To_Old_Glyph (Subset_Result, 7, Old_Glyph);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "subset reverse missing glyph map fails");
+      Assert (Old_Glyph = 0, "subset reverse missing glyph clears output");
       Status := Shaping.Subsetting.Old_To_New_Glyph (Subset_Result, 7, New_Glyph);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
               "subset missing glyph map fails");

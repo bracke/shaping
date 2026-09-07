@@ -2358,6 +2358,8 @@ package body Shaping.Subsetting is
       Status    : out Results.Status)
      with SPARK_Mode
    is
+      Dense_Base : Interfaces.Unsigned_64 := Interfaces.Unsigned_64 (Result.Glyph_Count);
+      New_Index  : Interfaces.Unsigned_64;
    begin
       New_Glyph := 0;
       if not Result.Successful then
@@ -2377,6 +2379,121 @@ package body Shaping.Subsetting is
          end if;
       end loop;
 
+      for Index in 1 .. Result.Glyph_Range_Count loop
+         declare
+            First : constant Glyph_ID := Result.Glyph_Ranges (Index).First;
+            Last  : constant Glyph_ID := Result.Glyph_Ranges (Index).Last;
+         begin
+            if Old_Glyph >= First and then Old_Glyph <= Last then
+               if Result.Policy = Dense_Renumbering then
+                  New_Index :=
+                    Dense_Base + Interfaces.Unsigned_64 (Old_Glyph - First);
+                  if New_Index > Interfaces.Unsigned_64 (Glyph_ID'Last) then
+                     Status := Results.Failure (Errors.Arithmetic_Overflow);
+                     return;
+                  end if;
+
+                  New_Glyph := Glyph_ID (New_Index);
+               else
+                  New_Glyph := Old_Glyph;
+               end if;
+               Status := Results.Success;
+               return;
+            end if;
+
+            Dense_Base :=
+              Dense_Base
+              + Interfaces.Unsigned_64 (Last)
+              - Interfaces.Unsigned_64 (First)
+              + 1;
+         end;
+      end loop;
+
       Status := Results.Failure (Errors.Invalid_Argument);
    end Old_To_New_Glyph_Checked;
+
+   function New_To_Old_Glyph
+     (Result    : Subset_Result;
+      New_Glyph : Glyph_ID;
+      Old_Glyph : out Glyph_ID) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      New_To_Old_Glyph_Checked (Result, New_Glyph, Old_Glyph, Status);
+      return Status;
+   end New_To_Old_Glyph;
+
+   procedure New_To_Old_Glyph_Checked
+     (Result    : Subset_Result;
+      New_Glyph : Glyph_ID;
+      Old_Glyph : out Glyph_ID;
+      Status    : out Results.Status)
+     with SPARK_Mode
+   is
+      Dense_Index : Interfaces.Unsigned_64 := Interfaces.Unsigned_64 (New_Glyph);
+      Range_Size  : Interfaces.Unsigned_64;
+      Old_Index   : Interfaces.Unsigned_64;
+   begin
+      Old_Glyph := 0;
+      if not Result.Successful then
+         Status := Results.Failure (Errors.Invalid_Argument);
+         return;
+      end if;
+
+      if Result.Policy /= Dense_Renumbering then
+         for Index in 1 .. Result.Glyph_Count loop
+            if Result.Glyphs (Index) = New_Glyph then
+               Old_Glyph := New_Glyph;
+               Status := Results.Success;
+               return;
+            end if;
+         end loop;
+
+         for Index in 1 .. Result.Glyph_Range_Count loop
+            if New_Glyph >= Result.Glyph_Ranges (Index).First
+              and then New_Glyph <= Result.Glyph_Ranges (Index).Last
+            then
+               Old_Glyph := New_Glyph;
+               Status := Results.Success;
+               return;
+            end if;
+         end loop;
+
+         Status := Results.Failure (Errors.Invalid_Argument);
+         return;
+      end if;
+
+      if Dense_Index < Interfaces.Unsigned_64 (Result.Glyph_Count) then
+         Old_Glyph := Result.Glyphs (Positive (Dense_Index + 1));
+         Status := Results.Success;
+         return;
+      end if;
+
+      Dense_Index := Dense_Index - Interfaces.Unsigned_64 (Result.Glyph_Count);
+      for Index in 1 .. Result.Glyph_Range_Count loop
+         Range_Size :=
+           Interfaces.Unsigned_64 (Result.Glyph_Ranges (Index).Last)
+           - Interfaces.Unsigned_64 (Result.Glyph_Ranges (Index).First)
+           + 1;
+
+         if Dense_Index < Range_Size then
+            Old_Index :=
+              Interfaces.Unsigned_64 (Result.Glyph_Ranges (Index).First)
+              + Dense_Index;
+            if Old_Index > Interfaces.Unsigned_64 (Glyph_ID'Last) then
+               Status := Results.Failure (Errors.Arithmetic_Overflow);
+               return;
+            end if;
+
+            Old_Glyph := Glyph_ID (Old_Index);
+            Status := Results.Success;
+            return;
+         end if;
+
+         Dense_Index := Dense_Index - Range_Size;
+      end loop;
+
+      Status := Results.Failure (Errors.Invalid_Argument);
+   end New_To_Old_Glyph_Checked;
 end Shaping.Subsetting;

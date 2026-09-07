@@ -823,6 +823,29 @@ package Shaping.Subsetting is
       Status    : out Results.Status)
      with SPARK_Mode;
 
+   --  Map a subset glyph ID back to its original glyph ID.
+   --  @param Result Subset result to inspect.
+   --  @param New_Glyph Subset glyph ID.
+   --  @param Old_Glyph Original glyph ID when retained.
+   --  @return Success when New_Glyph denotes a retained glyph.
+   function New_To_Old_Glyph
+     (Result    : Subset_Result;
+      New_Glyph : Glyph_ID;
+      Old_Glyph : out Glyph_ID) return Results.Status
+     with SPARK_Mode => Off;
+
+   --  Map a subset glyph ID back to its original glyph ID through a SPARK-compatible procedure profile.
+   --  @param Result Subset result to inspect.
+   --  @param New_Glyph Subset glyph ID.
+   --  @param Old_Glyph Original glyph ID when retained.
+   --  @param Status Success when New_Glyph denotes a retained glyph.
+   procedure New_To_Old_Glyph_Checked
+     (Result    : Subset_Result;
+      New_Glyph : Glyph_ID;
+      Old_Glyph : out Glyph_ID;
+      Status    : out Results.Status)
+     with SPARK_Mode;
+
 private
    type Glyph_Array is array (Positive range 1 .. Max_Subset_Glyphs) of Glyph_ID;
    type Tag_Array is array (Positive range 1 .. Max_Subset_Tables) of Tags.Table_Tag;

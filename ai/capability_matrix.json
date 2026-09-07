@@ -716,6 +716,26 @@
       }
     },
     {
+      "id": "CAP-SUBSETTING-GLYPH-MAPS",
+      "description": "Deterministic old-to-new and new-to-old glyph maps for retained subset glyph roots",
+      "status": "foundation",
+      "public_api": ["Shaping.Subsetting"],
+      "implementation_packages": ["Shaping.Subsetting"],
+      "tests": ["shaping_tests"],
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-subsetting.ads", "src/shaping-subsetting.adb"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/subsetting.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
+    },
+    {
       "id": "CAP-SUBSETTING-JSON-REPORT",
       "description": "Bounded canonical JSON serialization for subset results and all retained roots",
       "status": "foundation",

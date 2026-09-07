@@ -1208,6 +1208,15 @@
       "failure_behavior": "capacity failure with original request preserved"
     },
     {
+      "id": "INV-SUBSET-GLYPH-MAP-001",
+      "statement": "Subset glyph maps cover retained explicit glyphs and retained glyph ranges deterministically.",
+      "enforcing_package": "Shaping.Subsetting",
+      "aunit_coverage": ["Subsetting_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "invalid-argument or arithmetic-overflow failure with cleared output glyph"
+    },
+    {
       "id": "INV-COMPAT-COMPARE-001",
       "statement": "Compatibility comparison reports the first material shape-result difference deterministically.",
       "enforcing_package": "Shaping.Compatibility",

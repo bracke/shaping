@@ -635,7 +635,8 @@
         "Subset_To_WOFF writes uncompressed WOFF records and reopens output before publication",
         "Serialize_Result writes bounded subset-report JSON from all immutable retention metadata",
         "Output length estimators share retained table and alignment semantics with writers",
-        "Subset output writers preflight estimated output sizes before writing caller storage"
+        "Subset output writers preflight estimated output sizes before writing caller storage",
+        "Subset glyph maps cover explicit glyph selections and glyph-range selections with checked arithmetic"
       ],
       "unproved_checks": [],
       "justification": "Bounded subset request, workspace, SFNT output, WOFF output, and result model target"
