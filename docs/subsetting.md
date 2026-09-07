@@ -28,6 +28,7 @@ Stage 12 adds the first bounded public subsetting API.
 * immutable subset results;
 * canonical subset-result JSON reports;
 * output container format reporting;
+* closure graph node, edge, and round count reporting;
 * reopened output-face validation;
 * retained table tags and retention reasons;
 * retained glyph queries;
@@ -50,13 +51,13 @@ unsuccessful and report zero output length.
 
 `Shaping.Subsetting.Serialize_Result` writes a canonical JSON report with
 schema version 1, success status, output length, output container format,
-retained table count, and retained selection counts.  It also includes retained
-table tag bytes and typed retention reason codes, explicit glyph IDs, glyph
-ranges, and Unicode scalar ranges.  The same report includes retained axes,
-named instances, axis pins, palettes, feature records, scripts, language
-systems, names, and explicit dependency roots.  The serializer writes into
-caller-owned `String` storage and returns a structured capacity failure with
-`Written = 0` when the buffer is too small.
+closure graph counters, retained table count, and retained selection counts.
+It also includes retained table tag bytes and typed retention reason codes,
+explicit glyph IDs, glyph ranges, and Unicode scalar ranges.  The same report
+includes retained axes, named instances, axis pins, palettes, feature records,
+scripts, language systems, names, and explicit dependency roots.  The
+serializer writes into caller-owned `String` storage and returns a structured
+capacity failure with `Written = 0` when the buffer is too small.
 
 `Estimate_SFNT_Output_Length` and `Estimate_WOFF_Output_Length` use the same
 table-retention policy and aligned table-length rules as the writers.  They
@@ -82,6 +83,9 @@ themselves.  Map queries outside the retained set return a structured
 used by later closure passes.  It stores typed retention nodes and directed
 dependency edges, deduplicates roots and edges deterministically, and computes
 reachability from direct roots with an explicit fixed-point closure pass.
+`Subset_To_SFNT` and `Subset_To_WOFF` build this graph from the retained table
+roots and explicit request roots before publishing closure node, edge, and
+round counters in successful results.
 
 Unicode scalar ranges, variation axis selections, named-instance selections,
 glyph ranges, axis pins, color palette selections, feature selections, script

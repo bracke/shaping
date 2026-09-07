@@ -540,6 +540,24 @@ package Shaping.Subsetting is
    function Output_Format (Result : Subset_Result) return Containers.Container_Format
      with SPARK_Mode;
 
+   --  Return the number of nodes in the subset dependency closure graph.
+   --  @param Result Subset result to inspect.
+   --  @return Closure graph node count when successful.
+   function Closure_Node_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode;
+
+   --  Return the number of edges in the subset dependency closure graph.
+   --  @param Result Subset result to inspect.
+   --  @return Closure graph edge count when successful.
+   function Closure_Edge_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode;
+
+   --  Return the number of fixed-point rounds used for subset closure.
+   --  @param Result Subset result to inspect.
+   --  @return Closure round count when successful.
+   function Closure_Round_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode;
+
    --  Return the number of retained table records.
    --  @param Result Subset result to inspect.
    --  @return Retained table count.
@@ -898,6 +916,8 @@ private
 
    type Subset_Workspace is record
       Retained_Tables : Natural range 0 .. Max_Subset_Tables := 0;
+      Closure_Nodes : Natural range 0 .. 512 := 0;
+      Closure_Edges : Natural range 0 .. 1_024 := 0;
       Closure_Rounds : Natural := 0;
    end record;
 
@@ -932,6 +952,9 @@ private
       Dependency_Count : Natural range 0 .. Max_Subset_Dependencies := 0;
       Policy : Glyph_ID_Policy := Retain_Original_Glyph_IDs;
       Format : Containers.Container_Format := Containers.SFNT_Format;
+      Closure_Nodes : Natural range 0 .. 512 := 0;
+      Closure_Edges : Natural range 0 .. 1_024 := 0;
+      Closure_Rounds : Natural := 0;
       Face : Faces.Face := Faces.Empty;
    end record;
 end Shaping.Subsetting;

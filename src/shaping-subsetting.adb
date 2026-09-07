@@ -3,6 +3,7 @@ with Shaping.Errors;
 with Shaping.Internal.Byte_Views;
 with Shaping.Internal.Byte_Writers;
 with Shaping.Internal.OpenType_Checksums;
+with Shaping.Internal.Subset_Graphs;
 
 package body Shaping.Subsetting is
    use type Interfaces.Unsigned_32;
@@ -119,6 +120,14 @@ package body Shaping.Subsetting is
    procedure Publish_Request_Metadata
      (Request : Subset_Request;
       Result  : in out Subset_Result);
+
+   procedure Publish_Closure_Metadata
+     (Request        : Subset_Request;
+      Tables         : Table_Selection_Array;
+      Retained_Count : Natural;
+      Workspace      : in out Subset_Workspace;
+      Result         : in out Subset_Result;
+      Status         : out Results.Status);
 
    function Packed_Tag (Tag : Tags.Table_Tag) return Interfaces.Unsigned_32 is
    begin
@@ -460,6 +469,9 @@ package body Shaping.Subsetting is
                  Dependency_Count => 0,
                  Policy => Request.Glyph_Policy,
                  Format => Containers.SFNT_Format,
+                 Closure_Nodes => 0,
+                 Closure_Edges => 0,
+                 Closure_Rounds => 0,
                  Face => Faces.Empty);
    end Clear_Result;
 
@@ -526,6 +538,168 @@ package body Shaping.Subsetting is
          Result.Dependencies (Index) := Request.Dependencies (Index);
       end loop;
    end Publish_Request_Metadata;
+
+   procedure Publish_Closure_Metadata
+     (Request        : Subset_Request;
+      Tables         : Table_Selection_Array;
+      Retained_Count : Natural;
+      Workspace      : in out Subset_Workspace;
+      Result         : in out Subset_Result;
+      Status         : out Results.Status)
+   is
+      Graph : Internal.Subset_Graphs.Subset_Graph;
+      Added : Boolean;
+      Rounds : Natural;
+
+      procedure Add_Root (Node : Internal.Subset_Graphs.Graph_Node);
+
+      function Dependency_Node
+        (Dependency : Explicit_Dependency) return Internal.Subset_Graphs.Graph_Node;
+
+      procedure Add_Root (Node : Internal.Subset_Graphs.Graph_Node) is
+      begin
+         if Results.Is_Success (Status) then
+            Internal.Subset_Graphs.Include_Root (Graph, Node, Added, Status);
+         end if;
+      end Add_Root;
+
+      function Dependency_Node
+        (Dependency : Explicit_Dependency) return Internal.Subset_Graphs.Graph_Node
+      is
+         Kind : Internal.Subset_Graphs.Node_Kind;
+      begin
+         case Dependency.Kind is
+            when Unicode_Dependency =>
+               Kind := Internal.Subset_Graphs.Unicode_Node;
+            when Glyph_Dependency =>
+               Kind := Internal.Subset_Graphs.Glyph_Node;
+            when Layout_Dependency =>
+               Kind := Internal.Subset_Graphs.Layout_Node;
+            when Color_Dependency =>
+               Kind := Internal.Subset_Graphs.Color_Node;
+            when Variation_Dependency =>
+               Kind := Internal.Subset_Graphs.Variation_Node;
+            when Metadata_Dependency =>
+               Kind := Internal.Subset_Graphs.Metadata_Node;
+            when Table_Dependency =>
+               Kind := Internal.Subset_Graphs.Table_Node;
+         end case;
+
+         return (Kind => Kind, Identifier => Internal.Subset_Graphs.Node_ID (Dependency.Identifier));
+      end Dependency_Node;
+   begin
+      Internal.Subset_Graphs.Clear (Graph);
+      Status := Results.Success;
+
+      for Rank in 1 .. Retained_Count loop
+         declare
+            Index : constant Positive := Rank_Index (Tables, Retained_Count, Rank);
+            Tag : constant Tags.Table_Tag := Faces.Tag (Tables (Index).Info);
+         begin
+            Add_Root
+              ((Kind => Internal.Subset_Graphs.Table_Node,
+                Identifier => Internal.Subset_Graphs.Node_ID (Packed_Tag (Tag))));
+         end;
+      end loop;
+
+      for Index in 1 .. Request.Glyph_Count loop
+         Add_Root
+           ((Kind => Internal.Subset_Graphs.Glyph_Node,
+             Identifier => Internal.Subset_Graphs.Node_ID (Request.Glyphs (Index))));
+      end loop;
+
+      for Index in 1 .. Request.Glyph_Range_Count loop
+         Add_Root
+           ((Kind => Internal.Subset_Graphs.Glyph_Node,
+             Identifier => Internal.Subset_Graphs.Node_ID (Request.Glyph_Ranges (Index).First)));
+         if Request.Glyph_Ranges (Index).Last /= Request.Glyph_Ranges (Index).First then
+            Add_Root
+              ((Kind => Internal.Subset_Graphs.Glyph_Node,
+                Identifier => Internal.Subset_Graphs.Node_ID (Request.Glyph_Ranges (Index).Last)));
+         end if;
+      end loop;
+
+      for Index in 1 .. Request.Code_Point_Range_Count loop
+         Add_Root
+           ((Kind => Internal.Subset_Graphs.Unicode_Node,
+             Identifier => Internal.Subset_Graphs.Node_ID (Request.Code_Point_Ranges (Index).First)));
+         if Request.Code_Point_Ranges (Index).Last /= Request.Code_Point_Ranges (Index).First then
+            Add_Root
+              ((Kind => Internal.Subset_Graphs.Unicode_Node,
+                Identifier => Internal.Subset_Graphs.Node_ID (Request.Code_Point_Ranges (Index).Last)));
+         end if;
+      end loop;
+
+      for Index in 1 .. Request.Axis_Count loop
+         Add_Root
+           ((Kind => Internal.Subset_Graphs.Variation_Node,
+             Identifier => Internal.Subset_Graphs.Node_ID (Packed_Tag (Tags.Table_Tag (Request.Axes (Index))))));
+      end loop;
+
+      for Index in 1 .. Request.Named_Instance_Count loop
+         Add_Root
+           ((Kind => Internal.Subset_Graphs.Variation_Node,
+             Identifier => Internal.Subset_Graphs.Node_ID (Request.Named_Instances (Index))));
+      end loop;
+
+      for Index in 1 .. Request.Axis_Pin_Count loop
+         Add_Root
+           ((Kind => Internal.Subset_Graphs.Variation_Node,
+             Identifier => Internal.Subset_Graphs.Node_ID
+               (Packed_Tag (Tags.Table_Tag (Request.Axis_Pins (Index).Tag)))));
+      end loop;
+
+      for Index in 1 .. Request.Palette_Count loop
+         Add_Root
+           ((Kind => Internal.Subset_Graphs.Color_Node,
+             Identifier => Internal.Subset_Graphs.Node_ID (Request.Palettes (Index))));
+      end loop;
+
+      for Index in 1 .. Features.Count (Request.Feature_Selections) loop
+         Add_Root
+           ((Kind => Internal.Subset_Graphs.Layout_Node,
+             Identifier => Internal.Subset_Graphs.Node_ID
+               (Packed_Tag (Tags.Table_Tag (Features.Tag_At (Request.Feature_Selections, Index))))));
+      end loop;
+
+      for Index in 1 .. Request.Script_Count loop
+         Add_Root
+           ((Kind => Internal.Subset_Graphs.Layout_Node,
+             Identifier => Internal.Subset_Graphs.Node_ID (Request.Script_Selections (Index))));
+      end loop;
+
+      for Index in 1 .. Request.Language_Count loop
+         Add_Root
+           ((Kind => Internal.Subset_Graphs.Layout_Node,
+             Identifier => Internal.Subset_Graphs.Node_ID (Request.Language_Selections (Index))));
+      end loop;
+
+      for Index in 1 .. Request.Name_Count loop
+         Add_Root
+           ((Kind => Internal.Subset_Graphs.Metadata_Node,
+             Identifier => Internal.Subset_Graphs.Node_ID (Request.Names (Index))));
+      end loop;
+
+      for Index in 1 .. Request.Dependency_Count loop
+         Add_Root (Dependency_Node (Request.Dependencies (Index)));
+      end loop;
+
+      if not Results.Is_Success (Status) then
+         return;
+      end if;
+
+      Internal.Subset_Graphs.Compute_Closure (Graph, Rounds, Status);
+      if not Results.Is_Success (Status) then
+         return;
+      end if;
+
+      Workspace.Closure_Nodes := Internal.Subset_Graphs.Node_Count (Graph);
+      Workspace.Closure_Edges := Internal.Subset_Graphs.Edge_Count (Graph);
+      Workspace.Closure_Rounds := Rounds;
+      Result.Closure_Nodes := Workspace.Closure_Nodes;
+      Result.Closure_Edges := Workspace.Closure_Edges;
+      Result.Closure_Rounds := Workspace.Closure_Rounds;
+   end Publish_Closure_Metadata;
 
    function Defaults return Subset_Request
      with SPARK_Mode
@@ -1169,7 +1343,10 @@ package body Shaping.Subsetting is
      with SPARK_Mode
    is
    begin
-      Workspace := (Retained_Tables => 0, Closure_Rounds => 0);
+      Workspace := (Retained_Tables => 0,
+                    Closure_Nodes => 0,
+                    Closure_Edges => 0,
+                    Closure_Rounds => 0);
    end Reset;
 
    function Estimate_SFNT_Output_Length
@@ -1482,8 +1659,6 @@ package body Shaping.Subsetting is
          return Status;
       end if;
 
-      Workspace.Retained_Tables := Retained_Count;
-      Workspace.Closure_Rounds := 1;
       Result.Successful := True;
       Result.Tables := Retained_Count;
       Result.Format := Containers.SFNT_Format;
@@ -1501,6 +1676,13 @@ package body Shaping.Subsetting is
       end loop;
       Result.Face := Reopened;
       Publish_Request_Metadata (Request, Result);
+      Workspace.Retained_Tables := Retained_Count;
+      Publish_Closure_Metadata (Request, Tables, Retained_Count, Workspace, Result, Status);
+      if not Results.Is_Success (Status) then
+         Result.Written := 0;
+         Result.Successful := False;
+         return Status;
+      end if;
 
       return Results.Success;
    end Subset_To_SFNT;
@@ -1696,8 +1878,6 @@ package body Shaping.Subsetting is
          return Status;
       end if;
 
-      Workspace.Retained_Tables := Retained_Count;
-      Workspace.Closure_Rounds := 1;
       Result.Successful := True;
       Result.Tables := Retained_Count;
       Result.Format := Containers.WOFF_Format;
@@ -1715,6 +1895,13 @@ package body Shaping.Subsetting is
       end loop;
       Result.Face := Reopened;
       Publish_Request_Metadata (Request, Result);
+      Workspace.Retained_Tables := Retained_Count;
+      Publish_Closure_Metadata (Request, Tables, Retained_Count, Workspace, Result, Status);
+      if not Results.Is_Success (Status) then
+         Result.Written := 0;
+         Result.Successful := False;
+         return Status;
+      end if;
       return Results.Success;
    end Subset_To_WOFF;
 
@@ -1742,6 +1929,27 @@ package body Shaping.Subsetting is
 
       return Result.Format;
    end Output_Format;
+
+   function Closure_Node_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode
+   is
+   begin
+      return Result.Closure_Nodes;
+   end Closure_Node_Count;
+
+   function Closure_Edge_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode
+   is
+   begin
+      return Result.Closure_Edges;
+   end Closure_Edge_Count;
+
+   function Closure_Round_Count (Result : Subset_Result) return Natural
+     with SPARK_Mode
+   is
+   begin
+      return Result.Closure_Rounds;
+   end Closure_Round_Count;
 
    function Retained_Table_Count (Result : Subset_Result) return Natural
      with SPARK_Mode
@@ -2148,6 +2356,12 @@ package body Shaping.Subsetting is
       Put_U64 (Interfaces.Unsigned_64 (Result.Written), Status);
       Put (",""output_format"":", Status);
       Put_U64 (Interfaces.Unsigned_64 (Containers.Container_Format'Pos (Output_Format (Result))), Status);
+      Put (",""closure_node_count"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Result.Closure_Nodes), Status);
+      Put (",""closure_edge_count"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Result.Closure_Edges), Status);
+      Put (",""closure_round_count"":", Status);
+      Put_U64 (Interfaces.Unsigned_64 (Result.Closure_Rounds), Status);
       Put (",""table_count"":", Status);
       Put_U64 (Interfaces.Unsigned_64 (Result.Tables), Status);
       Put (",""glyph_count"":", Status);

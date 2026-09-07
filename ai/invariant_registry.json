@@ -1226,6 +1226,15 @@
       "failure_behavior": "capacity or resource-limit failure without partial public output"
     },
     {
+      "id": "INV-SUBSET-CLOSURE-ACCOUNTING-001",
+      "statement": "Subset closure counters are published only after output reopening succeeds.",
+      "enforcing_package": "Shaping.Subsetting",
+      "aunit_coverage": ["Subsetting_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "unsuccessful result with zero closure counters"
+    },
+    {
       "id": "INV-COMPAT-COMPARE-001",
       "statement": "Compatibility comparison reports the first material shape-result difference deterministically.",
       "enforcing_package": "Shaping.Compatibility",

@@ -7205,6 +7205,12 @@ begin
       Assert (Shaping.Subsetting.Output_Length (Subset_Result) = 32, "subset output length");
       Assert (Shaping.Subsetting.Output_Format (Subset_Result) = Shaping.Containers.SFNT_Format,
               "subset output format");
+      Assert (Shaping.Subsetting.Closure_Node_Count (Subset_Result) = 17,
+              "subset closure node count");
+      Assert (Shaping.Subsetting.Closure_Edge_Count (Subset_Result) = 0,
+              "subset closure edge count");
+      Assert (Shaping.Subsetting.Closure_Round_Count (Subset_Result) = 0,
+              "subset closure round count");
       Assert (Shaping.Subsetting.Retained_Table_Count (Subset_Result) = 1,
               "subset retained table count");
       Assert
@@ -7374,6 +7380,12 @@ begin
       Assert (Shaping.Subsetting.Output_Length (Subset_Result) = 68, "woff subset output length");
       Assert (Shaping.Subsetting.Output_Format (Subset_Result) = Shaping.Containers.WOFF_Format,
               "woff subset output format");
+      Assert (Shaping.Subsetting.Closure_Node_Count (Subset_Result) = 17,
+              "woff subset closure node count");
+      Assert (Shaping.Subsetting.Closure_Edge_Count (Subset_Result) = 0,
+              "woff subset closure edge count");
+      Assert (Shaping.Subsetting.Closure_Round_Count (Subset_Result) = 0,
+              "woff subset closure round count");
       Subset_Face := Shaping.Subsetting.Reopened_Face (Subset_Result);
       Assert (Shaping.Faces.Is_Valid (Subset_Face), "woff subset output reopens");
       Assert (Shaping.Faces.Container (Subset_Face) = Shaping.Containers.WOFF_Format,
@@ -7407,6 +7419,15 @@ begin
       Assert
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """output_format"":3"),
          "subset result json output format");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """closure_node_count"":17"),
+         "subset result json closure nodes");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """closure_edge_count"":0"),
+         "subset result json closure edges");
+      Assert
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """closure_round_count"":0"),
+         "subset result json closure rounds");
       Assert
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """glyph_count"":1"),
          "subset result json glyph count");
@@ -7506,6 +7527,8 @@ begin
               "failed subset result not successful");
       Assert (Shaping.Subsetting.Output_Length (Subset_Result) = 0,
               "failed subset clears output length");
+      Assert (Shaping.Subsetting.Closure_Node_Count (Subset_Result) = 0,
+              "failed subset clears closure nodes");
       Status :=
         Shaping.Subsetting.Subset_To_WOFF
           (Source => Face,
