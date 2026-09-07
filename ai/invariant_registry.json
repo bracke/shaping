@@ -560,6 +560,15 @@
       "failure_behavior": "unsupported or missing mappings clear the glyph output"
     },
     {
+      "id": "INV-FONT-CMAP-FORMAT-13-001",
+      "statement": "Built-in cmap format 13 mapping bounds many-to-one group records before reading.",
+      "enforcing_package": "Shaping.Fonts",
+      "aunit_coverage": ["Font_Model_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "unsupported or missing mappings clear the glyph output"
+    },
+    {
       "id": "INV-FONT-CMAP-FORMAT-14-001",
       "statement": "Built-in cmap format 14 UVS mapping bounds records before reading.",
       "enforcing_package": "Shaping.Fonts",

@@ -397,6 +397,7 @@
         "Built-in cmap format 6 mapping bounds the trimmed glyph array before table reads",
         "Built-in cmap format 10 mapping bounds the 32-bit trimmed glyph array before table reads",
         "Built-in cmap format 12 mapping bounds group records before table reads",
+        "Built-in cmap format 13 mapping bounds many-to-one group records before table reads",
         "Built-in cmap format 14 mapping bounds UVS records before table reads and default fallback"
       ],
       "unproved_checks": [],
