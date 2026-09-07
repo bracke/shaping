@@ -8452,9 +8452,12 @@ begin
       Cmap_Subset_Output : aliased Shaping.Byte_Array := [1 .. 72 => 0];
       Request : Shaping.Subsetting.Subset_Request := Shaping.Subsetting.Defaults;
       Updated_Request : Shaping.Subsetting.Subset_Request;
+      Dense_Request : Shaping.Subsetting.Subset_Request;
       Workspace : Shaping.Subsetting.Subset_Workspace;
       Result : Shaping.Subsetting.Subset_Result;
+      Dense_Result : Shaping.Subsetting.Subset_Result;
       New_Glyph : Shaping.Glyph_ID;
+      Old_Glyph : Shaping.Glyph_ID;
    begin
       Cmap_Format_4 (4) := 1;
       Cmap_Format_4 (5) := 0;
@@ -8509,6 +8512,28 @@ begin
       Status := Shaping.Subsetting.Old_To_New_Glyph (Result, 37, New_Glyph);
       Assert (Shaping.Results.Is_Success (Status), "subset cmap glyph-root glyph map");
       Assert (New_Glyph = 37, "subset cmap glyph-root keeps glyph id");
+      Dense_Request :=
+        Shaping.Subsetting.With_Glyph_ID_Policy
+          (Shaping.Subsetting.Defaults, Shaping.Subsetting.Dense_Renumbering);
+      Status := Shaping.Subsetting.Include_Code_Point (Dense_Request, 16#0041#, Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "subset cmap dense glyph-root code point request");
+      Dense_Request := Updated_Request;
+      Status :=
+        Shaping.Subsetting.Subset_To_SFNT
+          (Source => Face,
+           Request => Dense_Request,
+           Workspace => Workspace,
+           Output => Cmap_Subset_Output'Unchecked_Access,
+           Result => Dense_Result);
+      Assert (Shaping.Results.Is_Success (Status), "subset cmap dense glyph-root succeeds");
+      Assert (Shaping.Subsetting.Retained_Glyph (Dense_Result, 1) = 37,
+              "subset cmap dense glyph-root glyph value");
+      Status := Shaping.Subsetting.Old_To_New_Glyph (Dense_Result, 37, New_Glyph);
+      Assert (Shaping.Results.Is_Success (Status), "subset cmap dense old-to-new glyph map");
+      Assert (New_Glyph = 0, "subset cmap dense glyph-root maps to zero");
+      Status := Shaping.Subsetting.New_To_Old_Glyph (Dense_Result, 0, Old_Glyph);
+      Assert (Shaping.Results.Is_Success (Status), "subset cmap dense new-to-old glyph map");
+      Assert (Old_Glyph = 37, "subset cmap dense glyph-root reverse map");
    end;
 
    declare
