@@ -201,7 +201,7 @@
     },
     {
       "id": "INV-FACE-WOFF2-TABLE-DATA-001",
-      "statement": "Face table views never expose unreconstructed WOFF2 stream bytes as table data.",
+      "statement": "Face table views expose only untransformed WOFF2 stream bytes as table data.",
       "enforcing_package": "Shaping.Faces",
       "aunit_coverage": ["SFNT_Container_Tests"],
       "proof_coverage": "ai/proof_manifest.json",

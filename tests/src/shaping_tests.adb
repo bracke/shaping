@@ -8427,7 +8427,7 @@ begin
    Assert (Shaping.Results.Is_Success (Status), "public woff2 table metadata succeeds");
    Assert (Shaping.Tags.Image (Shaping.Tags.Tag_Value (Shaping.Containers.WOFF2.Tag (Public_WOFF2_Table))) = "head",
            "public woff2 known tag expands");
-   Assert (Shaping.Containers.WOFF2.Offset (Public_WOFF2_Table) = 0,
+   Assert (Shaping.Containers.WOFF2.Offset (Public_WOFF2_Table) = 50,
            "public woff2 table stream offset");
    Assert (Shaping.Containers.WOFF2.Length (Public_WOFF2_Table) = 4,
            "public woff2 original table length");
@@ -8569,8 +8569,28 @@ begin
    Assert (Shaping.Faces.Length (Table_Info) = 4, "woff2 original table length");
    Assert (Shaping.Faces.Original_Length (Table_Info) = 4, "woff2 face original table length");
    Status := Shaping.Faces.Table_Data (Face, Table_Info, Table_View);
-   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Unsupported_Format,
-           "woff2 face table data requires reconstruction");
+   Assert (Shaping.Results.Is_Success (Status), "untransformed woff2 face table data succeeds");
+   Status := Shaping.Faces.Read_U32_BE (Table_View, 0, U32_Value);
+   Assert (Shaping.Results.Is_Success (Status), "untransformed woff2 table payload read");
+   Assert (U32_Value = 16#1234_5678#, "untransformed woff2 payload value");
+   declare
+      Transformed_WOFF2_Face : Shaping.Faces.Face;
+      WOFF2_With_Transform : aliased Shaping.Byte_Array := WOFF2_Data;
+   begin
+      WOFF2_With_Transform (24) := 3;
+      WOFF2_With_Transform (49) := 16#41#;
+      WOFF2_With_Transform (51) := 3;
+      WOFF2_With_Transform (52 .. 54) := [16#12#, 16#34#, 16#56#];
+      Status :=
+        Shaping.Faces.From_Owned_Bytes
+          (WOFF2_With_Transform'Unchecked_Access, Transformed_WOFF2_Face);
+      Assert (Shaping.Results.Is_Success (Status), "transformed woff2 face validation succeeds");
+      Status := Shaping.Faces.Table (Transformed_WOFF2_Face, 0, 1, Table_Info);
+      Assert (Shaping.Results.Is_Success (Status), "transformed woff2 face table metadata");
+      Status := Shaping.Faces.Table_Data (Transformed_WOFF2_Face, Table_Info, Table_View);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Unsupported_Format,
+              "transformed woff2 face table data requires reconstruction");
+   end;
    Broken_WOFF2_Data := WOFF2_Data;
    Broken_WOFF2_Data (50) := 0;
    Status :=

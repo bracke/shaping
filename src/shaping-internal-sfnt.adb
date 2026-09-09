@@ -864,7 +864,9 @@ package body Shaping.Internal.SFNT is
       Tag_Index : Natural;
       Transform_Version : Natural;
       Raw_Value : Interfaces.Unsigned_32;
-      Prior_Orig_Total : Interfaces.Unsigned_32 := 0;
+      Prior_Transformed_Total : Shaping.Byte_Count := 0;
+      Data_Start : Shaping.Byte_Count;
+      Data_Offset : Shaping.Byte_Count;
       Status : Results.Status;
    begin
       Info :=
@@ -929,11 +931,24 @@ package body Shaping.Internal.SFNT is
          end if;
 
          if Current < Index then
-            Prior_Orig_Total := Prior_Orig_Total + Interfaces.Unsigned_32 (Info.Length);
+            if not Add (Prior_Transformed_Total, Info.Transformed_Length, Prior_Transformed_Total) then
+               return Failure;
+            end if;
          end if;
       end loop;
 
-      Info.Offset := 0;
+      Status := WOFF2_Directory_End (View, Data_Start);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      if not Add (Data_Start, Prior_Transformed_Total, Data_Offset)
+        or else not Byte_Views.Has_Bytes (View, Data_Offset, Info.Transformed_Length)
+      then
+         return Failure;
+      end if;
+
+      Info.Offset := Data_Offset;
       Info.Checksum := 0;
       Info.Original_Length := Info.Length;
       Info.Transform_Version := Transform_Version;

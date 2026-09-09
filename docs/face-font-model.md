@@ -13,8 +13,9 @@ directly.  Table payload access returns bounded immutable views and all reads
 return explicit `Shaping.Results.Status` values.  For WOFF, table views are
 available only for records whose stored and original lengths match; compressed
 records fail with `Unsupported_Format` until reconstruction is implemented.
-WOFF2 table views also fail with `Unsupported_Format` until the transformed
-stream reconstruction path publishes validated table bytes.
+WOFF2 table views are available for untransformed records and fail with
+`Unsupported_Format` for transformed records until the transformed stream
+reconstruction path publishes validated table bytes.
 
 Owned faces retain their bytes independently of the caller input buffer.  The
 borrowed path is treated as an advanced API with explicit lifetime obligations.

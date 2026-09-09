@@ -525,6 +525,8 @@ private
       Stored_Offset : Table_Offset;
       Stored_Length : Table_Length;
       Stored_Original_Length : Table_Length;
+      Stored_Transformed_Length : Table_Length;
+      Stored_Transform_Version : Natural;
       Stored_Checksum : Interfaces.Unsigned_32;
    end record;
 

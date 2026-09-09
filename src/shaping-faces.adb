@@ -129,6 +129,8 @@ package body Shaping.Faces is
          Stored_Offset => Table_Offset (Info.Offset),
          Stored_Length => Table_Length (Info.Length),
          Stored_Original_Length => Table_Length (Info.Original_Length),
+         Stored_Transformed_Length => Table_Length (Info.Transformed_Length),
+         Stored_Transform_Version => Info.Transform_Version,
          Stored_Checksum => Info.Checksum);
    end To_Table_Info;
 
@@ -850,6 +852,8 @@ package body Shaping.Faces is
          Stored_Offset => 0,
          Stored_Length => 0,
          Stored_Original_Length => 0,
+         Stored_Transformed_Length => 0,
+         Stored_Transform_Version => 0,
          Stored_Checksum => 0);
 
       if not Item.Valid then
@@ -884,6 +888,8 @@ package body Shaping.Faces is
          Stored_Offset => 0,
          Stored_Length => 0,
          Stored_Original_Length => 0,
+         Stored_Transformed_Length => 0,
+         Stored_Transform_Version => 0,
          Stored_Checksum => 0);
 
       if not Item.Valid then
@@ -971,6 +977,8 @@ package body Shaping.Faces is
          Stored_Offset => 0,
          Stored_Length => 0,
          Stored_Original_Length => 0,
+         Stored_Transformed_Length => 0,
+         Stored_Transform_Version => 0,
          Stored_Checksum => 0);
 
       if not Has_Element (Cursor) then
@@ -1036,15 +1044,15 @@ package body Shaping.Faces is
          Stored_Offset => 0,
          Stored_Length => 0);
 
-      if not Has_Table_Bytes (Item, Info) then
-         return Invalid_Status;
-      end if;
-
-      if Item.Format = Containers.WOFF2_Format
+      if (Item.Format = Containers.WOFF2_Format and then Info.Stored_Transform_Version /= 0)
         or else (Item.Format = Containers.WOFF_Format
                  and then Info.Stored_Length < Info.Stored_Original_Length)
       then
          return Results.Failure (Errors.Unsupported_Format);
+      end if;
+
+      if not Has_Table_Bytes (Item, Info) then
+         return Invalid_Status;
       end if;
 
       View :=

@@ -71,8 +71,9 @@ subset containers with canonical Base128 table lengths, compact known-tag
 records, explicit unknown-tag records, and reopening validation.  Transformed
 table reconstruction and Brotli compression remain isolated behind the
 container boundary so later compression work cannot bypass directory
-validation.  `Shaping.Faces.Table_Data` does not expose WOFF2 stream bytes as
-table bytes until that reconstruction path publishes validated output.
+validation.  `Shaping.Faces.Table_Data` exposes untransformed WOFF2 table bytes
+through validated stream offsets and returns `Unsupported_Format` for
+transformed records until that reconstruction path publishes validated output.
 The WOFF2 subset tests cover both one-byte and multi-byte Base128 length
 encodings.
 
