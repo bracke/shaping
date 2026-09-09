@@ -1,5 +1,6 @@
 with Shaping.Faces.Storage;
 with Shaping.Errors;
+with Shaping.Generated.OpenType_COLR;
 with Shaping.Generated.OpenType_CPAL;
 with Shaping.Internal.Byte_Views;
 with Shaping.Internal.SFNT;
@@ -34,6 +35,11 @@ package body Shaping.Faces is
      (Item        : Face;
       Face_Number : Face_Index;
       Table       : out Generated.OpenType_CPAL.CPAL_Table) return Results.Status;
+
+   function Read_COLR
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Table       : out Generated.OpenType_COLR.COLR_Table) return Results.Status;
 
    function Packed_Tag (Tag : Tags.Table_Tag) return Interfaces.Unsigned_32 is
    begin
@@ -185,6 +191,52 @@ package body Shaping.Faces is
          return Generated.OpenType_CPAL.Read (View, Table);
       end;
    end Read_CPAL;
+
+   function Read_COLR
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Table       : out Generated.OpenType_COLR.COLR_Table) return Results.Status
+   is
+      COLR_Tag : constant Tags.Table_Tag :=
+        [1 => 16#43#, 2 => 16#4F#, 3 => 16#4C#, 4 => 16#52#];
+      Max_COLR_Bytes : constant Table_Length :=
+        Table_Length (4_096);
+      Info : Table_Info;
+      Source : Table_View;
+      Status : Results.Status;
+   begin
+      Status := Find_Table (Item, Face_Number, COLR_Tag, Info);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Info.Stored_Length = 0 then
+         return Results.Failure (Errors.Malformed_Font);
+      elsif Info.Stored_Length > Max_COLR_Bytes then
+         return Results.Failure (Errors.Malformed_Font);
+      end if;
+
+      Status := Table_Data (Item, Info, Source);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      declare
+         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Length) => 0];
+         Byte_Value : Byte;
+         View : Internal.Byte_Views.Byte_View;
+      begin
+         for Index in Data'Range loop
+            Status := Read_Byte (Source, Table_Offset (Index - 1), Byte_Value);
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            Data (Index) := Byte_Value;
+         end loop;
+
+         View := Internal.Byte_Views.Borrow (Data'Unchecked_Access);
+         return Generated.OpenType_COLR.Read (View, Table);
+      end;
+   end Read_COLR;
 
    function Empty return Face is
    begin
@@ -603,6 +655,71 @@ package body Shaping.Faces is
       Color := Generated.OpenType_CPAL.Color (Table, Palette, Color_Entry);
       return Results.Success;
    end CPAL_Color;
+
+   function COLR_V0_Layer_Count
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Base_Glyph  : Glyph_ID;
+      Count       : out Natural) return Results.Status
+   is
+      Table : Generated.OpenType_COLR.COLR_Table;
+      Status : Results.Status;
+   begin
+      Count := 0;
+      Status := Read_COLR (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Generated.OpenType_COLR.Version (Table) /= 0 then
+         return Results.Failure (Errors.Unsupported_Format);
+      end if;
+
+      for Index in 1 .. Generated.OpenType_COLR.Base_Glyph_Count (Table) loop
+         if Generated.OpenType_COLR.Base_Glyph (Table, Index) = Base_Glyph then
+            Count := Generated.OpenType_COLR.Layers_For_Base (Table, Index);
+            return Results.Success;
+         end if;
+      end loop;
+
+      return Results.Failure (Errors.Invalid_Argument);
+   end COLR_V0_Layer_Count;
+
+   function COLR_V0_Layer
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Base_Glyph  : Glyph_ID;
+      Layer_Index : Positive;
+      Layer       : out OpenType.Color.COLR_V0_Layer) return Results.Status
+   is
+      Table : Generated.OpenType_COLR.COLR_Table;
+      First : Natural;
+      Count : Natural;
+      Status : Results.Status;
+   begin
+      Layer :=
+        (Glyph => 0,
+         Palette => OpenType.Color.Foreground_Palette_Entry);
+      Status := Read_COLR (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Generated.OpenType_COLR.Version (Table) /= 0 then
+         return Results.Failure (Errors.Unsupported_Format);
+      end if;
+
+      for Index in 1 .. Generated.OpenType_COLR.Base_Glyph_Count (Table) loop
+         if Generated.OpenType_COLR.Base_Glyph (Table, Index) = Base_Glyph then
+            First := Generated.OpenType_COLR.First_Layer (Table, Index);
+            Count := Generated.OpenType_COLR.Layers_For_Base (Table, Index);
+            if Layer_Index > Count then
+               return Results.Failure (Errors.Invalid_Argument);
+            end if;
+
+            Layer := Generated.OpenType_COLR.Layer (Table, First + Layer_Index - 1);
+            return Results.Success;
+         end if;
+      end loop;
+
+      return Results.Failure (Errors.Invalid_Argument);
+   end COLR_V0_Layer;
 
    function From_Owned_Bytes
      (Data : not null Byte_Array_Access;

@@ -224,6 +224,32 @@ package Shaping.Faces is
       Color_Entry : Positive;
       Color       : out OpenType.Color.Palette_Color) return Results.Status;
 
+   --  Return the number of layers for a COLR v0 base glyph.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Base_Glyph Base glyph to inspect.
+   --  @param Count Layer count when the base glyph is present.
+   --  @return Success when the COLR v0 table validates and Base_Glyph is present.
+   function COLR_V0_Layer_Count
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Base_Glyph  : Glyph_ID;
+      Count       : out Natural) return Results.Status;
+
+   --  Return one COLR v0 layer for a base glyph.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Base_Glyph Base glyph to inspect.
+   --  @param Layer_Index One-based layer index for Base_Glyph.
+   --  @param Layer Layer record when successful.
+   --  @return Success when the COLR v0 table, base glyph, and layer index validate.
+   function COLR_V0_Layer
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Base_Glyph  : Glyph_ID;
+      Layer_Index : Positive;
+      Layer       : out OpenType.Color.COLR_V0_Layer) return Results.Status;
+
    --  Validate and copy face bytes into an immutable owned face.
    --  @param Data Font bytes to copy.
    --  @param Item Face result when validation succeeds.

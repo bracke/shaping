@@ -39,6 +39,9 @@ validates:
 
 Layer records expose glyph IDs and palette indices.  Palette index `16#FFFF#`
 is converted to the public foreground-color sentinel.
+Stable face-level APIs expose COLR v0 layer counts and layer records by base
+glyph without requiring public callers to depend on generated packages or raw
+base-record indexes.
 
 COLR v1 paint nodes are exposed as immutable semantic values.  The current
 generated reader supports solid paints, layer paints, glyph paints, and nested

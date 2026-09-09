@@ -1704,10 +1704,13 @@ begin
       Palette_Entry_Count : Natural;
       COLR_Data : aliased Shaping.Byte_Array := [1 .. 28 => 0];
       Broken_COLR_Data : aliased Shaping.Byte_Array := [1 .. 28 => 0];
+      COLR_Font_Data : aliased Shaping.Byte_Array := [1 .. 56 => 0];
       COLR_V1_Data : aliased Shaping.Byte_Array := [1 .. 64 => 0];
       Broken_COLR_V1_Data : aliased Shaping.Byte_Array := [1 .. 64 => 0];
       COLR_Table : Shaping.Generated.OpenType_COLR.COLR_Table;
       Layer : Shaping.OpenType.Color.COLR_V0_Layer;
+      COLR_Face : Shaping.Faces.Face;
+      Public_Layer_Count : Natural;
       Paint_Node : Shaping.OpenType.Color.Paint_Node;
       Variable_Value : Shaping.OpenType.Color.Variable_Value;
       CBLC_Data : aliased Shaping.Byte_Array := [1 .. 56 => 0];
@@ -1874,6 +1877,31 @@ begin
       Assert (Layer.Glyph = 21, "generated colr layer glyph");
       Assert (Shaping.OpenType.Color.Is_Foreground (Layer.Palette),
               "generated colr foreground sentinel");
+      Status :=
+        Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+          (Output => COLR_Font_Data'Unchecked_Access,
+           Table_Tag => 16#434F_4C52#,
+           Payload => COLR_Data,
+           Written => Written);
+      Assert (Shaping.Results.Is_Success (Status), "public colr sfnt builds");
+      Status := Shaping.Faces.From_Owned_Bytes (COLR_Font_Data'Unchecked_Access, COLR_Face);
+      Assert (Shaping.Results.Is_Success (Status), "public colr face validates");
+      Status := Shaping.Faces.COLR_V0_Layer_Count (COLR_Face, 0, 10, Public_Layer_Count);
+      Assert (Shaping.Results.Is_Success (Status), "public colr layer count reads");
+      Assert (Public_Layer_Count = 2, "public colr layer count");
+      Status := Shaping.Faces.COLR_V0_Layer (COLR_Face, 0, 10, 2, Layer);
+      Assert (Shaping.Results.Is_Success (Status), "public colr layer reads");
+      Assert (Layer.Glyph = 21, "public colr layer glyph");
+      Assert (Shaping.OpenType.Color.Is_Foreground (Layer.Palette),
+              "public colr layer foreground");
+      Status := Shaping.Faces.COLR_V0_Layer_Count (COLR_Face, 0, 99, Public_Layer_Count);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "public colr rejects missing base glyph");
+      Assert (Public_Layer_Count = 0, "public colr rejected count clears");
+      Status := Shaping.Faces.COLR_V0_Layer (COLR_Face, 0, 10, 3, Layer);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "public colr rejects layer index");
+      Assert (Layer.Glyph = 0, "public colr rejected layer clears");
       Broken_COLR_Data := COLR_Data;
       Broken_COLR_Data (20) := 16#03#;
       Status :=
