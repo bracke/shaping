@@ -2,6 +2,7 @@ with Ada.Finalization;
 with Interfaces;
 with Shaping.Containers;
 with Shaping.OpenType.Color;
+with Shaping.OpenType.Variations;
 with Shaping.Results;
 with Shaping.Tags;
 
@@ -371,6 +372,28 @@ package Shaping.Faces is
       Face_Number  : Face_Index;
       Strike_Index : Positive;
       Strike       : out OpenType.Color.Bitmap_Strike) return Results.Status;
+
+   --  Return the number of validated fvar axis records.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Count Axis count when successful.
+   --  @return Success when the fvar table exists and validates.
+   function Fvar_Axis_Count
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Count       : out Natural) return Results.Status;
+
+   --  Return one validated fvar axis record.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Axis_Index One-based axis index.
+   --  @param Axis Axis record when successful.
+   --  @return Success when the fvar table and requested index validate.
+   function Fvar_Axis
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Axis_Index  : Positive;
+      Axis        : out OpenType.Variations.Axis_Record) return Results.Status;
 
    --  Validate and copy face bytes into an immutable owned face.
    --  @param Data Font bytes to copy.

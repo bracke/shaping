@@ -34,6 +34,8 @@ and axis records through checked byte views.  It validates:
 * axis minimum, default, and maximum ordering.
 
 The reader publishes parsed output only after full validation succeeds.
+Stable face-level APIs expose the validated axis count and axis records without
+requiring public callers to depend on generated packages or raw table offsets.
 
 ## avar Foundation
 

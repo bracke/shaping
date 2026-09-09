@@ -1692,6 +1692,15 @@
       "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "malformed bitmap color data or out-of-range indexes return structured failure"
+    },
+    {
+      "id": "INV-FACE-FVAR-AXIS-INSPECTION-001",
+      "statement": "Public fvar axis inspection publishes only generated-validated axis records.",
+      "enforcing_package": "Shaping.Faces",
+      "aunit_coverage": ["Variation_Font_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "malformed fvar data or out-of-range axis indexes return structured failure"
     }
   ]
 }

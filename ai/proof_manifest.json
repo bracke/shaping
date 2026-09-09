@@ -352,7 +352,8 @@
         "Public COLR v0 inspection copies bounded table bytes before generated validation",
         "Public COLR v1 paint inspection publishes only validated paint node indexes",
         "Public SVG inspection publishes only validated document ranges",
-        "Public bitmap color inspection publishes only validated strike and payload metadata"
+        "Public bitmap color inspection publishes only validated strike and payload metadata",
+        "Public fvar axis inspection publishes only generated-validated axis records"
       ],
       "unproved_checks": [],
       "justification": "Immutable public face container and table metadata target"

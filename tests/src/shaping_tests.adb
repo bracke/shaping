@@ -1042,8 +1042,11 @@ begin
       Normalized : Shaping.OpenType.Variations.Normalized_Coordinate;
       Fvar_Data : aliased Shaping.Byte_Array := [1 .. 36 => 0];
       Broken_Fvar_Data : aliased Shaping.Byte_Array := [1 .. 36 => 0];
+      Fvar_Font_Data : aliased Shaping.Byte_Array := [1 .. 64 => 0];
       Fvar_Table : Shaping.Generated.OpenType_Fvar.Fvar_Table;
       Fvar_Axis : Shaping.OpenType.Variations.Axis_Record;
+      Fvar_Face : Shaping.Faces.Face;
+      Public_Axis_Count : Natural;
       Avar_Data : aliased Shaping.Byte_Array := [1 .. 22 => 0];
       Broken_Avar_Data : aliased Shaping.Byte_Array := [1 .. 22 => 0];
       Avar_Table : Shaping.Generated.OpenType_Avar.Avar_Table;
@@ -1427,6 +1430,28 @@ begin
       Assert (Fvar_Axis.Minimum = 100, "generated fvar min");
       Assert (Fvar_Axis.Default = 400, "generated fvar default");
       Assert (Fvar_Axis.Maximum = 900, "generated fvar max");
+      Status :=
+        Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+          (Output => Fvar_Font_Data'Unchecked_Access,
+           Table_Tag => 16#6676_6172#,
+           Payload => Fvar_Data,
+           Written => Written);
+      Assert (Shaping.Results.Is_Success (Status), "public fvar sfnt builds");
+      Status := Shaping.Faces.From_Owned_Bytes (Fvar_Font_Data'Unchecked_Access, Fvar_Face);
+      Assert (Shaping.Results.Is_Success (Status), "public fvar face validates");
+      Status := Shaping.Faces.Fvar_Axis_Count (Fvar_Face, 0, Public_Axis_Count);
+      Assert (Shaping.Results.Is_Success (Status), "public fvar axis count reads");
+      Assert (Public_Axis_Count = 1, "public fvar axis count");
+      Status := Shaping.Faces.Fvar_Axis (Fvar_Face, 0, 1, Fvar_Axis);
+      Assert (Shaping.Results.Is_Success (Status), "public fvar axis reads");
+      Assert (Fvar_Axis.Tag = Shaping.Tags.Axis_Tag (Shaping.Tags.Make ('w', 'g', 'h', 't')),
+              "public fvar axis tag");
+      Assert (Fvar_Axis.Default = 400, "public fvar default");
+      Status := Shaping.Faces.Fvar_Axis (Fvar_Face, 0, 2, Fvar_Axis);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "public fvar rejects axis index");
+      Assert (Fvar_Axis.Tag = Shaping.Tags.Axis_Tag'(1 => 0, 2 => 0, 3 => 0, 4 => 0),
+              "public fvar rejected axis clears");
 
       Broken_Fvar_Data := Fvar_Data;
       Broken_Fvar_Data (29) := 16#00#;
