@@ -634,6 +634,8 @@ procedure Shaping_Tests is
    Public_Table_Count : Natural;
    Public_WOFF_Table : Shaping.Containers.WOFF.Table_Info;
    Public_WOFF2_Table : Shaping.Containers.WOFF2.Table_Info;
+   Public_WOFF_Block : Shaping.Containers.WOFF.Block_Info;
+   Public_WOFF2_Block : Shaping.Containers.WOFF2.Block_Info;
    DSL_Number : Interfaces.Unsigned_32;
    Sum : Interfaces.Unsigned_32;
    Product : Interfaces.Unsigned_32;
@@ -8200,6 +8202,40 @@ begin
    Assert (Shaping.Containers.WOFF.Checksum (Public_WOFF_Table) = 0,
            "public woff missing tag clears checksum");
    Status :=
+     Shaping.Containers.WOFF.Metadata_Block
+       (WOFF_Data'Unchecked_Access, Public_WOFF_Block);
+   Assert (Shaping.Results.Is_Success (Status), "public woff metadata block query succeeds");
+   Assert (not Shaping.Containers.WOFF.Is_Present (Public_WOFF_Block),
+           "public woff metadata block absent");
+   Status :=
+     Shaping.Containers.WOFF.Private_Block
+       (WOFF_Data'Unchecked_Access, Public_WOFF_Block);
+   Assert (Shaping.Results.Is_Success (Status), "public woff private block query succeeds");
+   Assert (not Shaping.Containers.WOFF.Is_Present (Public_WOFF_Block),
+           "public woff private block absent");
+   declare
+      WOFF_With_Metadata : aliased Shaping.Byte_Array := [1 .. 72 => 0];
+   begin
+      WOFF_With_Metadata (1 .. 68) := WOFF_Data;
+      WOFF_With_Metadata (12) := 72;
+      WOFF_With_Metadata (28) := 68;
+      WOFF_With_Metadata (32) := 4;
+      WOFF_With_Metadata (36) := 6;
+      WOFF_With_Metadata (69 .. 72) := [16#41#, 16#42#, 16#43#, 16#44#];
+      Status :=
+        Shaping.Containers.WOFF.Metadata_Block
+          (WOFF_With_Metadata'Unchecked_Access, Public_WOFF_Block);
+      Assert (Shaping.Results.Is_Success (Status), "public woff metadata block present succeeds");
+      Assert (Shaping.Containers.WOFF.Is_Present (Public_WOFF_Block),
+              "public woff metadata block present");
+      Assert (Shaping.Containers.WOFF.Offset (Public_WOFF_Block) = 68,
+              "public woff metadata block offset");
+      Assert (Shaping.Containers.WOFF.Length (Public_WOFF_Block) = 4,
+              "public woff metadata block length");
+      Assert (Shaping.Containers.WOFF.Original_Length (Public_WOFF_Block) = 6,
+              "public woff metadata block original length");
+   end;
+   Status :=
      Shaping.Containers.WOFF.Table
        (WOFF_Data'Unchecked_Access, 2, Public_WOFF_Table);
    Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
@@ -8221,6 +8257,13 @@ begin
            "public woff table rejects sfnt");
    Assert (Shaping.Containers.WOFF.Length (Public_WOFF_Table) = 0,
            "public woff table mismatch clears length");
+   Status :=
+     Shaping.Containers.WOFF.Metadata_Block
+       (Font_Data'Unchecked_Access, Public_WOFF_Block);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+           "public woff metadata block rejects sfnt");
+   Assert (Shaping.Containers.WOFF.Length (Public_WOFF_Block) = 0,
+           "public woff metadata block mismatch clears length");
 
    Status := Shaping.Faces.From_Owned_Bytes (WOFF_Data'Unchecked_Access, Face);
    Assert (Shaping.Results.Is_Success (Status), "woff face validation succeeds");
@@ -8331,6 +8374,40 @@ begin
    Assert (Shaping.Containers.WOFF2.Length (Public_WOFF2_Table) = 0,
            "public woff2 missing tag clears length");
    Status :=
+     Shaping.Containers.WOFF2.Metadata_Block
+       (WOFF2_Data'Unchecked_Access, Public_WOFF2_Block);
+   Assert (Shaping.Results.Is_Success (Status), "public woff2 metadata block query succeeds");
+   Assert (not Shaping.Containers.WOFF2.Is_Present (Public_WOFF2_Block),
+           "public woff2 metadata block absent");
+   Status :=
+     Shaping.Containers.WOFF2.Private_Block
+       (WOFF2_Data'Unchecked_Access, Public_WOFF2_Block);
+   Assert (Shaping.Results.Is_Success (Status), "public woff2 private block query succeeds");
+   Assert (not Shaping.Containers.WOFF2.Is_Present (Public_WOFF2_Block),
+           "public woff2 private block absent");
+   declare
+      WOFF2_With_Metadata : aliased Shaping.Byte_Array := [1 .. 58 => 0];
+   begin
+      WOFF2_With_Metadata (1 .. 54) := WOFF2_Data;
+      WOFF2_With_Metadata (12) := 58;
+      WOFF2_With_Metadata (32) := 54;
+      WOFF2_With_Metadata (36) := 4;
+      WOFF2_With_Metadata (40) := 6;
+      WOFF2_With_Metadata (55 .. 58) := [16#41#, 16#42#, 16#43#, 16#44#];
+      Status :=
+        Shaping.Containers.WOFF2.Metadata_Block
+          (WOFF2_With_Metadata'Unchecked_Access, Public_WOFF2_Block);
+      Assert (Shaping.Results.Is_Success (Status), "public woff2 metadata block present succeeds");
+      Assert (Shaping.Containers.WOFF2.Is_Present (Public_WOFF2_Block),
+              "public woff2 metadata block present");
+      Assert (Shaping.Containers.WOFF2.Offset (Public_WOFF2_Block) = 54,
+              "public woff2 metadata block offset");
+      Assert (Shaping.Containers.WOFF2.Length (Public_WOFF2_Block) = 4,
+              "public woff2 metadata block length");
+      Assert (Shaping.Containers.WOFF2.Original_Length (Public_WOFF2_Block) = 6,
+              "public woff2 metadata block original length");
+   end;
+   Status :=
      Shaping.Containers.WOFF2.Table
        (WOFF2_Data'Unchecked_Access, 2, Public_WOFF2_Table);
    Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
@@ -8352,6 +8429,13 @@ begin
            "public woff2 table rejects sfnt");
    Assert (Shaping.Containers.WOFF2.Offset (Public_WOFF2_Table) = 0,
            "public woff2 table mismatch clears offset");
+   Status :=
+     Shaping.Containers.WOFF2.Private_Block
+       (Font_Data'Unchecked_Access, Public_WOFF2_Block);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+           "public woff2 private block rejects sfnt");
+   Assert (Shaping.Containers.WOFF2.Length (Public_WOFF2_Block) = 0,
+           "public woff2 private block mismatch clears length");
 
    Status := Shaping.Faces.From_Owned_Bytes (WOFF2_Data'Unchecked_Access, Face);
    Assert (Shaping.Results.Is_Success (Status), "woff2 face validation succeeds");

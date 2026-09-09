@@ -8,6 +8,7 @@ is
    type WOFF2_Status is
      (Not_Inspected, Structurally_Valid, Structurally_Invalid);
    type Table_Info is private;
+   type Block_Info is private;
 
    Signature : constant Table_Tag := 16#774F_4632#;
 
@@ -77,6 +78,44 @@ is
       Tag  : Shaping.Tags.Table_Tag) return Boolean
       with SPARK_Mode => Off;
 
+   --  Return the validated WOFF2 metadata block range.
+   --  @param Data Immutable WOFF2 container bytes.
+   --  @param Info Block metadata when successful.
+   --  @return Success when Data is a structurally valid WOFF2 container.
+   function Metadata_Block
+     (Data : not null Shaping.Byte_Array_Access;
+      Info : out Block_Info) return Shaping.Results.Status
+      with SPARK_Mode => Off;
+
+   --  Return the validated WOFF2 private block range.
+   --  @param Data Immutable WOFF2 container bytes.
+   --  @param Info Block metadata when successful.
+   --  @return Success when Data is a structurally valid WOFF2 container.
+   function Private_Block
+     (Data : not null Shaping.Byte_Array_Access;
+      Info : out Block_Info) return Shaping.Results.Status
+      with SPARK_Mode => Off;
+
+   --  Return whether a WOFF2 auxiliary block is present.
+   --  @param Info Block metadata to inspect.
+   --  @return True when the block has a nonzero byte length.
+   function Is_Present (Info : Block_Info) return Boolean;
+
+   --  Return the auxiliary block offset in the WOFF2 source.
+   --  @param Info Block metadata to inspect.
+   --  @return Block byte offset.
+   function Offset (Info : Block_Info) return Table_Offset;
+
+   --  Return the compressed auxiliary block length in the WOFF2 source.
+   --  @param Info Block metadata to inspect.
+   --  @return Block byte length.
+   function Length (Info : Block_Info) return Table_Length;
+
+   --  Return the original auxiliary block length.
+   --  @param Info Block metadata to inspect.
+   --  @return Original block byte length.
+   function Original_Length (Info : Block_Info) return Table_Length;
+
    --  Return the table tag.
    --  @param Info Table metadata to inspect.
    --  @return Table tag.
@@ -103,5 +142,11 @@ private
       Stored_Offset : Table_Offset;
       Stored_Length : Table_Length;
       Stored_Checksum : Interfaces.Unsigned_32;
+   end record;
+
+   type Block_Info is record
+      Stored_Offset : Table_Offset;
+      Stored_Length : Table_Length;
+      Stored_Original_Length : Table_Length;
    end record;
 end Shaping.Containers.WOFF2;

@@ -9,12 +9,22 @@ is
 
    function Empty_Table_Info return Table_Info;
 
+   function Empty_Block_Info return Block_Info;
+
    function Packed_Tag (Tag : Shaping.Tags.Table_Tag) return Interfaces.Unsigned_32;
 
    function To_Table_Tag (Value : Interfaces.Unsigned_32) return Shaping.Tags.Table_Tag;
 
    function To_Table_Info
      (Info : Shaping.Internal.SFNT.Table_Directory_Record) return Table_Info;
+
+   function Read_Block
+     (Data            : not null Shaping.Byte_Array_Access;
+      Offset_Field    : Shaping.Byte_Count;
+      Length_Field    : Shaping.Byte_Count;
+      Original_Field  : Shaping.Byte_Count;
+      Info            : out Block_Info) return Shaping.Results.Status
+      with SPARK_Mode => Off;
 
    function Empty_Table_Info return Table_Info is
    begin
@@ -24,6 +34,14 @@ is
          Stored_Length => 0,
          Stored_Checksum => 0);
    end Empty_Table_Info;
+
+   function Empty_Block_Info return Block_Info is
+   begin
+      return
+        (Stored_Offset => 0,
+         Stored_Length => 0,
+         Stored_Original_Length => 0);
+   end Empty_Block_Info;
 
    function Packed_Tag (Tag : Shaping.Tags.Table_Tag) return Interfaces.Unsigned_32 is
    begin
@@ -53,6 +71,57 @@ is
          Stored_Length => Shaping.Table_Length (Info.Length),
          Stored_Checksum => Info.Checksum);
    end To_Table_Info;
+
+   function Read_Block
+     (Data            : not null Shaping.Byte_Array_Access;
+      Offset_Field    : Shaping.Byte_Count;
+      Length_Field    : Shaping.Byte_Count;
+      Original_Field  : Shaping.Byte_Count;
+      Info            : out Block_Info) return Shaping.Results.Status
+      with SPARK_Mode => Off
+   is
+      View : constant Shaping.Internal.Byte_Views.Byte_View :=
+        Shaping.Internal.Byte_Views.Borrow (Data);
+      Container_Status : WOFF_Status;
+      Table_Count : Natural;
+      Raw_Offset : Interfaces.Unsigned_32;
+      Raw_Length : Interfaces.Unsigned_32;
+      Raw_Original_Length : Interfaces.Unsigned_32;
+      Result : Shaping.Results.Status;
+   begin
+      Info := Empty_Block_Info;
+      Result := Validate_Bytes (Data, Container_Status, Table_Count);
+      if not Shaping.Results.Is_Success (Result) then
+         return Result;
+      end if;
+
+      Result := Shaping.Internal.Byte_Views.Read_U32_BE (View, Offset_Field, Raw_Offset);
+      if not Shaping.Results.Is_Success (Result) then
+         return Result;
+      end if;
+
+      Result := Shaping.Internal.Byte_Views.Read_U32_BE (View, Length_Field, Raw_Length);
+      if not Shaping.Results.Is_Success (Result) then
+         return Result;
+      end if;
+
+      if Raw_Length = 0 then
+         return Shaping.Results.Success;
+      end if;
+
+      Result :=
+        Shaping.Internal.Byte_Views.Read_U32_BE
+          (View, Original_Field, Raw_Original_Length);
+      if not Shaping.Results.Is_Success (Result) then
+         return Result;
+      end if;
+
+      Info :=
+        (Stored_Offset => Shaping.Table_Offset (Raw_Offset),
+         Stored_Length => Shaping.Table_Length (Raw_Length),
+         Stored_Original_Length => Shaping.Table_Length (Raw_Original_Length));
+      return Shaping.Results.Success;
+   end Read_Block;
 
    function Is_Inspected (Status : WOFF_Status) return Boolean is
    begin
@@ -193,6 +262,44 @@ is
    begin
       return Shaping.Results.Is_Success (Result);
    end Contains_Table;
+
+   function Metadata_Block
+     (Data : not null Shaping.Byte_Array_Access;
+      Info : out Block_Info) return Shaping.Results.Status
+      with SPARK_Mode => Off
+   is
+   begin
+      return Read_Block (Data, 24, 28, 32, Info);
+   end Metadata_Block;
+
+   function Private_Block
+     (Data : not null Shaping.Byte_Array_Access;
+      Info : out Block_Info) return Shaping.Results.Status
+      with SPARK_Mode => Off
+   is
+   begin
+      return Read_Block (Data, 36, 40, 40, Info);
+   end Private_Block;
+
+   function Is_Present (Info : Block_Info) return Boolean is
+   begin
+      return Info.Stored_Length /= 0;
+   end Is_Present;
+
+   function Offset (Info : Block_Info) return Table_Offset is
+   begin
+      return Info.Stored_Offset;
+   end Offset;
+
+   function Length (Info : Block_Info) return Table_Length is
+   begin
+      return Info.Stored_Length;
+   end Length;
+
+   function Original_Length (Info : Block_Info) return Table_Length is
+   begin
+      return Info.Stored_Original_Length;
+   end Original_Length;
 
    function Tag (Info : Table_Info) return Shaping.Tags.Table_Tag is
    begin
