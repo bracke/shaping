@@ -13,6 +13,7 @@ The Ada release-check path validates:
 * cryptolib-backed file digest checks for tracked provenance entries;
 * generated OpenType schema family version pinning;
 * release-gate and V1 qualification metadata;
+* AI API manifest, package map, and public contract metadata;
 * subordinate examples crate manifests, entry points, and public-API-only usage;
 * expected-difference registry policy.
 

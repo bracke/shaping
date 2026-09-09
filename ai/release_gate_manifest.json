@@ -25,6 +25,7 @@
       "source-data directory skeleton present",
       "documentation files present",
       "AI metadata files present",
+      "AI API manifest contract and package-map validation",
       "generated-source boundary present",
       "subordinate examples crate public API boundary",
       "subordinate examples build and executable checks"

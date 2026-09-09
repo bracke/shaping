@@ -7076,6 +7076,31 @@ begin
    end;
 
    declare
+      Good_API_Manifest : aliased constant String :=
+        "{""schema_version"": 1,""crate"": ""shaping"",""root_package"": ""Shaping"","
+        & """api_language"": ""Ada"",""foreign_abi"": false,""public_packages"": ["
+        & """Shaping.Faces"",""Shaping.OpenType.Color"",""Shaping.OpenType.Variations"","
+        & """Shaping.Subsetting""],""private_patterns"": [""Shaping.Internal"","
+        & """Shaping.Generated""]}";
+      Bad_API_Manifest : aliased constant String :=
+        "{""schema_version"": 1,""crate"": ""shaping"",""foreign_abi"": true}";
+      Good_Contract_Summary : aliased constant String :=
+        "{""schema_version"": 1,""crate"": ""shaping"",""language"": ""Ada 2022"","
+        & """license"": ""MIT"",""api_language"": ""Ada only"",""c_abi"": false,"
+        & """foreign_bindings"": false,""platform_text_engines"": false,"
+        & """font_discovery"": false,""rendering"": false,""bidi_analysis"": false,"
+        & """itemization"": false,""fallback"": false,""runtime_contracts"": []}";
+      Bad_Contract_Summary : aliased constant String :=
+        "{""schema_version"": 1,""crate"": ""shaping"",""c_abi"": true}";
+      Good_Package_Map : aliased constant String :=
+        "{""schema_version"": 1,""public_packages"": [""Shaping"",""Shaping.Errors"","
+        & """Shaping.Results"",""Shaping.Tags"",""Shaping.Unicode"",""Shaping.Scripts"","
+        & """Shaping.Features"",""Shaping.Text"",""Shaping.Buffers"",""Shaping.Faces"","
+        & """Shaping.Fonts"",""Shaping.Diagnostics"",""Shaping.Tracing"","
+        & """Shaping.OpenType"",""Shaping.Containers"",""Shaping.Subsetting"","
+        & """Shaping.Serialization""]}";
+      Bad_Package_Map : aliased constant String :=
+        "{""schema_version"": 1,""public_packages"": [""Shaping""]}";
       Good_Dependency_Manifest : aliased constant String :=
         "{""schema_version"": 1,""build_system"": ""Alire"","
         & """project_logic_language"": ""Ada"",""normal_build_runs_generators"": false,"
@@ -7116,6 +7141,33 @@ begin
       Bad_License : aliased constant String :=
         "Proprietary";
    begin
+      Status :=
+        Shaping.Internal.Release_Metadata.Validate_API_Manifest
+          (Good_API_Manifest'Unchecked_Access);
+      Assert (Shaping.Results.Is_Success (Status), "api manifest validates");
+      Status :=
+        Shaping.Internal.Release_Metadata.Validate_API_Manifest
+          (Bad_API_Manifest'Unchecked_Access);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "api manifest rejects foreign ABI");
+      Status :=
+        Shaping.Internal.Release_Metadata.Validate_Contract_Summary
+          (Good_Contract_Summary'Unchecked_Access);
+      Assert (Shaping.Results.Is_Success (Status), "contract summary validates");
+      Status :=
+        Shaping.Internal.Release_Metadata.Validate_Contract_Summary
+          (Bad_Contract_Summary'Unchecked_Access);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "contract summary rejects C ABI");
+      Status :=
+        Shaping.Internal.Release_Metadata.Validate_Package_Map
+          (Good_Package_Map'Unchecked_Access);
+      Assert (Shaping.Results.Is_Success (Status), "package map validates");
+      Status :=
+        Shaping.Internal.Release_Metadata.Validate_Package_Map
+          (Bad_Package_Map'Unchecked_Access);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "package map rejects incomplete public package list");
       Status :=
         Shaping.Internal.Release_Metadata.Validate_Dependency_Manifest
           (Good_Dependency_Manifest'Unchecked_Access);
@@ -7160,6 +7212,7 @@ begin
         & """implemented_tool"": ""tools/bin/shaping_tool release-check"","
         & """status"": ""v1-qualified"","
         & """current_checks"": [""generated OpenType schema family version-pinned"","
+        & """AI API manifest contract and package-map validation"","
         & """prohibited implementation shortcut policy validation"","
         & """cryptolib provenance file digest verification"","
         & """expected-difference registry validation"","

@@ -26,6 +26,55 @@ is
       return False;
    end Contains;
 
+   function Validate_API_Manifest
+     (Source : not null access constant String) return Results.Status
+   is
+   begin
+      if Contains (Source.all, """schema_version"": 1")
+        and then Contains (Source.all, """crate"": ""shaping""")
+        and then Contains (Source.all, """root_package"": ""Shaping""")
+        and then Contains (Source.all, """api_language"": ""Ada""")
+        and then Contains (Source.all, """foreign_abi"": false")
+        and then Contains (Source.all, """public_packages""")
+        and then Contains (Source.all, """Shaping.Faces""")
+        and then Contains (Source.all, """Shaping.OpenType.Color""")
+        and then Contains (Source.all, """Shaping.OpenType.Variations""")
+        and then Contains (Source.all, """Shaping.Subsetting""")
+        and then Contains (Source.all, """private_patterns""")
+        and then Contains (Source.all, """Shaping.Internal""")
+        and then Contains (Source.all, """Shaping.Generated""")
+      then
+         return Results.Success;
+      end if;
+
+      return Results.Failure (Errors.Invalid_Text);
+   end Validate_API_Manifest;
+
+   function Validate_Contract_Summary
+     (Source : not null access constant String) return Results.Status
+   is
+   begin
+      if Contains (Source.all, """schema_version"": 1")
+        and then Contains (Source.all, """crate"": ""shaping""")
+        and then Contains (Source.all, """language"": ""Ada 2022""")
+        and then Contains (Source.all, """license"": ""MIT""")
+        and then Contains (Source.all, """api_language"": ""Ada only""")
+        and then Contains (Source.all, """c_abi"": false")
+        and then Contains (Source.all, """foreign_bindings"": false")
+        and then Contains (Source.all, """platform_text_engines"": false")
+        and then Contains (Source.all, """font_discovery"": false")
+        and then Contains (Source.all, """rendering"": false")
+        and then Contains (Source.all, """bidi_analysis"": false")
+        and then Contains (Source.all, """itemization"": false")
+        and then Contains (Source.all, """fallback"": false")
+        and then Contains (Source.all, """runtime_contracts""")
+      then
+         return Results.Success;
+      end if;
+
+      return Results.Failure (Errors.Invalid_Text);
+   end Validate_Contract_Summary;
+
    function Validate_Dependency_Manifest
      (Source : not null access constant String) return Results.Status
    is
@@ -50,6 +99,36 @@ is
 
       return Results.Failure (Errors.Invalid_Text);
    end Validate_Dependency_Manifest;
+
+   function Validate_Package_Map
+     (Source : not null access constant String) return Results.Status
+   is
+   begin
+      if Contains (Source.all, """schema_version"": 1")
+        and then Contains (Source.all, """public_packages""")
+        and then Contains (Source.all, """Shaping""")
+        and then Contains (Source.all, """Shaping.Errors""")
+        and then Contains (Source.all, """Shaping.Results""")
+        and then Contains (Source.all, """Shaping.Tags""")
+        and then Contains (Source.all, """Shaping.Unicode""")
+        and then Contains (Source.all, """Shaping.Scripts""")
+        and then Contains (Source.all, """Shaping.Features""")
+        and then Contains (Source.all, """Shaping.Text""")
+        and then Contains (Source.all, """Shaping.Buffers""")
+        and then Contains (Source.all, """Shaping.Faces""")
+        and then Contains (Source.all, """Shaping.Fonts""")
+        and then Contains (Source.all, """Shaping.Diagnostics""")
+        and then Contains (Source.all, """Shaping.Tracing""")
+        and then Contains (Source.all, """Shaping.OpenType""")
+        and then Contains (Source.all, """Shaping.Containers""")
+        and then Contains (Source.all, """Shaping.Subsetting""")
+        and then Contains (Source.all, """Shaping.Serialization""")
+      then
+         return Results.Success;
+      end if;
+
+      return Results.Failure (Errors.Invalid_Text);
+   end Validate_Package_Map;
 
    function Validate_Provenance_Manifest
      (Source : not null access constant String) return Results.Status

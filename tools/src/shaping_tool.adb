@@ -27,6 +27,8 @@ procedure Shaping_Tool is
 
    subtype SHA256_Image is String (1 .. 64);
 
+   function AI_Metadata_Check return Boolean;
+
    function Definition_Check return Boolean;
 
    function Definition_File_Check (Path : String) return Boolean;
@@ -101,6 +103,41 @@ procedure Shaping_Tool is
      Shaping.Faces.From_Owned_Bytes (Font_Data'Unchecked_Access, Face);
 
    pragma Unreferenced (Features, Diagnostic, Tag);
+
+   function AI_Metadata_Check return Boolean is
+      API_Buffer : String (1 .. 8_192) := [others => Character'Val (0)];
+      Contract_Buffer : String (1 .. 4_096) := [others => Character'Val (0)];
+      Package_Buffer : String (1 .. 4_096) := [others => Character'Val (0)];
+      API_Last : Natural := 0;
+      Contract_Last : Natural := 0;
+      Package_Last : Natural := 0;
+   begin
+      if not Read_File ("ai/api_manifest.json", API_Buffer, API_Last)
+        or else not Read_File ("ai/contract_summary.json", Contract_Buffer, Contract_Last)
+        or else not Read_File ("ai/package_map.json", Package_Buffer, Package_Last)
+      then
+         return False;
+      end if;
+
+      declare
+         API_Source : aliased constant String := API_Buffer (1 .. API_Last);
+         Contract_Source : aliased constant String := Contract_Buffer (1 .. Contract_Last);
+         Package_Source : aliased constant String := Package_Buffer (1 .. Package_Last);
+         API_Status : constant Shaping.Results.Status :=
+           Shaping.Internal.Release_Metadata.Validate_API_Manifest
+             (API_Source'Unchecked_Access);
+         Contract_Status : constant Shaping.Results.Status :=
+           Shaping.Internal.Release_Metadata.Validate_Contract_Summary
+             (Contract_Source'Unchecked_Access);
+         Package_Status : constant Shaping.Results.Status :=
+           Shaping.Internal.Release_Metadata.Validate_Package_Map
+             (Package_Source'Unchecked_Access);
+      begin
+         return Shaping.Results.Is_Success (API_Status)
+           and then Shaping.Results.Is_Success (Contract_Status)
+           and then Shaping.Results.Is_Success (Package_Status);
+      end;
+   end AI_Metadata_Check;
 
    function Definition_File_Check (Path : String) return Boolean is
       File : Ada.Text_IO.File_Type;
@@ -777,6 +814,7 @@ begin
            and then Expected_Difference_Check
            and then Qualification_Check
            and then Release_Metadata_Check
+           and then AI_Metadata_Check
            and then Provenance_Digest_Check
            and then Metadata_Check
          then Ada.Command_Line.Success
