@@ -4283,6 +4283,27 @@
         "documentation": ["docs/examples.md", "README.md"],
         "release_gate": ["alr build in examples"]
       }
+    },
+    {
+      "id": "CAP-EXAMPLES-PUBLIC-VARIATION-INSPECTION",
+      "description": "Subordinate examples crate demonstrates public fvar axis inspection",
+      "status": "foundation",
+      "public_api": ["Shaping.Faces", "Shaping.OpenType.Variations"],
+      "implementation_packages": ["shaping_examples"],
+      "generated_definitions": [],
+      "tests": ["alr build in examples", "examples/bin/variation_inspection"],
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "examples/shaping_examples.gpr",
+          "examples/src/variation_inspection.adb"
+        ],
+        "aunit": [],
+        "proof": [],
+        "conformance": ["examples/bin/variation_inspection"],
+        "documentation": ["docs/examples.md", "README.md"],
+        "release_gate": ["alr build in examples"]
+      }
     }
   ]
 }

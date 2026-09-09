@@ -11,8 +11,8 @@ release metadata, and subordinate crates for tests, tools, examples,
 benchmarks, and conformance.
 
 Public examples live in the subordinate `shaping_examples` crate.  The current
-examples cover basic text setup and public color-palette inspection without
-using generated or internal packages.
+examples cover basic text setup, public color-palette inspection, and public
+variation-axis inspection without using generated or internal packages.
 
 ## Scope
 

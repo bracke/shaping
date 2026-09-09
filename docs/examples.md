@@ -9,6 +9,8 @@ Current examples:
 * `basic_shaping` constructs UTF-8 text and an empty feature set.
 * `color_inspection` validates a tiny SFNT fixture and inspects CPAL palette
   data through `Shaping.Faces`.
+* `variation_inspection` validates a tiny SFNT fixture and inspects fvar axis
+  records through `Shaping.Faces`.
 
 Build examples with:
 
