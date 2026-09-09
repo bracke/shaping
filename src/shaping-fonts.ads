@@ -236,6 +236,16 @@ is
       Glyph   : Glyph_ID;
       Advance : out Design_Units) return Results.Status;
 
+   --  Return the horizontal baseline origin for a glyph.
+   --  @param Item Font to inspect.
+   --  @param Glyph Glyph identifier to inspect.
+   --  @param Origin Horizontal origin x value in design units when successful.
+   --  @return Success when Item is valid and Glyph passes available bounds.
+   function Horizontal_Origin
+     (Item   : Font;
+      Glyph  : Glyph_ID;
+      Origin : out Design_Units) return Results.Status;
+
    --  Read a glyph's vertical origin from a validated VORG table.
    --  @param Item Font to inspect.
    --  @param Glyph Glyph identifier to inspect.

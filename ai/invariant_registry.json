@@ -1638,6 +1638,15 @@
       "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "out-of-range glyph IDs return structured malformed-font failure"
+    },
+    {
+      "id": "INV-FONT-HORIZONTAL-ORIGIN-001",
+      "statement": "Horizontal origin queries publish zero only after font validity and glyph bounds checks.",
+      "enforcing_package": "Shaping.Fonts",
+      "aunit_coverage": ["Font_Model_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "invalid fonts or out-of-range glyphs return structured failure"
     }
   ]
 }

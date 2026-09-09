@@ -66,6 +66,9 @@ requested glyph.
 `vhea.numberOfLongVerMetrics` and the final long vertical metric for glyphs
 covered by trailing top-side bearings.
 
+`Horizontal_Origin` returns the horizontal baseline origin for a bounded glyph.
+It is zero in design units and still observes `maxp` glyph bounds when present.
+
 `Vertical_Origin` reads validated `VORG` table views, returns glyph-specific
 origins when present, and falls back to the table default origin for other
 glyphs.  The reader rejects unsupported versions and unbounded origin records.

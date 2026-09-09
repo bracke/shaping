@@ -1629,6 +1629,27 @@ package body Shaping.Fonts is
       return Results.Success;
    end Vertical_Advance;
 
+   function Horizontal_Origin
+     (Item   : Font;
+      Glyph  : Glyph_ID;
+      Origin : out Design_Units) return Results.Status
+   is
+      Status : Results.Status;
+   begin
+      Origin := 0;
+
+      if not Is_Valid (Item) then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Status := Validate_Glyph_When_Maxp_Present (Item, Glyph);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      return Results.Success;
+   end Horizontal_Origin;
+
    function Vertical_Origin
      (Item   : Font;
       Glyph  : Glyph_ID;
@@ -1861,6 +1882,12 @@ package body Shaping.Fonts is
       if not Results.Is_Success (Status) then
          return Status;
       end if;
+
+      Status := Horizontal_Origin (Item, Glyph, Origin);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+      Metrics.X_Origin := Origin;
 
       if Faces.Contains_Table (Item.Source_Face, Item.Source_Index, Hhea_Tag)
         or else Faces.Contains_Table (Item.Source_Face, Item.Source_Index, Hmtx_Tag)

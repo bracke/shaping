@@ -396,6 +396,7 @@
         "Metric and name queries reject glyph IDs outside maxp.numGlyphs when maxp is present",
         "Horizontal advance mapping validates hhea and hmtx bounds before reading metrics",
         "Vertical advance mapping validates vhea and vmtx bounds before reading metrics",
+        "Horizontal origin queries validate optional maxp glyph bounds before publishing zero",
         "Vertical origin lookup validates VORG version and record bounds before table reads",
         "Glyph extents validate head, loca, and glyf bounds before reading glyph records",
         "Combined glyph metrics publish only values returned by bounded metric readers",

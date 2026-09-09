@@ -4432,6 +4432,7 @@ begin
          Maxp_Font_Data : aliased Shaping.Byte_Array := [1 .. 36 => 0];
          Maxp_Font : Shaping.Fonts.Font;
          Glyph_Total : Natural;
+         Origin : Shaping.Design_Units;
       begin
          Status :=
            Shaping.Internal.Synthetic_SFNT.Build_Single_Table
@@ -4446,6 +4447,13 @@ begin
          Status := Shaping.Fonts.Glyph_Count (Maxp_Font, Glyph_Total);
          Assert (Shaping.Results.Is_Success (Status), "font maxp glyph count reads");
          Assert (Glyph_Total = 7, "font maxp glyph count value");
+         Status := Shaping.Fonts.Horizontal_Origin (Maxp_Font, 6, Origin);
+         Assert (Shaping.Results.Is_Success (Status), "font horizontal origin succeeds");
+         Assert (Origin = 0, "font horizontal origin value");
+         Status := Shaping.Fonts.Horizontal_Origin (Maxp_Font, 7, Origin);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+                 "font horizontal origin rejects glyph beyond maxp");
+         Assert (Origin = 0, "font horizontal origin failure clears origin");
       end;
       declare
          Maxp_Payload : aliased constant Shaping.Byte_Array :=
