@@ -175,7 +175,7 @@
     },
     {
       "id": "CAP-WOFF-CONTAINER",
-      "description": "WOFF header validation plus public header, table, and block metadata inspection",
+      "description": "WOFF validation plus public flavor, metadata, and bounded byte inspection",
       "status": "foundation",
       "public_api": ["Shaping.Faces", "Shaping.Containers.WOFF"],
       "implementation_packages": ["Shaping.Internal.SFNT", "Shaping.Containers.WOFF"],
@@ -202,7 +202,7 @@
     },
     {
       "id": "CAP-WOFF2-CONTAINER",
-      "description": "WOFF2 directory validation plus public header, table, and block metadata inspection",
+      "description": "WOFF2 validation plus public flavor, metadata, and bounded byte inspection",
       "status": "foundation",
       "public_api": ["Shaping.Faces", "Shaping.Containers.WOFF2"],
       "implementation_packages": ["Shaping.Internal.SFNT", "Shaping.Containers.WOFF2"],
