@@ -65,6 +65,15 @@ is
       Vertical_Origin_Mapping_Offset : Table_Offset := 0;
    end record;
 
+   type GVAR_Directory is record
+      Axis_Count : Natural := 0;
+      Shared_Tuple_Count : Natural := 0;
+      Glyph_Count : Natural := 0;
+      Shared_Tuple_Offset : Table_Offset := 0;
+      Glyph_Variation_Data_Offset : Table_Offset := 0;
+      Flags : Natural := 0;
+   end record;
+
    type Feature_Variation_Condition is record
       Axis_Tag : Tags.Axis_Tag := [others => 0];
       Minimum : Normalized_Coordinate := Normalized_Coordinate'First;

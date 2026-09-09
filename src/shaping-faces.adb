@@ -6,6 +6,7 @@ with Shaping.Generated.OpenType_CBLC;
 with Shaping.Generated.OpenType_COLR;
 with Shaping.Generated.OpenType_CPAL;
 with Shaping.Generated.OpenType_Fvar;
+with Shaping.Generated.OpenType_Gvar;
 with Shaping.Generated.OpenType_Hvar;
 with Shaping.Generated.OpenType_Mvar;
 with Shaping.Generated.OpenType_Sbix;
@@ -64,6 +65,11 @@ package body Shaping.Faces is
      (Item        : Face;
       Face_Number : Face_Index;
       Table       : out Generated.OpenType_Hvar.Hvar_Table) return Results.Status;
+
+   function Read_Gvar
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Table       : out Generated.OpenType_Gvar.Gvar_Table) return Results.Status;
 
    function Read_Vvar
      (Item        : Face;
@@ -429,6 +435,52 @@ package body Shaping.Faces is
          return Generated.OpenType_Hvar.Read (View, Table);
       end;
    end Read_Hvar;
+
+   function Read_Gvar
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Table       : out Generated.OpenType_Gvar.Gvar_Table) return Results.Status
+   is
+      Gvar_Tag : constant Tags.Table_Tag :=
+        [1 => 16#67#, 2 => 16#76#, 3 => 16#61#, 4 => 16#72#];
+      Max_Gvar_Bytes : constant Table_Length :=
+        Table_Length (4_096);
+      Info : Table_Info;
+      Source : Table_View;
+      Status : Results.Status;
+   begin
+      Status := Find_Table (Item, Face_Number, Gvar_Tag, Info);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Info.Stored_Length = 0 then
+         return Results.Failure (Errors.Malformed_Font);
+      elsif Info.Stored_Length > Max_Gvar_Bytes then
+         return Results.Failure (Errors.Malformed_Font);
+      end if;
+
+      Status := Table_Data (Item, Info, Source);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      declare
+         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Length) => 0];
+         Byte_Value : Byte;
+         View : Internal.Byte_Views.Byte_View;
+      begin
+         for Index in Data'Range loop
+            Status := Read_Byte (Source, Table_Offset (Index - 1), Byte_Value);
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            Data (Index) := Byte_Value;
+         end loop;
+
+         View := Internal.Byte_Views.Borrow (Data'Unchecked_Access);
+         return Generated.OpenType_Gvar.Read (View, Table);
+      end;
+   end Read_Gvar;
 
    function Read_Vvar
      (Item        : Face;
@@ -1615,6 +1667,30 @@ package body Shaping.Faces is
          Vertical_Origin_Mapping_Offset => Generated.OpenType_Vvar.Vertical_Origin_Mapping_Offset (Table));
       return Results.Success;
    end VVAR_Directory;
+
+   function GVAR_Directory
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Directory   : out OpenType.Variations.GVAR_Directory) return Results.Status
+   is
+      Table : Generated.OpenType_Gvar.Gvar_Table;
+      Status : Results.Status;
+   begin
+      Directory := (others => <>);
+      Status := Read_Gvar (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Directory :=
+        (Axis_Count => Generated.OpenType_Gvar.Axis_Count (Table),
+         Shared_Tuple_Count => Generated.OpenType_Gvar.Shared_Tuple_Count (Table),
+         Glyph_Count => Generated.OpenType_Gvar.Glyph_Count (Table),
+         Shared_Tuple_Offset => Generated.OpenType_Gvar.Shared_Tuple_Offset (Table),
+         Glyph_Variation_Data_Offset => Generated.OpenType_Gvar.Glyph_Variation_Data_Offset (Table),
+         Flags => Generated.OpenType_Gvar.Flags (Table));
+      return Results.Success;
+   end GVAR_Directory;
 
    function From_Owned_Bytes
      (Data : not null Byte_Array_Access;

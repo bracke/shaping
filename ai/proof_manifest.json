@@ -356,7 +356,8 @@
         "Public fvar axis inspection publishes only generated-validated axis records",
         "Public avar axis-map inspection publishes only generated-validated axis maps",
         "Public MVAR inspection publishes only generated-validated value records",
-        "Public HVAR and VVAR directory inspection publishes only generated-validated offsets"
+        "Public HVAR and VVAR directory inspection publishes only generated-validated offsets",
+        "Public gvar directory inspection publishes only generated-validated counts and offsets"
       ],
       "unproved_checks": [],
       "justification": "Immutable public face container and table metadata target"

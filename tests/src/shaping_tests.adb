@@ -1076,7 +1076,10 @@ begin
       Public_Vvar_Directory : Shaping.OpenType.Variations.VVAR_Directory;
       Gvar_Data : aliased Shaping.Byte_Array := [1 .. 28 => 0];
       Broken_Gvar_Data : aliased Shaping.Byte_Array := [1 .. 28 => 0];
+      Gvar_Font_Data : aliased Shaping.Byte_Array := [1 .. 56 => 0];
       Gvar_Table : Shaping.Generated.OpenType_Gvar.Gvar_Table;
+      Gvar_Face : Shaping.Faces.Face;
+      Public_Gvar_Directory : Shaping.OpenType.Variations.GVAR_Directory;
       Region : constant Shaping.OpenType.Variations.Variation_Region :=
         (Axis_Tag => Shaping.Tags.Axis_Tag (Shaping.Tags.Make ('w', 'g', 'h', 't')),
          Start_Coordinate => 0,
@@ -1806,6 +1809,25 @@ begin
       Assert
         (Shaping.Generated.OpenType_Gvar.Glyph_Variation_Data_Offset (Gvar_Table) = 24,
          "generated gvar glyph variation offset");
+      Status :=
+        Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+          (Output => Gvar_Font_Data'Unchecked_Access,
+           Table_Tag => 16#6776_6172#,
+           Payload => Gvar_Data,
+           Written => Written);
+      Assert (Shaping.Results.Is_Success (Status), "public gvar sfnt builds");
+      Status := Shaping.Faces.From_Owned_Bytes (Gvar_Font_Data'Unchecked_Access, Gvar_Face);
+      Assert (Shaping.Results.Is_Success (Status), "public gvar face validates");
+      Status := Shaping.Faces.GVAR_Directory (Gvar_Face, 0, Public_Gvar_Directory);
+      Assert (Shaping.Results.Is_Success (Status), "public gvar directory reads");
+      Assert (Public_Gvar_Directory.Axis_Count = 1, "public gvar axis count");
+      Assert (Public_Gvar_Directory.Shared_Tuple_Count = 1,
+              "public gvar shared tuple count");
+      Assert (Public_Gvar_Directory.Glyph_Count = 2, "public gvar glyph count");
+      Assert (Public_Gvar_Directory.Shared_Tuple_Offset = 20,
+              "public gvar shared tuple offset");
+      Assert (Public_Gvar_Directory.Glyph_Variation_Data_Offset = 24,
+              "public gvar glyph variation offset");
 
       Broken_Gvar_Data := Gvar_Data;
       Broken_Gvar_Data (12) := 0;

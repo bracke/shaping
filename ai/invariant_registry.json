@@ -1728,6 +1728,15 @@
       "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "malformed HVAR or VVAR data returns structured failure"
+    },
+    {
+      "id": "INV-FACE-GVAR-DIRECTORY-001",
+      "statement": "Public gvar directory inspection publishes only generated-validated counts and offsets.",
+      "enforcing_package": "Shaping.Faces",
+      "aunit_coverage": ["Variation_Font_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "malformed gvar data returns structured failure"
     }
   ]
 }

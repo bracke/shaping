@@ -469,6 +469,16 @@ package Shaping.Faces is
       Face_Number : Face_Index;
       Directory   : out OpenType.Variations.VVAR_Directory) return Results.Status;
 
+   --  Return the validated gvar table directory.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Directory GVAR directory values when successful.
+   --  @return Success when the gvar table exists and validates.
+   function GVAR_Directory
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Directory   : out OpenType.Variations.GVAR_Directory) return Results.Status;
+
    --  Validate and copy face bytes into an immutable owned face.
    --  @param Data Font bytes to copy.
    --  @param Item Face result when validation succeeds.

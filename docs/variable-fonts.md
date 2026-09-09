@@ -98,6 +98,8 @@ through checked byte views.  It validates:
 
 The reader publishes no tuple or glyph variation metadata until full validation
 succeeds.
+Stable face-level APIs expose the validated `gvar` directory as a public
+immutable record containing counts, offsets, and flags.
 
 ## Font Integration
 
