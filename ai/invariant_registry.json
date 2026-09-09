@@ -1629,6 +1629,15 @@
       "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "unsupported or short maxp data returns structured malformed-font failure"
+    },
+    {
+      "id": "INV-FONT-MAXP-GLYPH-BOUNDS-001",
+      "statement": "Metric and name queries reject glyph IDs outside maxp.numGlyphs when maxp is present.",
+      "enforcing_package": "Shaping.Fonts",
+      "aunit_coverage": ["Font_Model_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "out-of-range glyph IDs return structured malformed-font failure"
     }
   ]
 }

@@ -4348,6 +4348,40 @@ begin
          Assert (Advance = 0, "font hmtx failed advance clears output");
       end;
       declare
+         Maxp_Payload : aliased constant Shaping.Byte_Array :=
+           [1 => 0, 2 => 1, 3 => 0, 4 => 0, 5 => 0, 6 => 2];
+         Hhea_Payload : aliased Shaping.Byte_Array := [1 .. 36 => 0];
+         Hmtx_Payload : aliased Shaping.Byte_Array := [1 .. 12 => 0];
+         Metrics_Font_Data : aliased Shaping.Byte_Array := [1 .. 128 => 0];
+         Metrics_Tables : constant Shaping.Internal.SFNT_Serialization.Table_Source_Array :=
+           [1 => (Tag => 16#6D61_7870#, Payload => Maxp_Payload'Unchecked_Access),
+            2 => (Tag => 16#6868_6561#, Payload => Hhea_Payload'Unchecked_Access),
+            3 => (Tag => 16#686D_7478#, Payload => Hmtx_Payload'Unchecked_Access)];
+         Metrics_Font : Shaping.Fonts.Font;
+         Advance : Shaping.Design_Units;
+      begin
+         Hhea_Payload (36) := 3;
+         Hmtx_Payload (1) := 1;
+         Hmtx_Payload (2) := 244;
+         Hmtx_Payload (5) := 2;
+         Hmtx_Payload (6) := 88;
+         Hmtx_Payload (9) := 2;
+         Hmtx_Payload (10) := 188;
+         Status :=
+           Shaping.Internal.SFNT_Serialization.Serialize_Face
+             (Output => Metrics_Font_Data'Unchecked_Access,
+              Tables => Metrics_Tables,
+              Written => Written);
+         Assert (Shaping.Results.Is_Success (Status), "font hmtx maxp sfnt builds");
+         Status := Shaping.Faces.From_Owned_Bytes (Metrics_Font_Data'Unchecked_Access, Face);
+         Assert (Shaping.Results.Is_Success (Status), "font hmtx maxp face validates");
+         Metrics_Font := Shaping.Fonts.Create (Face);
+         Status := Shaping.Fonts.Horizontal_Advance (Metrics_Font, 2, Advance);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+                 "font hmtx rejects glyph beyond maxp");
+         Assert (Advance = 0, "font hmtx maxp failure clears advance");
+      end;
+      declare
          Vhea_Payload : aliased Shaping.Byte_Array := [1 .. 36 => 0];
          Vmtx_Payload : aliased Shaping.Byte_Array := [1 .. 12 => 0];
          Metrics_Font_Data : aliased Shaping.Byte_Array := [1 .. 92 => 0];

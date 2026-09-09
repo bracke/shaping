@@ -113,6 +113,10 @@ package body Shaping.Fonts is
       Output  : in out String;
       Written : out Natural) return Results.Status;
 
+   function Validate_Glyph_When_Maxp_Present
+     (Item  : Font;
+      Glyph : Glyph_ID) return Results.Status;
+
    function Apply_Cmap_Delta
      (Glyph : Natural;
       Delta_Value : Natural) return Glyph_ID
@@ -270,6 +274,30 @@ package body Shaping.Fonts is
             return Results.Failure (Errors.Unsupported_Format);
       end case;
    end Standard_Glyph_Name;
+
+   function Validate_Glyph_When_Maxp_Present
+     (Item  : Font;
+      Glyph : Glyph_ID) return Results.Status
+   is
+      use type Interfaces.Unsigned_64;
+
+      Count : Natural;
+      Glyph_Number : constant Interfaces.Unsigned_64 := Interfaces.Unsigned_64 (Glyph);
+      Status : Results.Status;
+   begin
+      if not Faces.Contains_Table (Item.Source_Face, Item.Source_Index, Maxp_Tag) then
+         return Results.Success;
+      end if;
+
+      Status := Glyph_Count (Item, Count);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Glyph_Number >= Interfaces.Unsigned_64 (Count) then
+         return Results.Failure (Errors.Malformed_Font);
+      end if;
+
+      return Results.Success;
+   end Validate_Glyph_When_Maxp_Present;
 
    function Map_Cmap_Format_0
      (View  : Faces.Table_View;
@@ -1460,6 +1488,11 @@ package body Shaping.Fonts is
          return Results.Failure (Errors.Invalid_Argument);
       end if;
 
+      Status := Validate_Glyph_When_Maxp_Present (Item, Glyph);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
       Status := Faces.Find_Table (Item.Source_Face, Item.Source_Index, Hhea_Tag, Hhea_Info);
       if Results.Is_Success (Status) then
          Status := Faces.Find_Table (Item.Source_Face, Item.Source_Index, Hmtx_Tag, Hmtx_Info);
@@ -1538,6 +1571,11 @@ package body Shaping.Fonts is
          return Results.Failure (Errors.Invalid_Argument);
       end if;
 
+      Status := Validate_Glyph_When_Maxp_Present (Item, Glyph);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
       Status := Faces.Find_Table (Item.Source_Face, Item.Source_Index, Vhea_Tag, Vhea_Info);
       if Results.Is_Success (Status) then
          Status := Faces.Find_Table (Item.Source_Face, Item.Source_Index, Vmtx_Tag, Vmtx_Info);
@@ -1614,6 +1652,11 @@ package body Shaping.Fonts is
 
       if not Is_Valid (Item) then
          return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Status := Validate_Glyph_When_Maxp_Present (Item, Glyph);
+      if not Results.Is_Success (Status) then
+         return Status;
       end if;
 
       Status := Faces.Find_Table (Item.Source_Face, Item.Source_Index, VORG_Tag, VORG_Info);
@@ -1698,6 +1741,11 @@ package body Shaping.Fonts is
 
       if not Is_Valid (Item) then
          return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Status := Validate_Glyph_When_Maxp_Present (Item, Glyph);
+      if not Results.Is_Success (Status) then
+         return Status;
       end if;
 
       Status := Read_Head_Loc_Format (Item, Loc_Format);
@@ -1809,6 +1857,11 @@ package body Shaping.Fonts is
          return Results.Failure (Errors.Invalid_Argument);
       end if;
 
+      Status := Validate_Glyph_When_Maxp_Present (Item, Glyph);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
       if Faces.Contains_Table (Item.Source_Face, Item.Source_Index, Hhea_Tag)
         or else Faces.Contains_Table (Item.Source_Face, Item.Source_Index, Hmtx_Tag)
       then
@@ -1883,6 +1936,11 @@ package body Shaping.Fonts is
 
       if not Is_Valid (Item) then
          return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Status := Validate_Glyph_When_Maxp_Present (Item, Glyph);
+      if not Results.Is_Success (Status) then
+         return Status;
       end if;
 
       Status := Faces.Find_Table (Item.Source_Face, Item.Source_Index, Post_Tag, Post_Info);

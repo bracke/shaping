@@ -48,6 +48,8 @@ bytes directly and does not overlay Ada records on untrusted data.
 
 `Glyph_Count` reads `maxp.numGlyphs` for version 0.5 and 1.0 tables and rejects
 unsupported versions or short data as malformed font input.
+When `maxp` is present, glyph-specific metric queries validate the requested
+glyph against `numGlyphs` before reading metric, outline, origin, or name data.
 
 `Shaping.OpenType.Metrics` provides a renderer-neutral typed metric record and
 classifies advance, vertical, and glyph-extents requests.  Later generated table
