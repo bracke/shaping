@@ -16,6 +16,7 @@ with Shaping.Internal.Byte_Views;
 with Shaping.Internal.SFNT;
 
 package body Shaping.Faces is
+   use type Containers.Container_Format;
    use type Errors.Error_Code;
    use type Interfaces.Unsigned_32;
    use type Interfaces.Unsigned_64;
@@ -127,6 +128,7 @@ package body Shaping.Faces is
         (Stored_Tag => To_Table_Tag (Info.Tag),
          Stored_Offset => Table_Offset (Info.Offset),
          Stored_Length => Table_Length (Info.Length),
+         Stored_Original_Length => Table_Length (Info.Original_Length),
          Stored_Checksum => Info.Checksum);
    end To_Table_Info;
 
@@ -847,6 +849,7 @@ package body Shaping.Faces is
         (Stored_Tag => Tags.Table_GDEF,
          Stored_Offset => 0,
          Stored_Length => 0,
+         Stored_Original_Length => 0,
          Stored_Checksum => 0);
 
       if not Item.Valid then
@@ -880,6 +883,7 @@ package body Shaping.Faces is
         (Stored_Tag => Tags.Table_GDEF,
          Stored_Offset => 0,
          Stored_Length => 0,
+         Stored_Original_Length => 0,
          Stored_Checksum => 0);
 
       if not Item.Valid then
@@ -966,6 +970,7 @@ package body Shaping.Faces is
         (Stored_Tag => Tags.Table_GDEF,
          Stored_Offset => 0,
          Stored_Length => 0,
+         Stored_Original_Length => 0,
          Stored_Checksum => 0);
 
       if not Has_Element (Cursor) then
@@ -1009,6 +1014,11 @@ package body Shaping.Faces is
       return Info.Stored_Length;
    end Length;
 
+   function Original_Length (Info : Table_Info) return Table_Length is
+   begin
+      return Info.Stored_Original_Length;
+   end Original_Length;
+
    function Checksum (Info : Table_Info) return Interfaces.Unsigned_32 is
    begin
       return Info.Stored_Checksum;
@@ -1028,6 +1038,13 @@ package body Shaping.Faces is
 
       if not Has_Table_Bytes (Item, Info) then
          return Invalid_Status;
+      end if;
+
+      if Item.Format = Containers.WOFF2_Format
+        or else (Item.Format = Containers.WOFF_Format
+                 and then Info.Stored_Length < Info.Stored_Original_Length)
+      then
+         return Results.Failure (Errors.Unsupported_Format);
       end if;
 
       View :=

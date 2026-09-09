@@ -8320,11 +8320,30 @@ begin
    Status := Shaping.Faces.Table (Face, 0, 1, Table_Info);
    Assert (Shaping.Results.Is_Success (Status), "woff table metadata");
    Assert (Shaping.Faces.Offset (Table_Info) = 64, "woff table offset");
+   Assert (Shaping.Faces.Length (Table_Info) = 4, "woff face table length");
+   Assert (Shaping.Faces.Original_Length (Table_Info) = 4, "woff face original table length");
    Status := Shaping.Faces.Table_Data (Face, Table_Info, Table_View);
    Assert (Shaping.Results.Is_Success (Status), "woff table view");
    Status := Shaping.Faces.Read_U32_BE (Table_View, 0, U32_Value);
    Assert (Shaping.Results.Is_Success (Status), "woff uncompressed payload read");
    Assert (U32_Value = 16#1234_5678#, "woff payload value");
+   declare
+      Compressed_WOFF_Face : Shaping.Faces.Face;
+      WOFF_With_Compressed_Table : aliased Shaping.Byte_Array := WOFF_Data;
+   begin
+      WOFF_With_Compressed_Table (60) := 6;
+      Status :=
+        Shaping.Faces.From_Owned_Bytes
+          (WOFF_With_Compressed_Table'Unchecked_Access, Compressed_WOFF_Face);
+      Assert (Shaping.Results.Is_Success (Status), "compressed woff face validation succeeds");
+      Status := Shaping.Faces.Table (Compressed_WOFF_Face, 0, 1, Table_Info);
+      Assert (Shaping.Results.Is_Success (Status), "compressed woff face table metadata");
+      Assert (Shaping.Faces.Length (Table_Info) = 4, "compressed woff face stored table length");
+      Assert (Shaping.Faces.Original_Length (Table_Info) = 6, "compressed woff face original table length");
+      Status := Shaping.Faces.Table_Data (Compressed_WOFF_Face, Table_Info, Table_View);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Unsupported_Format,
+              "compressed woff face table data requires reconstruction");
+   end;
    Broken_WOFF_Data := WOFF_Data;
    Broken_WOFF_Data (55) := 16#05#;
    Status :=
@@ -8548,6 +8567,10 @@ begin
    Assert (Shaping.Tags.Image (Shaping.Tags.Tag_Value (Shaping.Faces.Tag (Table_Info))) = "head",
            "woff2 known tag expands");
    Assert (Shaping.Faces.Length (Table_Info) = 4, "woff2 original table length");
+   Assert (Shaping.Faces.Original_Length (Table_Info) = 4, "woff2 face original table length");
+   Status := Shaping.Faces.Table_Data (Face, Table_Info, Table_View);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Unsupported_Format,
+           "woff2 face table data requires reconstruction");
    Broken_WOFF2_Data := WOFF2_Data;
    Broken_WOFF2_Data (50) := 0;
    Status :=

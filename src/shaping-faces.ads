@@ -141,6 +141,11 @@ package Shaping.Faces is
    --  @return Table length.
    function Length (Info : Table_Info) return Table_Length;
 
+   --  Return the reconstructed table length.
+   --  @param Info Table metadata to inspect.
+   --  @return Original table length when the container stores one.
+   function Original_Length (Info : Table_Info) return Table_Length;
+
    --  Return the stored OpenType table checksum.
    --  @param Info Table metadata to inspect.
    --  @return Table checksum from the directory.
@@ -519,6 +524,7 @@ private
       Stored_Tag : Tags.Table_Tag;
       Stored_Offset : Table_Offset;
       Stored_Length : Table_Length;
+      Stored_Original_Length : Table_Length;
       Stored_Checksum : Interfaces.Unsigned_32;
    end record;
 

@@ -10,7 +10,11 @@ value derived from one face.
 Faces are constructed through `Shaping.Faces` and validated before public table
 metadata is exposed.  Public callers cannot construct a validated table view
 directly.  Table payload access returns bounded immutable views and all reads
-return explicit `Shaping.Results.Status` values.
+return explicit `Shaping.Results.Status` values.  For WOFF, table views are
+available only for records whose stored and original lengths match; compressed
+records fail with `Unsupported_Format` until reconstruction is implemented.
+WOFF2 table views also fail with `Unsupported_Format` until the transformed
+stream reconstruction path publishes validated table bytes.
 
 Owned faces retain their bytes independently of the caller input buffer.  The
 borrowed path is treated as an advanced API with explicit lifetime obligations.

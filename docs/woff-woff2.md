@@ -19,9 +19,9 @@ face path used by SFNT and TTC.
 * partial table overlap.
 
 Uncompressed WOFF table payloads are exposed through ordinary immutable
-`Shaping.Faces.Table_View` values.  Compressed payload bytes remain table-owned
-container bytes until reconstruction support is added behind the same validated
-boundary.
+`Shaping.Faces.Table_View` values.  Compressed payload bytes are not exposed as
+table views; callers receive `Unsupported_Format` until reconstruction support
+is added behind the same validated boundary.
 
 `Shaping.Subsetting.Subset_To_WOFF` emits deterministic uncompressed WOFF
 output from validated face tables into caller-owned storage.  The writer sorts
@@ -71,7 +71,8 @@ subset containers with canonical Base128 table lengths, compact known-tag
 records, explicit unknown-tag records, and reopening validation.  Transformed
 table reconstruction and Brotli compression remain isolated behind the
 container boundary so later compression work cannot bypass directory
-validation.
+validation.  `Shaping.Faces.Table_Data` does not expose WOFF2 stream bytes as
+table bytes until that reconstruction path publishes validated output.
 The WOFF2 subset tests cover both one-byte and multi-byte Base128 length
 encodings.
 

@@ -191,6 +191,24 @@
       "failure_behavior": "cleared header metadata with structured failure status"
     },
     {
+      "id": "INV-FACE-WOFF-TABLE-DATA-001",
+      "statement": "Face table views never expose compressed WOFF payload bytes as reconstructed table data.",
+      "enforcing_package": "Shaping.Faces",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "unsupported-format status with invalid table view"
+    },
+    {
+      "id": "INV-FACE-WOFF2-TABLE-DATA-001",
+      "statement": "Face table views never expose unreconstructed WOFF2 stream bytes as table data.",
+      "enforcing_package": "Shaping.Faces",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "unsupported-format status with invalid table view"
+    },
+    {
       "id": "INV-SFNT-CHECKSUM-ADJUSTMENT-001",
       "statement": "Serialized head tables with a checkSumAdjustment field make the whole-font checksum canonical.",
       "enforcing_package": "Shaping.Internal.SFNT_Serialization",
