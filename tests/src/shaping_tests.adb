@@ -8226,6 +8226,17 @@ begin
            "public woff direct table is not compressed");
    Assert (Shaping.Containers.WOFF.Checksum (Public_WOFF_Table) = 16#1234_5678#,
            "public woff checksum");
+   Status :=
+     Shaping.Containers.WOFF.Read_Table_Byte
+       (WOFF_Data'Unchecked_Access, Public_WOFF_Table, 0, Byte_Value);
+   Assert (Shaping.Results.Is_Success (Status), "public woff table byte read succeeds");
+   Assert (Byte_Value = 16#12#, "public woff first table byte");
+   Status :=
+     Shaping.Containers.WOFF.Read_Table_Byte
+       (WOFF_Data'Unchecked_Access, Public_WOFF_Table, 4, Byte_Value);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+           "public woff table byte read rejects range");
+   Assert (Byte_Value = 0, "public woff table byte failure clears value");
    declare
       WOFF_With_Compressed_Table : aliased Shaping.Byte_Array := WOFF_Data;
    begin
@@ -8240,6 +8251,11 @@ begin
               "public woff compressed table metadata original length");
       Assert (Shaping.Containers.WOFF.Is_Compressed (Public_WOFF_Table),
               "public woff compressed table predicate");
+      Status :=
+        Shaping.Containers.WOFF.Read_Table_Byte
+          (WOFF_With_Compressed_Table'Unchecked_Access, Public_WOFF_Table, 0, Byte_Value);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Unsupported_Format,
+              "public woff table byte read rejects compressed table");
    end;
    Status :=
      Shaping.Containers.WOFF.Find_Table
@@ -8496,6 +8512,17 @@ begin
            "public woff2 untransformed table predicate");
    Assert (Shaping.Containers.WOFF2.Checksum (Public_WOFF2_Table) = 0,
            "public woff2 checksum default");
+   Status :=
+     Shaping.Containers.WOFF2.Read_Table_Byte
+       (WOFF2_Data'Unchecked_Access, Public_WOFF2_Table, 0, Byte_Value);
+   Assert (Shaping.Results.Is_Success (Status), "public woff2 table byte read succeeds");
+   Assert (Byte_Value = 16#12#, "public woff2 first table byte");
+   Status :=
+     Shaping.Containers.WOFF2.Read_Table_Byte
+       (WOFF2_Data'Unchecked_Access, Public_WOFF2_Table, 4, Byte_Value);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+           "public woff2 table byte read rejects range");
+   Assert (Byte_Value = 0, "public woff2 table byte failure clears value");
    declare
       WOFF2_With_Transform : aliased Shaping.Byte_Array := WOFF2_Data;
    begin
@@ -8515,6 +8542,11 @@ begin
               "public woff2 transformed table transform version");
       Assert (Shaping.Containers.WOFF2.Is_Transformed (Public_WOFF2_Table),
               "public woff2 transformed table predicate");
+      Status :=
+        Shaping.Containers.WOFF2.Read_Table_Byte
+          (WOFF2_With_Transform'Unchecked_Access, Public_WOFF2_Table, 0, Byte_Value);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Unsupported_Format,
+              "public woff2 table byte read rejects transformed table");
    end;
    Status :=
      Shaping.Containers.WOFF2.Find_Table

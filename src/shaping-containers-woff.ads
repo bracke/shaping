@@ -187,6 +187,19 @@ is
       Value  : out Byte) return Shaping.Results.Status
       with SPARK_Mode => Off;
 
+   --  Read one byte from an uncompressed validated WOFF table payload.
+   --  @param Data Immutable WOFF container bytes.
+   --  @param Info Table metadata returned by Table or Find_Table.
+   --  @param Offset Relative byte offset inside the stored table payload.
+   --  @param Value Byte value when successful.
+   --  @return Success when Data validates, Info is uncompressed, and Offset is inside Info.
+   function Read_Table_Byte
+     (Data   : not null Shaping.Byte_Array_Access;
+      Info   : Table_Info;
+      Offset : Table_Offset;
+      Value  : out Byte) return Shaping.Results.Status
+      with SPARK_Mode => Off;
+
    --  Return the table tag.
    --  @param Info Table metadata to inspect.
    --  @return Table tag.
