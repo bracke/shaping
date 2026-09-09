@@ -1,5 +1,6 @@
 with Shaping.Faces.Storage;
 with Shaping.Errors;
+with Shaping.Generated.OpenType_Avar;
 with Shaping.Generated.OpenType_CBDT;
 with Shaping.Generated.OpenType_CBLC;
 with Shaping.Generated.OpenType_COLR;
@@ -40,6 +41,11 @@ package body Shaping.Faces is
      (Item        : Face;
       Face_Number : Face_Index;
       Table       : out Generated.OpenType_CPAL.CPAL_Table) return Results.Status;
+
+   function Read_Avar
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Table       : out Generated.OpenType_Avar.Avar_Table) return Results.Status;
 
    function Read_Fvar
      (Item        : Face;
@@ -221,6 +227,52 @@ package body Shaping.Faces is
          return Generated.OpenType_CPAL.Read (View, Table);
       end;
    end Read_CPAL;
+
+   function Read_Avar
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Table       : out Generated.OpenType_Avar.Avar_Table) return Results.Status
+   is
+      Avar_Tag : constant Tags.Table_Tag :=
+        [1 => 16#61#, 2 => 16#76#, 3 => 16#61#, 4 => 16#72#];
+      Max_Avar_Bytes : constant Table_Length :=
+        Table_Length (4_096);
+      Info : Table_Info;
+      Source : Table_View;
+      Status : Results.Status;
+   begin
+      Status := Find_Table (Item, Face_Number, Avar_Tag, Info);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Info.Stored_Length = 0 then
+         return Results.Failure (Errors.Malformed_Font);
+      elsif Info.Stored_Length > Max_Avar_Bytes then
+         return Results.Failure (Errors.Malformed_Font);
+      end if;
+
+      Status := Table_Data (Item, Info, Source);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      declare
+         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Length) => 0];
+         Byte_Value : Byte;
+         View : Internal.Byte_Views.Byte_View;
+      begin
+         for Index in Data'Range loop
+            Status := Read_Byte (Source, Table_Offset (Index - 1), Byte_Value);
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            Data (Index) := Byte_Value;
+         end loop;
+
+         View := Internal.Byte_Views.Borrow (Data'Unchecked_Access);
+         return Generated.OpenType_Avar.Read (View, Table);
+      end;
+   end Read_Avar;
 
    function Read_Fvar
      (Item        : Face;
@@ -1257,6 +1309,45 @@ package body Shaping.Faces is
       Axis := Generated.OpenType_Fvar.Axis (Table, Axis_Index);
       return Results.Success;
    end Fvar_Axis;
+
+   function Avar_Axis_Count
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Count       : out Natural) return Results.Status
+   is
+      Table : Generated.OpenType_Avar.Avar_Table;
+      Status : Results.Status;
+   begin
+      Count := 0;
+      Status := Read_Avar (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Count := Generated.OpenType_Avar.Axis_Count (Table);
+      return Results.Success;
+   end Avar_Axis_Count;
+
+   function Avar_Axis_Map
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Axis_Index  : Positive;
+      Map         : out OpenType.Variations.Axis_Map) return Results.Status
+   is
+      Table : Generated.OpenType_Avar.Avar_Table;
+      Status : Results.Status;
+   begin
+      Map := OpenType.Variations.Empty_Axis_Map;
+      Status := Read_Avar (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Axis_Index > Generated.OpenType_Avar.Axis_Count (Table) then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Map := Generated.OpenType_Avar.Axis_Map (Table, Axis_Index);
+      return Results.Success;
+   end Avar_Axis_Map;
 
    function From_Owned_Bytes
      (Data : not null Byte_Array_Access;

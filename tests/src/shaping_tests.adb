@@ -1049,7 +1049,10 @@ begin
       Public_Axis_Count : Natural;
       Avar_Data : aliased Shaping.Byte_Array := [1 .. 22 => 0];
       Broken_Avar_Data : aliased Shaping.Byte_Array := [1 .. 22 => 0];
+      Avar_Font_Data : aliased Shaping.Byte_Array := [1 .. 52 => 0];
       Avar_Table : Shaping.Generated.OpenType_Avar.Avar_Table;
+      Avar_Face : Shaping.Faces.Face;
+      Public_Avar_Axis_Count : Natural;
       Mvar_Data : aliased Shaping.Byte_Array := [1 .. 20 => 0];
       Broken_Mvar_Data : aliased Shaping.Byte_Array := [1 .. 20 => 0];
       Mvar_Table : Shaping.Generated.OpenType_Mvar.Mvar_Table;
@@ -1508,6 +1511,32 @@ begin
            Mapped => Mapped);
       Assert (Shaping.Results.Is_Success (Status), "generated avar map evaluates");
       Assert (Mapped = 16#1000#, "generated avar midpoint mapping");
+      Status :=
+        Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+          (Output => Avar_Font_Data'Unchecked_Access,
+           Table_Tag => 16#6176_6172#,
+           Payload => Avar_Data,
+           Written => Written);
+      Assert (Shaping.Results.Is_Success (Status), "public avar sfnt builds");
+      Status := Shaping.Faces.From_Owned_Bytes (Avar_Font_Data'Unchecked_Access, Avar_Face);
+      Assert (Shaping.Results.Is_Success (Status), "public avar face validates");
+      Status := Shaping.Faces.Avar_Axis_Count (Avar_Face, 0, Public_Avar_Axis_Count);
+      Assert (Shaping.Results.Is_Success (Status), "public avar axis count reads");
+      Assert (Public_Avar_Axis_Count = 1, "public avar axis count");
+      Status := Shaping.Faces.Avar_Axis_Map (Avar_Face, 0, 1, Axis_Map);
+      Assert (Shaping.Results.Is_Success (Status), "public avar axis map reads");
+      Status :=
+        Shaping.OpenType.Variations.Map_Coordinate
+          (Map => Axis_Map,
+           Coordinate => 16#2000#,
+           Mapped => Mapped);
+      Assert (Shaping.Results.Is_Success (Status), "public avar map evaluates");
+      Assert (Mapped = 16#1000#, "public avar midpoint mapping");
+      Status := Shaping.Faces.Avar_Axis_Map (Avar_Face, 0, 2, Axis_Map);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "public avar rejects axis index");
+      Assert (Shaping.OpenType.Variations.Axis_Map_Point_Count (Axis_Map) = 0,
+              "public avar rejected axis map clears");
 
       Broken_Avar_Data := Avar_Data;
       Broken_Avar_Data (11) := 16#20#;

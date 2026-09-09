@@ -395,6 +395,28 @@ package Shaping.Faces is
       Axis_Index  : Positive;
       Axis        : out OpenType.Variations.Axis_Record) return Results.Status;
 
+   --  Return the number of validated avar axis maps.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Count Axis-map count when successful.
+   --  @return Success when the avar table exists and validates.
+   function Avar_Axis_Count
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Count       : out Natural) return Results.Status;
+
+   --  Return one validated avar axis normalization map.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Axis_Index One-based axis-map index.
+   --  @param Map Axis map when successful.
+   --  @return Success when the avar table and requested index validate.
+   function Avar_Axis_Map
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Axis_Index  : Positive;
+      Map         : out OpenType.Variations.Axis_Map) return Results.Status;
+
    --  Validate and copy face bytes into an immutable owned face.
    --  @param Data Font bytes to copy.
    --  @param Item Face result when validation succeeds.

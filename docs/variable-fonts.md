@@ -50,6 +50,9 @@ maps through checked byte views.  It validates:
 * monotone segment-map ordering.
 
 Parsed axis maps are published only after every segment map validates.
+Stable face-level APIs expose the validated axis-map count and immutable axis
+maps, so callers can use the public normalization-map evaluator without
+depending on generated table packages.
 
 ## MVAR Foundation
 
