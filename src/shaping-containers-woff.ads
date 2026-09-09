@@ -167,6 +167,11 @@ is
    --  @return Original table length from the WOFF directory.
    function Original_Length (Info : Table_Info) return Table_Length;
 
+   --  Return whether the WOFF table payload is compressed.
+   --  @param Info Table metadata to inspect.
+   --  @return True when the stored payload length is shorter than the original length.
+   function Is_Compressed (Info : Table_Info) return Boolean;
+
    --  Return the stored OpenType checksum for the reconstructed table.
    --  @param Info Table metadata to inspect.
    --  @return Table checksum from the WOFF directory.

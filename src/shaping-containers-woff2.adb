@@ -426,6 +426,11 @@ is
       return Info.Stored_Transform_Version;
    end Transform_Version;
 
+   function Is_Transformed (Info : Table_Info) return Boolean is
+   begin
+      return Info.Stored_Transform_Version /= 0;
+   end Is_Transformed;
+
    function Checksum (Info : Table_Info) return Interfaces.Unsigned_32 is
    begin
       return Info.Stored_Checksum;

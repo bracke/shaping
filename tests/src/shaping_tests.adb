@@ -8200,6 +8200,8 @@ begin
            "public woff compressed table length");
    Assert (Shaping.Containers.WOFF.Original_Length (Public_WOFF_Table) = 4,
            "public woff original table length");
+   Assert (not Shaping.Containers.WOFF.Is_Compressed (Public_WOFF_Table),
+           "public woff direct table is not compressed");
    Assert (Shaping.Containers.WOFF.Checksum (Public_WOFF_Table) = 16#1234_5678#,
            "public woff checksum");
    declare
@@ -8214,6 +8216,8 @@ begin
               "public woff compressed table metadata length");
       Assert (Shaping.Containers.WOFF.Original_Length (Public_WOFF_Table) = 6,
               "public woff compressed table metadata original length");
+      Assert (Shaping.Containers.WOFF.Is_Compressed (Public_WOFF_Table),
+              "public woff compressed table predicate");
    end;
    Status :=
      Shaping.Containers.WOFF.Find_Table
@@ -8414,6 +8418,8 @@ begin
            "public woff2 untransformed table transformed length");
    Assert (Shaping.Containers.WOFF2.Transform_Version (Public_WOFF2_Table) = 0,
            "public woff2 untransformed table transform version");
+   Assert (not Shaping.Containers.WOFF2.Is_Transformed (Public_WOFF2_Table),
+           "public woff2 untransformed table predicate");
    Assert (Shaping.Containers.WOFF2.Checksum (Public_WOFF2_Table) = 0,
            "public woff2 checksum default");
    declare
@@ -8433,6 +8439,8 @@ begin
               "public woff2 transformed table transformed length");
       Assert (Shaping.Containers.WOFF2.Transform_Version (Public_WOFF2_Table) = 1,
               "public woff2 transformed table transform version");
+      Assert (Shaping.Containers.WOFF2.Is_Transformed (Public_WOFF2_Table),
+              "public woff2 transformed table predicate");
    end;
    Status :=
      Shaping.Containers.WOFF2.Find_Table

@@ -40,6 +40,8 @@ record by one-based index only after the same structural validation succeeds.
 four-byte Ada tag values.  The public metadata exposes the table tag,
 compressed payload offset, compressed payload length, and reconstructed
 OpenType length and checksum, and clears the metadata on failure.
+`Is_Compressed` reports whether the stored payload is shorter than the
+reconstructed table.
 `Header` exposes validated header metadata: wrapped SFNT flavor, declared
 container length, table count, and total reconstructed SFNT size.  Header
 metadata is cleared on failure.
@@ -86,7 +88,8 @@ reconstructed stream offset where available, reconstructed length, and a zero
 checksum value because WOFF2 directory entries do not carry OpenType table
 checksums.  It also exposes the table transform version and transformed stream
 length, with untransformed records reporting the reconstructed length as their
-transformed length.  Metadata is cleared on failure.
+transformed length.  `Is_Transformed` reports nonzero transform versions.
+Metadata is cleared on failure.
 `Header` exposes validated header metadata: wrapped SFNT flavor, declared
 container length, table count, total reconstructed SFNT size, and compressed
 font stream size.  Header metadata is cleared on failure.

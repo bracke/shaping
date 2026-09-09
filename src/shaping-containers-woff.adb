@@ -397,6 +397,11 @@ is
       return Info.Stored_Original_Length;
    end Original_Length;
 
+   function Is_Compressed (Info : Table_Info) return Boolean is
+   begin
+      return Info.Stored_Length < Info.Stored_Original_Length;
+   end Is_Compressed;
+
    function Checksum (Info : Table_Info) return Interfaces.Unsigned_32 is
    begin
       return Info.Stored_Checksum;

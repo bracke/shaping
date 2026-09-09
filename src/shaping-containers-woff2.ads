@@ -182,6 +182,11 @@ is
    --  @return Transform version from the WOFF2 table flags.
    function Transform_Version (Info : Table_Info) return Natural;
 
+   --  Return whether the WOFF2 table uses a transformed representation.
+   --  @param Info Table metadata to inspect.
+   --  @return True when the table record declares a nonzero transform version.
+   function Is_Transformed (Info : Table_Info) return Boolean;
+
    --  Return the stored checksum when the container records one.
    --  @param Info Table metadata to inspect.
    --  @return Zero for WOFF2 directory records.
