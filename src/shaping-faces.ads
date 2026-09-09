@@ -318,6 +318,60 @@ package Shaping.Faces is
       Document_Index : Positive;
       Document_Range : out OpenType.Color.SVG_Document_Range) return Results.Status;
 
+   --  Return the number of validated CBLC bitmap strikes.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Count Strike count when successful.
+   --  @return Success when the CBLC table exists and validates.
+   function CBLC_Strike_Count
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Count       : out Natural) return Results.Status;
+
+   --  Return one validated CBLC bitmap strike record.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Strike_Index One-based strike index.
+   --  @param Strike Bitmap strike metadata when successful.
+   --  @return Success when the CBLC table and requested index validate.
+   function CBLC_Strike
+     (Item         : Face;
+      Face_Number  : Face_Index;
+      Strike_Index : Positive;
+      Strike       : out OpenType.Color.Bitmap_Strike) return Results.Status;
+
+   --  Return the validated opaque CBDT bitmap payload range.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Payload Opaque payload byte range when successful.
+   --  @return Success when the CBDT table exists and validates.
+   function CBDT_Payload
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Payload     : out OpenType.Color.Bitmap_Payload_Range) return Results.Status;
+
+   --  Return the number of validated sbix bitmap strikes.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Count Strike count when successful.
+   --  @return Success when the sbix table exists and validates.
+   function Sbix_Strike_Count
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Count       : out Natural) return Results.Status;
+
+   --  Return one validated sbix bitmap strike record.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Strike_Index One-based strike index.
+   --  @param Strike Bitmap strike metadata when successful.
+   --  @return Success when the sbix table and requested index validate.
+   function Sbix_Strike
+     (Item         : Face;
+      Face_Number  : Face_Index;
+      Strike_Index : Positive;
+      Strike       : out OpenType.Color.Bitmap_Strike) return Results.Status;
+
    --  Validate and copy face bytes into an immutable owned face.
    --  @param Data Font bytes to copy.
    --  @param Item Face result when validation succeeds.

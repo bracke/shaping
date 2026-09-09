@@ -89,7 +89,8 @@ decode PNG, JPEG, TIFF, or raw bitmap payload bytes.
 `Shaping.OpenType.Color` defines renderer-neutral bitmap strike metadata for
 CBDT/CBLC and sbix inspection APIs.  Bitmap payload decoding remains outside
 the shaping core; generated table readers expose immutable payload metadata
-through the same validated boundary.
+through the same validated boundary.  Stable face-level APIs expose CBLC and
+sbix strike counts and records, plus CBDT opaque payload ranges.
 
 ## Public Color Values
 

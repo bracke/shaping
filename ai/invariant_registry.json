@@ -1683,6 +1683,15 @@
       "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "malformed SVG data or out-of-range document indexes return structured failure"
+    },
+    {
+      "id": "INV-FACE-BITMAP-COLOR-INSPECTION-001",
+      "statement": "Public bitmap color inspection publishes only validated strike and payload metadata.",
+      "enforcing_package": "Shaping.Faces",
+      "aunit_coverage": ["Color_Font_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "malformed bitmap color data or out-of-range indexes return structured failure"
     }
   ]
 }

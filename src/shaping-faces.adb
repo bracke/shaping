@@ -1,7 +1,10 @@
 with Shaping.Faces.Storage;
 with Shaping.Errors;
+with Shaping.Generated.OpenType_CBDT;
+with Shaping.Generated.OpenType_CBLC;
 with Shaping.Generated.OpenType_COLR;
 with Shaping.Generated.OpenType_CPAL;
+with Shaping.Generated.OpenType_Sbix;
 with Shaping.Generated.OpenType_SVG;
 with Shaping.Internal.Byte_Views;
 with Shaping.Internal.SFNT;
@@ -37,10 +40,25 @@ package body Shaping.Faces is
       Face_Number : Face_Index;
       Table       : out Generated.OpenType_CPAL.CPAL_Table) return Results.Status;
 
+   function Read_CBDT
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Table       : out Generated.OpenType_CBDT.CBDT_Table) return Results.Status;
+
+   function Read_CBLC
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Table       : out Generated.OpenType_CBLC.CBLC_Table) return Results.Status;
+
    function Read_COLR
      (Item        : Face;
       Face_Number : Face_Index;
       Table       : out Generated.OpenType_COLR.COLR_Table) return Results.Status;
+
+   function Read_Sbix
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Table       : out Generated.OpenType_Sbix.Sbix_Table) return Results.Status;
 
    function Read_SVG
      (Item        : Face;
@@ -198,6 +216,98 @@ package body Shaping.Faces is
       end;
    end Read_CPAL;
 
+   function Read_CBDT
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Table       : out Generated.OpenType_CBDT.CBDT_Table) return Results.Status
+   is
+      CBDT_Tag : constant Tags.Table_Tag :=
+        [1 => 16#43#, 2 => 16#42#, 3 => 16#44#, 4 => 16#54#];
+      Max_CBDT_Bytes : constant Table_Length :=
+        Table_Length (4_096);
+      Info : Table_Info;
+      Source : Table_View;
+      Status : Results.Status;
+   begin
+      Status := Find_Table (Item, Face_Number, CBDT_Tag, Info);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Info.Stored_Length = 0 then
+         return Results.Failure (Errors.Malformed_Font);
+      elsif Info.Stored_Length > Max_CBDT_Bytes then
+         return Results.Failure (Errors.Malformed_Font);
+      end if;
+
+      Status := Table_Data (Item, Info, Source);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      declare
+         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Length) => 0];
+         Byte_Value : Byte;
+         View : Internal.Byte_Views.Byte_View;
+      begin
+         for Index in Data'Range loop
+            Status := Read_Byte (Source, Table_Offset (Index - 1), Byte_Value);
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            Data (Index) := Byte_Value;
+         end loop;
+
+         View := Internal.Byte_Views.Borrow (Data'Unchecked_Access);
+         return Generated.OpenType_CBDT.Read (View, Table);
+      end;
+   end Read_CBDT;
+
+   function Read_CBLC
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Table       : out Generated.OpenType_CBLC.CBLC_Table) return Results.Status
+   is
+      CBLC_Tag : constant Tags.Table_Tag :=
+        [1 => 16#43#, 2 => 16#42#, 3 => 16#4C#, 4 => 16#43#];
+      Max_CBLC_Bytes : constant Table_Length :=
+        Table_Length (4_096);
+      Info : Table_Info;
+      Source : Table_View;
+      Status : Results.Status;
+   begin
+      Status := Find_Table (Item, Face_Number, CBLC_Tag, Info);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Info.Stored_Length = 0 then
+         return Results.Failure (Errors.Malformed_Font);
+      elsif Info.Stored_Length > Max_CBLC_Bytes then
+         return Results.Failure (Errors.Malformed_Font);
+      end if;
+
+      Status := Table_Data (Item, Info, Source);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      declare
+         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Length) => 0];
+         Byte_Value : Byte;
+         View : Internal.Byte_Views.Byte_View;
+      begin
+         for Index in Data'Range loop
+            Status := Read_Byte (Source, Table_Offset (Index - 1), Byte_Value);
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            Data (Index) := Byte_Value;
+         end loop;
+
+         View := Internal.Byte_Views.Borrow (Data'Unchecked_Access);
+         return Generated.OpenType_CBLC.Read (View, Table);
+      end;
+   end Read_CBLC;
+
    function Read_COLR
      (Item        : Face;
       Face_Number : Face_Index;
@@ -243,6 +353,52 @@ package body Shaping.Faces is
          return Generated.OpenType_COLR.Read (View, Table);
       end;
    end Read_COLR;
+
+   function Read_Sbix
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Table       : out Generated.OpenType_Sbix.Sbix_Table) return Results.Status
+   is
+      Sbix_Tag : constant Tags.Table_Tag :=
+        [1 => 16#73#, 2 => 16#62#, 3 => 16#69#, 4 => 16#78#];
+      Max_Sbix_Bytes : constant Table_Length :=
+        Table_Length (4_096);
+      Info : Table_Info;
+      Source : Table_View;
+      Status : Results.Status;
+   begin
+      Status := Find_Table (Item, Face_Number, Sbix_Tag, Info);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Info.Stored_Length = 0 then
+         return Results.Failure (Errors.Malformed_Font);
+      elsif Info.Stored_Length > Max_Sbix_Bytes then
+         return Results.Failure (Errors.Malformed_Font);
+      end if;
+
+      Status := Table_Data (Item, Info, Source);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      declare
+         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Length) => 0];
+         Byte_Value : Byte;
+         View : Internal.Byte_Views.Byte_View;
+      begin
+         for Index in Data'Range loop
+            Status := Read_Byte (Source, Table_Offset (Index - 1), Byte_Value);
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            Data (Index) := Byte_Value;
+         end loop;
+
+         View := Internal.Byte_Views.Borrow (Data'Unchecked_Access);
+         return Generated.OpenType_Sbix.Read (View, Table);
+      end;
+   end Read_Sbix;
 
    function Read_SVG
      (Item        : Face;
@@ -914,6 +1070,102 @@ package body Shaping.Faces is
       Document_Range := Generated.OpenType_SVG.Document (Table, Document_Index);
       return Results.Success;
    end SVG_Document;
+
+   function CBLC_Strike_Count
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Count       : out Natural) return Results.Status
+   is
+      Table : Generated.OpenType_CBLC.CBLC_Table;
+      Status : Results.Status;
+   begin
+      Count := 0;
+      Status := Read_CBLC (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Count := Generated.OpenType_CBLC.Strike_Count (Table);
+      return Results.Success;
+   end CBLC_Strike_Count;
+
+   function CBLC_Strike
+     (Item         : Face;
+      Face_Number  : Face_Index;
+      Strike_Index : Positive;
+      Strike       : out OpenType.Color.Bitmap_Strike) return Results.Status
+   is
+      Table : Generated.OpenType_CBLC.CBLC_Table;
+      Status : Results.Status;
+   begin
+      Strike := (others => <>);
+      Status := Read_CBLC (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Strike_Index > Generated.OpenType_CBLC.Strike_Count (Table) then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Strike := Generated.OpenType_CBLC.Strike (Table, Strike_Index);
+      return Results.Success;
+   end CBLC_Strike;
+
+   function CBDT_Payload
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Payload     : out OpenType.Color.Bitmap_Payload_Range) return Results.Status
+   is
+      Table : Generated.OpenType_CBDT.CBDT_Table;
+      Status : Results.Status;
+   begin
+      Payload := (Offset => 0, Length => 0);
+      Status := Read_CBDT (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Payload := Generated.OpenType_CBDT.Payload (Table);
+      return Results.Success;
+   end CBDT_Payload;
+
+   function Sbix_Strike_Count
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Count       : out Natural) return Results.Status
+   is
+      Table : Generated.OpenType_Sbix.Sbix_Table;
+      Status : Results.Status;
+   begin
+      Count := 0;
+      Status := Read_Sbix (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Count := Generated.OpenType_Sbix.Strike_Count (Table);
+      return Results.Success;
+   end Sbix_Strike_Count;
+
+   function Sbix_Strike
+     (Item         : Face;
+      Face_Number  : Face_Index;
+      Strike_Index : Positive;
+      Strike       : out OpenType.Color.Bitmap_Strike) return Results.Status
+   is
+      Table : Generated.OpenType_Sbix.Sbix_Table;
+      Status : Results.Status;
+   begin
+      Strike := (others => <>);
+      Status := Read_Sbix (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Strike_Index > Generated.OpenType_Sbix.Strike_Count (Table) then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Strike := Generated.OpenType_Sbix.Strike (Table, Strike_Index);
+      return Results.Success;
+   end Sbix_Strike;
 
    function From_Owned_Bytes
      (Data : not null Byte_Array_Access;

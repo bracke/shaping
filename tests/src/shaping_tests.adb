@@ -1720,13 +1720,21 @@ begin
       Variable_Value : Shaping.OpenType.Color.Variable_Value;
       CBLC_Data : aliased Shaping.Byte_Array := [1 .. 56 => 0];
       Broken_CBLC_Data : aliased Shaping.Byte_Array := [1 .. 56 => 0];
+      CBLC_Font_Data : aliased Shaping.Byte_Array := [1 .. 84 => 0];
       CBLC_Table : Shaping.Generated.OpenType_CBLC.CBLC_Table;
+      CBLC_Face : Shaping.Faces.Face;
+      CBLC_Strike_Count : Natural;
       Sbix_Data : aliased Shaping.Byte_Array := [1 .. 16 => 0];
       Broken_Sbix_Data : aliased Shaping.Byte_Array := [1 .. 16 => 0];
+      Sbix_Font_Data : aliased Shaping.Byte_Array := [1 .. 44 => 0];
       Sbix_Table : Shaping.Generated.OpenType_Sbix.Sbix_Table;
+      Sbix_Face : Shaping.Faces.Face;
+      Sbix_Strike_Count : Natural;
       CBDT_Data : aliased Shaping.Byte_Array := [1 .. 8 => 0];
       Broken_CBDT_Data : aliased Shaping.Byte_Array := [1 .. 8 => 0];
+      CBDT_Font_Data : aliased Shaping.Byte_Array := [1 .. 36 => 0];
       CBDT_Table : Shaping.Generated.OpenType_CBDT.CBDT_Table;
+      CBDT_Face : Shaping.Faces.Face;
       Payload_Range : Shaping.OpenType.Color.Bitmap_Payload_Range;
       Strike : Shaping.OpenType.Color.Bitmap_Strike;
       SVG_Data : aliased Shaping.Byte_Array := [1 .. 32 => 0];
@@ -2090,6 +2098,26 @@ begin
       Assert (Strike.Pixels_Per_Em_Y = 18, "generated cblc ppem y");
       Assert (Strike.Bit_Depth = 32, "generated cblc bit depth");
       Assert (Strike.Flags = 1, "generated cblc flags");
+      Status :=
+        Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+          (Output => CBLC_Font_Data'Unchecked_Access,
+           Table_Tag => 16#4342_4C43#,
+           Payload => CBLC_Data,
+           Written => Written);
+      Assert (Shaping.Results.Is_Success (Status), "public cblc sfnt builds");
+      Status := Shaping.Faces.From_Owned_Bytes (CBLC_Font_Data'Unchecked_Access, CBLC_Face);
+      Assert (Shaping.Results.Is_Success (Status), "public cblc face validates");
+      Status := Shaping.Faces.CBLC_Strike_Count (CBLC_Face, 0, CBLC_Strike_Count);
+      Assert (Shaping.Results.Is_Success (Status), "public cblc strike count reads");
+      Assert (CBLC_Strike_Count = 1, "public cblc strike count");
+      Status := Shaping.Faces.CBLC_Strike (CBLC_Face, 0, 1, Strike);
+      Assert (Shaping.Results.Is_Success (Status), "public cblc strike reads");
+      Assert (Strike.First_Glyph = 40 and then Strike.Last_Glyph = 42,
+              "public cblc glyph range");
+      Status := Shaping.Faces.CBLC_Strike (CBLC_Face, 0, 2, Strike);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "public cblc rejects strike index");
+      Assert (Strike.Glyph_Count = 0, "public cblc rejected strike clears");
       Broken_CBLC_Data := CBLC_Data;
       Broken_CBLC_Data (51) := 0;
       Broken_CBLC_Data (52) := 39;
@@ -2133,6 +2161,26 @@ begin
       Assert (Strike.Pixels_Per_Em_Y = 16, "generated sbix ppem y");
       Assert (Strike.Pixels_Per_Inch = 72, "generated sbix ppi");
       Assert (Strike.Flags = 1, "generated sbix flags");
+      Status :=
+        Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+          (Output => Sbix_Font_Data'Unchecked_Access,
+           Table_Tag => 16#7362_6978#,
+           Payload => Sbix_Data,
+           Written => Written);
+      Assert (Shaping.Results.Is_Success (Status), "public sbix sfnt builds");
+      Status := Shaping.Faces.From_Owned_Bytes (Sbix_Font_Data'Unchecked_Access, Sbix_Face);
+      Assert (Shaping.Results.Is_Success (Status), "public sbix face validates");
+      Status := Shaping.Faces.Sbix_Strike_Count (Sbix_Face, 0, Sbix_Strike_Count);
+      Assert (Shaping.Results.Is_Success (Status), "public sbix strike count reads");
+      Assert (Sbix_Strike_Count = 1, "public sbix strike count");
+      Status := Shaping.Faces.Sbix_Strike (Sbix_Face, 0, 1, Strike);
+      Assert (Shaping.Results.Is_Success (Status), "public sbix strike reads");
+      Assert (Strike.Pixels_Per_Em_X = 16 and then Strike.Pixels_Per_Inch = 72,
+              "public sbix strike metadata");
+      Status := Shaping.Faces.Sbix_Strike (Sbix_Face, 0, 2, Strike);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "public sbix rejects strike index");
+      Assert (Strike.Pixels_Per_Em_X = 0, "public sbix rejected strike clears");
       Broken_Sbix_Data := Sbix_Data;
       Broken_Sbix_Data (12) := 17;
       Status :=
@@ -2165,6 +2213,19 @@ begin
       Payload_Range := Shaping.Generated.OpenType_CBDT.Payload (CBDT_Table);
       Assert (Payload_Range.Offset = 4, "generated cbdt payload offset");
       Assert (Payload_Range.Length = 4, "generated cbdt payload length");
+      Status :=
+        Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+          (Output => CBDT_Font_Data'Unchecked_Access,
+           Table_Tag => 16#4342_4454#,
+           Payload => CBDT_Data,
+           Written => Written);
+      Assert (Shaping.Results.Is_Success (Status), "public cbdt sfnt builds");
+      Status := Shaping.Faces.From_Owned_Bytes (CBDT_Font_Data'Unchecked_Access, CBDT_Face);
+      Assert (Shaping.Results.Is_Success (Status), "public cbdt face validates");
+      Status := Shaping.Faces.CBDT_Payload (CBDT_Face, 0, Payload_Range);
+      Assert (Shaping.Results.Is_Success (Status), "public cbdt payload reads");
+      Assert (Payload_Range.Offset = 4, "public cbdt payload offset");
+      Assert (Payload_Range.Length = 4, "public cbdt payload length");
       Broken_CBDT_Data := CBDT_Data;
       Broken_CBDT_Data (1) := 0;
       Broken_CBDT_Data (2) := 2;
