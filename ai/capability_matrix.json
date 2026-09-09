@@ -1830,6 +1830,27 @@
       }
     },
     {
+      "id": "CAP-FONT-VERTICAL-ADVANCE",
+      "description": "Vertical glyph advance access through validated vhea and vmtx tables",
+      "status": "foundation",
+      "public_api": ["Shaping.Fonts"],
+      "implementation_packages": ["Shaping.Fonts"],
+      "generated_definitions": [],
+      "tests": ["shaping_tests"],
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["src/shaping-fonts.ads", "src/shaping-fonts.adb"],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/face-font-model.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
+    },
+    {
       "id": "CAP-FONT-CUSTOM-SERVICE",
       "description": "Caller-owned Ada font service interface for structured nominal glyph mapping",
       "status": "foundation",

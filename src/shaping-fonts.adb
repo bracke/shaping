@@ -13,6 +13,10 @@ package body Shaping.Fonts is
      [1 => 16#68#, 2 => 16#68#, 3 => 16#65#, 4 => 16#61#];
    Hmtx_Tag : constant Tags.Table_Tag :=
      [1 => 16#68#, 2 => 16#6D#, 3 => 16#74#, 4 => 16#78#];
+   Vhea_Tag : constant Tags.Table_Tag :=
+     [1 => 16#76#, 2 => 16#68#, 3 => 16#65#, 4 => 16#61#];
+   Vmtx_Tag : constant Tags.Table_Tag :=
+     [1 => 16#76#, 2 => 16#6D#, 3 => 16#74#, 4 => 16#78#];
 
    function Map_Cmap_Format_0
      (View  : Faces.Table_View;
@@ -1328,6 +1332,84 @@ package body Shaping.Fonts is
       Advance := Design_Units (Advance_Value);
       return Results.Success;
    end Horizontal_Advance;
+
+   function Vertical_Advance
+     (Item    : Font;
+      Glyph   : Glyph_ID;
+      Advance : out Design_Units) return Results.Status
+   is
+      use type Interfaces.Unsigned_64;
+
+      Vhea_Info : Faces.Table_Info;
+      Vmtx_Info : Faces.Table_Info;
+      Vhea_View : Faces.Table_View;
+      Vmtx_View : Faces.Table_View;
+      Metric_Count : Natural;
+      Advance_Value : Natural;
+      Glyph_Number : constant Interfaces.Unsigned_64 := Interfaces.Unsigned_64 (Glyph);
+      Metric_Total : Interfaces.Unsigned_64;
+      Metric_Offset : Interfaces.Unsigned_64;
+      Required_Length : Interfaces.Unsigned_64;
+      Status : Results.Status;
+   begin
+      Advance := 0;
+
+      if not Is_Valid (Item) then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Status := Faces.Find_Table (Item.Source_Face, Item.Source_Index, Vhea_Tag, Vhea_Info);
+      if Results.Is_Success (Status) then
+         Status := Faces.Find_Table (Item.Source_Face, Item.Source_Index, Vmtx_Tag, Vmtx_Info);
+      end if;
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Faces.Table_Data (Item.Source_Face, Vhea_Info, Vhea_View);
+      if Results.Is_Success (Status) then
+         Status := Faces.Table_Data (Item.Source_Face, Vmtx_Info, Vmtx_View);
+      end if;
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Faces.Byte_Length (Vhea_View) < 36 then
+         return Results.Failure (Errors.Malformed_Font);
+      end if;
+
+      Status := Faces.Read_U16_BE (Vhea_View, 34, Metric_Count);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Metric_Count = 0 then
+         return Results.Failure (Errors.Malformed_Font);
+      end if;
+
+      Metric_Total := Interfaces.Unsigned_64 (Metric_Count);
+      if Glyph_Number < Metric_Total then
+         Metric_Offset := Glyph_Number * 4;
+         Required_Length := Metric_Offset + 4;
+      else
+         Metric_Offset := (Metric_Total - 1) * 4;
+         Required_Length :=
+           Metric_Total * 4
+           + (Glyph_Number - Metric_Total + 1) * 2;
+      end if;
+
+      if Required_Length > Interfaces.Unsigned_64 (Faces.Byte_Length (Vmtx_View)) then
+         return Results.Failure (Errors.Malformed_Font);
+      end if;
+
+      Status :=
+        Faces.Read_U16_BE
+          (View => Vmtx_View,
+           Offset => Table_Offset (Metric_Offset),
+           Value => Advance_Value);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Advance := Design_Units (Advance_Value);
+      return Results.Success;
+   end Vertical_Advance;
 
    function Map_Nominal_Glyph
      (Item  : Font;

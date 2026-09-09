@@ -56,6 +56,10 @@ the final long metric for glyphs covered by trailing left-side bearings, and
 fails with a structured malformed-font status when `hmtx` does not bound the
 requested glyph.
 
+`Vertical_Advance` applies the same bounded model to `vhea` and `vmtx`, using
+`vhea.numberOfLongVerMetrics` and the final long vertical metric for glyphs
+covered by trailing top-side bearings.
+
 `Shaping.OpenType.Names` defines OpenType predefined name identifiers and
 classifies font-specific IDs without rejecting unknown future identifiers.
 

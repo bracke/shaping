@@ -515,6 +515,15 @@
       "failure_behavior": "malformed-font failure with cleared advance"
     },
     {
+      "id": "INV-FONT-VMTX-ADVANCE-001",
+      "statement": "Vertical advance reads validate vhea and vmtx bounds before selecting a metric.",
+      "enforcing_package": "Shaping.Fonts",
+      "aunit_coverage": ["Font_Model_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "malformed-font failure with cleared advance"
+    },
+    {
       "id": "INV-FONT-SERVICE-001",
       "statement": "Nominal glyph mapping reports structured status and does not use exceptions.",
       "enforcing_package": "Shaping.Fonts",

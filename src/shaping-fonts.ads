@@ -217,6 +217,16 @@ is
       Glyph   : Glyph_ID;
       Advance : out Design_Units) return Results.Status;
 
+   --  Read a glyph's vertical advance from validated vhea and vmtx tables.
+   --  @param Item Font to inspect.
+   --  @param Glyph Glyph identifier to inspect.
+   --  @param Advance Vertical advance in design units when successful.
+   --  @return Success when vertical metrics exist and bound the glyph.
+   function Vertical_Advance
+     (Item    : Font;
+      Glyph   : Glyph_ID;
+      Advance : out Design_Units) return Results.Status;
+
    --  Map one Unicode scalar to a nominal glyph ID.
    --  @param Item Font to inspect.
    --  @param Value Unicode scalar value.

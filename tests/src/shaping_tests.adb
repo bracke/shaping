@@ -4343,6 +4343,46 @@ begin
          Assert (Advance = 0, "font hmtx failed advance clears output");
       end;
       declare
+         Vhea_Payload : aliased Shaping.Byte_Array := [1 .. 36 => 0];
+         Vmtx_Payload : aliased Shaping.Byte_Array := [1 .. 12 => 0];
+         Metrics_Font_Data : aliased Shaping.Byte_Array := [1 .. 92 => 0];
+         Metrics_Font : Shaping.Fonts.Font;
+         Advance : Shaping.Design_Units;
+      begin
+         Vhea_Payload (36) := 2;
+         Vmtx_Payload (1) := 2;
+         Vmtx_Payload (2) := 188;
+         Vmtx_Payload (5) := 3;
+         Vmtx_Payload (6) := 32;
+         Status :=
+           Shaping.Internal.Synthetic_SFNT.Build_Two_Tables
+             (Output => Metrics_Font_Data'Unchecked_Access,
+              First_Tag => 16#7668_6561#,
+              First_Payload => Vhea_Payload,
+              Second_Tag => 16#766D_7478#,
+              Second_Payload => Vmtx_Payload,
+              Duplicate_Tag => False,
+              Overlap_Tables => False,
+              Written => Written);
+         Assert (Shaping.Results.Is_Success (Status), "font vmtx sfnt builds");
+         Status := Shaping.Faces.From_Owned_Bytes (Metrics_Font_Data'Unchecked_Access, Face);
+         Assert (Shaping.Results.Is_Success (Status), "font vmtx face validates");
+         Metrics_Font := Shaping.Fonts.Create (Face);
+         Status := Shaping.Fonts.Vertical_Advance (Metrics_Font, 0, Advance);
+         Assert (Shaping.Results.Is_Success (Status), "font vmtx first glyph advance reads");
+         Assert (Advance = 700, "font vmtx first glyph advance value");
+         Status := Shaping.Fonts.Vertical_Advance (Metrics_Font, 1, Advance);
+         Assert (Shaping.Results.Is_Success (Status), "font vmtx second glyph advance reads");
+         Assert (Advance = 800, "font vmtx second glyph advance value");
+         Status := Shaping.Fonts.Vertical_Advance (Metrics_Font, 3, Advance);
+         Assert (Shaping.Results.Is_Success (Status), "font vmtx trailing glyph advance reads");
+         Assert (Advance = 800, "font vmtx trailing glyph advance value");
+         Status := Shaping.Fonts.Vertical_Advance (Metrics_Font, 5, Advance);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+                 "font vmtx rejects unbounded glyph advance");
+         Assert (Advance = 0, "font vmtx failed advance clears output");
+      end;
+      declare
          Cmap_Payload : aliased Shaping.Byte_Array := [1 .. 274 => 0];
          Cmap_Font_Data : aliased Shaping.Byte_Array := [1 .. 304 => 0];
          Cmap_Font : Shaping.Fonts.Font;
