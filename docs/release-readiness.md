@@ -14,6 +14,7 @@ The Ada release-check path validates:
 * generated OpenType schema family version pinning;
 * release-gate and V1 qualification metadata;
 * AI API manifest, package map, and public contract metadata;
+* AI standards baseline, DSL schema summary, and platform target metadata;
 * subordinate examples crate manifests, entry points, and public-API-only usage;
 * expected-difference registry policy.
 

@@ -7092,6 +7092,15 @@ begin
         & """itemization"": false,""fallback"": false,""runtime_contracts"": []}";
       Bad_Contract_Summary : aliased constant String :=
         "{""schema_version"": 1,""crate"": ""shaping"",""c_abi"": true}";
+      Good_DSL_Schema : aliased constant String :=
+        "{""schema_version"": 1,""name"": ""Shaping Definition Language"","
+        & """short_name"": ""Shaping-DSL"",""file_extension"": "".shaping"","
+        & """current_schema"": 1,""case_insensitive_keywords"": true,"
+        & """identifier_case_preserved"": true,""comments"": ""--"","
+        & """declaration_terminator"": "";"",""numeric_literals"": [],"
+        & """implemented_declarations"": [],""model_layers"": []}";
+      Bad_DSL_Schema : aliased constant String :=
+        "{""schema_version"": 1,""short_name"": ""Other-DSL""}";
       Good_Package_Map : aliased constant String :=
         "{""schema_version"": 1,""public_packages"": [""Shaping"",""Shaping.Errors"","
         & """Shaping.Results"",""Shaping.Tags"",""Shaping.Unicode"",""Shaping.Scripts"","
@@ -7101,6 +7110,29 @@ begin
         & """Shaping.Serialization""]}";
       Bad_Package_Map : aliased constant String :=
         "{""schema_version"": 1,""public_packages"": [""Shaping""]}";
+      Good_Platform_Matrix : aliased constant String :=
+        "{""schema_version"": 1,""platforms"": ["
+        & "{""id"": ""linux"",""support_level"": ""V1 target"","
+        & """portable_core_required"": true,""platform_text_engine_dependency"": false,"
+        & """font_discovery_in_scope"": false,""rendering_in_scope"": false},"
+        & "{""id"": ""macos"",""support_level"": ""V1 target"","
+        & """portable_core_required"": true,""platform_text_engine_dependency"": false,"
+        & """font_discovery_in_scope"": false,""rendering_in_scope"": false},"
+        & "{""id"": ""windows"",""support_level"": ""V1 target"","
+        & """portable_core_required"": true,""platform_text_engine_dependency"": false,"
+        & """font_discovery_in_scope"": false,""rendering_in_scope"": false}]}";
+      Bad_Platform_Matrix : aliased constant String :=
+        "{""schema_version"": 1,""platforms"": [{""id"": ""linux""}]}";
+      Good_Standards_Baseline : aliased constant String :=
+        "{""schema_version"": 1,""unicode"": ""17.0.0"",""opentype"": ""1.9.1"","
+        & """cldr"": ""48.2"",""harfbuzz_compatibility_reference"": ""14.2.1"","
+        & """shaping_dsl"": 1,""semantic_model"": 1,""compatibility_profile"": 1,"
+        & """diagnostic"": 1,""trace"": 1,""subset_report"": 1,"
+        & """moving_terms_allowed_in_release_logic"": false,"
+        & """standards_update_requires_explicit_ada_tooling"": true,"
+        & """digest_provider"": ""cryptolib""}";
+      Bad_Standards_Baseline : aliased constant String :=
+        "{""schema_version"": 1,""unicode"": ""latest""}";
       Good_Dependency_Manifest : aliased constant String :=
         "{""schema_version"": 1,""build_system"": ""Alire"","
         & """project_logic_language"": ""Ada"",""normal_build_runs_generators"": false,"
@@ -7160,6 +7192,15 @@ begin
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
               "contract summary rejects C ABI");
       Status :=
+        Shaping.Internal.Release_Metadata.Validate_DSL_Schema_Summary
+          (Good_DSL_Schema'Unchecked_Access);
+      Assert (Shaping.Results.Is_Success (Status), "dsl schema summary validates");
+      Status :=
+        Shaping.Internal.Release_Metadata.Validate_DSL_Schema_Summary
+          (Bad_DSL_Schema'Unchecked_Access);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "dsl schema summary rejects wrong schema");
+      Status :=
         Shaping.Internal.Release_Metadata.Validate_Package_Map
           (Good_Package_Map'Unchecked_Access);
       Assert (Shaping.Results.Is_Success (Status), "package map validates");
@@ -7168,6 +7209,24 @@ begin
           (Bad_Package_Map'Unchecked_Access);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
               "package map rejects incomplete public package list");
+      Status :=
+        Shaping.Internal.Release_Metadata.Validate_Platform_Capability_Matrix
+          (Good_Platform_Matrix'Unchecked_Access);
+      Assert (Shaping.Results.Is_Success (Status), "platform matrix validates");
+      Status :=
+        Shaping.Internal.Release_Metadata.Validate_Platform_Capability_Matrix
+          (Bad_Platform_Matrix'Unchecked_Access);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "platform matrix rejects incomplete targets");
+      Status :=
+        Shaping.Internal.Release_Metadata.Validate_Standards_Baseline
+          (Good_Standards_Baseline'Unchecked_Access);
+      Assert (Shaping.Results.Is_Success (Status), "standards baseline validates");
+      Status :=
+        Shaping.Internal.Release_Metadata.Validate_Standards_Baseline
+          (Bad_Standards_Baseline'Unchecked_Access);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "standards baseline rejects moving Unicode version");
       Status :=
         Shaping.Internal.Release_Metadata.Validate_Dependency_Manifest
           (Good_Dependency_Manifest'Unchecked_Access);
@@ -7213,6 +7272,7 @@ begin
         & """status"": ""v1-qualified"","
         & """current_checks"": [""generated OpenType schema family version-pinned"","
         & """AI API manifest contract and package-map validation"","
+        & """AI standards DSL and platform baseline validation"","
         & """prohibited implementation shortcut policy validation"","
         & """cryptolib provenance file digest verification"","
         & """expected-difference registry validation"","

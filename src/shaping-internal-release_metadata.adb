@@ -75,6 +75,29 @@ is
       return Results.Failure (Errors.Invalid_Text);
    end Validate_Contract_Summary;
 
+   function Validate_DSL_Schema_Summary
+     (Source : not null access constant String) return Results.Status
+   is
+   begin
+      if Contains (Source.all, """schema_version"": 1")
+        and then Contains (Source.all, """name"": ""Shaping Definition Language""")
+        and then Contains (Source.all, """short_name"": ""Shaping-DSL""")
+        and then Contains (Source.all, """file_extension"": "".shaping""")
+        and then Contains (Source.all, """current_schema"": 1")
+        and then Contains (Source.all, """case_insensitive_keywords"": true")
+        and then Contains (Source.all, """identifier_case_preserved"": true")
+        and then Contains (Source.all, """comments"": ""--""")
+        and then Contains (Source.all, """declaration_terminator"": "";""")
+        and then Contains (Source.all, """numeric_literals""")
+        and then Contains (Source.all, """implemented_declarations""")
+        and then Contains (Source.all, """model_layers""")
+      then
+         return Results.Success;
+      end if;
+
+      return Results.Failure (Errors.Invalid_Text);
+   end Validate_DSL_Schema_Summary;
+
    function Validate_Dependency_Manifest
      (Source : not null access constant String) return Results.Status
    is
@@ -130,6 +153,27 @@ is
       return Results.Failure (Errors.Invalid_Text);
    end Validate_Package_Map;
 
+   function Validate_Platform_Capability_Matrix
+     (Source : not null access constant String) return Results.Status
+   is
+   begin
+      if Contains (Source.all, """schema_version"": 1")
+        and then Contains (Source.all, """platforms""")
+        and then Contains (Source.all, """id"": ""linux""")
+        and then Contains (Source.all, """id"": ""macos""")
+        and then Contains (Source.all, """id"": ""windows""")
+        and then Contains (Source.all, """support_level"": ""V1 target""")
+        and then Contains (Source.all, """portable_core_required"": true")
+        and then Contains (Source.all, """platform_text_engine_dependency"": false")
+        and then Contains (Source.all, """font_discovery_in_scope"": false")
+        and then Contains (Source.all, """rendering_in_scope"": false")
+      then
+         return Results.Success;
+      end if;
+
+      return Results.Failure (Errors.Invalid_Text);
+   end Validate_Platform_Capability_Matrix;
+
    function Validate_Provenance_Manifest
      (Source : not null access constant String) return Results.Status
    is
@@ -182,6 +226,31 @@ is
 
       return Results.Failure (Errors.Invalid_Text);
    end Validate_Prohibited_Patterns;
+
+   function Validate_Standards_Baseline
+     (Source : not null access constant String) return Results.Status
+   is
+   begin
+      if Contains (Source.all, """schema_version"": 1")
+        and then Contains (Source.all, """unicode"": ""17.0.0""")
+        and then Contains (Source.all, """opentype"": ""1.9.1""")
+        and then Contains (Source.all, """cldr"": ""48.2""")
+        and then Contains (Source.all, """harfbuzz_compatibility_reference"": ""14.2.1""")
+        and then Contains (Source.all, """shaping_dsl"": 1")
+        and then Contains (Source.all, """semantic_model"": 1")
+        and then Contains (Source.all, """compatibility_profile"": 1")
+        and then Contains (Source.all, """diagnostic"": 1")
+        and then Contains (Source.all, """trace"": 1")
+        and then Contains (Source.all, """subset_report"": 1")
+        and then Contains (Source.all, """moving_terms_allowed_in_release_logic"": false")
+        and then Contains (Source.all, """standards_update_requires_explicit_ada_tooling"": true")
+        and then Contains (Source.all, """digest_provider"": ""cryptolib""")
+      then
+         return Results.Success;
+      end if;
+
+      return Results.Failure (Errors.Invalid_Text);
+   end Validate_Standards_Baseline;
 
    function Validate_License_Text
      (Source : not null access constant String) return Results.Status

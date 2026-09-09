@@ -15,6 +15,12 @@ is
    function Validate_Contract_Summary
      (Source : not null access constant String) return Results.Status;
 
+   --  Validate the AI-consumable Shaping-DSL schema summary.
+   --  @param Source DSL schema summary source text.
+   --  @return Success when required Shaping-DSL schema fields are present.
+   function Validate_DSL_Schema_Summary
+     (Source : not null access constant String) return Results.Status;
+
    --  Validate the dependency policy manifest used by release checks.
    --  @param Source Dependency manifest source text.
    --  @return Success when required dependency policy fields are present.
@@ -27,6 +33,12 @@ is
    function Validate_Package_Map
      (Source : not null access constant String) return Results.Status;
 
+   --  Validate the platform capability matrix.
+   --  @param Source Platform matrix source text.
+   --  @return Success when required V1 platform policy fields are present.
+   function Validate_Platform_Capability_Matrix
+     (Source : not null access constant String) return Results.Status;
+
    --  Validate the source and generated-output provenance manifest.
    --  @param Source Provenance manifest source text.
    --  @return Success when required provenance policy fields are present.
@@ -37,6 +49,12 @@ is
    --  @param Source Prohibited-pattern manifest source text.
    --  @return Success when required prohibited implementation shortcuts are present.
    function Validate_Prohibited_Patterns
+     (Source : not null access constant String) return Results.Status;
+
+   --  Validate the pinned standards baseline manifest.
+   --  @param Source Standards baseline source text.
+   --  @return Success when exact V1 standards and schema versions are present.
+   function Validate_Standards_Baseline
      (Source : not null access constant String) return Results.Status;
 
    --  Validate the repository license text.
