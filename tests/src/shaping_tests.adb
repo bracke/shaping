@@ -8240,9 +8240,16 @@ begin
            "public woff table byte read rejects range");
    Assert (Byte_Value = 0, "public woff table byte failure clears value");
    declare
+      Original_WOFF_Table : constant Shaping.Containers.WOFF.Table_Info := Public_WOFF_Table;
       WOFF_With_Compressed_Table : aliased Shaping.Byte_Array := WOFF_Data;
    begin
       WOFF_With_Compressed_Table (60) := 6;
+      Status :=
+        Shaping.Containers.WOFF.Read_Table_Byte
+          (WOFF_With_Compressed_Table'Unchecked_Access, Original_WOFF_Table, 0, Byte_Value);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "public woff table byte read rejects stale metadata");
+      Assert (Byte_Value = 0, "public woff stale table byte read clears value");
       Status :=
         Shaping.Containers.WOFF.Table
           (WOFF_With_Compressed_Table'Unchecked_Access, 1, Public_WOFF_Table);
@@ -8538,12 +8545,19 @@ begin
            "public woff2 table byte read rejects range");
    Assert (Byte_Value = 0, "public woff2 table byte failure clears value");
    declare
+      Original_WOFF2_Table : constant Shaping.Containers.WOFF2.Table_Info := Public_WOFF2_Table;
       WOFF2_With_Transform : aliased Shaping.Byte_Array := WOFF2_Data;
    begin
       WOFF2_With_Transform (24) := 3;
       WOFF2_With_Transform (49) := 16#41#;
       WOFF2_With_Transform (51) := 3;
       WOFF2_With_Transform (52 .. 54) := [16#12#, 16#34#, 16#56#];
+      Status :=
+        Shaping.Containers.WOFF2.Read_Table_Byte
+          (WOFF2_With_Transform'Unchecked_Access, Original_WOFF2_Table, 0, Byte_Value);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "public woff2 table byte read rejects stale metadata");
+      Assert (Byte_Value = 0, "public woff2 stale table byte read clears value");
       Status :=
         Shaping.Containers.WOFF2.Table
           (WOFF2_With_Transform'Unchecked_Access, 1, Public_WOFF2_Table);

@@ -7,6 +7,7 @@ package body Shaping.Containers.WOFF2
 is
    use type Interfaces.Unsigned_32;
    use type Interfaces.Unsigned_64;
+   use type Shaping.Tags.Table_Tag;
 
    Signature_TrueType : constant Flavor_Value := 16#0001_0000#;
    Signature_OTTO : constant Flavor_Value := 16#4F54_544F#;
@@ -24,6 +25,8 @@ is
 
    function To_Table_Info
      (Info : Shaping.Internal.SFNT.Table_Directory_Record) return Table_Info;
+
+   function Same_Table_Info (Left : Table_Info; Right : Table_Info) return Boolean;
 
    function Read_Block
      (Data            : not null Shaping.Byte_Array_Access;
@@ -106,6 +109,17 @@ is
          Stored_Transform_Version => Info.Transform_Version,
          Stored_Checksum => Info.Checksum);
    end To_Table_Info;
+
+   function Same_Table_Info (Left : Table_Info; Right : Table_Info) return Boolean is
+   begin
+      return Left.Stored_Tag = Right.Stored_Tag
+        and then Left.Stored_Offset = Right.Stored_Offset
+        and then Left.Stored_Length = Right.Stored_Length
+        and then Left.Stored_Original_Length = Right.Stored_Original_Length
+        and then Left.Stored_Transformed_Length = Right.Stored_Transformed_Length
+        and then Left.Stored_Transform_Version = Right.Stored_Transform_Version
+        and then Left.Stored_Checksum = Right.Stored_Checksum;
+   end Same_Table_Info;
 
    function Read_Block
      (Data            : not null Shaping.Byte_Array_Access;
@@ -536,6 +550,7 @@ is
       View : constant Shaping.Internal.Byte_Views.Byte_View :=
         Shaping.Internal.Byte_Views.Borrow (Data);
       Container_Status : WOFF2_Status;
+      Current_Info : Table_Info;
       Table_Count : Natural;
       Absolute : Byte_Count;
       Result : Shaping.Results.Status;
@@ -546,6 +561,13 @@ is
          return Result;
       elsif Is_Transformed (Info) then
          return Shaping.Results.Failure (Shaping.Errors.Unsupported_Format);
+      end if;
+
+      Result := Find_Table (Data, Info.Stored_Tag, Current_Info);
+      if not Shaping.Results.Is_Success (Result) then
+         return Shaping.Results.Failure (Shaping.Errors.Invalid_Argument);
+      elsif not Same_Table_Info (Info, Current_Info) then
+         return Shaping.Results.Failure (Shaping.Errors.Invalid_Argument);
       end if;
 
       Result := Absolute_Table_Offset (Info, Offset, Absolute);
