@@ -4308,6 +4308,7 @@ begin
          Metrics_Font_Data : aliased Shaping.Byte_Array := [1 .. 92 => 0];
          Metrics_Font : Shaping.Fonts.Font;
          Advance : Shaping.Design_Units;
+         Metrics : Shaping.OpenType.Metrics.Metric_Record;
       begin
          Hhea_Payload (36) := 2;
          Hmtx_Payload (1) := 1;
@@ -4334,6 +4335,10 @@ begin
          Status := Shaping.Fonts.Horizontal_Advance (Metrics_Font, 1, Advance);
          Assert (Shaping.Results.Is_Success (Status), "font hmtx second glyph advance reads");
          Assert (Advance = 600, "font hmtx second glyph advance value");
+         Status := Shaping.Fonts.Glyph_Metrics (Metrics_Font, 1, Metrics);
+         Assert (Shaping.Results.Is_Success (Status), "font hmtx combined metrics reads");
+         Assert (Metrics.X_Advance = 600, "font hmtx combined metrics x advance");
+         Assert (Metrics.Y_Advance = 0, "font hmtx combined metrics y advance");
          Status := Shaping.Fonts.Horizontal_Advance (Metrics_Font, 3, Advance);
          Assert (Shaping.Results.Is_Success (Status), "font hmtx trailing glyph advance reads");
          Assert (Advance = 600, "font hmtx trailing glyph advance value");
@@ -4348,6 +4353,7 @@ begin
          Metrics_Font_Data : aliased Shaping.Byte_Array := [1 .. 92 => 0];
          Metrics_Font : Shaping.Fonts.Font;
          Advance : Shaping.Design_Units;
+         Metrics : Shaping.OpenType.Metrics.Metric_Record;
       begin
          Vhea_Payload (36) := 2;
          Vmtx_Payload (1) := 2;
@@ -4374,6 +4380,10 @@ begin
          Status := Shaping.Fonts.Vertical_Advance (Metrics_Font, 1, Advance);
          Assert (Shaping.Results.Is_Success (Status), "font vmtx second glyph advance reads");
          Assert (Advance = 800, "font vmtx second glyph advance value");
+         Status := Shaping.Fonts.Glyph_Metrics (Metrics_Font, 1, Metrics);
+         Assert (Shaping.Results.Is_Success (Status), "font vmtx combined metrics reads");
+         Assert (Metrics.X_Advance = 0, "font vmtx combined metrics x advance");
+         Assert (Metrics.Y_Advance = 800, "font vmtx combined metrics y advance");
          Status := Shaping.Fonts.Vertical_Advance (Metrics_Font, 3, Advance);
          Assert (Shaping.Results.Is_Success (Status), "font vmtx trailing glyph advance reads");
          Assert (Advance = 800, "font vmtx trailing glyph advance value");
@@ -4387,6 +4397,7 @@ begin
          VORG_Font_Data : aliased Shaping.Byte_Array := [1 .. 44 => 0];
          VORG_Font : Shaping.Fonts.Font;
          Origin : Shaping.Design_Units;
+         Metrics : Shaping.OpenType.Metrics.Metric_Record;
       begin
          VORG_Payload (2) := 1;
          VORG_Payload (5) := 3;
@@ -4411,6 +4422,9 @@ begin
          Status := Shaping.Fonts.Vertical_Origin (VORG_Font, 1, Origin);
          Assert (Shaping.Results.Is_Success (Status), "font VORG glyph origin reads");
          Assert (Origin = 700, "font VORG glyph origin value");
+         Status := Shaping.Fonts.Glyph_Metrics (VORG_Font, 1, Metrics);
+         Assert (Shaping.Results.Is_Success (Status), "font VORG combined metrics reads");
+         Assert (Metrics.Y_Origin = 700, "font VORG combined metrics y origin");
          Status := Shaping.Fonts.Vertical_Origin (VORG_Font, 2, Origin);
          Assert (Shaping.Results.Is_Success (Status), "font VORG default origin reads");
          Assert (Origin = 900, "font VORG default origin value");
@@ -4452,6 +4466,7 @@ begin
             3 => (Tag => 16#676C_7966#, Payload => Glyf_Payload'Unchecked_Access)];
          Extent_Font : Shaping.Fonts.Font;
          Metrics : Shaping.OpenType.Metrics.Metric_Record;
+         Combined_Metrics : Shaping.OpenType.Metrics.Metric_Record;
       begin
          Head_Payload (2) := 1;
          Head_Payload (13) := 16#5F#;
@@ -4484,6 +4499,10 @@ begin
          Assert (Metrics.Y_Bearing = 60, "font glyf short loca y bearing");
          Assert (Metrics.Width = 60, "font glyf short loca width");
          Assert (Metrics.Height = 70, "font glyf short loca height");
+         Status := Shaping.Fonts.Glyph_Metrics (Extent_Font, 1, Combined_Metrics);
+         Assert (Shaping.Results.Is_Success (Status), "font glyf combined metrics reads");
+         Assert (Combined_Metrics.X_Bearing = -20, "font glyf combined metrics x bearing");
+         Assert (Combined_Metrics.Width = 60, "font glyf combined metrics width");
          Status := Shaping.Fonts.Glyph_Extents (Extent_Font, 2, Metrics);
          Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
                  "font glyf short loca rejects unbounded glyph");

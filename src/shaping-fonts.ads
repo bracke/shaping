@@ -248,6 +248,16 @@ is
       Glyph   : Glyph_ID;
       Metrics : out OpenType.Metrics.Metric_Record) return Results.Status;
 
+   --  Read available glyph metrics into one renderer-neutral record.
+   --  @param Item Font to inspect.
+   --  @param Glyph Glyph identifier to inspect.
+   --  @param Metrics Available metrics when successful.
+   --  @return Success unless present metric tables are malformed.
+   function Glyph_Metrics
+     (Item    : Font;
+      Glyph   : Glyph_ID;
+      Metrics : out OpenType.Metrics.Metric_Record) return Results.Status;
+
    --  Map one Unicode scalar to a nominal glyph ID.
    --  @param Item Font to inspect.
    --  @param Value Unicode scalar value.

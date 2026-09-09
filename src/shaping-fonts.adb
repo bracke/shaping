@@ -1689,6 +1689,71 @@ package body Shaping.Fonts is
       return Results.Success;
    end Glyph_Extents;
 
+   function Glyph_Metrics
+     (Item    : Font;
+      Glyph   : Glyph_ID;
+      Metrics : out OpenType.Metrics.Metric_Record) return Results.Status
+   is
+      Status : Results.Status;
+      Advance : Design_Units;
+      Origin : Design_Units;
+      Extents : OpenType.Metrics.Metric_Record;
+   begin
+      Metrics := OpenType.Metrics.Zero;
+
+      if not Is_Valid (Item) then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      if Faces.Contains_Table (Item.Source_Face, Item.Source_Index, Hhea_Tag)
+        or else Faces.Contains_Table (Item.Source_Face, Item.Source_Index, Hmtx_Tag)
+      then
+         Status := Horizontal_Advance (Item, Glyph, Advance);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
+
+         Metrics.X_Advance := Advance;
+      end if;
+
+      if Faces.Contains_Table (Item.Source_Face, Item.Source_Index, Vhea_Tag)
+        or else Faces.Contains_Table (Item.Source_Face, Item.Source_Index, Vmtx_Tag)
+      then
+         Status := Vertical_Advance (Item, Glyph, Advance);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
+
+         Metrics.Y_Advance := Advance;
+      end if;
+
+      if Faces.Contains_Table (Item.Source_Face, Item.Source_Index, VORG_Tag) then
+         Status := Vertical_Origin (Item, Glyph, Origin);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
+
+         Metrics.Y_Origin := Origin;
+      end if;
+
+      if Faces.Contains_Table (Item.Source_Face, Item.Source_Index, Head_Tag)
+        or else Faces.Contains_Table (Item.Source_Face, Item.Source_Index, Loca_Tag)
+        or else Faces.Contains_Table (Item.Source_Face, Item.Source_Index, Glyf_Tag)
+      then
+         Status := Glyph_Extents (Item, Glyph, Extents);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
+
+         Metrics.X_Bearing := Extents.X_Bearing;
+         Metrics.Y_Bearing := Extents.Y_Bearing;
+         Metrics.Width := Extents.Width;
+         Metrics.Height := Extents.Height;
+      end if;
+
+      return Results.Success;
+   end Glyph_Metrics;
+
    function Map_Nominal_Glyph
      (Item  : Font;
       Value : Code_Point;

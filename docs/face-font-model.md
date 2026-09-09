@@ -69,6 +69,10 @@ supports short and long `loca` formats, treats empty glyph ranges as successful
 zero extents, rejects unbounded or non-monotonic glyph offsets, and reports
 malformed glyph records instead of exposing partial metrics.
 
+`Glyph_Metrics` returns one `Shaping.OpenType.Metrics.Metric_Record` populated
+from the metric tables available in the face.  Absent optional tables leave
+their fields at zero, while malformed present tables fail the whole query.
+
 `Shaping.OpenType.Names` defines OpenType predefined name identifiers and
 classifies font-specific IDs without rejecting unknown future identifiers.
 

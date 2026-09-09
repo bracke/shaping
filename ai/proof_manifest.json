@@ -396,6 +396,7 @@
         "Vertical advance mapping validates vhea and vmtx bounds before reading metrics",
         "Vertical origin lookup validates VORG version and record bounds before table reads",
         "Glyph extents validate head, loca, and glyf bounds before reading glyph records",
+        "Combined glyph metrics publish only values returned by bounded metric readers",
         "Built-in cmap format 0 mapping reads through validated table views",
         "Built-in cmap format 2 mapping validates subheader keys and glyph offsets before table reads",
         "Built-in cmap format 4 mapping bounds segment arrays before table reads",
