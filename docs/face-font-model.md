@@ -18,7 +18,8 @@ WOFF2 table views are available for untransformed records and fail with
 reconstruction path publishes validated table bytes.
 Generic face table metadata exposes stored length, original length, transformed
 length, transform version, and predicates for compressed and transformed
-records.
+records.  Faces also expose canonical locale-neutral container images for
+diagnostics and deterministic reports.
 
 Owned faces retain their bytes independently of the caller input buffer.  The
 borrowed path is treated as an advanced API with explicit lifetime obligations.

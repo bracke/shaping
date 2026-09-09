@@ -833,6 +833,11 @@ package body Shaping.Faces is
       return Item.Format;
    end Container;
 
+   function Container_Image (Item : Face) return String is
+   begin
+      return Containers.Image (Item.Format);
+   end Container_Image;
+
    function Is_Collection (Item : Face) return Boolean is
    begin
       return Item.Format in Containers.TTC_Format | Containers.OTC_Format;

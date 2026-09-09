@@ -353,6 +353,15 @@
       "failure_behavior": "compile-time enum coverage"
     },
     {
+      "id": "INV-FACE-CONTAINER-IMAGE-001",
+      "statement": "Public face container images delegate to canonical container format images.",
+      "enforcing_package": "Shaping.Faces",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "SFNT image for invalid face values"
+    },
+    {
       "id": "INV-WOFF-PUBLIC-IMAGE-001",
       "statement": "Public WOFF status and flavor images are canonical, locale-neutral, and stable.",
       "enforcing_package": "Shaping.Containers.WOFF",

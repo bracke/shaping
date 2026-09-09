@@ -8106,6 +8106,8 @@ begin
    Assert (Fingerprint /= [1 .. 32 => 0], "face fingerprint is nonzero");
    Assert (Shaping.Faces.Container (Face) = Shaping.Containers.SFNT_Format,
            "sfnt container format");
+   Assert (Shaping.Faces.Container_Image (Face) = "SFNT",
+           "sfnt face container image");
    Assert (Shaping.Containers.Is_Raw_SFNT (Shaping.Faces.Container (Face)),
            "sfnt container is raw sfnt");
    Assert (not Shaping.Containers.Is_Web_Font (Shaping.Faces.Container (Face)),
@@ -8416,6 +8418,8 @@ begin
    Assert (Shaping.Results.Is_Success (Status), "woff face validation succeeds");
    Assert (Shaping.Faces.Container (Face) = Shaping.Containers.WOFF_Format,
            "woff container format");
+   Assert (Shaping.Faces.Container_Image (Face) = "WOFF",
+           "woff face container image");
    Assert (Shaping.Faces.Face_Count (Face) = 1, "woff face count");
    Status := Shaping.Faces.Table_Count (Face, 0, Count);
    Assert (Shaping.Results.Is_Success (Status), "woff table count query");
@@ -8818,6 +8822,8 @@ begin
    Assert (Shaping.Results.Is_Success (Status), "woff2 face validation succeeds");
    Assert (Shaping.Faces.Container (Face) = Shaping.Containers.WOFF2_Format,
            "woff2 container format");
+   Assert (Shaping.Faces.Container_Image (Face) = "WOFF2",
+           "woff2 face container image");
    Status := Shaping.Faces.Table_Count (Face, 0, Count);
    Assert (Shaping.Results.Is_Success (Status), "woff2 table count query");
    Assert (Count = 1, "woff2 table count value");

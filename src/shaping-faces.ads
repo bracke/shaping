@@ -61,6 +61,11 @@ package Shaping.Faces is
    --  @return Container format. Invalid faces report SFNT_Format.
    function Container (Item : Face) return Containers.Container_Format;
 
+   --  Return the canonical image of the detected source container format.
+   --  @param Item Face to inspect.
+   --  @return Stable container format name. Invalid faces report "SFNT".
+   function Container_Image (Item : Face) return String;
+
    --  Return whether the validated source is a font collection.
    --  @param Item Face to inspect.
    --  @return True for TTC and OTC containers.
