@@ -65,4 +65,60 @@ is
 
       return Buffer.Events (Index).ID;
    end ID_At;
+
+   function Image (Level : Trace_Level) return String is
+   begin
+      case Level is
+         when None =>
+            return "none";
+         when Operations =>
+            return "operations";
+         when Stages =>
+            return "stages";
+         when Lookups =>
+            return "lookups";
+         when Mutations =>
+            return "mutations";
+         when Full =>
+            return "full";
+      end case;
+   end Image;
+
+   function Image (Family : Trace_Event_Family) return String is
+   begin
+      case Family is
+         when Operation_Lifecycle =>
+            return "operation-lifecycle";
+         when Plan_Selection =>
+            return "plan-selection";
+         when Normalization =>
+            return "normalization";
+         when Category_Assignment =>
+            return "category-assignment";
+         when Syllable_Recognition =>
+            return "syllable-recognition";
+         when Pipeline_Stage =>
+            return "pipeline-stage";
+         when Feature_Scheduling =>
+            return "feature-scheduling";
+         when Lookup_Matching =>
+            return "lookup-matching";
+         when Buffer_Mutation =>
+            return "buffer-mutation";
+         when Positioning =>
+            return "positioning";
+         when Attachment_Resolution =>
+            return "attachment-resolution";
+         when Compatibility_Rule =>
+            return "compatibility-rule";
+         when Resource_Accounting =>
+            return "resource-accounting";
+         when Subsetting_Closure =>
+            return "subsetting-closure";
+         when WOFF_Reconstruction =>
+            return "woff-reconstruction";
+         when Color_Traversal =>
+            return "color-traversal";
+      end case;
+   end Image;
 end Shaping.Tracing;

@@ -1307,6 +1307,15 @@
       "failure_behavior": "capacity failure"
     },
     {
+      "id": "INV-TRACE-IMAGE-001",
+      "statement": "Public trace levels and event families have canonical locale-neutral images.",
+      "enforcing_package": "Shaping.Tracing",
+      "aunit_coverage": ["Glyph_Buffer_Kernel_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "stable string result"
+    },
+    {
       "id": "INV-PLAN-IDENTITY-001",
       "statement": "Shaping plans retain the explicit caller-provided direction, script, and language.",
       "enforcing_package": "Shaping.Plans",

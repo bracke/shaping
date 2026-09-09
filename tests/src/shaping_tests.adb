@@ -8419,6 +8419,68 @@ begin
       Assert (Shaping.Tracing.ID_At (Trace, 2) = 9_002, "second trace id is retained");
       Assert (Shaping.Tracing.ID_At (Trace, 3) = 9_003, "checked trace id is retained");
       Assert (Shaping.Tracing.ID_At (Trace, 4) = 0, "out-of-range trace id is zero");
+      Assert (Shaping.Tracing.Image (Shaping.Tracing.None) = "none",
+              "trace none level image");
+      Assert (Shaping.Tracing.Image (Shaping.Tracing.Operations) = "operations",
+              "trace operations level image");
+      Assert (Shaping.Tracing.Image (Shaping.Tracing.Stages) = "stages",
+              "trace stages level image");
+      Assert (Shaping.Tracing.Image (Shaping.Tracing.Lookups) = "lookups",
+              "trace lookups level image");
+      Assert (Shaping.Tracing.Image (Shaping.Tracing.Mutations) = "mutations",
+              "trace mutations level image");
+      Assert (Shaping.Tracing.Image (Shaping.Tracing.Full) = "full",
+              "trace full level image");
+      Assert
+        (Shaping.Tracing.Image (Shaping.Tracing.Operation_Lifecycle)
+         = "operation-lifecycle",
+         "operation lifecycle trace image");
+      Assert (Shaping.Tracing.Image (Shaping.Tracing.Plan_Selection) = "plan-selection",
+              "plan selection trace image");
+      Assert (Shaping.Tracing.Image (Shaping.Tracing.Normalization) = "normalization",
+              "normalization trace image");
+      Assert
+        (Shaping.Tracing.Image (Shaping.Tracing.Category_Assignment)
+         = "category-assignment",
+         "category assignment trace image");
+      Assert
+        (Shaping.Tracing.Image (Shaping.Tracing.Syllable_Recognition)
+         = "syllable-recognition",
+         "syllable recognition trace image");
+      Assert (Shaping.Tracing.Image (Shaping.Tracing.Pipeline_Stage) = "pipeline-stage",
+              "pipeline stage trace image");
+      Assert
+        (Shaping.Tracing.Image (Shaping.Tracing.Feature_Scheduling)
+         = "feature-scheduling",
+         "feature scheduling trace image");
+      Assert (Shaping.Tracing.Image (Shaping.Tracing.Lookup_Matching) = "lookup-matching",
+              "lookup matching trace image");
+      Assert (Shaping.Tracing.Image (Shaping.Tracing.Buffer_Mutation) = "buffer-mutation",
+              "buffer mutation trace image");
+      Assert (Shaping.Tracing.Image (Shaping.Tracing.Positioning) = "positioning",
+              "positioning trace image");
+      Assert
+        (Shaping.Tracing.Image (Shaping.Tracing.Attachment_Resolution)
+         = "attachment-resolution",
+         "attachment resolution trace image");
+      Assert
+        (Shaping.Tracing.Image (Shaping.Tracing.Compatibility_Rule)
+         = "compatibility-rule",
+         "compatibility rule trace image");
+      Assert
+        (Shaping.Tracing.Image (Shaping.Tracing.Resource_Accounting)
+         = "resource-accounting",
+         "resource accounting trace image");
+      Assert
+        (Shaping.Tracing.Image (Shaping.Tracing.Subsetting_Closure)
+         = "subsetting-closure",
+         "subsetting closure trace image");
+      Assert
+        (Shaping.Tracing.Image (Shaping.Tracing.WOFF_Reconstruction)
+         = "woff-reconstruction",
+         "woff reconstruction trace image");
+      Assert (Shaping.Tracing.Image (Shaping.Tracing.Color_Traversal) = "color-traversal",
+              "color traversal trace image");
       Shaping.Tracing.Reset (Trace);
       for Event_Index in 1 .. Shaping.Tracing.Max_Trace_Events loop
          Status :=

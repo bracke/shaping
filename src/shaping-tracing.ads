@@ -76,6 +76,16 @@ is
      (Buffer : Trace_Buffer;
       Index  : Positive) return Trace_Event_ID;
 
+   --  Return the canonical locale-neutral image for a trace level.
+   --  @param Level Trace level to image.
+   --  @return Stable trace-level name.
+   function Image (Level : Trace_Level) return String;
+
+   --  Return the canonical locale-neutral image for a trace event family.
+   --  @param Family Trace event family to image.
+   --  @return Stable trace event-family name.
+   function Image (Family : Trace_Event_Family) return String;
+
 private
    type Trace_Event is record
       ID : Trace_Event_ID := 0;
