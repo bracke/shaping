@@ -60,6 +60,10 @@ requested glyph.
 `vhea.numberOfLongVerMetrics` and the final long vertical metric for glyphs
 covered by trailing top-side bearings.
 
+`Vertical_Origin` reads validated `VORG` table views, returns glyph-specific
+origins when present, and falls back to the table default origin for other
+glyphs.  The reader rejects unsupported versions and unbounded origin records.
+
 `Glyph_Extents` reads validated `head`, `loca`, and `glyf` table views.  It
 supports short and long `loca` formats, treats empty glyph ranges as successful
 zero extents, rejects unbounded or non-monotonic glyph offsets, and reports

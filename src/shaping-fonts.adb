@@ -18,6 +18,8 @@ package body Shaping.Fonts is
      [1 => 16#76#, 2 => 16#68#, 3 => 16#65#, 4 => 16#61#];
    Vmtx_Tag : constant Tags.Table_Tag :=
      [1 => 16#76#, 2 => 16#6D#, 3 => 16#74#, 4 => 16#78#];
+   VORG_Tag : constant Tags.Table_Tag :=
+     [1 => 16#56#, 2 => 16#4F#, 3 => 16#52#, 4 => 16#47#];
    Loca_Tag : constant Tags.Table_Tag :=
      [1 => 16#6C#, 2 => 16#6F#, 3 => 16#63#, 4 => 16#61#];
    Glyf_Tag : constant Tags.Table_Tag :=
@@ -1484,6 +1486,83 @@ package body Shaping.Fonts is
       Advance := Design_Units (Advance_Value);
       return Results.Success;
    end Vertical_Advance;
+
+   function Vertical_Origin
+     (Item   : Font;
+      Glyph  : Glyph_ID;
+      Origin : out Design_Units) return Results.Status
+   is
+      use type Interfaces.Unsigned_64;
+
+      VORG_Info : Faces.Table_Info;
+      VORG_View : Faces.Table_View;
+      Major : Natural;
+      Minor : Natural;
+      Default_Origin : Integer;
+      Record_Count : Natural;
+      Record_Offset : Interfaces.Unsigned_64;
+      Record_Glyph : Natural;
+      Record_Origin : Integer;
+      Glyph_Number : constant Interfaces.Unsigned_64 := Interfaces.Unsigned_64 (Glyph);
+      Status : Results.Status;
+   begin
+      Origin := 0;
+
+      if not Is_Valid (Item) then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Status := Faces.Find_Table (Item.Source_Face, Item.Source_Index, VORG_Tag, VORG_Info);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Faces.Table_Data (Item.Source_Face, VORG_Info, VORG_View);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Faces.Byte_Length (VORG_View) < 8 then
+         return Results.Failure (Errors.Malformed_Font);
+      end if;
+
+      Status := Faces.Read_U16_BE (VORG_View, 0, Major);
+      if Results.Is_Success (Status) then
+         Status := Faces.Read_U16_BE (VORG_View, 2, Minor);
+      end if;
+      if Results.Is_Success (Status) then
+         Status := Read_I16_BE (VORG_View, 4, Default_Origin);
+      end if;
+      if Results.Is_Success (Status) then
+         Status := Faces.Read_U16_BE (VORG_View, 6, Record_Count);
+      end if;
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Major /= 1 or else Minor /= 0 then
+         return Results.Failure (Errors.Malformed_Font);
+      elsif Interfaces.Unsigned_64 (8) + Interfaces.Unsigned_64 (Record_Count) * 4
+        > Interfaces.Unsigned_64 (Faces.Byte_Length (VORG_View))
+      then
+         return Results.Failure (Errors.Malformed_Font);
+      end if;
+
+      if Record_Count > 0 then
+         for Index in 0 .. Record_Count - 1 loop
+            Record_Offset := Interfaces.Unsigned_64 (8) + Interfaces.Unsigned_64 (Index) * 4;
+            Status := Faces.Read_U16_BE (VORG_View, Table_Offset (Record_Offset), Record_Glyph);
+            if Results.Is_Success (Status) then
+               Status := Read_I16_BE (VORG_View, Table_Offset (Record_Offset + 2), Record_Origin);
+            end if;
+            if not Results.Is_Success (Status) then
+               return Status;
+            elsif Interfaces.Unsigned_64 (Record_Glyph) = Glyph_Number then
+               Origin := Design_Units (Record_Origin);
+               return Results.Success;
+            end if;
+         end loop;
+      end if;
+
+      Origin := Design_Units (Default_Origin);
+      return Results.Success;
+   end Vertical_Origin;
 
    function Glyph_Extents
      (Item    : Font;

@@ -228,6 +228,16 @@ is
       Glyph   : Glyph_ID;
       Advance : out Design_Units) return Results.Status;
 
+   --  Read a glyph's vertical origin from a validated VORG table.
+   --  @param Item Font to inspect.
+   --  @param Glyph Glyph identifier to inspect.
+   --  @param Origin Vertical origin y value in design units when successful.
+   --  @return Success when VORG exists and bounds its metric records.
+   function Vertical_Origin
+     (Item   : Font;
+      Glyph  : Glyph_ID;
+      Origin : out Design_Units) return Results.Status;
+
    --  Read a glyph's outline extents from validated loca and glyf tables.
    --  @param Item Font to inspect.
    --  @param Glyph Glyph identifier to inspect.

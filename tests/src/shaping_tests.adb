@@ -4383,6 +4383,65 @@ begin
          Assert (Advance = 0, "font vmtx failed advance clears output");
       end;
       declare
+         VORG_Payload : aliased Shaping.Byte_Array := [1 .. 16 => 0];
+         VORG_Font_Data : aliased Shaping.Byte_Array := [1 .. 44 => 0];
+         VORG_Font : Shaping.Fonts.Font;
+         Origin : Shaping.Design_Units;
+      begin
+         VORG_Payload (2) := 1;
+         VORG_Payload (5) := 3;
+         VORG_Payload (6) := 132;
+         VORG_Payload (8) := 2;
+         VORG_Payload (10) := 1;
+         VORG_Payload (11) := 2;
+         VORG_Payload (12) := 188;
+         VORG_Payload (14) := 3;
+         VORG_Payload (15) := 16#FF#;
+         VORG_Payload (16) := 16#D8#;
+         Status :=
+           Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+             (Output => VORG_Font_Data'Unchecked_Access,
+              Table_Tag => 16#564F_5247#,
+              Payload => VORG_Payload,
+              Written => Written);
+         Assert (Shaping.Results.Is_Success (Status), "font VORG sfnt builds");
+         Status := Shaping.Faces.From_Owned_Bytes (VORG_Font_Data'Unchecked_Access, Face);
+         Assert (Shaping.Results.Is_Success (Status), "font VORG face validates");
+         VORG_Font := Shaping.Fonts.Create (Face);
+         Status := Shaping.Fonts.Vertical_Origin (VORG_Font, 1, Origin);
+         Assert (Shaping.Results.Is_Success (Status), "font VORG glyph origin reads");
+         Assert (Origin = 700, "font VORG glyph origin value");
+         Status := Shaping.Fonts.Vertical_Origin (VORG_Font, 2, Origin);
+         Assert (Shaping.Results.Is_Success (Status), "font VORG default origin reads");
+         Assert (Origin = 900, "font VORG default origin value");
+         Status := Shaping.Fonts.Vertical_Origin (VORG_Font, 3, Origin);
+         Assert (Shaping.Results.Is_Success (Status), "font VORG negative origin reads");
+         Assert (Origin = -40, "font VORG negative origin value");
+      end;
+      declare
+         VORG_Payload : aliased Shaping.Byte_Array := [1 .. 8 => 0];
+         VORG_Font_Data : aliased Shaping.Byte_Array := [1 .. 36 => 0];
+         VORG_Font : Shaping.Fonts.Font;
+         Origin : Shaping.Design_Units;
+      begin
+         VORG_Payload (2) := 1;
+         VORG_Payload (8) := 1;
+         Status :=
+           Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+             (Output => VORG_Font_Data'Unchecked_Access,
+              Table_Tag => 16#564F_5247#,
+              Payload => VORG_Payload,
+              Written => Written);
+         Assert (Shaping.Results.Is_Success (Status), "font malformed VORG sfnt builds");
+         Status := Shaping.Faces.From_Owned_Bytes (VORG_Font_Data'Unchecked_Access, Face);
+         Assert (Shaping.Results.Is_Success (Status), "font malformed VORG face validates");
+         VORG_Font := Shaping.Fonts.Create (Face);
+         Status := Shaping.Fonts.Vertical_Origin (VORG_Font, 1, Origin);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+                 "font VORG rejects unbounded records");
+         Assert (Origin = 0, "font VORG failure clears origin");
+      end;
+      declare
          Head_Payload : aliased Shaping.Byte_Array := [1 .. 54 => 0];
          Loca_Payload : aliased Shaping.Byte_Array := [1 .. 6 => 0];
          Glyf_Payload : aliased Shaping.Byte_Array := [1 .. 20 => 0];

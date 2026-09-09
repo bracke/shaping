@@ -1584,6 +1584,15 @@
       "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "malformed extents return structured failure and zero metrics"
+    },
+    {
+      "id": "INV-FONT-VORG-ORIGINS-001",
+      "statement": "Vertical origins are read only from bounded VORG records.",
+      "enforcing_package": "Shaping.Fonts",
+      "aunit_coverage": ["Font_Model_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "malformed VORG data returns structured failure and zero origin"
     }
   ]
 }

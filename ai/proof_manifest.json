@@ -394,6 +394,7 @@
         "Font table access uses the selected validated source face index",
         "Horizontal advance mapping validates hhea and hmtx bounds before reading metrics",
         "Vertical advance mapping validates vhea and vmtx bounds before reading metrics",
+        "Vertical origin lookup validates VORG version and record bounds before table reads",
         "Glyph extents validate head, loca, and glyf bounds before reading glyph records",
         "Built-in cmap format 0 mapping reads through validated table views",
         "Built-in cmap format 2 mapping validates subheader keys and glyph offsets before table reads",
