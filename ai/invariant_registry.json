@@ -1719,6 +1719,15 @@
       "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "malformed MVAR data or out-of-range value indexes return structured failure"
+    },
+    {
+      "id": "INV-FACE-HVAR-VVAR-DIRECTORY-001",
+      "statement": "Public HVAR and VVAR directory inspection publishes only generated-validated offsets.",
+      "enforcing_package": "Shaping.Faces",
+      "aunit_coverage": ["Variation_Font_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "malformed HVAR or VVAR data returns structured failure"
     }
   ]
 }

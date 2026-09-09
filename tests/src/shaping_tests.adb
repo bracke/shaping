@@ -1064,10 +1064,16 @@ begin
       Public_Mvar_Offset : Shaping.Table_Offset;
       Hvar_Data : aliased Shaping.Byte_Array := [1 .. 20 => 0];
       Broken_Hvar_Data : aliased Shaping.Byte_Array := [1 .. 20 => 0];
+      Hvar_Font_Data : aliased Shaping.Byte_Array := [1 .. 48 => 0];
       Hvar_Table : Shaping.Generated.OpenType_Hvar.Hvar_Table;
+      Hvar_Face : Shaping.Faces.Face;
+      Public_Hvar_Directory : Shaping.OpenType.Variations.HVAR_Directory;
       Vvar_Data : aliased Shaping.Byte_Array := [1 .. 24 => 0];
       Broken_Vvar_Data : aliased Shaping.Byte_Array := [1 .. 24 => 0];
+      Vvar_Font_Data : aliased Shaping.Byte_Array := [1 .. 52 => 0];
       Vvar_Table : Shaping.Generated.OpenType_Vvar.Vvar_Table;
+      Vvar_Face : Shaping.Faces.Face;
+      Public_Vvar_Directory : Shaping.OpenType.Variations.VVAR_Directory;
       Gvar_Data : aliased Shaping.Byte_Array := [1 .. 28 => 0];
       Broken_Gvar_Data : aliased Shaping.Byte_Array := [1 .. 28 => 0];
       Gvar_Table : Shaping.Generated.OpenType_Gvar.Gvar_Table;
@@ -1669,6 +1675,21 @@ begin
       Assert
         (Shaping.Generated.OpenType_Hvar.Advance_Width_Mapping_Offset (Hvar_Table) = 0,
          "generated hvar advance width offset");
+      Status :=
+        Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+          (Output => Hvar_Font_Data'Unchecked_Access,
+           Table_Tag => 16#4856_4152#,
+           Payload => Hvar_Data,
+           Written => Written);
+      Assert (Shaping.Results.Is_Success (Status), "public hvar sfnt builds");
+      Status := Shaping.Faces.From_Owned_Bytes (Hvar_Font_Data'Unchecked_Access, Hvar_Face);
+      Assert (Shaping.Results.Is_Success (Status), "public hvar face validates");
+      Status := Shaping.Faces.HVAR_Directory (Hvar_Face, 0, Public_Hvar_Directory);
+      Assert (Shaping.Results.Is_Success (Status), "public hvar directory reads");
+      Assert (Public_Hvar_Directory.Item_Variation_Store_Offset = 20,
+              "public hvar item store offset");
+      Assert (Public_Hvar_Directory.Advance_Width_Mapping_Offset = 0,
+              "public hvar advance width offset");
       Broken_Hvar_Data := Hvar_Data;
       Broken_Hvar_Data (8) := 21;
       Status :=
@@ -1713,6 +1734,21 @@ begin
       Assert
         (Shaping.Generated.OpenType_Vvar.Vertical_Origin_Mapping_Offset (Vvar_Table) = 0,
          "generated vvar vertical origin offset");
+      Status :=
+        Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+          (Output => Vvar_Font_Data'Unchecked_Access,
+           Table_Tag => 16#5656_4152#,
+           Payload => Vvar_Data,
+           Written => Written);
+      Assert (Shaping.Results.Is_Success (Status), "public vvar sfnt builds");
+      Status := Shaping.Faces.From_Owned_Bytes (Vvar_Font_Data'Unchecked_Access, Vvar_Face);
+      Assert (Shaping.Results.Is_Success (Status), "public vvar face validates");
+      Status := Shaping.Faces.VVAR_Directory (Vvar_Face, 0, Public_Vvar_Directory);
+      Assert (Shaping.Results.Is_Success (Status), "public vvar directory reads");
+      Assert (Public_Vvar_Directory.Item_Variation_Store_Offset = 24,
+              "public vvar item store offset");
+      Assert (Public_Vvar_Directory.Vertical_Origin_Mapping_Offset = 0,
+              "public vvar vertical origin offset");
       Broken_Vvar_Data := Vvar_Data;
       Broken_Vvar_Data (8) := 25;
       Status :=

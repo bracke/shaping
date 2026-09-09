@@ -50,6 +50,21 @@ is
       Delta_Set_Inner_Index : Natural := 0;
    end record;
 
+   type HVAR_Directory is record
+      Item_Variation_Store_Offset : Table_Offset := 0;
+      Advance_Width_Mapping_Offset : Table_Offset := 0;
+      Left_Side_Bearing_Mapping_Offset : Table_Offset := 0;
+      Right_Side_Bearing_Mapping_Offset : Table_Offset := 0;
+   end record;
+
+   type VVAR_Directory is record
+      Item_Variation_Store_Offset : Table_Offset := 0;
+      Advance_Height_Mapping_Offset : Table_Offset := 0;
+      Top_Side_Bearing_Mapping_Offset : Table_Offset := 0;
+      Bottom_Side_Bearing_Mapping_Offset : Table_Offset := 0;
+      Vertical_Origin_Mapping_Offset : Table_Offset := 0;
+   end record;
+
    type Feature_Variation_Condition is record
       Axis_Tag : Tags.Axis_Tag := [others => 0];
       Minimum : Normalized_Coordinate := Normalized_Coordinate'First;

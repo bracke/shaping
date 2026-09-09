@@ -82,6 +82,8 @@ They validate:
 * optional delta-set index map offset bounds.
 
 Each reader publishes no offsets until every declared Offset32 field validates.
+Stable face-level APIs expose validated HVAR and VVAR directory records through
+public variation types without exposing generated table packages.
 
 ## gvar Foundation
 

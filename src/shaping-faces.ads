@@ -449,6 +449,26 @@ package Shaping.Faces is
       Record_Index : Positive;
       Value_Record : out OpenType.Variations.MVAR_Value_Record) return Results.Status;
 
+   --  Return the validated HVAR table directory.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Directory HVAR directory offsets when successful.
+   --  @return Success when the HVAR table exists and validates.
+   function HVAR_Directory
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Directory   : out OpenType.Variations.HVAR_Directory) return Results.Status;
+
+   --  Return the validated VVAR table directory.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Directory VVAR directory offsets when successful.
+   --  @return Success when the VVAR table exists and validates.
+   function VVAR_Directory
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Directory   : out OpenType.Variations.VVAR_Directory) return Results.Status;
+
    --  Validate and copy face bytes into an immutable owned face.
    --  @param Data Font bytes to copy.
    --  @param Item Face result when validation succeeds.
