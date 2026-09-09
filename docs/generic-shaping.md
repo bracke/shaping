@@ -80,6 +80,11 @@ ID zero with the source cluster preserved and the missing flag set.  Missing or
 malformed metrics fall back to zero advances without changing the glyph mapping
 result.
 
+When a font has nonzero scale values, generic shaping converts design-unit
+advances through the validated `head.unitsPerEm` value using deterministic
+integer arithmetic before publishing positioned glyphs.  A zero scale preserves
+raw design-unit advances.
+
 `Shaping.Shaping.Shape` uses owned result storage and returns an immutable
 result value.  Successful owned results record the generic pipeline operation
 count and expose structured resource usage; failed results report zero usage.

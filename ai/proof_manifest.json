@@ -499,7 +499,8 @@
       "assumptions": [
         "Cancellation and profile limit helpers are flow proved; AUnit covers shaping wrappers",
         "Mapped variation-selector sequences consume the selector with the base cluster",
-        "Mapped glyphs use bounded font metrics for direction-specific advances when available"
+        "Mapped glyphs use bounded font metrics for direction-specific advances when available",
+        "Scaled advances use validated unitsPerEm and checked 64-bit intermediate arithmetic"
       ],
       "unproved_checks": [],
       "justification": "Cancellation source state, resource-limit profile, and bounded shaping behavior target"

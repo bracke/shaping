@@ -1602,6 +1602,15 @@
       "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "malformed present metric tables fail before publishing partial metrics"
+    },
+    {
+      "id": "INV-GENERIC-SHAPING-SCALED-ADVANCES-001",
+      "statement": "Scaled shaping advances are derived with checked integer arithmetic.",
+      "enforcing_package": "Shaping.Shaping",
+      "aunit_coverage": ["Shaping_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "invalid units or overflow returns structured failure"
     }
   ]
 }

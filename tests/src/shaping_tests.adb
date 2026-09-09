@@ -5551,15 +5551,18 @@ begin
       Assert (not Output (1).Flags.Missing, "variation selector shaping not missing");
       declare
          Cmap_Payload : aliased Shaping.Byte_Array := [1 .. 44 => 0];
+         Head_Payload : aliased Shaping.Byte_Array := [1 .. 54 => 0];
          Hhea_Payload : aliased Shaping.Byte_Array := [1 .. 36 => 0];
          Hmtx_Payload : aliased Shaping.Byte_Array := [1 .. 8 => 0];
-         Metric_Font_Data : aliased Shaping.Byte_Array := [1 .. 148 => 0];
+         Metric_Font_Data : aliased Shaping.Byte_Array := [1 .. 220 => 0];
          Metric_Tables : constant Shaping.Internal.SFNT_Serialization.Table_Source_Array :=
            [1 => (Tag => 16#636D_6170#, Payload => Cmap_Payload'Unchecked_Access),
-            2 => (Tag => 16#6868_6561#, Payload => Hhea_Payload'Unchecked_Access),
-            3 => (Tag => 16#686D_7478#, Payload => Hmtx_Payload'Unchecked_Access)];
+            2 => (Tag => 16#6865_6164#, Payload => Head_Payload'Unchecked_Access),
+            3 => (Tag => 16#6868_6561#, Payload => Hhea_Payload'Unchecked_Access),
+            4 => (Tag => 16#686D_7478#, Payload => Hmtx_Payload'Unchecked_Access)];
          Metric_Face : Shaping.Faces.Face;
          Metric_Font : Shaping.Fonts.Font;
+         Scaled_Metric_Font : Shaping.Fonts.Font;
       begin
          Cmap_Payload (4) := 1;
          Cmap_Payload (5) := 0;
@@ -5580,6 +5583,13 @@ begin
          Cmap_Payload (37) := 16#FF#;
          Cmap_Payload (38) := 16#C0#;
          Cmap_Payload (40) := 1;
+         Head_Payload (2) := 1;
+         Head_Payload (13) := 16#5F#;
+         Head_Payload (14) := 16#0F#;
+         Head_Payload (15) := 16#3C#;
+         Head_Payload (16) := 16#F5#;
+         Head_Payload (19) := 3;
+         Head_Payload (20) := 232;
          Hhea_Payload (36) := 2;
          Hmtx_Payload (1) := 1;
          Hmtx_Payload (2) := 44;
@@ -5609,6 +5619,20 @@ begin
          Assert (One_Output (1).ID = 1, "generic shaping hmtx glyph");
          Assert (One_Output (1).X_Advance = 500, "generic shaping hmtx x advance");
          Assert (One_Output (1).Y_Advance = 0, "generic shaping hmtx y advance");
+         Scaled_Metric_Font := Shaping.Fonts.With_Scale (Metric_Font, 2_000, 2_000);
+         Status :=
+           Shaping.Shaping.Shape_Bounded
+             (Font => Scaled_Metric_Font,
+              Input_Text => Metric_Text_View,
+              Properties => Properties,
+              Active_Features => Shaping.Features.Empty,
+              Options => Options,
+              Workspace => Workspace,
+              Output => One_Output,
+              Count => Output_Count);
+         Assert (Shaping.Results.Is_Success (Status), "generic shaping scaled hmtx succeeds");
+         Assert (Output_Count = 1, "generic shaping scaled hmtx count");
+         Assert (One_Output (1).X_Advance = 1_000, "generic shaping scaled hmtx x advance");
       end;
       declare
          Cmap_Payload : aliased Shaping.Byte_Array := [1 .. 44 => 0];

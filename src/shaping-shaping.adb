@@ -49,6 +49,12 @@ package body Shaping.Shaping is
 
    function Should_Drop_Default_Ignorable (Value : Code_Point) return Boolean;
 
+   function Scale_Position
+     (Font   : Fonts.Font;
+      Value  : Design_Units;
+      Scale  : Design_Units;
+      Output : out Position_Value) return Results.Status;
+
    procedure Apply_Default_Ignorable_Policy
      (Scalars : in out Code_Point_Array;
       Clusters : in out Cluster_ID_Array;
@@ -78,6 +84,43 @@ package body Shaping.Shaping is
         and then not Unicode.Is_Variation_Selector (Value)
         and then Value not in 16#200C# .. 16#200D#;
    end Should_Drop_Default_Ignorable;
+
+   function Scale_Position
+     (Font   : Fonts.Font;
+      Value  : Design_Units;
+      Scale  : Design_Units;
+      Output : out Position_Value) return Results.Status
+   is
+      Product : Long_Long_Integer;
+      Quotient : Long_Long_Integer;
+      Units : Natural;
+      Status : Results.Status;
+   begin
+      Output := 0;
+
+      if Scale = 0 then
+         Output := Position_Value (Value);
+         return Results.Success;
+      end if;
+
+      Status := Fonts.Units_Per_Em (Font, Units);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Units = 0 then
+         return Results.Failure (Errors.Malformed_Font);
+      end if;
+
+      Product := Long_Long_Integer (Value) * Long_Long_Integer (Scale);
+      Quotient := Product / Long_Long_Integer (Units);
+      if Quotient < Long_Long_Integer (Position_Value'First)
+        or else Quotient > Long_Long_Integer (Position_Value'Last)
+      then
+         return Results.Failure (Errors.Arithmetic_Overflow);
+      end if;
+
+      Output := Position_Value (Quotient);
+      return Results.Success;
+   end Scale_Position;
 
    function Compute_Plan_Fingerprint
      (Font_Fingerprint : Shape_Results.Fingerprint_Bytes;
@@ -693,6 +736,8 @@ package body Shaping.Shaping is
       Variation_Mapped : Boolean;
       X_Advance : Design_Units;
       Y_Advance : Design_Units;
+      X_Position : Position_Value;
+      Y_Position : Position_Value;
    begin
       Count := 0;
       Buffers.Reset (Workspace);
@@ -867,12 +912,23 @@ package body Shaping.Shaping is
                Y_Advance := 0;
             end if;
          end if;
+         Status := Scale_Position (Font, X_Advance, Fonts.X_Scale (Font), X_Position);
+         if not Results.Is_Success (Status) then
+            Count := 0;
+            return Status;
+         end if;
+
+         Status := Scale_Position (Font, Y_Advance, Fonts.Y_Scale (Font), Y_Position);
+         if not Results.Is_Success (Status) then
+            Count := 0;
+            return Status;
+         end if;
 
          Positioned :=
            (ID => Glyph_ID_Value,
             Cluster => Scalar_Clusters (Scalar_Index),
-            X_Advance => Position_Value (X_Advance),
-            Y_Advance => Position_Value (Y_Advance),
+            X_Advance => X_Position,
+            Y_Advance => Y_Position,
             X_Offset => 0,
             Y_Offset => 0,
             Flags =>
