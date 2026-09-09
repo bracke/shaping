@@ -45,7 +45,9 @@ base-record indexes.
 
 COLR v1 paint nodes are exposed as immutable semantic values.  The current
 generated reader supports solid paints, layer paints, glyph paints, and nested
-color glyph references without exposing raw paint offsets.
+color glyph references without exposing raw paint offsets.  Stable face-level
+APIs expose paint node counts, base-glyph paint references, layer-list paint
+references, and immutable paint nodes without exposing generated packages.
 
 ## Variable Color Values
 

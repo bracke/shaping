@@ -721,6 +721,105 @@ package body Shaping.Faces is
       return Results.Failure (Errors.Invalid_Argument);
    end COLR_V0_Layer;
 
+   function COLR_V1_Paint_Count
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Count       : out Natural) return Results.Status
+   is
+      Table : Generated.OpenType_COLR.COLR_Table;
+      Status : Results.Status;
+   begin
+      Count := 0;
+      Status := Read_COLR (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Generated.OpenType_COLR.Version (Table) /= 1 then
+         return Results.Failure (Errors.Unsupported_Format);
+      end if;
+
+      Count := Generated.OpenType_COLR.Paint_Count (Table);
+      return Results.Success;
+   end COLR_V1_Paint_Count;
+
+   function COLR_V1_Base_Paint
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Base_Glyph  : Glyph_ID;
+      Paint       : out Paint_Node_Index) return Results.Status
+   is
+      Table : Generated.OpenType_COLR.COLR_Table;
+      Status : Results.Status;
+   begin
+      Paint := 0;
+      Status := Read_COLR (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Generated.OpenType_COLR.Version (Table) /= 1 then
+         return Results.Failure (Errors.Unsupported_Format);
+      end if;
+
+      for Index in 1 .. Generated.OpenType_COLR.Base_Glyph_Count (Table) loop
+         if Generated.OpenType_COLR.Base_Glyph (Table, Index) = Base_Glyph then
+            Paint := Generated.OpenType_COLR.Base_Paint (Table, Index);
+            return Results.Success;
+         end if;
+      end loop;
+
+      return Results.Failure (Errors.Invalid_Argument);
+   end COLR_V1_Base_Paint;
+
+   function COLR_V1_Layer_Paint
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Layer_Index : Positive;
+      Paint       : out Paint_Node_Index) return Results.Status
+   is
+      Table : Generated.OpenType_COLR.COLR_Table;
+      Status : Results.Status;
+   begin
+      Paint := 0;
+      Status := Read_COLR (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Generated.OpenType_COLR.Version (Table) /= 1 then
+         return Results.Failure (Errors.Unsupported_Format);
+      elsif Layer_Index > Generated.OpenType_COLR.Layer_Count (Table) then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Paint := Generated.OpenType_COLR.Layer_Paint (Table, Layer_Index);
+      return Results.Success;
+   end COLR_V1_Layer_Paint;
+
+   function COLR_V1_Paint
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Paint_Index : Positive;
+      Paint       : out OpenType.Color.Paint_Node) return Results.Status
+   is
+      Table : Generated.OpenType_COLR.COLR_Table;
+      Status : Results.Status;
+   begin
+      Paint := (Kind => OpenType.Color.Paint_None,
+                Glyph => 0,
+                Palette => OpenType.Color.Foreground_Palette_Entry,
+                Child => 0,
+                First_Layer => 0,
+                Layer_Count => 0,
+                Alpha => 0);
+      Status := Read_COLR (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Generated.OpenType_COLR.Version (Table) /= 1 then
+         return Results.Failure (Errors.Unsupported_Format);
+      elsif Paint_Index > Generated.OpenType_COLR.Paint_Count (Table) then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Paint := Generated.OpenType_COLR.Paint (Table, Paint_Index);
+      return Results.Success;
+   end COLR_V1_Paint;
+
    function From_Owned_Bytes
      (Data : not null Byte_Array_Access;
       Item : out Face) return Results.Status

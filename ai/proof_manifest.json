@@ -349,7 +349,8 @@
       "assumptions": [
         "Faces use controlled owned/borrowed storage outside SPARK; AUnit covers metadata and views",
         "Public CPAL inspection copies bounded table bytes before generated validation",
-        "Public COLR v0 inspection copies bounded table bytes before generated validation"
+        "Public COLR v0 inspection copies bounded table bytes before generated validation",
+        "Public COLR v1 paint inspection publishes only validated paint node indexes"
       ],
       "unproved_checks": [],
       "justification": "Immutable public face container and table metadata target"

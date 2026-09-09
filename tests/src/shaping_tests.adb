@@ -140,6 +140,7 @@ procedure Shaping_Tests is
    use type Shaping.OpenType.Layout.Lookup_Kind;
    use type Shaping.OpenType.Metrics.Metric_Kind;
    use type Shaping.OpenType.Names.Name_ID;
+   use type Shaping.Paint_Node_Index;
    use type Shaping.Palette_Index;
    use type Shaping.Position_Value;
    use type Shaping.Scripts.Script_ID;
@@ -1711,6 +1712,10 @@ begin
       Layer : Shaping.OpenType.Color.COLR_V0_Layer;
       COLR_Face : Shaping.Faces.Face;
       Public_Layer_Count : Natural;
+      COLR_V1_Font_Data : aliased Shaping.Byte_Array := [1 .. 92 => 0];
+      COLR_V1_Face : Shaping.Faces.Face;
+      Public_Paint_Count : Natural;
+      Public_Paint_Index : Shaping.Paint_Node_Index;
       Paint_Node : Shaping.OpenType.Color.Paint_Node;
       Variable_Value : Shaping.OpenType.Color.Variable_Value;
       CBLC_Data : aliased Shaping.Byte_Array := [1 .. 56 => 0];
@@ -1983,6 +1988,45 @@ begin
           (COLR_Table, Positive (Shaping.Generated.OpenType_COLR.Base_Paint (COLR_Table, 1)));
       Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_Layers,
               "generated colr v1 layers paint");
+      Status :=
+        Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+          (Output => COLR_V1_Font_Data'Unchecked_Access,
+           Table_Tag => 16#434F_4C52#,
+           Payload => COLR_V1_Data,
+           Written => Written);
+      Assert (Shaping.Results.Is_Success (Status), "public colr v1 sfnt builds");
+      Status := Shaping.Faces.From_Owned_Bytes (COLR_V1_Font_Data'Unchecked_Access, COLR_V1_Face);
+      Assert (Shaping.Results.Is_Success (Status), "public colr v1 face validates");
+      Status := Shaping.Faces.COLR_V1_Paint_Count (COLR_V1_Face, 0, Public_Paint_Count);
+      Assert (Shaping.Results.Is_Success (Status), "public colr v1 paint count reads");
+      Assert (Public_Paint_Count = 2, "public colr v1 paint count");
+      Status := Shaping.Faces.COLR_V1_Layer_Paint (COLR_V1_Face, 0, 1, Public_Paint_Index);
+      Assert (Shaping.Results.Is_Success (Status), "public colr v1 layer paint reads");
+      Status := Shaping.Faces.COLR_V1_Paint
+        (COLR_V1_Face, 0, Positive (Public_Paint_Index), Paint_Node);
+      Assert (Shaping.Results.Is_Success (Status), "public colr v1 layer node reads");
+      Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_Solid,
+              "public colr v1 layer node kind");
+      Status := Shaping.Faces.COLR_V1_Base_Paint (COLR_V1_Face, 0, 30, Public_Paint_Index);
+      Assert (Shaping.Results.Is_Success (Status), "public colr v1 base paint reads");
+      Status := Shaping.Faces.COLR_V1_Paint
+        (COLR_V1_Face, 0, Positive (Public_Paint_Index), Paint_Node);
+      Assert (Shaping.Results.Is_Success (Status), "public colr v1 base node reads");
+      Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_Layers,
+              "public colr v1 base node kind");
+      Status := Shaping.Faces.COLR_V1_Base_Paint (COLR_V1_Face, 0, 99, Public_Paint_Index);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "public colr v1 rejects missing base glyph");
+      Assert (Public_Paint_Index = 0, "public colr v1 rejected base clears");
+      Status := Shaping.Faces.COLR_V1_Layer_Paint (COLR_V1_Face, 0, 2, Public_Paint_Index);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "public colr v1 rejects layer index");
+      Assert (Public_Paint_Index = 0, "public colr v1 rejected layer clears");
+      Status := Shaping.Faces.COLR_V1_Paint (COLR_V1_Face, 0, 3, Paint_Node);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "public colr v1 rejects paint index");
+      Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_None,
+              "public colr v1 rejected paint clears");
 
       Broken_COLR_V1_Data := COLR_V1_Data;
       Broken_COLR_V1_Data (63) := 2;

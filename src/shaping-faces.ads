@@ -250,6 +250,52 @@ package Shaping.Faces is
       Layer_Index : Positive;
       Layer       : out OpenType.Color.COLR_V0_Layer) return Results.Status;
 
+   --  Return the number of validated COLR v1 paint nodes.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Count Paint node count when successful.
+   --  @return Success when the COLR v1 table exists and validates.
+   function COLR_V1_Paint_Count
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Count       : out Natural) return Results.Status;
+
+   --  Return the top COLR v1 paint node index for a base glyph.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Base_Glyph Base glyph to inspect.
+   --  @param Paint Paint node index when the base glyph is present.
+   --  @return Success when the COLR v1 table validates and Base_Glyph is present.
+   function COLR_V1_Base_Paint
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Base_Glyph  : Glyph_ID;
+      Paint       : out Paint_Node_Index) return Results.Status;
+
+   --  Return one COLR v1 layer paint node index.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Layer_Index One-based layer-list index.
+   --  @param Paint Paint node index when successful.
+   --  @return Success when the COLR v1 table and layer index validate.
+   function COLR_V1_Layer_Paint
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Layer_Index : Positive;
+      Paint       : out Paint_Node_Index) return Results.Status;
+
+   --  Return one validated COLR v1 paint node.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Paint_Index One-based paint node index.
+   --  @param Paint Paint node when successful.
+   --  @return Success when the COLR v1 table and paint index validate.
+   function COLR_V1_Paint
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Paint_Index : Positive;
+      Paint       : out OpenType.Color.Paint_Node) return Results.Status;
+
    --  Validate and copy face bytes into an immutable owned face.
    --  @param Data Font bytes to copy.
    --  @param Item Face result when validation succeeds.
