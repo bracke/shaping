@@ -44,6 +44,7 @@ is
         (Stored_Tag => [1 => 0, 2 => 0, 3 => 0, 4 => 0],
          Stored_Offset => 0,
          Stored_Length => 0,
+         Stored_Original_Length => 0,
          Stored_Checksum => 0);
    end Empty_Table_Info;
 
@@ -81,6 +82,7 @@ is
         (Stored_Tag => To_Table_Tag (Info.Tag),
          Stored_Offset => Shaping.Table_Offset (Info.Offset),
          Stored_Length => Shaping.Table_Length (Info.Length),
+         Stored_Original_Length => Shaping.Table_Length (Info.Original_Length),
          Stored_Checksum => Info.Checksum);
    end To_Table_Info;
 
@@ -404,6 +406,11 @@ is
    begin
       return Info.Stored_Length;
    end Length;
+
+   function Original_Length (Info : Table_Info) return Table_Length is
+   begin
+      return Info.Stored_Original_Length;
+   end Original_Length;
 
    function Checksum (Info : Table_Info) return Interfaces.Unsigned_32 is
    begin

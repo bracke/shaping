@@ -167,6 +167,11 @@ is
    --  @return Reconstructed table length.
    function Length (Info : Table_Info) return Table_Length;
 
+   --  Return the original reconstructed table length.
+   --  @param Info Table metadata to inspect.
+   --  @return Reconstructed table length from the WOFF2 directory.
+   function Original_Length (Info : Table_Info) return Table_Length;
+
    --  Return the stored checksum when the container records one.
    --  @param Info Table metadata to inspect.
    --  @return Zero for WOFF2 directory records.
@@ -185,6 +190,7 @@ private
       Stored_Tag : Shaping.Tags.Table_Tag;
       Stored_Offset : Table_Offset;
       Stored_Length : Table_Length;
+      Stored_Original_Length : Table_Length;
       Stored_Checksum : Interfaces.Unsigned_32;
    end record;
 

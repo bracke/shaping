@@ -8198,8 +8198,23 @@ begin
            "public woff table payload offset");
    Assert (Shaping.Containers.WOFF.Length (Public_WOFF_Table) = 4,
            "public woff compressed table length");
+   Assert (Shaping.Containers.WOFF.Original_Length (Public_WOFF_Table) = 4,
+           "public woff original table length");
    Assert (Shaping.Containers.WOFF.Checksum (Public_WOFF_Table) = 16#1234_5678#,
            "public woff checksum");
+   declare
+      WOFF_With_Compressed_Table : aliased Shaping.Byte_Array := WOFF_Data;
+   begin
+      WOFF_With_Compressed_Table (60) := 6;
+      Status :=
+        Shaping.Containers.WOFF.Table
+          (WOFF_With_Compressed_Table'Unchecked_Access, 1, Public_WOFF_Table);
+      Assert (Shaping.Results.Is_Success (Status), "public woff compressed table metadata succeeds");
+      Assert (Shaping.Containers.WOFF.Length (Public_WOFF_Table) = 4,
+              "public woff compressed table metadata length");
+      Assert (Shaping.Containers.WOFF.Original_Length (Public_WOFF_Table) = 6,
+              "public woff compressed table metadata original length");
+   end;
    Status :=
      Shaping.Containers.WOFF.Find_Table
        (WOFF_Data'Unchecked_Access, Head_Tag, Public_WOFF_Table);
@@ -8258,6 +8273,8 @@ begin
            "public woff table rejects bad index");
    Assert (Shaping.Containers.WOFF.Offset (Public_WOFF_Table) = 0,
            "public woff table failure clears offset");
+   Assert (Shaping.Containers.WOFF.Original_Length (Public_WOFF_Table) = 0,
+           "public woff table failure clears original length");
    Status :=
      Shaping.Containers.WOFF.Validate_Bytes
        (Font_Data'Unchecked_Access, Public_WOFF_Status, Public_Table_Count);
@@ -8391,6 +8408,8 @@ begin
            "public woff2 table stream offset");
    Assert (Shaping.Containers.WOFF2.Length (Public_WOFF2_Table) = 4,
            "public woff2 original table length");
+   Assert (Shaping.Containers.WOFF2.Original_Length (Public_WOFF2_Table) = 4,
+           "public woff2 table original length accessor");
    Assert (Shaping.Containers.WOFF2.Checksum (Public_WOFF2_Table) = 0,
            "public woff2 checksum default");
    Status :=
@@ -8451,6 +8470,8 @@ begin
            "public woff2 table rejects bad index");
    Assert (Shaping.Containers.WOFF2.Length (Public_WOFF2_Table) = 0,
            "public woff2 table failure clears length");
+   Assert (Shaping.Containers.WOFF2.Original_Length (Public_WOFF2_Table) = 0,
+           "public woff2 table failure clears original length");
    Status :=
      Shaping.Containers.WOFF2.Validate_Bytes
        (Font_Data'Unchecked_Access, Public_WOFF2_Status, Public_Table_Count);

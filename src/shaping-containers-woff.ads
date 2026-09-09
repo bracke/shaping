@@ -162,6 +162,11 @@ is
    --  @return Table payload length.
    function Length (Info : Table_Info) return Table_Length;
 
+   --  Return the reconstructed table length.
+   --  @param Info Table metadata to inspect.
+   --  @return Original table length from the WOFF directory.
+   function Original_Length (Info : Table_Info) return Table_Length;
+
    --  Return the stored OpenType checksum for the reconstructed table.
    --  @param Info Table metadata to inspect.
    --  @return Table checksum from the WOFF directory.
@@ -179,6 +184,7 @@ private
       Stored_Tag : Shaping.Tags.Table_Tag;
       Stored_Offset : Table_Offset;
       Stored_Length : Table_Length;
+      Stored_Original_Length : Table_Length;
       Stored_Checksum : Interfaces.Unsigned_32;
    end record;
 

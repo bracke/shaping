@@ -120,7 +120,7 @@
     },
     {
       "id": "INV-WOFF-PUBLIC-TABLE-001",
-      "statement": "Public WOFF table metadata is returned only after checked structural validation succeeds.",
+      "statement": "Public WOFF table metadata includes compressed and original lengths after validation.",
       "enforcing_package": "Shaping.Containers.WOFF",
       "aunit_coverage": ["SFNT_Container_Tests"],
       "proof_coverage": "ai/proof_manifest.json",
@@ -129,7 +129,7 @@
     },
     {
       "id": "INV-WOFF2-PUBLIC-TABLE-001",
-      "statement": "Public WOFF2 table metadata is returned only after checked structural validation succeeds.",
+      "statement": "Public WOFF2 table metadata includes deterministic reconstructed length after validation.",
       "enforcing_package": "Shaping.Containers.WOFF2",
       "aunit_coverage": ["SFNT_Container_Tests"],
       "proof_coverage": "ai/proof_manifest.json",

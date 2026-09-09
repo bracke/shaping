@@ -39,7 +39,7 @@ record by one-based index only after the same structural validation succeeds.
 `Find_Table` and `Contains_Table` provide tag-based lookup through strict
 four-byte Ada tag values.  The public metadata exposes the table tag,
 compressed payload offset, compressed payload length, and reconstructed
-OpenType checksum, and clears the metadata on failure.
+OpenType length and checksum, and clears the metadata on failure.
 `Header` exposes validated header metadata: wrapped SFNT flavor, declared
 container length, table count, and total reconstructed SFNT size.  Header
 metadata is cleared on failure.
@@ -84,7 +84,8 @@ record by one-based index only after the same structural validation succeeds.
 four-byte Ada tag values.  The public metadata exposes the expanded table tag,
 reconstructed stream offset where available, reconstructed length, and a zero
 checksum value because WOFF2 directory entries do not carry OpenType table
-checksums.  Metadata is cleared on failure.
+checksums.  Its original-length accessor returns the same reconstructed length.
+Metadata is cleared on failure.
 `Header` exposes validated header metadata: wrapped SFNT flavor, declared
 container length, table count, total reconstructed SFNT size, and compressed
 font stream size.  Header metadata is cleared on failure.
