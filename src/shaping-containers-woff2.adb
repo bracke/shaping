@@ -591,6 +591,11 @@ is
       return Info.Stored_Transform_Version /= 0;
    end Is_Transformed;
 
+   function Has_Readable_Table_Data (Info : Table_Info) return Boolean is
+   begin
+      return Info.Stored_Length > 0 and then not Is_Transformed (Info);
+   end Has_Readable_Table_Data;
+
    function Checksum (Info : Table_Info) return Interfaces.Unsigned_32 is
    begin
       return Info.Stored_Checksum;

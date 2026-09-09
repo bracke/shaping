@@ -245,6 +245,11 @@ is
    --  @return True when the table record declares a nonzero transform version.
    function Is_Transformed (Info : Table_Info) return Boolean;
 
+   --  Return whether the WOFF2 table payload can be read without reconstruction.
+   --  @param Info Table metadata to inspect.
+   --  @return True when the payload is nonempty and untransformed.
+   function Has_Readable_Table_Data (Info : Table_Info) return Boolean;
+
    --  Return the stored checksum when the container records one.
    --  @param Info Table metadata to inspect.
    --  @return Zero for WOFF2 directory records.

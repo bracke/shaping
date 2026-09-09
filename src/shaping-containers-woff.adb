@@ -562,6 +562,11 @@ is
       return Info.Stored_Length < Info.Stored_Original_Length;
    end Is_Compressed;
 
+   function Has_Readable_Table_Data (Info : Table_Info) return Boolean is
+   begin
+      return Info.Stored_Length > 0 and then not Is_Compressed (Info);
+   end Has_Readable_Table_Data;
+
    function Checksum (Info : Table_Info) return Interfaces.Unsigned_32 is
    begin
       return Info.Stored_Checksum;

@@ -299,6 +299,24 @@
       "failure_behavior": "false for empty block metadata"
     },
     {
+      "id": "INV-WOFF-PUBLIC-TABLE-READABLE-001",
+      "statement": "Public WOFF readable-table state is true only for nonempty uncompressed payloads.",
+      "enforcing_package": "Shaping.Containers.WOFF",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "false for cleared table metadata"
+    },
+    {
+      "id": "INV-WOFF2-PUBLIC-TABLE-READABLE-001",
+      "statement": "Public WOFF2 readable-table state is true only for nonempty untransformed payloads.",
+      "enforcing_package": "Shaping.Containers.WOFF2",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "false for cleared table metadata"
+    },
+    {
       "id": "INV-SFNT-CHECKSUM-ADJUSTMENT-001",
       "statement": "Serialized head tables with a checkSumAdjustment field make the whole-font checksum canonical.",
       "enforcing_package": "Shaping.Internal.SFNT_Serialization",

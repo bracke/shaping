@@ -45,6 +45,8 @@ reconstructed table.
 `Read_Table_Byte` exposes bounded reads from validated uncompressed table
 payloads and returns `Unsupported_Format` for compressed payloads until WOFF
 reconstruction is implemented behind the validated face boundary.
+`Has_Readable_Table_Data` reports the same readable-table condition without
+performing a byte read.
 `Header` exposes validated header metadata: wrapped SFNT flavor, declared
 container length, table count, and total reconstructed SFNT size.  Header
 metadata is cleared on failure.  Header flavor classification recognizes
@@ -87,6 +89,8 @@ order and validated against the declared compressed stream bounds.
 `Read_Table_Byte` exposes bounded reads from validated untransformed table
 stream payloads and returns `Unsupported_Format` for transformed records until
 WOFF2 reconstruction is implemented behind the validated face boundary.
+`Has_Readable_Table_Data` reports the same readable-table condition without
+performing a byte read.
 The WOFF2 subset tests cover both one-byte and multi-byte Base128 length
 encodings.
 

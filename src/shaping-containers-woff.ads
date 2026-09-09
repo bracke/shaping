@@ -230,6 +230,11 @@ is
    --  @return True when the stored payload length is shorter than the original length.
    function Is_Compressed (Info : Table_Info) return Boolean;
 
+   --  Return whether the WOFF table payload can be read without reconstruction.
+   --  @param Info Table metadata to inspect.
+   --  @return True when the payload is nonempty and uncompressed.
+   function Has_Readable_Table_Data (Info : Table_Info) return Boolean;
+
    --  Return the stored OpenType checksum for the reconstructed table.
    --  @param Info Table metadata to inspect.
    --  @return Table checksum from the WOFF directory.

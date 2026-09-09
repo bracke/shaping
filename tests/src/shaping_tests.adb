@@ -8224,6 +8224,8 @@ begin
            "public woff original table length");
    Assert (not Shaping.Containers.WOFF.Is_Compressed (Public_WOFF_Table),
            "public woff direct table is not compressed");
+   Assert (Shaping.Containers.WOFF.Has_Readable_Table_Data (Public_WOFF_Table),
+           "public woff direct table is readable");
    Assert (Shaping.Containers.WOFF.Checksum (Public_WOFF_Table) = 16#1234_5678#,
            "public woff checksum");
    Status :=
@@ -8251,6 +8253,8 @@ begin
               "public woff compressed table metadata original length");
       Assert (Shaping.Containers.WOFF.Is_Compressed (Public_WOFF_Table),
               "public woff compressed table predicate");
+      Assert (not Shaping.Containers.WOFF.Has_Readable_Table_Data (Public_WOFF_Table),
+              "public woff compressed table is not readable");
       Status :=
         Shaping.Containers.WOFF.Read_Table_Byte
           (WOFF_With_Compressed_Table'Unchecked_Access, Public_WOFF_Table, 0, Byte_Value);
@@ -8270,6 +8274,8 @@ begin
        (WOFF_Data'Unchecked_Access, Shaping.Tags.Table_GDEF, Public_WOFF_Table);
    Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
            "public woff find table rejects missing tag");
+   Assert (not Shaping.Containers.WOFF.Has_Readable_Table_Data (Public_WOFF_Table),
+           "public woff cleared table is not readable");
    Assert (not Shaping.Containers.WOFF.Contains_Table (WOFF_Data'Unchecked_Access, Shaping.Tags.Table_GDEF),
            "public woff does not contain gdef");
    Assert (Shaping.Containers.WOFF.Checksum (Public_WOFF_Table) = 0,
@@ -8516,6 +8522,8 @@ begin
            "public woff2 untransformed table transform version");
    Assert (not Shaping.Containers.WOFF2.Is_Transformed (Public_WOFF2_Table),
            "public woff2 untransformed table predicate");
+   Assert (Shaping.Containers.WOFF2.Has_Readable_Table_Data (Public_WOFF2_Table),
+           "public woff2 untransformed table is readable");
    Assert (Shaping.Containers.WOFF2.Checksum (Public_WOFF2_Table) = 0,
            "public woff2 checksum default");
    Status :=
@@ -8548,6 +8556,8 @@ begin
               "public woff2 transformed table transform version");
       Assert (Shaping.Containers.WOFF2.Is_Transformed (Public_WOFF2_Table),
               "public woff2 transformed table predicate");
+      Assert (not Shaping.Containers.WOFF2.Has_Readable_Table_Data (Public_WOFF2_Table),
+              "public woff2 transformed table is not readable");
       Status :=
         Shaping.Containers.WOFF2.Read_Table_Byte
           (WOFF2_With_Transform'Unchecked_Access, Public_WOFF2_Table, 0, Byte_Value);
