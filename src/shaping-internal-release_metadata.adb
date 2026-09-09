@@ -98,6 +98,55 @@ is
       return Results.Failure (Errors.Invalid_Text);
    end Validate_DSL_Schema_Summary;
 
+   function Validate_File_Role_Map
+     (Source : not null access constant String) return Results.Status
+   is
+   begin
+      if Contains (Source.all, """schema_version"": 1")
+        and then Contains (Source.all, """role_groups""")
+        and then Contains (Source.all, """ROLE-ROOT-MANIFESTS""")
+        and then Contains (Source.all, """ROLE-PUBLIC-API""")
+        and then Contains (Source.all, """ROLE-INTERNAL-RUNTIME""")
+        and then Contains (Source.all, """ROLE-DSL-TOOLING""")
+        and then Contains (Source.all, """ROLE-DEFINITIONS""")
+        and then Contains (Source.all, """ROLE-GENERATED-SOURCES""")
+        and then Contains (Source.all, """ROLE-TESTS""")
+        and then Contains (Source.all, """ROLE-TOOLS""")
+        and then Contains (Source.all, """ROLE-EXAMPLES""")
+        and then Contains (Source.all, """ROLE-BENCHMARKS""")
+        and then Contains (Source.all, """ROLE-CONFORMANCE""")
+        and then Contains (Source.all, """ROLE-DOCUMENTATION""")
+        and then Contains (Source.all, """ROLE-AI-METADATA""")
+      then
+         return Results.Success;
+      end if;
+
+      return Results.Failure (Errors.Invalid_Text);
+   end Validate_File_Role_Map;
+
+   function Validate_Invariant_Registry
+     (Source : not null access constant String) return Results.Status
+   is
+   begin
+      if Contains (Source.all, """schema_version"": 1")
+        and then Contains (Source.all, """invariants""")
+        and then Contains (Source.all, """id""")
+        and then Contains (Source.all, """statement""")
+        and then Contains (Source.all, """enforcing_package""")
+        and then Contains (Source.all, """aunit_coverage""")
+        and then Contains (Source.all, """proof_coverage"": ""ai/proof_manifest.json""")
+        and then Contains (Source.all, """release_gate"": true")
+        and then Contains (Source.all, """failure_behavior""")
+        and then Contains (Source.all, """INV-BYTE-BOUNDS-001""")
+        and then Contains (Source.all, """INV-ARITH-001""")
+        and then Contains (Source.all, """INV-SFNT-DIRECTORY-001""")
+      then
+         return Results.Success;
+      end if;
+
+      return Results.Failure (Errors.Invalid_Text);
+   end Validate_Invariant_Registry;
+
    function Validate_Dependency_Manifest
      (Source : not null access constant String) return Results.Status
    is
@@ -226,6 +275,30 @@ is
 
       return Results.Failure (Errors.Invalid_Text);
    end Validate_Prohibited_Patterns;
+
+   function Validate_Proof_Manifest
+     (Source : not null access constant String) return Results.Status
+   is
+   begin
+      if Contains (Source.all, """schema_version"": 1")
+        and then Contains (Source.all, """proof_tool"": ""GNATprove""")
+        and then Contains (Source.all, """release_gate"": true")
+        and then Contains
+          (Source.all, """command"": ""alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0""")
+        and then Contains
+          (Source.all, """command"": ""alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0""")
+        and then Contains (Source.all, """status"": ""passed""")
+        and then Contains (Source.all, """flow_checks""")
+        and then Contains (Source.all, """flow_checks_proved""")
+        and then Contains (Source.all, """targets""")
+        and then Contains (Source.all, """proof_level"": ""flow""")
+        and then Contains (Source.all, """unproved_checks"": []")
+      then
+         return Results.Success;
+      end if;
+
+      return Results.Failure (Errors.Invalid_Text);
+   end Validate_Proof_Manifest;
 
    function Validate_Standards_Baseline
      (Source : not null access constant String) return Results.Status

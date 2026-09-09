@@ -108,22 +108,31 @@ procedure Shaping_Tool is
       API_Buffer : String (1 .. 8_192) := [others => Character'Val (0)];
       Contract_Buffer : String (1 .. 4_096) := [others => Character'Val (0)];
       DSL_Buffer : String (1 .. 4_096) := [others => Character'Val (0)];
+      File_Role_Buffer : String (1 .. 16_384) := [others => Character'Val (0)];
+      Invariant_Buffer : String (1 .. 262_144) := [others => Character'Val (0)];
       Package_Buffer : String (1 .. 4_096) := [others => Character'Val (0)];
       Platform_Buffer : String (1 .. 4_096) := [others => Character'Val (0)];
+      Proof_Buffer : String (1 .. 65_536) := [others => Character'Val (0)];
       Standards_Buffer : String (1 .. 4_096) := [others => Character'Val (0)];
       API_Last : Natural := 0;
       Contract_Last : Natural := 0;
       DSL_Last : Natural := 0;
+      File_Role_Last : Natural := 0;
+      Invariant_Last : Natural := 0;
       Package_Last : Natural := 0;
       Platform_Last : Natural := 0;
+      Proof_Last : Natural := 0;
       Standards_Last : Natural := 0;
    begin
       if not Read_File ("ai/api_manifest.json", API_Buffer, API_Last)
         or else not Read_File ("ai/contract_summary.json", Contract_Buffer, Contract_Last)
         or else not Read_File ("ai/dsl_schema_summary.json", DSL_Buffer, DSL_Last)
+        or else not Read_File ("ai/file_role_map.json", File_Role_Buffer, File_Role_Last)
+        or else not Read_File ("ai/invariant_registry.json", Invariant_Buffer, Invariant_Last)
         or else not Read_File ("ai/package_map.json", Package_Buffer, Package_Last)
         or else not Read_File
           ("ai/platform_capability_matrix.json", Platform_Buffer, Platform_Last)
+        or else not Read_File ("ai/proof_manifest.json", Proof_Buffer, Proof_Last)
         or else not Read_File ("ai/standards_baseline.json", Standards_Buffer, Standards_Last)
       then
          return False;
@@ -133,8 +142,11 @@ procedure Shaping_Tool is
          API_Source : aliased constant String := API_Buffer (1 .. API_Last);
          Contract_Source : aliased constant String := Contract_Buffer (1 .. Contract_Last);
          DSL_Source : aliased constant String := DSL_Buffer (1 .. DSL_Last);
+         File_Role_Source : aliased constant String := File_Role_Buffer (1 .. File_Role_Last);
+         Invariant_Source : aliased constant String := Invariant_Buffer (1 .. Invariant_Last);
          Package_Source : aliased constant String := Package_Buffer (1 .. Package_Last);
          Platform_Source : aliased constant String := Platform_Buffer (1 .. Platform_Last);
+         Proof_Source : aliased constant String := Proof_Buffer (1 .. Proof_Last);
          Standards_Source : aliased constant String := Standards_Buffer (1 .. Standards_Last);
          API_Status : constant Shaping.Results.Status :=
            Shaping.Internal.Release_Metadata.Validate_API_Manifest
@@ -145,12 +157,21 @@ procedure Shaping_Tool is
          DSL_Status : constant Shaping.Results.Status :=
            Shaping.Internal.Release_Metadata.Validate_DSL_Schema_Summary
              (DSL_Source'Unchecked_Access);
+         File_Role_Status : constant Shaping.Results.Status :=
+           Shaping.Internal.Release_Metadata.Validate_File_Role_Map
+             (File_Role_Source'Unchecked_Access);
+         Invariant_Status : constant Shaping.Results.Status :=
+           Shaping.Internal.Release_Metadata.Validate_Invariant_Registry
+             (Invariant_Source'Unchecked_Access);
          Package_Status : constant Shaping.Results.Status :=
            Shaping.Internal.Release_Metadata.Validate_Package_Map
              (Package_Source'Unchecked_Access);
          Platform_Status : constant Shaping.Results.Status :=
            Shaping.Internal.Release_Metadata.Validate_Platform_Capability_Matrix
              (Platform_Source'Unchecked_Access);
+         Proof_Status : constant Shaping.Results.Status :=
+           Shaping.Internal.Release_Metadata.Validate_Proof_Manifest
+             (Proof_Source'Unchecked_Access);
          Standards_Status : constant Shaping.Results.Status :=
            Shaping.Internal.Release_Metadata.Validate_Standards_Baseline
              (Standards_Source'Unchecked_Access);
@@ -158,8 +179,11 @@ procedure Shaping_Tool is
          return Shaping.Results.Is_Success (API_Status)
            and then Shaping.Results.Is_Success (Contract_Status)
            and then Shaping.Results.Is_Success (DSL_Status)
+           and then Shaping.Results.Is_Success (File_Role_Status)
+           and then Shaping.Results.Is_Success (Invariant_Status)
            and then Shaping.Results.Is_Success (Package_Status)
            and then Shaping.Results.Is_Success (Platform_Status)
+           and then Shaping.Results.Is_Success (Proof_Status)
            and then Shaping.Results.Is_Success (Standards_Status);
       end;
    end AI_Metadata_Check;

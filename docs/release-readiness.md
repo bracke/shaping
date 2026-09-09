@@ -15,6 +15,7 @@ The Ada release-check path validates:
 * release-gate and V1 qualification metadata;
 * AI API manifest, package map, and public contract metadata;
 * AI standards baseline, DSL schema summary, and platform target metadata;
+* AI file-role map, invariant registry, and proof manifest metadata;
 * subordinate examples crate manifests, entry points, and public-API-only usage;
 * expected-difference registry policy.
 

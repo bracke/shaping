@@ -21,6 +21,18 @@ is
    function Validate_DSL_Schema_Summary
      (Source : not null access constant String) return Results.Status;
 
+   --  Validate the AI-consumable file-role map.
+   --  @param Source File-role map source text.
+   --  @return Success when required repository role groups are present.
+   function Validate_File_Role_Map
+     (Source : not null access constant String) return Results.Status;
+
+   --  Validate the invariant registry metadata.
+   --  @param Source Invariant registry source text.
+   --  @return Success when required invariant fields and release gates are present.
+   function Validate_Invariant_Registry
+     (Source : not null access constant String) return Results.Status;
+
    --  Validate the dependency policy manifest used by release checks.
    --  @param Source Dependency manifest source text.
    --  @return Success when required dependency policy fields are present.
@@ -49,6 +61,12 @@ is
    --  @param Source Prohibited-pattern manifest source text.
    --  @return Success when required prohibited implementation shortcuts are present.
    function Validate_Prohibited_Patterns
+     (Source : not null access constant String) return Results.Status;
+
+   --  Validate the GNATprove manifest metadata.
+   --  @param Source Proof manifest source text.
+   --  @return Success when release-gate proof commands and counts are present.
+   function Validate_Proof_Manifest
      (Source : not null access constant String) return Results.Status;
 
    --  Validate the pinned standards baseline manifest.

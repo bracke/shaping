@@ -7101,6 +7101,29 @@ begin
         & """implemented_declarations"": [],""model_layers"": []}";
       Bad_DSL_Schema : aliased constant String :=
         "{""schema_version"": 1,""short_name"": ""Other-DSL""}";
+      Good_File_Role_Map : aliased constant String :=
+        "{""schema_version"": 1,""role_groups"": [""ROLE-ROOT-MANIFESTS"","
+        & """ROLE-PUBLIC-API"",""ROLE-INTERNAL-RUNTIME"",""ROLE-DSL-TOOLING"","
+        & """ROLE-DEFINITIONS"",""ROLE-GENERATED-SOURCES"",""ROLE-TESTS"","
+        & """ROLE-TOOLS"",""ROLE-EXAMPLES"",""ROLE-BENCHMARKS"","
+        & """ROLE-CONFORMANCE"",""ROLE-DOCUMENTATION"",""ROLE-AI-METADATA""]}";
+      Bad_File_Role_Map : aliased constant String :=
+        "{""schema_version"": 1,""role_groups"": [""ROLE-PUBLIC-API""]}";
+      Good_Invariant_Registry : aliased constant String :=
+        "{""schema_version"": 1,""invariants"": [{""id"": ""INV-BYTE-BOUNDS-001"","
+        & """statement"": ""bounds"",""enforcing_package"": ""Shaping.Internal.Byte_Views"","
+        & """aunit_coverage"": [],""proof_coverage"": ""ai/proof_manifest.json"","
+        & """release_gate"": true,""failure_behavior"": ""structured failure""},"
+        & "{""id"": ""INV-ARITH-001"",""statement"": ""arithmetic"","
+        & """enforcing_package"": ""Shaping.Internal.Checked_Arithmetic"","
+        & """aunit_coverage"": [],""proof_coverage"": ""ai/proof_manifest.json"","
+        & """release_gate"": true,""failure_behavior"": ""structured failure""},"
+        & "{""id"": ""INV-SFNT-DIRECTORY-001"",""statement"": ""sfnt"","
+        & """enforcing_package"": ""Shaping.Internal.SFNT"",""aunit_coverage"": [],"
+        & """proof_coverage"": ""ai/proof_manifest.json"",""release_gate"": true,"
+        & """failure_behavior"": ""structured failure""}]}";
+      Bad_Invariant_Registry : aliased constant String :=
+        "{""schema_version"": 1,""invariants"": []}";
       Good_Package_Map : aliased constant String :=
         "{""schema_version"": 1,""public_packages"": [""Shaping"",""Shaping.Errors"","
         & """Shaping.Results"",""Shaping.Tags"",""Shaping.Unicode"",""Shaping.Scripts"","
@@ -7166,6 +7189,14 @@ begin
         & """plugin architecture""]}";
       Bad_Prohibited_Patterns : aliased constant String :=
         "{""schema_version"": 1,""patterns"": [""C API""]}";
+      Good_Proof_Manifest : aliased constant String :=
+        "{""schema_version"": 1,""proof_tool"": ""GNATprove"",""release_gate"": true,"
+        & """command"": ""alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0"","
+        & """command"": ""alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"","
+        & """status"": ""passed"",""flow_checks"": 1,""flow_checks_proved"": 1,"
+        & """targets"": [{""proof_level"": ""flow"",""unproved_checks"": []}]}";
+      Bad_Proof_Manifest : aliased constant String :=
+        "{""schema_version"": 1,""proof_tool"": ""GNATprove"",""status"": ""failed""}";
       Good_License : aliased constant String :=
         "MIT License" & Character'Val (10)
         & "Permission is hereby granted" & Character'Val (10)
@@ -7200,6 +7231,24 @@ begin
           (Bad_DSL_Schema'Unchecked_Access);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
               "dsl schema summary rejects wrong schema");
+      Status :=
+        Shaping.Internal.Release_Metadata.Validate_File_Role_Map
+          (Good_File_Role_Map'Unchecked_Access);
+      Assert (Shaping.Results.Is_Success (Status), "file role map validates");
+      Status :=
+        Shaping.Internal.Release_Metadata.Validate_File_Role_Map
+          (Bad_File_Role_Map'Unchecked_Access);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "file role map rejects incomplete role groups");
+      Status :=
+        Shaping.Internal.Release_Metadata.Validate_Invariant_Registry
+          (Good_Invariant_Registry'Unchecked_Access);
+      Assert (Shaping.Results.Is_Success (Status), "invariant registry validates");
+      Status :=
+        Shaping.Internal.Release_Metadata.Validate_Invariant_Registry
+          (Bad_Invariant_Registry'Unchecked_Access);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "invariant registry rejects missing invariant evidence");
       Status :=
         Shaping.Internal.Release_Metadata.Validate_Package_Map
           (Good_Package_Map'Unchecked_Access);
@@ -7255,6 +7304,15 @@ begin
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
               "prohibited patterns reject incomplete policy");
       Status :=
+        Shaping.Internal.Release_Metadata.Validate_Proof_Manifest
+          (Good_Proof_Manifest'Unchecked_Access);
+      Assert (Shaping.Results.Is_Success (Status), "proof manifest validates");
+      Status :=
+        Shaping.Internal.Release_Metadata.Validate_Proof_Manifest
+          (Bad_Proof_Manifest'Unchecked_Access);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "proof manifest rejects failed proof status");
+      Status :=
         Shaping.Internal.Release_Metadata.Validate_License_Text
           (Good_License'Unchecked_Access);
       Assert (Shaping.Results.Is_Success (Status), "MIT license validates");
@@ -7273,6 +7331,7 @@ begin
         & """current_checks"": [""generated OpenType schema family version-pinned"","
         & """AI API manifest contract and package-map validation"","
         & """AI standards DSL and platform baseline validation"","
+        & """AI file-role invariant and proof manifest validation"","
         & """prohibited implementation shortcut policy validation"","
         & """cryptolib provenance file digest verification"","
         & """expected-difference registry validation"","
