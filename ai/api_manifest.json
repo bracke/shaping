@@ -43,7 +43,7 @@
     {"name": "Shaping.OpenType.Layout", "role": "public GSUB and GPOS lookup taxonomy and images"},
     {"name": "Shaping.OpenType.Metrics", "role": "renderer-neutral metric records, classification, and images"},
     {"name": "Shaping.OpenType.Names", "role": "OpenType name ID classes and images"},
-    {"name": "Shaping.OpenType.Color", "role": "renderer-neutral color-font semantic values"},
+    {"name": "Shaping.OpenType.Color", "role": "renderer-neutral color-font values and images"},
     {
       "name": "Shaping.OpenType.Variations",
       "role": "variable-font axis, map, value, and directory values"

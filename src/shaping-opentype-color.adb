@@ -19,4 +19,38 @@ is
    begin
       return Value.Has_Variation;
    end Has_Variation_Index;
+
+   function Image (Format : Color_Format) return String is
+   begin
+      case Format is
+         when COLR_V0 =>
+            return "COLR-v0";
+         when COLR_V1 =>
+            return "COLR-v1";
+         when CPAL =>
+            return "CPAL";
+         when CBDT_CBLC =>
+            return "CBDT-CBLC";
+         when Sbix =>
+            return "sbix";
+         when SVG =>
+            return "SVG";
+      end case;
+   end Image;
+
+   function Image (Kind : Paint_Kind) return String is
+   begin
+      case Kind is
+         when Paint_None =>
+            return "none";
+         when Paint_Layers =>
+            return "layers";
+         when Paint_Solid =>
+            return "solid";
+         when Paint_Glyph =>
+            return "glyph";
+         when Paint_Color_Glyph =>
+            return "color-glyph";
+      end case;
+   end Image;
 end Shaping.OpenType.Color;

@@ -80,4 +80,14 @@ is
    --  @param Value Variable value to inspect.
    --  @return True when Value carries a delta-set index.
    function Has_Variation_Index (Value : Variable_Value) return Boolean;
+
+   --  Return the canonical locale-neutral image for a color format.
+   --  @param Format Color format to image.
+   --  @return Stable color format name.
+   function Image (Format : Color_Format) return String;
+
+   --  Return the canonical locale-neutral image for a COLR paint kind.
+   --  @param Kind Paint kind to image.
+   --  @return Stable paint kind name.
+   function Image (Kind : Paint_Kind) return String;
 end Shaping.OpenType.Color;

@@ -96,4 +96,5 @@ sbix strike counts and records, plus CBDT opaque payload ranges.
 
 `Shaping.OpenType.Color` defines renderer-neutral palette colors, COLR v0
 layer records, COLR v1 paint nodes, variable-aware scalar values, SVG document
-ranges, and bitmap strike metadata.  It does not expose raw table offsets.
+ranges, bitmap strike metadata, and canonical locale-neutral color-format and
+paint-kind images.  It does not expose raw table offsets.

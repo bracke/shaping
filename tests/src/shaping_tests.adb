@@ -2071,6 +2071,28 @@ begin
       Assert
         (Shaping.OpenType.Color.Has_Variation_Index (Variable_Value),
          "variable color value exposes variation index state");
+      Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.COLR_V0) = "COLR-v0",
+              "color format colr v0 image");
+      Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.COLR_V1) = "COLR-v1",
+              "color format colr v1 image");
+      Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.CPAL) = "CPAL",
+              "color format cpal image");
+      Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.CBDT_CBLC) = "CBDT-CBLC",
+              "color format cbdt cblc image");
+      Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Sbix) = "sbix",
+              "color format sbix image");
+      Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.SVG) = "SVG",
+              "color format svg image");
+      Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_None) = "none",
+              "paint none image");
+      Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Layers) = "layers",
+              "paint layers image");
+      Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Solid) = "solid",
+              "paint solid image");
+      Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Glyph) = "glyph",
+              "paint glyph image");
+      Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Color_Glyph) = "color-glyph",
+              "paint color glyph image");
       Broken_CPAL_Data := CPAL_Data;
       Broken_CPAL_Data (1) := 16#00#;
       Broken_CPAL_Data (2) := 16#01#;
