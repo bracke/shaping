@@ -630,6 +630,8 @@ procedure Shaping_Tests is
    Public_WOFF_Status : Shaping.Containers.WOFF.WOFF_Status;
    Public_WOFF2_Status : Shaping.Containers.WOFF2.WOFF2_Status;
    Public_Table_Count : Natural;
+   Public_WOFF_Table : Shaping.Containers.WOFF.Table_Info;
+   Public_WOFF2_Table : Shaping.Containers.WOFF2.Table_Info;
    DSL_Number : Interfaces.Unsigned_32;
    Sum : Interfaces.Unsigned_32;
    Product : Interfaces.Unsigned_32;
@@ -8167,6 +8169,25 @@ begin
            "public woff byte validation status");
    Assert (Public_Table_Count = 1, "public woff table count");
    Status :=
+     Shaping.Containers.WOFF.Table
+       (WOFF_Data'Unchecked_Access, 1, Public_WOFF_Table);
+   Assert (Shaping.Results.Is_Success (Status), "public woff table metadata succeeds");
+   Assert (Shaping.Tags.Image (Shaping.Tags.Tag_Value (Shaping.Containers.WOFF.Tag (Public_WOFF_Table))) = "head",
+           "public woff table tag");
+   Assert (Shaping.Containers.WOFF.Offset (Public_WOFF_Table) = 64,
+           "public woff table payload offset");
+   Assert (Shaping.Containers.WOFF.Length (Public_WOFF_Table) = 4,
+           "public woff compressed table length");
+   Assert (Shaping.Containers.WOFF.Checksum (Public_WOFF_Table) = 16#1234_5678#,
+           "public woff checksum");
+   Status :=
+     Shaping.Containers.WOFF.Table
+       (WOFF_Data'Unchecked_Access, 2, Public_WOFF_Table);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+           "public woff table rejects bad index");
+   Assert (Shaping.Containers.WOFF.Offset (Public_WOFF_Table) = 0,
+           "public woff table failure clears offset");
+   Status :=
      Shaping.Containers.WOFF.Validate_Bytes
        (Font_Data'Unchecked_Access, Public_WOFF_Status, Public_Table_Count);
    Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
@@ -8174,6 +8195,13 @@ begin
    Assert (Public_WOFF_Status = Shaping.Containers.WOFF.Structurally_Invalid,
            "public woff mismatched format status");
    Assert (Public_Table_Count = 0, "public woff mismatch clears table count");
+   Status :=
+     Shaping.Containers.WOFF.Table
+       (Font_Data'Unchecked_Access, 1, Public_WOFF_Table);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+           "public woff table rejects sfnt");
+   Assert (Shaping.Containers.WOFF.Length (Public_WOFF_Table) = 0,
+           "public woff table mismatch clears length");
 
    Status := Shaping.Faces.From_Owned_Bytes (WOFF_Data'Unchecked_Access, Face);
    Assert (Shaping.Results.Is_Success (Status), "woff face validation succeeds");
@@ -8255,6 +8283,25 @@ begin
            "public woff2 byte validation status");
    Assert (Public_Table_Count = 1, "public woff2 table count");
    Status :=
+     Shaping.Containers.WOFF2.Table
+       (WOFF2_Data'Unchecked_Access, 1, Public_WOFF2_Table);
+   Assert (Shaping.Results.Is_Success (Status), "public woff2 table metadata succeeds");
+   Assert (Shaping.Tags.Image (Shaping.Tags.Tag_Value (Shaping.Containers.WOFF2.Tag (Public_WOFF2_Table))) = "head",
+           "public woff2 known tag expands");
+   Assert (Shaping.Containers.WOFF2.Offset (Public_WOFF2_Table) = 0,
+           "public woff2 table stream offset");
+   Assert (Shaping.Containers.WOFF2.Length (Public_WOFF2_Table) = 4,
+           "public woff2 original table length");
+   Assert (Shaping.Containers.WOFF2.Checksum (Public_WOFF2_Table) = 0,
+           "public woff2 checksum default");
+   Status :=
+     Shaping.Containers.WOFF2.Table
+       (WOFF2_Data'Unchecked_Access, 2, Public_WOFF2_Table);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+           "public woff2 table rejects bad index");
+   Assert (Shaping.Containers.WOFF2.Length (Public_WOFF2_Table) = 0,
+           "public woff2 table failure clears length");
+   Status :=
      Shaping.Containers.WOFF2.Validate_Bytes
        (Font_Data'Unchecked_Access, Public_WOFF2_Status, Public_Table_Count);
    Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
@@ -8262,6 +8309,13 @@ begin
    Assert (Public_WOFF2_Status = Shaping.Containers.WOFF2.Structurally_Invalid,
            "public woff2 mismatched format status");
    Assert (Public_Table_Count = 0, "public woff2 mismatch clears table count");
+   Status :=
+     Shaping.Containers.WOFF2.Table
+       (Font_Data'Unchecked_Access, 1, Public_WOFF2_Table);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+           "public woff2 table rejects sfnt");
+   Assert (Shaping.Containers.WOFF2.Offset (Public_WOFF2_Table) = 0,
+           "public woff2 table mismatch clears offset");
 
    Status := Shaping.Faces.From_Owned_Bytes (WOFF2_Data'Unchecked_Access, Face);
    Assert (Shaping.Results.Is_Success (Status), "woff2 face validation succeeds");

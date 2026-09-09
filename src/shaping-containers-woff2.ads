@@ -1,10 +1,13 @@
+with Interfaces;
 with Shaping.Results;
+with Shaping.Tags;
 
 package Shaping.Containers.WOFF2
   with Pure, SPARK_Mode
 is
    type WOFF2_Status is
      (Not_Inspected, Structurally_Valid, Structurally_Invalid);
+   type Table_Info is private;
 
    Signature : constant Table_Tag := 16#774F_4632#;
 
@@ -42,4 +45,43 @@ is
       Status      : out WOFF2_Status;
       Table_Count : out Natural) return Shaping.Results.Status
       with SPARK_Mode => Off;
+
+   --  Return one validated WOFF2 table-directory record.
+   --  @param Data Immutable WOFF2 container bytes.
+   --  @param Index One-based table index.
+   --  @param Info Table metadata when successful.
+   --  @return Success when Data is a structurally valid WOFF2 container and Index exists.
+   function Table
+     (Data  : not null Shaping.Byte_Array_Access;
+      Index : Positive;
+      Info  : out Table_Info) return Shaping.Results.Status
+      with SPARK_Mode => Off;
+
+   --  Return the table tag.
+   --  @param Info Table metadata to inspect.
+   --  @return Table tag.
+   function Tag (Info : Table_Info) return Shaping.Tags.Table_Tag;
+
+   --  Return the reconstructed table stream offset when available.
+   --  @param Info Table metadata to inspect.
+   --  @return Reconstructed stream offset, or zero for untransformed records.
+   function Offset (Info : Table_Info) return Table_Offset;
+
+   --  Return the reconstructed table length.
+   --  @param Info Table metadata to inspect.
+   --  @return Reconstructed table length.
+   function Length (Info : Table_Info) return Table_Length;
+
+   --  Return the stored checksum when the container records one.
+   --  @param Info Table metadata to inspect.
+   --  @return Zero for WOFF2 directory records.
+   function Checksum (Info : Table_Info) return Interfaces.Unsigned_32;
+
+private
+   type Table_Info is record
+      Stored_Tag : Shaping.Tags.Table_Tag;
+      Stored_Offset : Table_Offset;
+      Stored_Length : Table_Length;
+      Stored_Checksum : Interfaces.Unsigned_32;
+   end record;
 end Shaping.Containers.WOFF2;
