@@ -7100,6 +7100,15 @@ begin
         & """digest_status"": ""verified-by-release-check""}";
       Bad_Provenance_Manifest : aliased constant String :=
         "{""schema_version"": 1,""code_license"": ""unknown""}";
+      Good_Prohibited_Patterns : aliased constant String :=
+        "{""schema_version"": 1,""patterns"": [""C API"",""foreign bindings"","
+        & """non-Ada tooling"",""alternate compression dependency"","
+        & """alternate cryptographic hashing dependency"","
+        & """direct public access to generated internals"",""itemization"","
+        & """bidi"",""fallback"",""layout"",""rendering"",""font discovery"","
+        & """plugin architecture""]}";
+      Bad_Prohibited_Patterns : aliased constant String :=
+        "{""schema_version"": 1,""patterns"": [""C API""]}";
       Good_License : aliased constant String :=
         "MIT License" & Character'Val (10)
         & "Permission is hereby granted" & Character'Val (10)
@@ -7126,6 +7135,15 @@ begin
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
               "provenance manifest rejects unknown license");
       Status :=
+        Shaping.Internal.Release_Metadata.Validate_Prohibited_Patterns
+          (Good_Prohibited_Patterns'Unchecked_Access);
+      Assert (Shaping.Results.Is_Success (Status), "prohibited patterns validate");
+      Status :=
+        Shaping.Internal.Release_Metadata.Validate_Prohibited_Patterns
+          (Bad_Prohibited_Patterns'Unchecked_Access);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Text,
+              "prohibited patterns reject incomplete policy");
+      Status :=
         Shaping.Internal.Release_Metadata.Validate_License_Text
           (Good_License'Unchecked_Access);
       Assert (Shaping.Results.Is_Success (Status), "MIT license validates");
@@ -7142,6 +7160,7 @@ begin
         & """implemented_tool"": ""tools/bin/shaping_tool release-check"","
         & """status"": ""v1-qualified"","
         & """current_checks"": [""generated OpenType schema family version-pinned"","
+        & """prohibited implementation shortcut policy validation"","
         & """cryptolib provenance file digest verification"","
         & """expected-difference registry validation"","
         & """subordinate examples crate public API boundary"","

@@ -8,6 +8,7 @@ The Ada release-check path validates:
 * the MIT license text;
 * dependency policy metadata;
 * prohibited dependency declarations;
+* prohibited implementation shortcut policy metadata;
 * source and generated-output provenance metadata;
 * cryptolib-backed file digest checks for tracked provenance entries;
 * generated OpenType schema family version pinning;

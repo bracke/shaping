@@ -544,14 +544,17 @@ procedure Shaping_Tool is
       License_Buffer : String (1 .. 4_096) := [others => Character'Val (0)];
       Dependency_Buffer : String (1 .. 8_192) := [others => Character'Val (0)];
       Provenance_Buffer : String (1 .. 16_384) := [others => Character'Val (0)];
+      Prohibited_Buffer : String (1 .. 4_096) := [others => Character'Val (0)];
       License_Last : Natural := 0;
       Dependency_Last : Natural := 0;
       Provenance_Last : Natural := 0;
+      Prohibited_Last : Natural := 0;
    begin
       if not Read_File ("LICENSE", License_Buffer, License_Last)
         or else not Read_File ("ai/dependency_manifest.json", Dependency_Buffer, Dependency_Last)
         or else not Read_File
           ("ai/source_provenance_manifest.json", Provenance_Buffer, Provenance_Last)
+        or else not Read_File ("ai/prohibited_patterns.json", Prohibited_Buffer, Prohibited_Last)
       then
          return False;
       end if;
@@ -560,6 +563,7 @@ procedure Shaping_Tool is
          License_Source : aliased constant String := License_Buffer (1 .. License_Last);
          Dependency_Source : aliased constant String := Dependency_Buffer (1 .. Dependency_Last);
          Provenance_Source : aliased constant String := Provenance_Buffer (1 .. Provenance_Last);
+         Prohibited_Source : aliased constant String := Prohibited_Buffer (1 .. Prohibited_Last);
          License_Status : constant Shaping.Results.Status :=
            Shaping.Internal.Release_Metadata.Validate_License_Text
              (License_Source'Unchecked_Access);
@@ -569,10 +573,14 @@ procedure Shaping_Tool is
          Provenance_Status : constant Shaping.Results.Status :=
            Shaping.Internal.Release_Metadata.Validate_Provenance_Manifest
              (Provenance_Source'Unchecked_Access);
+         Prohibited_Status : constant Shaping.Results.Status :=
+           Shaping.Internal.Release_Metadata.Validate_Prohibited_Patterns
+             (Prohibited_Source'Unchecked_Access);
       begin
          return Shaping.Results.Is_Success (License_Status)
            and then Shaping.Results.Is_Success (Dependency_Status)
-           and then Shaping.Results.Is_Success (Provenance_Status);
+           and then Shaping.Results.Is_Success (Provenance_Status)
+           and then Shaping.Results.Is_Success (Prohibited_Status);
       end;
    end Release_Metadata_Check;
 

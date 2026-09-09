@@ -15,6 +15,12 @@ is
    function Validate_Provenance_Manifest
      (Source : not null access constant String) return Results.Status;
 
+   --  Validate the prohibited-pattern policy manifest.
+   --  @param Source Prohibited-pattern manifest source text.
+   --  @return Success when required prohibited implementation shortcuts are present.
+   function Validate_Prohibited_Patterns
+     (Source : not null access constant String) return Results.Status;
+
    --  Validate the repository license text.
    --  @param Source License source text.
    --  @return Success when the MIT license grant and warranty disclaimer are present.

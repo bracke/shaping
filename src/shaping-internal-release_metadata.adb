@@ -78,6 +78,32 @@ is
       return Results.Failure (Errors.Invalid_Text);
    end Validate_Provenance_Manifest;
 
+   function Validate_Prohibited_Patterns
+     (Source : not null access constant String) return Results.Status
+   is
+   begin
+      if Contains (Source.all, """schema_version"": 1")
+        and then Contains (Source.all, """patterns""")
+        and then Contains (Source.all, """C API""")
+        and then Contains (Source.all, """foreign bindings""")
+        and then Contains (Source.all, """non-Ada tooling""")
+        and then Contains (Source.all, """alternate compression dependency""")
+        and then Contains (Source.all, """alternate cryptographic hashing dependency""")
+        and then Contains (Source.all, """direct public access to generated internals""")
+        and then Contains (Source.all, """itemization""")
+        and then Contains (Source.all, """bidi""")
+        and then Contains (Source.all, """fallback""")
+        and then Contains (Source.all, """layout""")
+        and then Contains (Source.all, """rendering""")
+        and then Contains (Source.all, """font discovery""")
+        and then Contains (Source.all, """plugin architecture""")
+      then
+         return Results.Success;
+      end if;
+
+      return Results.Failure (Errors.Invalid_Text);
+   end Validate_Prohibited_Patterns;
+
    function Validate_License_Text
      (Source : not null access constant String) return Results.Status
    is
