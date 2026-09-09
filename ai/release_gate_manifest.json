@@ -18,6 +18,7 @@
       "capability closure metadata validation",
       "license metadata validation",
       "dependency policy metadata validation",
+      "dependency subordinate crate and prohibited runtime validation",
       "provenance metadata validation",
       "prohibited implementation shortcut policy validation",
       "cryptolib provenance file digest verification",

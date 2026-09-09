@@ -7161,7 +7161,10 @@ begin
         & """project_logic_language"": ""Ada"",""normal_build_runs_generators"": false,"
         & """known_ada_crate_constraints_are_exact"": true,""dependencies"": ["
         & """cryptolib"",""zlib"",""project_tools"",""i18n"",""aunit 26.0.0""],"
+        & """subordinate_crates"": [""shaping_tests"",""shaping_tools"","
+        & """shaping_examples"",""shaping_benchmarks"",""shaping_conformance""],"
         & """prohibited_dependencies"": [""HarfBuzz runtime dependency"","
+        & """FreeType"",""Core Text"",""DirectWrite"",""Uniscribe"",""Fontconfig"","
         & """non-Ada generator tooling"",""alternate compression library"","
         & """alternate cryptographic hash library""]}";
       Bad_Dependency_Manifest : aliased constant String :=
@@ -7332,6 +7335,7 @@ begin
         & """AI API manifest contract and package-map validation"","
         & """AI standards DSL and platform baseline validation"","
         & """AI file-role invariant and proof manifest validation"","
+        & """dependency subordinate crate and prohibited runtime validation"","
         & """subordinate benchmark crate entry-point validation"","
         & """subordinate conformance crate entry-point validation"","
         & """prohibited implementation shortcut policy validation"","
