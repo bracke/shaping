@@ -8,6 +8,10 @@ is
    use type Interfaces.Unsigned_32;
    use type Interfaces.Unsigned_64;
 
+   Signature_TrueType : constant Flavor_Value := 16#0001_0000#;
+   Signature_OTTO : constant Flavor_Value := 16#4F54_544F#;
+   Signature_True : constant Flavor_Value := 16#7472_7565#;
+
    function Empty_Header_Info return Header_Info;
 
    function Empty_Table_Info return Table_Info;
@@ -274,6 +278,37 @@ is
    begin
       return Info.Stored_Flavor;
    end Flavor;
+
+   function Classify_Flavor (Value : Flavor_Value) return Flavor_Kind is
+   begin
+      if Value = Signature_TrueType or else Value = Signature_True then
+         return TrueType_Flavor;
+      elsif Value = Signature_OTTO then
+         return CFF_Flavor;
+      end if;
+
+      return Unknown_Flavor;
+   end Classify_Flavor;
+
+   function Flavor_Category (Info : Header_Info) return Flavor_Kind is
+   begin
+      return Classify_Flavor (Info.Stored_Flavor);
+   end Flavor_Category;
+
+   function Is_TrueType (Value : Flavor_Value) return Boolean is
+   begin
+      return Classify_Flavor (Value) = TrueType_Flavor;
+   end Is_TrueType;
+
+   function Is_CFF (Value : Flavor_Value) return Boolean is
+   begin
+      return Classify_Flavor (Value) = CFF_Flavor;
+   end Is_CFF;
+
+   function Is_CFF2 (Value : Flavor_Value) return Boolean is
+   begin
+      return Classify_Flavor (Value) = CFF2_Flavor;
+   end Is_CFF2;
 
    function Declared_Length (Info : Header_Info) return Byte_Count is
    begin

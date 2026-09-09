@@ -245,6 +245,24 @@
       "failure_behavior": "zero byte with structured failure status"
     },
     {
+      "id": "INV-WOFF-PUBLIC-FLAVOR-001",
+      "statement": "Public WOFF header flavor classification is deterministic and does not infer CFF2 state.",
+      "enforcing_package": "Shaping.Containers.WOFF",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "unknown flavor category"
+    },
+    {
+      "id": "INV-WOFF2-PUBLIC-FLAVOR-001",
+      "statement": "Public WOFF2 header flavor classification is deterministic and does not infer CFF2 state.",
+      "enforcing_package": "Shaping.Containers.WOFF2",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "unknown flavor category"
+    },
+    {
       "id": "INV-SFNT-CHECKSUM-ADJUSTMENT-001",
       "statement": "Serialized head tables with a checkSumAdjustment field make the whole-font checksum canonical.",
       "enforcing_package": "Shaping.Internal.SFNT_Serialization",

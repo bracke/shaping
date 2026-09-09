@@ -33,11 +33,11 @@
     {"name": "Shaping.Containers", "role": "container format classification helpers"},
     {
       "name": "Shaping.Containers.WOFF",
-      "role": "WOFF signature, byte validation, header, table, block metadata, and block byte reads"
+      "role": "WOFF signature, byte validation, header flavor, table, block metadata, and block byte reads"
     },
     {
       "name": "Shaping.Containers.WOFF2",
-      "role": "WOFF2 signature, byte validation, header, table, block metadata, and block byte reads"
+      "role": "WOFF2 signature, byte validation, header flavor, table, block metadata, and block byte reads"
     },
     {"name": "Shaping.OpenType", "role": "OpenType table status classification"},
     {"name": "Shaping.OpenType.Layout", "role": "public GSUB and GPOS lookup taxonomy"},

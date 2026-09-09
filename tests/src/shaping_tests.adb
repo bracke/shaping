@@ -88,8 +88,10 @@ procedure Shaping_Tests is
    use type Ada.Directories.File_Size;
    use type Interfaces.Unsigned_32;
    use type Shaping.Containers.Container_Format;
+   use type Shaping.Containers.WOFF.Flavor_Kind;
    use type Shaping.Containers.WOFF.Flavor_Value;
    use type Shaping.Containers.WOFF.WOFF_Status;
+   use type Shaping.Containers.WOFF2.Flavor_Kind;
    use type Shaping.Containers.WOFF2.Flavor_Value;
    use type Shaping.Containers.WOFF2.WOFF2_Status;
    use type Shaping.Byte;
@@ -8189,6 +8191,19 @@ begin
    Assert (Shaping.Results.Is_Success (Status), "public woff header metadata succeeds");
    Assert (Shaping.Containers.WOFF.Flavor (Public_WOFF_Header) = 16#0001_0000#,
            "public woff header flavor");
+   Assert (Shaping.Containers.WOFF.Flavor_Category (Public_WOFF_Header) =
+           Shaping.Containers.WOFF.TrueType_Flavor,
+           "public woff header flavor category");
+   Assert (Shaping.Containers.WOFF.Is_TrueType (Shaping.Containers.WOFF.Flavor (Public_WOFF_Header)),
+           "public woff truetype predicate");
+   Assert (Shaping.Containers.WOFF.Classify_Flavor (16#4F54_544F#) =
+           Shaping.Containers.WOFF.CFF_Flavor,
+           "public woff cff flavor category");
+   Assert (not Shaping.Containers.WOFF.Is_CFF2 (16#4F54_544F#),
+           "public woff cff2 is not inferred from otto");
+   Assert (Shaping.Containers.WOFF.Classify_Flavor (16#4346_4632#) =
+           Shaping.Containers.WOFF.Unknown_Flavor,
+           "public woff unknown cff2 tag flavor category");
    Assert (Shaping.Containers.WOFF.Declared_Length (Public_WOFF_Header) = 68,
            "public woff declared length");
    Assert (Shaping.Containers.WOFF.Table_Count (Public_WOFF_Header) = 1,
@@ -8440,6 +8455,19 @@ begin
    Assert (Shaping.Results.Is_Success (Status), "public woff2 header metadata succeeds");
    Assert (Shaping.Containers.WOFF2.Flavor (Public_WOFF2_Header) = 16#0001_0000#,
            "public woff2 header flavor");
+   Assert (Shaping.Containers.WOFF2.Flavor_Category (Public_WOFF2_Header) =
+           Shaping.Containers.WOFF2.TrueType_Flavor,
+           "public woff2 header flavor category");
+   Assert (Shaping.Containers.WOFF2.Is_TrueType (Shaping.Containers.WOFF2.Flavor (Public_WOFF2_Header)),
+           "public woff2 truetype predicate");
+   Assert (Shaping.Containers.WOFF2.Classify_Flavor (16#4F54_544F#) =
+           Shaping.Containers.WOFF2.CFF_Flavor,
+           "public woff2 cff flavor category");
+   Assert (not Shaping.Containers.WOFF2.Is_CFF2 (16#4F54_544F#),
+           "public woff2 cff2 is not inferred from otto");
+   Assert (Shaping.Containers.WOFF2.Classify_Flavor (16#4346_4632#) =
+           Shaping.Containers.WOFF2.Unknown_Flavor,
+           "public woff2 unknown cff2 tag flavor category");
    Assert (Shaping.Containers.WOFF2.Declared_Length (Public_WOFF2_Header) = 54,
            "public woff2 declared length");
    Assert (Shaping.Containers.WOFF2.Table_Count (Public_WOFF2_Header) = 1,

@@ -8,6 +8,8 @@ is
    type WOFF_Status is
      (Not_Inspected, Structurally_Valid, Structurally_Invalid);
    type Flavor_Value is new Interfaces.Unsigned_32;
+   type Flavor_Kind is
+     (TrueType_Flavor, CFF_Flavor, CFF2_Flavor, Unknown_Flavor);
    type Header_Info is private;
    type Table_Info is private;
    type Block_Info is private;
@@ -62,6 +64,31 @@ is
    --  @param Info Header metadata to inspect.
    --  @return SFNT flavor value from the WOFF header.
    function Flavor (Info : Header_Info) return Flavor_Value;
+
+   --  Classify a WOFF SFNT flavor value.
+   --  @param Value Flavor value to classify.
+   --  @return Semantic flavor kind.
+   function Classify_Flavor (Value : Flavor_Value) return Flavor_Kind;
+
+   --  Return the classified wrapped SFNT flavor.
+   --  @param Info Header metadata to inspect.
+   --  @return Semantic flavor kind.
+   function Flavor_Category (Info : Header_Info) return Flavor_Kind;
+
+   --  Return whether a WOFF flavor denotes a TrueType-outline font.
+   --  @param Value Flavor value to classify.
+   --  @return True for TrueType-flavored OpenType.
+   function Is_TrueType (Value : Flavor_Value) return Boolean;
+
+   --  Return whether a WOFF flavor denotes a CFF-outline font.
+   --  @param Value Flavor value to classify.
+   --  @return True for CFF-flavored OpenType.
+   function Is_CFF (Value : Flavor_Value) return Boolean;
+
+   --  Return whether a WOFF flavor denotes a CFF2-outline font.
+   --  @param Value Flavor value to classify.
+   --  @return True for CFF2-flavored OpenType.
+   function Is_CFF2 (Value : Flavor_Value) return Boolean;
 
    --  Return the declared WOFF container length.
    --  @param Info Header metadata to inspect.

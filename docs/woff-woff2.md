@@ -44,7 +44,9 @@ OpenType length and checksum, and clears the metadata on failure.
 reconstructed table.
 `Header` exposes validated header metadata: wrapped SFNT flavor, declared
 container length, table count, and total reconstructed SFNT size.  Header
-metadata is cleared on failure.
+metadata is cleared on failure.  Header flavor classification recognizes
+TrueType and OTTO/CFF container flavors while leaving future or table-derived
+distinctions unknown at the header boundary.
 `Metadata_Block` and `Private_Block` expose validated auxiliary block ranges
 without exposing mutable bytes.  Absent blocks return a successful empty
 `Block_Info`; malformed or mismatched containers clear the output and return a
@@ -97,7 +99,9 @@ transformed length.  `Is_Transformed` reports nonzero transform versions.
 Metadata is cleared on failure.
 `Header` exposes validated header metadata: wrapped SFNT flavor, declared
 container length, table count, total reconstructed SFNT size, and compressed
-font stream size.  Header metadata is cleared on failure.
+font stream size.  Header metadata is cleared on failure.  Header flavor
+classification recognizes TrueType and OTTO/CFF container flavors while leaving
+future or table-derived distinctions unknown at the header boundary.
 `Metadata_Block` and `Private_Block` expose validated auxiliary block ranges
 without exposing mutable bytes.  Absent blocks return a successful empty
 `Block_Info`; malformed or mismatched containers clear the output and return a
