@@ -4304,6 +4304,28 @@
         "documentation": ["docs/examples.md", "README.md"],
         "release_gate": ["alr build in examples"]
       }
+    },
+    {
+      "id": "CAP-AI-PUBLIC-INSPECTION-METADATA",
+      "description": "AI metadata records public validated color and variation inspection boundaries",
+      "status": "foundation",
+      "public_api": [
+        "Shaping.Faces",
+        "Shaping.OpenType.Color",
+        "Shaping.OpenType.Variations"
+      ],
+      "implementation_packages": ["ai/api_manifest.json", "ai/contract_summary.json"],
+      "generated_definitions": [],
+      "tests": ["shaping_tool release-check", "jq empty"],
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": ["ai/api_manifest.json", "ai/contract_summary.json"],
+        "aunit": [],
+        "proof": [],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["ai/api_manifest.json", "ai/contract_summary.json"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     }
   ]
 }

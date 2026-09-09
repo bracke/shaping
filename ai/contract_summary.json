@@ -23,6 +23,7 @@
     "Checked byte and SFNT access",
     "Structured locale-neutral diagnostics",
     "Generated Ada emitted only from generation models",
+    "Public face-level inspection exposes validated semantic values without generated packages",
     "Normal library builds do not run generators"
   ],
   "stage_foundation_contracts": [
