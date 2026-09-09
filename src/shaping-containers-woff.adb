@@ -25,14 +25,25 @@ is
       Status : out WOFF_Status) return Shaping.Results.Status
       with SPARK_Mode => Off
    is
+      Table_Count : Natural;
+   begin
+      return Validate_Bytes (Data, Status, Table_Count);
+   end Validate_Bytes;
+
+   function Validate_Bytes
+     (Data        : not null Shaping.Byte_Array_Access;
+      Status      : out WOFF_Status;
+      Table_Count : out Natural) return Shaping.Results.Status
+      with SPARK_Mode => Off
+   is
       View : constant Shaping.Internal.Byte_Views.Byte_View :=
         Shaping.Internal.Byte_Views.Borrow (Data);
       Format : Shaping.Containers.Container_Format;
       Face_Count : Natural;
-      Table_Count : Natural;
       Result : Shaping.Results.Status;
    begin
       Status := Structurally_Invalid;
+      Table_Count := 0;
       Result :=
         Shaping.Internal.SFNT.Validate_Container
           (View => View,
@@ -45,6 +56,7 @@ is
          return Result;
       end if;
 
+      Table_Count := 0;
       if Shaping.Results.Is_Success (Result) then
          return Shaping.Results.Failure (Shaping.Errors.Malformed_Font);
       end if;

@@ -31,4 +31,15 @@ is
      (Data   : not null Shaping.Byte_Array_Access;
       Status : out WOFF_Status) return Shaping.Results.Status
       with SPARK_Mode => Off;
+
+   --  Validate a caller-owned WOFF byte buffer and return its table count.
+   --  @param Data Immutable WOFF container bytes.
+   --  @param Status Structural status returned for the WOFF container.
+   --  @param Table_Count Number of WOFF table records when validation succeeds.
+   --  @return Success when Data is a structurally valid WOFF container.
+   function Validate_Bytes
+     (Data        : not null Shaping.Byte_Array_Access;
+      Status      : out WOFF_Status;
+      Table_Count : out Natural) return Shaping.Results.Status
+      with SPARK_Mode => Off;
 end Shaping.Containers.WOFF;
