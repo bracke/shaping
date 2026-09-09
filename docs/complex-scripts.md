@@ -32,7 +32,9 @@ pipeline kinds:
 
 `Shaping.Scripts.Pipeline` exposes the selected kind without exposing generated
 internals.  `Shaping.Scripts.Is_Complex` distinguishes generic shaping from
-complex-script pipelines.
+complex-script pipelines.  `Shaping.Scripts.Image` returns canonical
+locale-neutral images for support levels and pipeline kinds so documentation,
+diagnostics, traces, and canonical JSON do not depend on Ada enumeration images.
 
 ## Category Hooks
 

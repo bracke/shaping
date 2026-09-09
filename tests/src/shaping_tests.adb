@@ -3329,6 +3329,21 @@ begin
    Assert (Hangul_Composed = 16#AC01#, "unicode checked hangul composed lvt value");
    Assert (Shaping.Scripts.Count = 23, "script registry count");
    Assert
+     (Shaping.Scripts.Image (Shaping.Dedicated) = "dedicated",
+      "script dedicated support image");
+   Assert
+     (Shaping.Scripts.Image (Shaping.Universal) = "universal",
+      "script universal support image");
+   Assert
+     (Shaping.Scripts.Image (Shaping.Generic_Support) = "generic",
+      "script generic support image");
+   Assert
+     (Shaping.Scripts.Image (Shaping.Provisional) = "provisional",
+      "script provisional support image");
+   Assert
+     (Shaping.Scripts.Image (Shaping.Unsupported) = "unsupported",
+      "script unsupported support image");
+   Assert
      (Shaping.Scripts.Support (Shaping.Scripts.Latin_Script) = Shaping.Generic_Support,
       "latin generic support");
    Assert
@@ -3343,6 +3358,25 @@ begin
    Assert
      (Shaping.Scripts.Support (Shaping.Scripts.Unknown_Script) = Shaping.Unsupported,
       "unknown script unsupported");
+   Assert
+     (Shaping.Scripts.Image (Shaping.Scripts.No_Pipeline) = "none",
+      "script no pipeline image");
+   Assert
+     (Shaping.Scripts.Image (Shaping.Scripts.Generic_OpenType) = "generic-opentype",
+      "script generic opentype pipeline image");
+   Assert
+     (Shaping.Scripts.Image (Shaping.Scripts.Arabic_Family) = "arabic-family",
+      "script arabic family pipeline image");
+   Assert
+     (Shaping.Scripts.Image (Shaping.Scripts.Indic) = "indic",
+      "script indic pipeline image");
+   Assert
+     (Shaping.Scripts.Image (Shaping.Scripts.Universal_Shaping_Engine)
+      = "universal-shaping-engine",
+      "script use pipeline image");
+   Assert
+     (Shaping.Scripts.Image (Shaping.Scripts.Hangul) = "hangul",
+      "script hangul pipeline image");
    Assert
      (Shaping.Scripts.Pipeline (Shaping.Scripts.Latin_Script) = Shaping.Scripts.Generic_OpenType,
       "latin generic pipeline");

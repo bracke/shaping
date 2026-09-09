@@ -12,7 +12,7 @@
     {"name": "Shaping.Tags", "role": "strong OpenType and variation tag values"},
     {"name": "Shaping.Features", "role": "bounded feature sets, parsing, normalization, and mandatory protection"},
     {"name": "Shaping.Unicode", "role": "Unicode scalar properties and normalization primitives"},
-    {"name": "Shaping.Scripts", "role": "Unicode script support classification"},
+    {"name": "Shaping.Scripts", "role": "Unicode script support and pipeline classification images"},
     {"name": "Shaping.Complex", "role": "complex-script category classification"},
     {"name": "Shaping.Diagnostics", "role": "locale-neutral structured diagnostics and bounded buffers"},
     {

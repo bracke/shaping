@@ -51,6 +51,16 @@ is
    --  @return True when the script uses a non-generic pipeline.
    function Is_Complex (Script : Script_ID) return Boolean;
 
+   --  Return the canonical locale-neutral image for a script support level.
+   --  @param Level Support level to image.
+   --  @return Stable support-level name.
+   function Image (Level : Support_Level) return String;
+
+   --  Return the canonical locale-neutral image for a script pipeline kind.
+   --  @param Kind Pipeline kind to image.
+   --  @return Stable pipeline-kind name.
+   function Image (Kind : Pipeline_Kind) return String;
+
    --  Return the number of generated script registry entries.
    --  @return Script registry entry count.
    function Count return Natural;

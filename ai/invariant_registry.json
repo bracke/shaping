@@ -1325,6 +1325,15 @@
       "failure_behavior": "release gate failure"
     },
     {
+      "id": "INV-SCRIPT-IMAGE-001",
+      "statement": "Public script support and pipeline classifications have canonical locale-neutral images.",
+      "enforcing_package": "Shaping.Scripts",
+      "aunit_coverage": ["Complex_Script_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "stable string result"
+    },
+    {
       "id": "INV-COMPLEX-CATEGORY-001",
       "statement": "Complex-script category hooks are deterministic functions of Unicode scalar values.",
       "enforcing_package": "Shaping.Complex",
