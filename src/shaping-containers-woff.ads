@@ -7,6 +7,8 @@ package Shaping.Containers.WOFF
 is
    type WOFF_Status is
      (Not_Inspected, Structurally_Valid, Structurally_Invalid);
+   type Flavor_Value is new Interfaces.Unsigned_32;
+   type Header_Info is private;
    type Table_Info is private;
    type Block_Info is private;
 
@@ -46,6 +48,35 @@ is
       Status      : out WOFF_Status;
       Table_Count : out Natural) return Shaping.Results.Status
       with SPARK_Mode => Off;
+
+   --  Return validated WOFF header metadata.
+   --  @param Data Immutable WOFF container bytes.
+   --  @param Info Header metadata when successful.
+   --  @return Success when Data is a structurally valid WOFF container.
+   function Header
+     (Data : not null Shaping.Byte_Array_Access;
+      Info : out Header_Info) return Shaping.Results.Status
+      with SPARK_Mode => Off;
+
+   --  Return the wrapped SFNT flavor value.
+   --  @param Info Header metadata to inspect.
+   --  @return SFNT flavor value from the WOFF header.
+   function Flavor (Info : Header_Info) return Flavor_Value;
+
+   --  Return the declared WOFF container length.
+   --  @param Info Header metadata to inspect.
+   --  @return Declared WOFF length.
+   function Declared_Length (Info : Header_Info) return Byte_Count;
+
+   --  Return the WOFF table count.
+   --  @param Info Header metadata to inspect.
+   --  @return Table count from the WOFF header.
+   function Table_Count (Info : Header_Info) return Natural;
+
+   --  Return the declared reconstructed SFNT size.
+   --  @param Info Header metadata to inspect.
+   --  @return Reconstructed SFNT byte count.
+   function Total_SFNT_Size (Info : Header_Info) return Byte_Count;
 
    --  Return one validated WOFF table-directory record.
    --  @param Data Immutable WOFF container bytes.
@@ -137,6 +168,13 @@ is
    function Checksum (Info : Table_Info) return Interfaces.Unsigned_32;
 
 private
+   type Header_Info is record
+      Stored_Flavor : Flavor_Value;
+      Stored_Declared_Length : Byte_Count;
+      Stored_Table_Count : Natural;
+      Stored_Total_SFNT_Size : Byte_Count;
+   end record;
+
    type Table_Info is record
       Stored_Tag : Shaping.Tags.Table_Tag;
       Stored_Offset : Table_Offset;

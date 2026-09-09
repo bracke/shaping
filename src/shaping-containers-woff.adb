@@ -7,6 +7,8 @@ package body Shaping.Containers.WOFF
 is
    use type Interfaces.Unsigned_32;
 
+   function Empty_Header_Info return Header_Info;
+
    function Empty_Table_Info return Table_Info;
 
    function Empty_Block_Info return Block_Info;
@@ -25,6 +27,15 @@ is
       Original_Field  : Shaping.Byte_Count;
       Info            : out Block_Info) return Shaping.Results.Status
       with SPARK_Mode => Off;
+
+   function Empty_Header_Info return Header_Info is
+   begin
+      return
+        (Stored_Flavor => 0,
+         Stored_Declared_Length => 0,
+         Stored_Table_Count => 0,
+         Stored_Total_SFNT_Size => 0);
+   end Empty_Header_Info;
 
    function Empty_Table_Info return Table_Info is
    begin
@@ -181,6 +192,69 @@ is
 
       return Result;
    end Validate_Bytes;
+
+   function Header
+     (Data : not null Shaping.Byte_Array_Access;
+      Info : out Header_Info) return Shaping.Results.Status
+      with SPARK_Mode => Off
+   is
+      View : constant Shaping.Internal.Byte_Views.Byte_View :=
+        Shaping.Internal.Byte_Views.Borrow (Data);
+      Container_Status : WOFF_Status;
+      Raw_Count : Natural;
+      Raw_Flavor : Interfaces.Unsigned_32;
+      Raw_Length : Interfaces.Unsigned_32;
+      Raw_Total_SFNT_Size : Interfaces.Unsigned_32;
+      Result : Shaping.Results.Status;
+   begin
+      Info := Empty_Header_Info;
+      Result := Validate_Bytes (Data, Container_Status, Raw_Count);
+      if not Shaping.Results.Is_Success (Result) then
+         return Result;
+      end if;
+
+      Result := Shaping.Internal.Byte_Views.Read_U32_BE (View, 4, Raw_Flavor);
+      if not Shaping.Results.Is_Success (Result) then
+         return Result;
+      end if;
+
+      Result := Shaping.Internal.Byte_Views.Read_U32_BE (View, 8, Raw_Length);
+      if not Shaping.Results.Is_Success (Result) then
+         return Result;
+      end if;
+
+      Result := Shaping.Internal.Byte_Views.Read_U32_BE (View, 16, Raw_Total_SFNT_Size);
+      if not Shaping.Results.Is_Success (Result) then
+         return Result;
+      end if;
+
+      Info :=
+        (Stored_Flavor => Flavor_Value (Raw_Flavor),
+         Stored_Declared_Length => Shaping.Byte_Count (Raw_Length),
+         Stored_Table_Count => Raw_Count,
+         Stored_Total_SFNT_Size => Shaping.Byte_Count (Raw_Total_SFNT_Size));
+      return Shaping.Results.Success;
+   end Header;
+
+   function Flavor (Info : Header_Info) return Flavor_Value is
+   begin
+      return Info.Stored_Flavor;
+   end Flavor;
+
+   function Declared_Length (Info : Header_Info) return Byte_Count is
+   begin
+      return Info.Stored_Declared_Length;
+   end Declared_Length;
+
+   function Table_Count (Info : Header_Info) return Natural is
+   begin
+      return Info.Stored_Table_Count;
+   end Table_Count;
+
+   function Total_SFNT_Size (Info : Header_Info) return Byte_Count is
+   begin
+      return Info.Stored_Total_SFNT_Size;
+   end Total_SFNT_Size;
 
    function Table
      (Data  : not null Shaping.Byte_Array_Access;

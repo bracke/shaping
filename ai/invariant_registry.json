@@ -173,6 +173,24 @@
       "failure_behavior": "cleared block metadata with structured failure status"
     },
     {
+      "id": "INV-WOFF-PUBLIC-HEADER-001",
+      "statement": "Public WOFF header metadata is exposed only after checked structural validation.",
+      "enforcing_package": "Shaping.Containers.WOFF",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "cleared header metadata with structured failure status"
+    },
+    {
+      "id": "INV-WOFF2-PUBLIC-HEADER-001",
+      "statement": "Public WOFF2 header metadata is exposed only after checked structural validation.",
+      "enforcing_package": "Shaping.Containers.WOFF2",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "cleared header metadata with structured failure status"
+    },
+    {
       "id": "INV-SFNT-CHECKSUM-ADJUSTMENT-001",
       "statement": "Serialized head tables with a checkSumAdjustment field make the whole-font checksum canonical.",
       "enforcing_package": "Shaping.Internal.SFNT_Serialization",

@@ -40,6 +40,9 @@ record by one-based index only after the same structural validation succeeds.
 four-byte Ada tag values.  The public metadata exposes the table tag,
 compressed payload offset, compressed payload length, and reconstructed
 OpenType checksum, and clears the metadata on failure.
+`Header` exposes validated header metadata: wrapped SFNT flavor, declared
+container length, table count, and total reconstructed SFNT size.  Header
+metadata is cleared on failure.
 `Metadata_Block` and `Private_Block` expose validated auxiliary block ranges
 without exposing mutable bytes.  Absent blocks return a successful empty
 `Block_Info`; malformed or mismatched containers clear the output and return a
@@ -82,6 +85,9 @@ four-byte Ada tag values.  The public metadata exposes the expanded table tag,
 reconstructed stream offset where available, reconstructed length, and a zero
 checksum value because WOFF2 directory entries do not carry OpenType table
 checksums.  Metadata is cleared on failure.
+`Header` exposes validated header metadata: wrapped SFNT flavor, declared
+container length, table count, total reconstructed SFNT size, and compressed
+font stream size.  Header metadata is cleared on failure.
 `Metadata_Block` and `Private_Block` expose validated auxiliary block ranges
 without exposing mutable bytes.  Absent blocks return a successful empty
 `Block_Info`; malformed or mismatched containers clear the output and return a

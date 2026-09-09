@@ -88,7 +88,9 @@ procedure Shaping_Tests is
    use type Ada.Directories.File_Size;
    use type Interfaces.Unsigned_32;
    use type Shaping.Containers.Container_Format;
+   use type Shaping.Containers.WOFF.Flavor_Value;
    use type Shaping.Containers.WOFF.WOFF_Status;
+   use type Shaping.Containers.WOFF2.Flavor_Value;
    use type Shaping.Containers.WOFF2.WOFF2_Status;
    use type Shaping.Byte;
    use type Shaping.Byte_Array;
@@ -632,6 +634,8 @@ procedure Shaping_Tests is
    Public_WOFF_Status : Shaping.Containers.WOFF.WOFF_Status;
    Public_WOFF2_Status : Shaping.Containers.WOFF2.WOFF2_Status;
    Public_Table_Count : Natural;
+   Public_WOFF_Header : Shaping.Containers.WOFF.Header_Info;
+   Public_WOFF2_Header : Shaping.Containers.WOFF2.Header_Info;
    Public_WOFF_Table : Shaping.Containers.WOFF.Table_Info;
    Public_WOFF2_Table : Shaping.Containers.WOFF2.Table_Info;
    Public_WOFF_Block : Shaping.Containers.WOFF.Block_Info;
@@ -8173,6 +8177,18 @@ begin
            "public woff byte validation status");
    Assert (Public_Table_Count = 1, "public woff table count");
    Status :=
+     Shaping.Containers.WOFF.Header
+       (WOFF_Data'Unchecked_Access, Public_WOFF_Header);
+   Assert (Shaping.Results.Is_Success (Status), "public woff header metadata succeeds");
+   Assert (Shaping.Containers.WOFF.Flavor (Public_WOFF_Header) = 16#0001_0000#,
+           "public woff header flavor");
+   Assert (Shaping.Containers.WOFF.Declared_Length (Public_WOFF_Header) = 68,
+           "public woff declared length");
+   Assert (Shaping.Containers.WOFF.Table_Count (Public_WOFF_Header) = 1,
+           "public woff header table count");
+   Assert (Shaping.Containers.WOFF.Total_SFNT_Size (Public_WOFF_Header) = 32,
+           "public woff total sfnt size");
+   Status :=
      Shaping.Containers.WOFF.Table
        (WOFF_Data'Unchecked_Access, 1, Public_WOFF_Table);
    Assert (Shaping.Results.Is_Success (Status), "public woff table metadata succeeds");
@@ -8250,6 +8266,13 @@ begin
    Assert (Public_WOFF_Status = Shaping.Containers.WOFF.Structurally_Invalid,
            "public woff mismatched format status");
    Assert (Public_Table_Count = 0, "public woff mismatch clears table count");
+   Status :=
+     Shaping.Containers.WOFF.Header
+       (Font_Data'Unchecked_Access, Public_WOFF_Header);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+           "public woff header rejects sfnt");
+   Assert (Shaping.Containers.WOFF.Declared_Length (Public_WOFF_Header) = 0,
+           "public woff header mismatch clears length");
    Status :=
      Shaping.Containers.WOFF.Table
        (Font_Data'Unchecked_Access, 1, Public_WOFF_Table);
@@ -8345,6 +8368,20 @@ begin
            "public woff2 byte validation status");
    Assert (Public_Table_Count = 1, "public woff2 table count");
    Status :=
+     Shaping.Containers.WOFF2.Header
+       (WOFF2_Data'Unchecked_Access, Public_WOFF2_Header);
+   Assert (Shaping.Results.Is_Success (Status), "public woff2 header metadata succeeds");
+   Assert (Shaping.Containers.WOFF2.Flavor (Public_WOFF2_Header) = 16#0001_0000#,
+           "public woff2 header flavor");
+   Assert (Shaping.Containers.WOFF2.Declared_Length (Public_WOFF2_Header) = 54,
+           "public woff2 declared length");
+   Assert (Shaping.Containers.WOFF2.Table_Count (Public_WOFF2_Header) = 1,
+           "public woff2 header table count");
+   Assert (Shaping.Containers.WOFF2.Total_SFNT_Size (Public_WOFF2_Header) = 32,
+           "public woff2 total sfnt size");
+   Assert (Shaping.Containers.WOFF2.Total_Compressed_Size (Public_WOFF2_Header) = 4,
+           "public woff2 total compressed size");
+   Status :=
      Shaping.Containers.WOFF2.Table
        (WOFF2_Data'Unchecked_Access, 1, Public_WOFF2_Table);
    Assert (Shaping.Results.Is_Success (Status), "public woff2 table metadata succeeds");
@@ -8422,6 +8459,13 @@ begin
    Assert (Public_WOFF2_Status = Shaping.Containers.WOFF2.Structurally_Invalid,
            "public woff2 mismatched format status");
    Assert (Public_Table_Count = 0, "public woff2 mismatch clears table count");
+   Status :=
+     Shaping.Containers.WOFF2.Header
+       (Font_Data'Unchecked_Access, Public_WOFF2_Header);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+           "public woff2 header rejects sfnt");
+   Assert (Shaping.Containers.WOFF2.Total_Compressed_Size (Public_WOFF2_Header) = 0,
+           "public woff2 header mismatch clears compressed size");
    Status :=
      Shaping.Containers.WOFF2.Table
        (Font_Data'Unchecked_Access, 1, Public_WOFF2_Table);
