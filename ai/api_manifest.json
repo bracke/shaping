@@ -30,7 +30,7 @@
     {"name": "Shaping.Serialization", "role": "canonical shape-result JSON serialization"},
     {"name": "Shaping.Plans", "role": "immutable shaping plan identity foundation"},
     {"name": "Shaping.Text", "role": "text views, decoded scalar runs, replacement decoding, and clusters"},
-    {"name": "Shaping.Containers", "role": "container format classification helpers"},
+    {"name": "Shaping.Containers", "role": "container format classification and image helpers"},
     {
       "name": "Shaping.Containers.WOFF",
       "role": "WOFF signature, byte validation, header flavor, table metadata, and bounded byte reads"

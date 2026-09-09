@@ -15,4 +15,20 @@ is
    begin
       return Format = SFNT_Format;
    end Is_Raw_SFNT;
+
+   function Image (Format : Container_Format) return String is
+   begin
+      case Format is
+         when SFNT_Format =>
+            return "SFNT";
+         when TTC_Format =>
+            return "TTC";
+         when OTC_Format =>
+            return "OTC";
+         when WOFF_Format =>
+            return "WOFF";
+         when WOFF2_Format =>
+            return "WOFF2";
+      end case;
+   end Image;
 end Shaping.Containers;

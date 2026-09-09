@@ -344,6 +344,15 @@
       "failure_behavior": "structured failure"
     },
     {
+      "id": "INV-CONTAINER-IMAGE-001",
+      "statement": "Public container format images are canonical, locale-neutral, and stable.",
+      "enforcing_package": "Shaping.Containers",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "compile-time enum coverage"
+    },
+    {
       "id": "INV-SFNT-MULTI-TABLE-001",
       "statement": "Validated SFNT directories reject duplicate table tags and overlapping table payloads.",
       "enforcing_package": "Shaping.Internal.SFNT",

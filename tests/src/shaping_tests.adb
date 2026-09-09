@@ -8114,6 +8114,16 @@ begin
            "ttc container is collection");
    Assert (Shaping.Containers.Is_Web_Font (Shaping.Containers.WOFF2_Format),
            "woff2 container is web font");
+   Assert (Shaping.Containers.Image (Shaping.Containers.SFNT_Format) = "SFNT",
+           "sfnt container image");
+   Assert (Shaping.Containers.Image (Shaping.Containers.TTC_Format) = "TTC",
+           "ttc container image");
+   Assert (Shaping.Containers.Image (Shaping.Containers.OTC_Format) = "OTC",
+           "otc container image");
+   Assert (Shaping.Containers.Image (Shaping.Containers.WOFF_Format) = "WOFF",
+           "woff container image");
+   Assert (Shaping.Containers.Image (Shaping.Containers.WOFF2_Format) = "WOFF2",
+           "woff2 container image");
    Assert (not Shaping.Faces.Is_Collection (Face), "sfnt is not collection");
    Assert (Shaping.Faces.Face_Count (Face) = 1, "sfnt face count");
    Assert (Shaping.Faces.First_Table_Count (Face) = 1, "sfnt table count");

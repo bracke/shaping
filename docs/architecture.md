@@ -43,7 +43,8 @@ stored checksums; raw table directory parsing remains internal.
 
 The public `Shaping.Containers` package classifies raw SFNT, collection, and
 web-font container formats without requiring callers to inspect signatures or
-internal directory state.
+internal directory state.  Its format images are canonical and locale-neutral
+for diagnostics, reports, and deterministic serialized artifacts.
 
 Validated table payload views provide relative byte and big-endian integer
 reads. A view is created only after the referenced table range is checked

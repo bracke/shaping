@@ -18,4 +18,9 @@ is
    --  @param Format Container format to classify.
    --  @return True for non-collection, non-web SFNT data.
    function Is_Raw_SFNT (Format : Container_Format) return Boolean;
+
+   --  Return the canonical locale-neutral image for a container format.
+   --  @param Format Container format to image.
+   --  @return Stable container format name.
+   function Image (Format : Container_Format) return String;
 end Shaping.Containers;
