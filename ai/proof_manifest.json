@@ -392,6 +392,7 @@
         "Font wrappers remain outside SPARK due service access fields; AUnit covers immutable storage",
         "Named-instance selection is an immutable scalar field covered by AUnit",
         "Font table access uses the selected validated source face index",
+        "Horizontal advance mapping validates hhea and hmtx bounds before reading metrics",
         "Built-in cmap format 0 mapping reads through validated table views",
         "Built-in cmap format 2 mapping validates subheader keys and glyph offsets before table reads",
         "Built-in cmap format 4 mapping bounds segment arrays before table reads",

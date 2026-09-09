@@ -207,6 +207,16 @@ is
      (Item  : Font;
       Units : out Natural) return Results.Status;
 
+   --  Read a glyph's horizontal advance from validated hhea and hmtx tables.
+   --  @param Item Font to inspect.
+   --  @param Glyph Glyph identifier to inspect.
+   --  @param Advance Horizontal advance in design units when successful.
+   --  @return Success when horizontal metrics exist and bound the glyph.
+   function Horizontal_Advance
+     (Item    : Font;
+      Glyph   : Glyph_ID;
+      Advance : out Design_Units) return Results.Status;
+
    --  Map one Unicode scalar to a nominal glyph ID.
    --  @param Item Font to inspect.
    --  @param Value Unicode scalar value.

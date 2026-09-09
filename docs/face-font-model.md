@@ -50,6 +50,12 @@ classifies advance, vertical, and glyph-extents requests.  Later generated table
 accessors and custom font services can use that shared public vocabulary without
 exposing raw font offsets.
 
+`Horizontal_Advance` reads validated `hhea` and `hmtx` table views.  It uses
+`hhea.numberOfHMetrics` to select the long horizontal metric for a glyph, uses
+the final long metric for glyphs covered by trailing left-side bearings, and
+fails with a structured malformed-font status when `hmtx` does not bound the
+requested glyph.
+
 `Shaping.OpenType.Names` defines OpenType predefined name identifiers and
 classifies font-specific IDs without rejecting unknown future identifiers.
 

@@ -4303,6 +4303,46 @@ begin
          "font nominal mapping status is structured");
       Assert (Glyph = 0, "unsupported nominal mapping clears glyph");
       declare
+         Hhea_Payload : aliased Shaping.Byte_Array := [1 .. 36 => 0];
+         Hmtx_Payload : aliased Shaping.Byte_Array := [1 .. 12 => 0];
+         Metrics_Font_Data : aliased Shaping.Byte_Array := [1 .. 92 => 0];
+         Metrics_Font : Shaping.Fonts.Font;
+         Advance : Shaping.Design_Units;
+      begin
+         Hhea_Payload (36) := 2;
+         Hmtx_Payload (1) := 1;
+         Hmtx_Payload (2) := 244;
+         Hmtx_Payload (5) := 2;
+         Hmtx_Payload (6) := 88;
+         Status :=
+           Shaping.Internal.Synthetic_SFNT.Build_Two_Tables
+             (Output => Metrics_Font_Data'Unchecked_Access,
+              First_Tag => 16#6868_6561#,
+              First_Payload => Hhea_Payload,
+              Second_Tag => 16#686D_7478#,
+              Second_Payload => Hmtx_Payload,
+              Duplicate_Tag => False,
+              Overlap_Tables => False,
+              Written => Written);
+         Assert (Shaping.Results.Is_Success (Status), "font hmtx sfnt builds");
+         Status := Shaping.Faces.From_Owned_Bytes (Metrics_Font_Data'Unchecked_Access, Face);
+         Assert (Shaping.Results.Is_Success (Status), "font hmtx face validates");
+         Metrics_Font := Shaping.Fonts.Create (Face);
+         Status := Shaping.Fonts.Horizontal_Advance (Metrics_Font, 0, Advance);
+         Assert (Shaping.Results.Is_Success (Status), "font hmtx first glyph advance reads");
+         Assert (Advance = 500, "font hmtx first glyph advance value");
+         Status := Shaping.Fonts.Horizontal_Advance (Metrics_Font, 1, Advance);
+         Assert (Shaping.Results.Is_Success (Status), "font hmtx second glyph advance reads");
+         Assert (Advance = 600, "font hmtx second glyph advance value");
+         Status := Shaping.Fonts.Horizontal_Advance (Metrics_Font, 3, Advance);
+         Assert (Shaping.Results.Is_Success (Status), "font hmtx trailing glyph advance reads");
+         Assert (Advance = 600, "font hmtx trailing glyph advance value");
+         Status := Shaping.Fonts.Horizontal_Advance (Metrics_Font, 5, Advance);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+                 "font hmtx rejects unbounded glyph advance");
+         Assert (Advance = 0, "font hmtx failed advance clears output");
+      end;
+      declare
          Cmap_Payload : aliased Shaping.Byte_Array := [1 .. 274 => 0];
          Cmap_Font_Data : aliased Shaping.Byte_Array := [1 .. 304 => 0];
          Cmap_Font : Shaping.Fonts.Font;
