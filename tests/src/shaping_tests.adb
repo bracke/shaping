@@ -1731,8 +1731,11 @@ begin
       Strike : Shaping.OpenType.Color.Bitmap_Strike;
       SVG_Data : aliased Shaping.Byte_Array := [1 .. 32 => 0];
       Broken_SVG_Data : aliased Shaping.Byte_Array := [1 .. 32 => 0];
+      SVG_Font_Data : aliased Shaping.Byte_Array := [1 .. 60 => 0];
       SVG_Table : Shaping.Generated.OpenType_SVG.SVG_Table;
       SVG_Range : Shaping.OpenType.Color.SVG_Document_Range;
+      SVG_Face : Shaping.Faces.Face;
+      SVG_Document_Count : Natural;
    begin
       declare
          Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
@@ -2217,6 +2220,28 @@ begin
               "generated svg glyph range");
       Assert (SVG_Range.Offset = 24 and then SVG_Range.Length = 4,
               "generated svg document byte range");
+      Status :=
+        Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+          (Output => SVG_Font_Data'Unchecked_Access,
+           Table_Tag => 16#5356_4720#,
+           Payload => SVG_Data,
+           Written => Written);
+      Assert (Shaping.Results.Is_Success (Status), "public svg sfnt builds");
+      Status := Shaping.Faces.From_Owned_Bytes (SVG_Font_Data'Unchecked_Access, SVG_Face);
+      Assert (Shaping.Results.Is_Success (Status), "public svg face validates");
+      Status := Shaping.Faces.SVG_Document_Count (SVG_Face, 0, SVG_Document_Count);
+      Assert (Shaping.Results.Is_Success (Status), "public svg document count reads");
+      Assert (SVG_Document_Count = 1, "public svg document count");
+      Status := Shaping.Faces.SVG_Document (SVG_Face, 0, 1, SVG_Range);
+      Assert (Shaping.Results.Is_Success (Status), "public svg document reads");
+      Assert (SVG_Range.First_Glyph = 40 and then SVG_Range.Last_Glyph = 42,
+              "public svg glyph range");
+      Assert (SVG_Range.Offset = 24 and then SVG_Range.Length = 4,
+              "public svg document byte range");
+      Status := Shaping.Faces.SVG_Document (SVG_Face, 0, 2, SVG_Range);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "public svg rejects document index");
+      Assert (SVG_Range.Length = 0, "public svg rejected range clears");
 
       Broken_SVG_Data := SVG_Data;
       Broken_SVG_Data (16) := 1;

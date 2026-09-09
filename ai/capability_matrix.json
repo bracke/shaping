@@ -4074,6 +4074,31 @@
         "documentation": ["docs/color-fonts.md"],
         "release_gate": ["tools/bin/shaping_tool release-check"]
       }
+    },
+    {
+      "id": "CAP-FACE-SVG-INSPECTION",
+      "description": "Stable public face-level OpenType SVG document range inspection API",
+      "status": "foundation",
+      "public_api": ["Shaping.Faces", "Shaping.OpenType.Color"],
+      "implementation_packages": ["Shaping.Faces", "Shaping.Generated.OpenType_SVG"],
+      "generated_definitions": ["generated/shaping-generated-opentype_svg.adb"],
+      "tests": ["shaping_tests", "shaping_tool release-check"],
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "src/shaping-faces.ads",
+          "src/shaping-faces.adb",
+          "generated/shaping-generated-opentype_svg.ads"
+        ],
+        "aunit": ["tests/src/shaping_tests.adb"],
+        "proof": [
+          "alr exec -- gnatprove -P shaping.gpr --mode=flow --level=0",
+          "alr exec -- gnatprove -P shaping_tests.gpr --mode=flow --level=0"
+        ],
+        "conformance": ["alr exec -- tools/bin/shaping_tool release-check"],
+        "documentation": ["docs/color-fonts.md"],
+        "release_gate": ["tools/bin/shaping_tool release-check"]
+      }
     }
   ]
 }

@@ -296,6 +296,28 @@ package Shaping.Faces is
       Paint_Index : Positive;
       Paint       : out OpenType.Color.Paint_Node) return Results.Status;
 
+   --  Return the number of validated OpenType SVG document records.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Count Document record count when successful.
+   --  @return Success when the SVG table exists and validates.
+   function SVG_Document_Count
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Count       : out Natural) return Results.Status;
+
+   --  Return one validated OpenType SVG document range.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Document_Index One-based document record index.
+   --  @param Document_Range SVG payload byte range when successful.
+   --  @return Success when the SVG table and requested index validate.
+   function SVG_Document
+     (Item           : Face;
+      Face_Number    : Face_Index;
+      Document_Index : Positive;
+      Document_Range : out OpenType.Color.SVG_Document_Range) return Results.Status;
+
    --  Validate and copy face bytes into an immutable owned face.
    --  @param Data Font bytes to copy.
    --  @param Item Face result when validation succeeds.

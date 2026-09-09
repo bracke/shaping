@@ -2,6 +2,7 @@ with Shaping.Faces.Storage;
 with Shaping.Errors;
 with Shaping.Generated.OpenType_COLR;
 with Shaping.Generated.OpenType_CPAL;
+with Shaping.Generated.OpenType_SVG;
 with Shaping.Internal.Byte_Views;
 with Shaping.Internal.SFNT;
 
@@ -40,6 +41,11 @@ package body Shaping.Faces is
      (Item        : Face;
       Face_Number : Face_Index;
       Table       : out Generated.OpenType_COLR.COLR_Table) return Results.Status;
+
+   function Read_SVG
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Table       : out Generated.OpenType_SVG.SVG_Table) return Results.Status;
 
    function Packed_Tag (Tag : Tags.Table_Tag) return Interfaces.Unsigned_32 is
    begin
@@ -237,6 +243,52 @@ package body Shaping.Faces is
          return Generated.OpenType_COLR.Read (View, Table);
       end;
    end Read_COLR;
+
+   function Read_SVG
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Table       : out Generated.OpenType_SVG.SVG_Table) return Results.Status
+   is
+      SVG_Tag : constant Tags.Table_Tag :=
+        [1 => 16#53#, 2 => 16#56#, 3 => 16#47#, 4 => 16#20#];
+      Max_SVG_Bytes : constant Table_Length :=
+        Table_Length (4_096);
+      Info : Table_Info;
+      Source : Table_View;
+      Status : Results.Status;
+   begin
+      Status := Find_Table (Item, Face_Number, SVG_Tag, Info);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Info.Stored_Length = 0 then
+         return Results.Failure (Errors.Malformed_Font);
+      elsif Info.Stored_Length > Max_SVG_Bytes then
+         return Results.Failure (Errors.Malformed_Font);
+      end if;
+
+      Status := Table_Data (Item, Info, Source);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      declare
+         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Length) => 0];
+         Byte_Value : Byte;
+         View : Internal.Byte_Views.Byte_View;
+      begin
+         for Index in Data'Range loop
+            Status := Read_Byte (Source, Table_Offset (Index - 1), Byte_Value);
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            Data (Index) := Byte_Value;
+         end loop;
+
+         View := Internal.Byte_Views.Borrow (Data'Unchecked_Access);
+         return Generated.OpenType_SVG.Read (View, Table);
+      end;
+   end Read_SVG;
 
    function Empty return Face is
    begin
@@ -819,6 +871,49 @@ package body Shaping.Faces is
       Paint := Generated.OpenType_COLR.Paint (Table, Paint_Index);
       return Results.Success;
    end COLR_V1_Paint;
+
+   function SVG_Document_Count
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Count       : out Natural) return Results.Status
+   is
+      Table : Generated.OpenType_SVG.SVG_Table;
+      Status : Results.Status;
+   begin
+      Count := 0;
+      Status := Read_SVG (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Count := Generated.OpenType_SVG.Document_Count (Table);
+      return Results.Success;
+   end SVG_Document_Count;
+
+   function SVG_Document
+     (Item           : Face;
+      Face_Number    : Face_Index;
+      Document_Index : Positive;
+      Document_Range : out OpenType.Color.SVG_Document_Range) return Results.Status
+   is
+      Table : Generated.OpenType_SVG.SVG_Table;
+      Status : Results.Status;
+   begin
+      Document_Range :=
+        (First_Glyph => 0,
+         Last_Glyph => 0,
+         Offset => 0,
+         Length => 0);
+      Status := Read_SVG (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Document_Index > Generated.OpenType_SVG.Document_Count (Table) then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Document_Range := Generated.OpenType_SVG.Document (Table, Document_Index);
+      return Results.Success;
+   end SVG_Document;
 
    function From_Owned_Bytes
      (Data : not null Byte_Array_Access;
