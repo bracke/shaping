@@ -7,7 +7,7 @@
   "public_packages": [
     {"name": "Shaping", "role": "root types, images, and version baselines"},
     {"name": "Shaping.Compatibility", "role": "compatibility comparison and registry validation"},
-    {"name": "Shaping.Errors", "role": "error codes and severity helpers"},
+    {"name": "Shaping.Errors", "role": "error codes, severity helpers, and images"},
     {"name": "Shaping.Results", "role": "explicit status results"},
     {"name": "Shaping.Tags", "role": "strong OpenType and variation tag values"},
     {"name": "Shaping.Features", "role": "bounded feature sets, parsing, normalization, and mandatory protection"},

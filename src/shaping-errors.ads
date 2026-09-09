@@ -26,4 +26,14 @@ is
    --  @return True when Code is not Ok.
    function Is_Failure (Code : Error_Code) return Boolean;
 
+   --  Return the canonical locale-neutral image for an error code.
+   --  @param Code Error code to image.
+   --  @return Stable error-code name.
+   function Image (Code : Error_Code) return String;
+
+   --  Return the canonical locale-neutral image for a diagnostic severity.
+   --  @param Level Severity to image.
+   --  @return Stable severity name.
+   function Image (Level : Severity) return String;
+
 end Shaping.Errors;

@@ -811,6 +811,36 @@ begin
    Assert
      (Shaping.Results.Code (Status) = Shaping.Errors.Internal_Error,
       "status rejects ok failure");
+   Assert (Shaping.Errors.Image (Shaping.Errors.Ok) = "ok",
+           "ok error image");
+   Assert (Shaping.Errors.Image (Shaping.Errors.Invalid_Argument) = "invalid-argument",
+           "invalid argument error image");
+   Assert (Shaping.Errors.Image (Shaping.Errors.Invalid_Text) = "invalid-text",
+           "invalid text error image");
+   Assert (Shaping.Errors.Image (Shaping.Errors.Capacity_Exceeded) = "capacity-exceeded",
+           "capacity exceeded error image");
+   Assert (Shaping.Errors.Image (Shaping.Errors.Unsupported_Format) = "unsupported-format",
+           "unsupported format error image");
+   Assert (Shaping.Errors.Image (Shaping.Errors.Malformed_Font) = "malformed-font",
+           "malformed font error image");
+   Assert
+     (Shaping.Errors.Image (Shaping.Errors.Resource_Limit_Exceeded)
+      = "resource-limit-exceeded",
+      "resource limit exceeded error image");
+   Assert (Shaping.Errors.Image (Shaping.Errors.Cancelled) = "cancelled",
+           "cancelled error image");
+   Assert (Shaping.Errors.Image (Shaping.Errors.Arithmetic_Overflow) = "arithmetic-overflow",
+           "arithmetic overflow error image");
+   Assert (Shaping.Errors.Image (Shaping.Errors.Internal_Error) = "internal-error",
+           "internal error image");
+   Assert (Shaping.Errors.Image (Shaping.Errors.Information) = "information",
+           "information severity image");
+   Assert (Shaping.Errors.Image (Shaping.Errors.Warning) = "warning",
+           "warning severity image");
+   Assert (Shaping.Errors.Image (Shaping.Errors.Error) = "error",
+           "error severity image");
+   Assert (Shaping.Errors.Image (Shaping.Errors.Fatal) = "fatal",
+           "fatal severity image");
 
    Assert (Shaping.Tags.Try_Parse ("GSUB", Tag), "tag parses four characters");
    Assert (Shaping.Tags.Image (Tag) = "GSUB", "tag image is canonical");

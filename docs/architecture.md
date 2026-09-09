@@ -51,6 +51,10 @@ directions and compatibility profiles.  Presentation layers and canonical
 serialized artifacts use these images instead of compiler-dependent enumeration
 formatting.
 
+`Shaping.Errors` exposes canonical locale-neutral images for error codes and
+diagnostic severities.  User-facing wording is still localized by tools through
+`i18n`; these images are stable machine values for diagnostics and reports.
+
 Validated table payload views provide relative byte and big-endian integer
 reads. A view is created only after the referenced table range is checked
 against the validated face source, and every relative read is bounded by the
