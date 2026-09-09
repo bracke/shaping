@@ -4,11 +4,14 @@
 provide a practical Ada-native replacement for HarfBuzz in desktop and server
 applications.
 
-The project is in Stage 0-2 foundation work. The repository defines the crate
-layout, public package map, explicit result and diagnostic types, initial
+The project is foundation-qualified, not V1-qualified.  The repository now has
+the crate layout, public package map, explicit result and diagnostic types,
 bounded byte-view primitives, Shaping-DSL parsing and generation foundations,
-release metadata, and subordinate crates for tests, tools, examples,
-benchmarks, and conformance.
+Unicode and OpenType generated-source boundaries, immutable face/font
+foundations, generic shaping and glyph-buffer foundations, color and variation
+inspection foundations, WOFF and WOFF2 container foundations, deterministic
+subsetting foundations, release metadata, and subordinate crates for tests,
+tools, examples, benchmarks, and conformance.
 
 Public examples live in the subordinate `shaping_examples` crate.  The current
 examples cover basic text setup, public color-palette inspection, and public
