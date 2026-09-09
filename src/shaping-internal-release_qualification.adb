@@ -81,6 +81,8 @@ is
         and then Contains (Source.all, """AI API manifest contract and package-map validation""")
         and then Contains (Source.all, """AI standards DSL and platform baseline validation""")
         and then Contains (Source.all, """AI file-role invariant and proof manifest validation""")
+        and then Contains (Source.all, """subordinate benchmark crate entry-point validation""")
+        and then Contains (Source.all, """subordinate conformance crate entry-point validation""")
         and then Contains (Source.all, """prohibited implementation shortcut policy validation""")
         and then Contains (Source.all, """cryptolib provenance file digest verification""")
         and then Contains (Source.all, """subordinate examples crate public API boundary""")

@@ -7332,6 +7332,8 @@ begin
         & """AI API manifest contract and package-map validation"","
         & """AI standards DSL and platform baseline validation"","
         & """AI file-role invariant and proof manifest validation"","
+        & """subordinate benchmark crate entry-point validation"","
+        & """subordinate conformance crate entry-point validation"","
         & """prohibited implementation shortcut policy validation"","
         & """cryptolib provenance file digest verification"","
         & """expected-difference registry validation"","

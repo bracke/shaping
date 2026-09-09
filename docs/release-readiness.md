@@ -17,6 +17,7 @@ The Ada release-check path validates:
 * AI standards baseline, DSL schema summary, and platform target metadata;
 * AI file-role map, invariant registry, and proof manifest metadata;
 * subordinate examples crate manifests, entry points, and public-API-only usage;
+* subordinate benchmark and conformance crate entry points;
 * expected-difference registry policy.
 
 The current validator is intentionally structural.  It establishes an Ada-only

@@ -29,6 +29,10 @@ procedure Shaping_Tool is
 
    function AI_Metadata_Check return Boolean;
 
+   function Benchmark_Check return Boolean;
+
+   function Conformance_Check return Boolean;
+
    function Definition_Check return Boolean;
 
    function Definition_File_Check (Path : String) return Boolean;
@@ -187,6 +191,32 @@ procedure Shaping_Tool is
            and then Shaping.Results.Is_Success (Standards_Status);
       end;
    end AI_Metadata_Check;
+
+   function Benchmark_Check return Boolean is
+   begin
+      return Ada.Directories.Exists ("benchmarks/alire.toml")
+        and then Ada.Directories.Exists ("benchmarks/shaping_benchmarks.gpr")
+        and then Ada.Directories.Exists ("benchmarks/src/benchmark_runner.adb")
+        and then File_Contains ("benchmarks/alire.toml", "name = ""shaping_benchmarks""")
+        and then File_Contains ("benchmarks/alire.toml", "shaping = ""=0.1.0-dev""")
+        and then File_Contains ("benchmarks/shaping_benchmarks.gpr", """benchmark_runner.adb""")
+        and then File_Contains ("benchmarks/src/benchmark_runner.adb", "with Shaping;")
+        and then File_Does_Not_Contain ("benchmarks/src/benchmark_runner.adb", "Shaping.Internal")
+        and then File_Does_Not_Contain ("benchmarks/src/benchmark_runner.adb", "Shaping.Generated");
+   end Benchmark_Check;
+
+   function Conformance_Check return Boolean is
+   begin
+      return Ada.Directories.Exists ("conformance/alire.toml")
+        and then Ada.Directories.Exists ("conformance/shaping_conformance.gpr")
+        and then Ada.Directories.Exists ("conformance/src/conformance_runner.adb")
+        and then File_Contains ("conformance/alire.toml", "name = ""shaping_conformance""")
+        and then File_Contains ("conformance/alire.toml", "shaping = ""=0.1.0-dev""")
+        and then File_Contains ("conformance/shaping_conformance.gpr", """conformance_runner.adb""")
+        and then File_Contains ("conformance/src/conformance_runner.adb", "with Shaping;")
+        and then File_Does_Not_Contain ("conformance/src/conformance_runner.adb", "Shaping.Internal")
+        and then File_Does_Not_Contain ("conformance/src/conformance_runner.adb", "Shaping.Generated");
+   end Conformance_Check;
 
    function Definition_File_Check (Path : String) return Boolean is
       File : Ada.Text_IO.File_Type;
@@ -865,6 +895,8 @@ begin
            and then Release_Metadata_Check
            and then AI_Metadata_Check
            and then Provenance_Digest_Check
+           and then Benchmark_Check
+           and then Conformance_Check
            and then Metadata_Check
          then Ada.Command_Line.Success
          else Ada.Command_Line.Failure);
