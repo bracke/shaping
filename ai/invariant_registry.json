@@ -129,7 +129,7 @@
     },
     {
       "id": "INV-WOFF2-PUBLIC-TABLE-001",
-      "statement": "Public WOFF2 table metadata includes deterministic reconstructed length after validation.",
+      "statement": "Public WOFF2 table metadata includes reconstructed and transformed lengths after validation.",
       "enforcing_package": "Shaping.Containers.WOFF2",
       "aunit_coverage": ["SFNT_Container_Tests"],
       "proof_coverage": "ai/proof_manifest.json",

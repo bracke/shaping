@@ -12,6 +12,8 @@ is
       Offset : Shaping.Byte_Count := 0;
       Length : Shaping.Byte_Count := 0;
       Original_Length : Shaping.Byte_Count := 0;
+      Transformed_Length : Shaping.Byte_Count := 0;
+      Transform_Version : Natural := 0;
    end record;
 
    --  Inspect an SFNT, TTC, OTC, WOFF, or WOFF2 container enough to validate directories.

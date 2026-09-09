@@ -172,6 +172,16 @@ is
    --  @return Reconstructed table length from the WOFF2 directory.
    function Original_Length (Info : Table_Info) return Table_Length;
 
+   --  Return the transformed table stream length.
+   --  @param Info Table metadata to inspect.
+   --  @return Transformed table length, or reconstructed length when no transform is used.
+   function Transformed_Length (Info : Table_Info) return Table_Length;
+
+   --  Return the WOFF2 transform version.
+   --  @param Info Table metadata to inspect.
+   --  @return Transform version from the WOFF2 table flags.
+   function Transform_Version (Info : Table_Info) return Natural;
+
    --  Return the stored checksum when the container records one.
    --  @param Info Table metadata to inspect.
    --  @return Zero for WOFF2 directory records.
@@ -191,6 +201,8 @@ private
       Stored_Offset : Table_Offset;
       Stored_Length : Table_Length;
       Stored_Original_Length : Table_Length;
+      Stored_Transformed_Length : Table_Length;
+      Stored_Transform_Version : Natural;
       Stored_Checksum : Interfaces.Unsigned_32;
    end record;
 

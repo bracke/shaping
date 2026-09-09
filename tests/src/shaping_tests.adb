@@ -8410,8 +8410,30 @@ begin
            "public woff2 original table length");
    Assert (Shaping.Containers.WOFF2.Original_Length (Public_WOFF2_Table) = 4,
            "public woff2 table original length accessor");
+   Assert (Shaping.Containers.WOFF2.Transformed_Length (Public_WOFF2_Table) = 4,
+           "public woff2 untransformed table transformed length");
+   Assert (Shaping.Containers.WOFF2.Transform_Version (Public_WOFF2_Table) = 0,
+           "public woff2 untransformed table transform version");
    Assert (Shaping.Containers.WOFF2.Checksum (Public_WOFF2_Table) = 0,
            "public woff2 checksum default");
+   declare
+      WOFF2_With_Transform : aliased Shaping.Byte_Array := WOFF2_Data;
+   begin
+      WOFF2_With_Transform (24) := 3;
+      WOFF2_With_Transform (49) := 16#41#;
+      WOFF2_With_Transform (51) := 3;
+      WOFF2_With_Transform (52 .. 54) := [16#12#, 16#34#, 16#56#];
+      Status :=
+        Shaping.Containers.WOFF2.Table
+          (WOFF2_With_Transform'Unchecked_Access, 1, Public_WOFF2_Table);
+      Assert (Shaping.Results.Is_Success (Status), "public woff2 transformed table metadata succeeds");
+      Assert (Shaping.Containers.WOFF2.Length (Public_WOFF2_Table) = 4,
+              "public woff2 transformed table original length");
+      Assert (Shaping.Containers.WOFF2.Transformed_Length (Public_WOFF2_Table) = 3,
+              "public woff2 transformed table transformed length");
+      Assert (Shaping.Containers.WOFF2.Transform_Version (Public_WOFF2_Table) = 1,
+              "public woff2 transformed table transform version");
+   end;
    Status :=
      Shaping.Containers.WOFF2.Find_Table
        (WOFF2_Data'Unchecked_Access, Head_Tag, Public_WOFF2_Table);
@@ -8472,6 +8494,10 @@ begin
            "public woff2 table failure clears length");
    Assert (Shaping.Containers.WOFF2.Original_Length (Public_WOFF2_Table) = 0,
            "public woff2 table failure clears original length");
+   Assert (Shaping.Containers.WOFF2.Transformed_Length (Public_WOFF2_Table) = 0,
+           "public woff2 table failure clears transformed length");
+   Assert (Shaping.Containers.WOFF2.Transform_Version (Public_WOFF2_Table) = 0,
+           "public woff2 table failure clears transform version");
    Status :=
      Shaping.Containers.WOFF2.Validate_Bytes
        (Font_Data'Unchecked_Access, Public_WOFF2_Status, Public_Table_Count);

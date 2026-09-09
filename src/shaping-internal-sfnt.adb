@@ -562,7 +562,14 @@ package body Shaping.Internal.SFNT is
       Raw_Offset : Interfaces.Unsigned_32;
       Status : Results.Status;
    begin
-      Info := (Tag => 0, Checksum => 0, Offset => 0, Length => 0, Original_Length => 0);
+      Info :=
+        (Tag => 0,
+         Checksum => 0,
+         Offset => 0,
+         Length => 0,
+         Original_Length => 0,
+         Transformed_Length => 0,
+         Transform_Version => 0);
       Status := Read_U16 (View, 12, Count);
       if not Results.Is_Success (Status) then
          return Status;
@@ -604,6 +611,8 @@ package body Shaping.Internal.SFNT is
       Info.Offset := Shaping.Byte_Count (Raw_Offset);
       Info.Length := Shaping.Byte_Count (Comp_Length);
       Info.Original_Length := Shaping.Byte_Count (Orig_Length);
+      Info.Transformed_Length := Info.Length;
+      Info.Transform_Version := 0;
       if not Byte_Views.Has_Bytes (View, Info.Offset, Info.Length) then
          return Failure;
       end if;
@@ -858,7 +867,14 @@ package body Shaping.Internal.SFNT is
       Prior_Orig_Total : Interfaces.Unsigned_32 := 0;
       Status : Results.Status;
    begin
-      Info := (Tag => 0, Checksum => 0, Offset => 0, Length => 0, Original_Length => 0);
+      Info :=
+        (Tag => 0,
+         Checksum => 0,
+         Offset => 0,
+         Length => 0,
+         Original_Length => 0,
+         Transformed_Length => 0,
+         Transform_Version => 0);
       Status := WOFF2_Directory_Start (View, Directory_Offset, Count);
       if not Results.Is_Success (Status) then
          return Status;
@@ -907,6 +923,9 @@ package body Shaping.Internal.SFNT is
             if Raw_Value = 0 then
                return Failure;
             end if;
+            Info.Transformed_Length := Shaping.Byte_Count (Raw_Value);
+         else
+            Info.Transformed_Length := Info.Length;
          end if;
 
          if Current < Index then
@@ -917,6 +936,7 @@ package body Shaping.Internal.SFNT is
       Info.Offset := 0;
       Info.Checksum := 0;
       Info.Original_Length := Info.Length;
+      Info.Transform_Version := Transform_Version;
       return Results.Success;
    end WOFF2_Table_Record;
 
@@ -1205,7 +1225,14 @@ package body Shaping.Internal.SFNT is
       Signature : Interfaces.Unsigned_32;
       Status : Results.Status;
    begin
-      Info := (Tag => 0, Checksum => 0, Offset => 0, Length => 0, Original_Length => 0);
+      Info :=
+        (Tag => 0,
+         Checksum => 0,
+         Offset => 0,
+         Length => 0,
+         Original_Length => 0,
+         Transformed_Length => 0,
+         Transform_Version => 0);
 
       Status := Read_U32 (View, 0, Signature);
       if not Results.Is_Success (Status) then
@@ -1257,6 +1284,8 @@ package body Shaping.Internal.SFNT is
       Status := Table_Data_Range (View, Record_Start, Info.Offset, Info.Length);
       if Results.Is_Success (Status) then
          Info.Original_Length := Info.Length;
+         Info.Transformed_Length := Info.Length;
+         Info.Transform_Version := 0;
       end if;
 
       return Status;
@@ -1271,7 +1300,14 @@ package body Shaping.Internal.SFNT is
       Count : Natural;
       Status : Results.Status;
    begin
-      Info := (Tag => 0, Checksum => 0, Offset => 0, Length => 0, Original_Length => 0);
+      Info :=
+        (Tag => 0,
+         Checksum => 0,
+         Offset => 0,
+         Length => 0,
+         Original_Length => 0,
+         Transformed_Length => 0,
+         Transform_Version => 0);
 
       Status := Table_Count (View, Face, Count);
       if not Results.Is_Success (Status) then
@@ -1289,7 +1325,14 @@ package body Shaping.Internal.SFNT is
          end if;
       end loop;
 
-      Info := (Tag => 0, Checksum => 0, Offset => 0, Length => 0, Original_Length => 0);
+      Info :=
+        (Tag => 0,
+         Checksum => 0,
+         Offset => 0,
+         Length => 0,
+         Original_Length => 0,
+         Transformed_Length => 0,
+         Transform_Version => 0);
       return Results.Failure (Errors.Invalid_Argument);
    end Find_Table;
 

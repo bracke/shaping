@@ -84,8 +84,9 @@ record by one-based index only after the same structural validation succeeds.
 four-byte Ada tag values.  The public metadata exposes the expanded table tag,
 reconstructed stream offset where available, reconstructed length, and a zero
 checksum value because WOFF2 directory entries do not carry OpenType table
-checksums.  Its original-length accessor returns the same reconstructed length.
-Metadata is cleared on failure.
+checksums.  It also exposes the table transform version and transformed stream
+length, with untransformed records reporting the reconstructed length as their
+transformed length.  Metadata is cleared on failure.
 `Header` exposes validated header metadata: wrapped SFNT flavor, declared
 container length, table count, total reconstructed SFNT size, and compressed
 font stream size.  Header metadata is cleared on failure.

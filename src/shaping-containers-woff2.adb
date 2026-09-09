@@ -45,6 +45,8 @@ is
          Stored_Offset => 0,
          Stored_Length => 0,
          Stored_Original_Length => 0,
+         Stored_Transformed_Length => 0,
+         Stored_Transform_Version => 0,
          Stored_Checksum => 0);
    end Empty_Table_Info;
 
@@ -83,6 +85,8 @@ is
          Stored_Offset => Shaping.Table_Offset (Info.Offset),
          Stored_Length => Shaping.Table_Length (Info.Length),
          Stored_Original_Length => Shaping.Table_Length (Info.Original_Length),
+         Stored_Transformed_Length => Shaping.Table_Length (Info.Transformed_Length),
+         Stored_Transform_Version => Info.Transform_Version,
          Stored_Checksum => Info.Checksum);
    end To_Table_Info;
 
@@ -411,6 +415,16 @@ is
    begin
       return Info.Stored_Original_Length;
    end Original_Length;
+
+   function Transformed_Length (Info : Table_Info) return Table_Length is
+   begin
+      return Info.Stored_Transformed_Length;
+   end Transformed_Length;
+
+   function Transform_Version (Info : Table_Info) return Natural is
+   begin
+      return Info.Stored_Transform_Version;
+   end Transform_Version;
 
    function Checksum (Info : Table_Info) return Interfaces.Unsigned_32 is
    begin
