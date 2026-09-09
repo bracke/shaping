@@ -494,6 +494,26 @@ procedure Shaping_Tool is
         and then File_Contains
           ("generated/shaping-generated-opentype_fvar.adb", "OpenType source version: 1.9.1.")
         and then File_Contains
+          ("generated/shaping-generated-opentype_avar.ads", "OpenType source version: 1.9.1.")
+        and then File_Contains
+          ("generated/shaping-generated-opentype_avar.adb", "OpenType source version: 1.9.1.")
+        and then File_Contains
+          ("generated/shaping-generated-opentype_gvar.ads", "OpenType source version: 1.9.1.")
+        and then File_Contains
+          ("generated/shaping-generated-opentype_gvar.adb", "OpenType source version: 1.9.1.")
+        and then File_Contains
+          ("generated/shaping-generated-opentype_hvar.ads", "OpenType source version: 1.9.1.")
+        and then File_Contains
+          ("generated/shaping-generated-opentype_hvar.adb", "OpenType source version: 1.9.1.")
+        and then File_Contains
+          ("generated/shaping-generated-opentype_mvar.ads", "OpenType source version: 1.9.1.")
+        and then File_Contains
+          ("generated/shaping-generated-opentype_mvar.adb", "OpenType source version: 1.9.1.")
+        and then File_Contains
+          ("generated/shaping-generated-opentype_vvar.ads", "OpenType source version: 1.9.1.")
+        and then File_Contains
+          ("generated/shaping-generated-opentype_vvar.adb", "OpenType source version: 1.9.1.")
+        and then File_Contains
           ("generated/shaping-generated-opentype_cpal.ads", "OpenType source version: 1.9.1.")
         and then File_Contains
           ("generated/shaping-generated-opentype_cpal.adb", "OpenType source version: 1.9.1.")
@@ -504,7 +524,19 @@ procedure Shaping_Tool is
         and then File_Contains
           ("generated/shaping-generated-opentype_svg.ads", "OpenType source version: 1.9.1.")
         and then File_Contains
-          ("generated/shaping-generated-opentype_svg.adb", "OpenType source version: 1.9.1.");
+          ("generated/shaping-generated-opentype_svg.adb", "OpenType source version: 1.9.1.")
+        and then File_Contains
+          ("generated/shaping-generated-opentype_cbdt.ads", "OpenType source version: 1.9.1.")
+        and then File_Contains
+          ("generated/shaping-generated-opentype_cbdt.adb", "OpenType source version: 1.9.1.")
+        and then File_Contains
+          ("generated/shaping-generated-opentype_cblc.ads", "OpenType source version: 1.9.1.")
+        and then File_Contains
+          ("generated/shaping-generated-opentype_cblc.adb", "OpenType source version: 1.9.1.")
+        and then File_Contains
+          ("generated/shaping-generated-opentype_sbix.ads", "OpenType source version: 1.9.1.")
+        and then File_Contains
+          ("generated/shaping-generated-opentype_sbix.adb", "OpenType source version: 1.9.1.");
    end OpenType_Check;
 
    function OpenType_Manifest_File_Check (Path : String) return Boolean is

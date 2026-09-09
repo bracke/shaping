@@ -7140,7 +7140,8 @@ begin
         "{""schema_version"": 1,""id"": ""REL-GATE-V1"","
         & """implemented_tool"": ""tools/bin/shaping_tool release-check"","
         & """status"": ""v1-qualified"","
-        & """current_checks"": [""expected-difference registry validation"","
+        & """current_checks"": [""generated OpenType schema family version-pinned"","
+        & """expected-difference registry validation"","
         & """subordinate examples crate public API boundary"","
         & """subordinate examples build and executable checks""],"
         & """mandatory_v1_checks"": [""GNATprove"",""mandatory V1 capability closure""]}";

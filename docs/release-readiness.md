@@ -9,6 +9,7 @@ The Ada release-check path validates:
 * dependency policy metadata;
 * prohibited dependency declarations;
 * source and generated-output provenance metadata;
+* generated OpenType schema family version pinning;
 * release-gate and V1 qualification metadata;
 * subordinate examples crate manifests, entry points, and public-API-only usage;
 * expected-difference registry policy.
