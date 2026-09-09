@@ -1620,6 +1620,15 @@
       "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "malformed names or short output return structured failure"
+    },
+    {
+      "id": "INV-FONT-MAXP-GLYPH-COUNT-001",
+      "statement": "Glyph count is read only from bounded maxp version 0.5 or 1.0 data.",
+      "enforcing_package": "Shaping.Fonts",
+      "aunit_coverage": ["Font_Model_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "unsupported or short maxp data returns structured malformed-font failure"
     }
   ]
 }

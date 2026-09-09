@@ -392,6 +392,7 @@
         "Font wrappers remain outside SPARK due service access fields; AUnit covers immutable storage",
         "Named-instance selection is an immutable scalar field covered by AUnit",
         "Font table access uses the selected validated source face index",
+        "Glyph count validates maxp version and length before reading numGlyphs",
         "Horizontal advance mapping validates hhea and hmtx bounds before reading metrics",
         "Vertical advance mapping validates vhea and vmtx bounds before reading metrics",
         "Vertical origin lookup validates VORG version and record bounds before table reads",

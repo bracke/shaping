@@ -4393,6 +4393,49 @@ begin
          Assert (Advance = 0, "font vmtx failed advance clears output");
       end;
       declare
+         Maxp_Payload : aliased constant Shaping.Byte_Array :=
+           [1 => 0, 2 => 1, 3 => 0, 4 => 0, 5 => 0, 6 => 7];
+         Maxp_Font_Data : aliased Shaping.Byte_Array := [1 .. 36 => 0];
+         Maxp_Font : Shaping.Fonts.Font;
+         Glyph_Total : Natural;
+      begin
+         Status :=
+           Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+             (Output => Maxp_Font_Data'Unchecked_Access,
+              Table_Tag => 16#6D61_7870#,
+              Payload => Maxp_Payload,
+              Written => Written);
+         Assert (Shaping.Results.Is_Success (Status), "font maxp sfnt builds");
+         Status := Shaping.Faces.From_Owned_Bytes (Maxp_Font_Data'Unchecked_Access, Face);
+         Assert (Shaping.Results.Is_Success (Status), "font maxp face validates");
+         Maxp_Font := Shaping.Fonts.Create (Face);
+         Status := Shaping.Fonts.Glyph_Count (Maxp_Font, Glyph_Total);
+         Assert (Shaping.Results.Is_Success (Status), "font maxp glyph count reads");
+         Assert (Glyph_Total = 7, "font maxp glyph count value");
+      end;
+      declare
+         Maxp_Payload : aliased constant Shaping.Byte_Array :=
+           [1 => 0, 2 => 2, 3 => 0, 4 => 0, 5 => 0, 6 => 7];
+         Maxp_Font_Data : aliased Shaping.Byte_Array := [1 .. 36 => 0];
+         Maxp_Font : Shaping.Fonts.Font;
+         Glyph_Total : Natural;
+      begin
+         Status :=
+           Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+             (Output => Maxp_Font_Data'Unchecked_Access,
+              Table_Tag => 16#6D61_7870#,
+              Payload => Maxp_Payload,
+              Written => Written);
+         Assert (Shaping.Results.Is_Success (Status), "font broken maxp sfnt builds");
+         Status := Shaping.Faces.From_Owned_Bytes (Maxp_Font_Data'Unchecked_Access, Face);
+         Assert (Shaping.Results.Is_Success (Status), "font broken maxp face validates");
+         Maxp_Font := Shaping.Fonts.Create (Face);
+         Status := Shaping.Fonts.Glyph_Count (Maxp_Font, Glyph_Total);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+                 "font maxp rejects unsupported version");
+         Assert (Glyph_Total = 0, "font maxp unsupported version clears count");
+      end;
+      declare
          VORG_Payload : aliased Shaping.Byte_Array := [1 .. 16 => 0];
          VORG_Font_Data : aliased Shaping.Byte_Array := [1 .. 44 => 0];
          VORG_Font : Shaping.Fonts.Font;

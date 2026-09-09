@@ -208,6 +208,14 @@ is
      (Item  : Font;
       Units : out Natural) return Results.Status;
 
+   --  Read the glyph count from the validated maxp table.
+   --  @param Item Font to inspect.
+   --  @param Count Glyph count when successful.
+   --  @return Success when the maxp table exists and bounds numGlyphs.
+   function Glyph_Count
+     (Item  : Font;
+      Count : out Natural) return Results.Status;
+
    --  Read a glyph's horizontal advance from validated hhea and hmtx tables.
    --  @param Item Font to inspect.
    --  @param Glyph Glyph identifier to inspect.

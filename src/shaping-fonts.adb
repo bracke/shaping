@@ -8,6 +8,8 @@ package body Shaping.Fonts is
 
    Head_Tag : constant Tags.Table_Tag :=
      [1 => 16#68#, 2 => 16#65#, 3 => 16#61#, 4 => 16#64#];
+   Maxp_Tag : constant Tags.Table_Tag :=
+     [1 => 16#6D#, 2 => 16#61#, 3 => 16#78#, 4 => 16#70#];
    Cmap_Tag : constant Tags.Table_Tag :=
      [1 => 16#63#, 2 => 16#6D#, 3 => 16#61#, 4 => 16#70#];
    Post_Tag : constant Tags.Table_Tag :=
@@ -1386,6 +1388,52 @@ package body Shaping.Fonts is
       Units := Generated.OpenType_Head.Units_Per_Em (Head);
       return Results.Success;
    end Units_Per_Em;
+
+   function Glyph_Count
+     (Item  : Font;
+      Count : out Natural) return Results.Status
+   is
+      Info : Faces.Table_Info;
+      View : Faces.Table_View;
+      Major : Natural;
+      Minor : Natural;
+      Status : Results.Status;
+   begin
+      Count := 0;
+
+      if not Is_Valid (Item) then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Status := Faces.Find_Table (Item.Source_Face, Item.Source_Index, Maxp_Tag, Info);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Faces.Table_Data (Item.Source_Face, Info, View);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Faces.Byte_Length (View) < 6 then
+         return Results.Failure (Errors.Malformed_Font);
+      end if;
+
+      Status := Faces.Read_U16_BE (View, 0, Major);
+      if Results.Is_Success (Status) then
+         Status := Faces.Read_U16_BE (View, 2, Minor);
+      end if;
+      if Results.Is_Success (Status) then
+         Status := Faces.Read_U16_BE (View, 4, Count);
+      end if;
+      if not Results.Is_Success (Status) then
+         Count := 0;
+         return Status;
+      elsif not ((Major = 0 and then Minor = 16#5000#) or else (Major = 1 and then Minor = 0)) then
+         Count := 0;
+         return Results.Failure (Errors.Malformed_Font);
+      end if;
+
+      return Results.Success;
+   end Glyph_Count;
 
    function Horizontal_Advance
      (Item    : Font;

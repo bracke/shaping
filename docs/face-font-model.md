@@ -24,6 +24,7 @@ stores:
 
 * the source face;
 * the selected source face index;
+* glyph count from `maxp` when requested;
 * horizontal and vertical design-unit scales;
 * a bounded variation coordinate set;
 * an optional caller-owned Ada font service.
@@ -44,6 +45,9 @@ reported through a structured status without mutating the input set.
 `Units_Per_Em` reads the validated `head` table through the generated
 OpenType 1.9.1 head codec.  The public font package does not inspect raw font
 bytes directly and does not overlay Ada records on untrusted data.
+
+`Glyph_Count` reads `maxp.numGlyphs` for version 0.5 and 1.0 tables and rejects
+unsupported versions or short data as malformed font input.
 
 `Shaping.OpenType.Metrics` provides a renderer-neutral typed metric record and
 classifies advance, vertical, and glyph-extents requests.  Later generated table
