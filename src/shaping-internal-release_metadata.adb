@@ -243,6 +243,7 @@ is
         and then Contains (Source.all, """normal_build_downloads_sources"": false")
         and then Contains (Source.all, """upstream_sources_modified_in_place"": false")
         and then Contains (Source.all, """source_areas""")
+        and then Contains (Source.all, """directory-inventory""")
         and then Contains (Source.all, """project_definitions""")
         and then Contains (Source.all, """generated_outputs""")
         and then Contains (Source.all, """sources/upstream""")

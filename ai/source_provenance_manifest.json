@@ -11,7 +11,7 @@
       "id": "SRC-UPSTREAM",
       "path": "sources/upstream",
       "role": "pinned upstream source files exactly as acquired",
-      "digest_status": "pending Ada release-tool cryptolib validation"
+      "digest_status": "directory-inventory"
     },
     {
       "id": "PROV-UNICODE-17",
@@ -33,13 +33,13 @@
       "id": "SRC-NORMALIZED",
       "path": "sources/normalized",
       "role": "deterministic normalized data emitted by Ada importers",
-      "digest_status": "pending Ada release-tool cryptolib validation"
+      "digest_status": "directory-inventory"
     },
     {
       "id": "SRC-PATCHES",
       "path": "sources/patches",
       "role": "project-owned source patches and review records",
-      "digest_status": "pending Ada release-tool cryptolib validation"
+      "digest_status": "directory-inventory"
     }
   ],
   "project_definitions": [

@@ -7174,6 +7174,7 @@ begin
         & """cryptographic_hash_provider"": ""cryptolib"","
         & """normal_build_downloads_sources"": false,"
         & """upstream_sources_modified_in_place"": false,"
+        & """digest_status"": ""directory-inventory"","
         & """source_areas"": [""sources/upstream"","
         & """sources/upstream/unicode-17.0.0.manifest"","
         & """sources/upstream/opentype-1.9.1.manifest""],"
