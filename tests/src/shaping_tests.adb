@@ -143,6 +143,7 @@ procedure Shaping_Tests is
    use type Shaping.OpenType.Color.Palette_Color;
    use type Shaping.OpenType.Layout.Lookup_Kind;
    use type Shaping.OpenType.Metrics.Metric_Kind;
+   use type Shaping.OpenType.Names.Name_Class;
    use type Shaping.OpenType.Names.Name_ID;
    use type Shaping.Paint_Node_Index;
    use type Shaping.Palette_Index;
@@ -1052,6 +1053,25 @@ begin
    Assert
      (Shaping.OpenType.Names.Is_Font_Specific (256),
       "OpenType font-specific name id is classified");
+   Assert
+     (Shaping.OpenType.Names.Classify (Shaping.OpenType.Names.PostScript_Name) =
+      Shaping.OpenType.Names.Predefined_Name,
+      "OpenType predefined name id classifies");
+   Assert
+     (Shaping.OpenType.Names.Classify (15) = Shaping.OpenType.Names.Reserved_Name,
+      "OpenType reserved name id classifies");
+   Assert
+     (Shaping.OpenType.Names.Classify (256) = Shaping.OpenType.Names.Font_Specific_Name,
+      "OpenType font-specific name id classifies");
+   Assert
+     (Shaping.OpenType.Names.Image (Shaping.OpenType.Names.Predefined_Name) = "predefined",
+      "OpenType predefined name class image");
+   Assert
+     (Shaping.OpenType.Names.Image (Shaping.OpenType.Names.Reserved_Name) = "reserved",
+      "OpenType reserved name class image");
+   Assert
+     (Shaping.OpenType.Names.Image (Shaping.OpenType.Names.Font_Specific_Name) = "font-specific",
+      "OpenType font-specific name class image");
 
    declare
       Metrics : constant Shaping.OpenType.Metrics.Metric_Record :=

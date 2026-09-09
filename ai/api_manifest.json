@@ -42,7 +42,7 @@
     {"name": "Shaping.OpenType", "role": "OpenType table status classification and images"},
     {"name": "Shaping.OpenType.Layout", "role": "public GSUB and GPOS lookup taxonomy and images"},
     {"name": "Shaping.OpenType.Metrics", "role": "renderer-neutral metric records, classification, and images"},
-    {"name": "Shaping.OpenType.Names", "role": "OpenType predefined and font-specific name IDs"},
+    {"name": "Shaping.OpenType.Names", "role": "OpenType name ID classes and images"},
     {"name": "Shaping.OpenType.Color", "role": "renderer-neutral color-font semantic values"},
     {
       "name": "Shaping.OpenType.Variations",

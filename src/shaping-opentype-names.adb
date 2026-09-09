@@ -33,4 +33,27 @@ is
    begin
       return ID >= 256;
    end Is_Font_Specific;
+
+   function Classify (ID : Name_ID) return Name_Class is
+   begin
+      if Is_Predefined (ID) then
+         return Predefined_Name;
+      elsif Is_Font_Specific (ID) then
+         return Font_Specific_Name;
+      end if;
+
+      return Reserved_Name;
+   end Classify;
+
+   function Image (Kind : Name_Class) return String is
+   begin
+      case Kind is
+         when Predefined_Name =>
+            return "predefined";
+         when Reserved_Name =>
+            return "reserved";
+         when Font_Specific_Name =>
+            return "font-specific";
+      end case;
+   end Image;
 end Shaping.OpenType.Names;

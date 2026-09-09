@@ -398,6 +398,24 @@
       "failure_behavior": "compile-time enum coverage"
     },
     {
+      "id": "INV-OPENTYPE-NAME-CLASS-001",
+      "statement": "Public OpenType name IDs classify as predefined, reserved, or font-specific.",
+      "enforcing_package": "Shaping.OpenType.Names",
+      "aunit_coverage": ["OpenType_Name_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "reserved name class for unassigned standard-range IDs"
+    },
+    {
+      "id": "INV-OPENTYPE-NAME-CLASS-IMAGE-001",
+      "statement": "Public OpenType name-class images are canonical, locale-neutral, and stable.",
+      "enforcing_package": "Shaping.OpenType.Names",
+      "aunit_coverage": ["OpenType_Name_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "compile-time enum coverage"
+    },
+    {
       "id": "INV-FACE-CONTAINER-IMAGE-001",
       "statement": "Public face container images delegate to canonical container format images.",
       "enforcing_package": "Shaping.Faces",

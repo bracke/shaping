@@ -2,6 +2,8 @@ package Shaping.OpenType.Names
   with Pure, SPARK_Mode
 is
    type Name_ID is new Natural;
+   type Name_Class is
+     (Predefined_Name, Reserved_Name, Font_Specific_Name);
 
    Copyright_Notice : constant Name_ID := 0;
    Font_Family : constant Name_ID := 1;
@@ -36,4 +38,14 @@ is
    --  @param ID Name identifier to classify.
    --  @return True when ID is 256 or greater.
    function Is_Font_Specific (ID : Name_ID) return Boolean;
+
+   --  Return the semantic class for an OpenType name identifier.
+   --  @param ID Name identifier to classify.
+   --  @return Predefined, reserved, or font-specific name class.
+   function Classify (ID : Name_ID) return Name_Class;
+
+   --  Return the canonical locale-neutral image for a name class.
+   --  @param Kind Name class to image.
+   --  @return Stable name class text.
+   function Image (Kind : Name_Class) return String;
 end Shaping.OpenType.Names;

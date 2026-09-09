@@ -60,6 +60,9 @@ unsupported versions or short data as malformed font input.
 When `maxp` is present, glyph-specific metric queries validate the requested
 glyph against `numGlyphs` before reading metric, outline, origin, or name data.
 
+`Shaping.OpenType.Names` classifies OpenType name IDs as predefined, reserved,
+or font-specific and exposes canonical locale-neutral name-class images.
+
 `Shaping.OpenType.Metrics` provides a renderer-neutral typed metric record,
 classifies advance, vertical, and glyph-extents requests, and exposes canonical
 locale-neutral metric-kind images.  Later generated table accessors and custom
