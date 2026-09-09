@@ -691,6 +691,8 @@ package body Shaping.Shaping is
       Scalar_Index : Natural;
       Last_Source_Index : Source_Index;
       Variation_Mapped : Boolean;
+      X_Advance : Design_Units;
+      Y_Advance : Design_Units;
    begin
       Count := 0;
       Buffers.Reset (Workspace);
@@ -850,11 +852,27 @@ package body Shaping.Shaping is
             end if;
          end;
 
+         X_Advance := 0;
+         Y_Advance := 0;
+         if not Is_Missing then
+            case Properties.Text_Direction is
+               when Left_To_Right | Right_To_Left =>
+                  Status := Fonts.Horizontal_Advance (Font, Glyph_ID_Value, X_Advance);
+               when Top_To_Bottom | Bottom_To_Top =>
+                  Status := Fonts.Vertical_Advance (Font, Glyph_ID_Value, Y_Advance);
+            end case;
+
+            if not Results.Is_Success (Status) then
+               X_Advance := 0;
+               Y_Advance := 0;
+            end if;
+         end if;
+
          Positioned :=
            (ID => Glyph_ID_Value,
             Cluster => Scalar_Clusters (Scalar_Index),
-            X_Advance => 0,
-            Y_Advance => 0,
+            X_Advance => Position_Value (X_Advance),
+            Y_Advance => Position_Value (Y_Advance),
             X_Offset => 0,
             Y_Offset => 0,
             Flags =>

@@ -1566,6 +1566,15 @@
       "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "release gate failure"
+    },
+    {
+      "id": "INV-GENERIC-SHAPING-FONT-METRICS-001",
+      "statement": "Generic shaping publishes direction-specific font advances for mapped glyphs when available.",
+      "enforcing_package": "Shaping.Shaping",
+      "aunit_coverage": ["Shaping_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "metrics failure falls back to zero positioning without failing glyph mapping"
     }
   ]
 }

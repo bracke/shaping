@@ -73,9 +73,12 @@ for right-to-left and bottom-to-top runs.
 `Shaping.Shaping.Shape_Bounded` decodes UTF-8, UTF-16, UTF-32, or caller-owned
 scalar views, applies any explicit decoded item range, retains any validated
 surrounding context range, consumes an operation budget per selected input
-scalar, maps each scalar through the immutable font service, and writes
+scalar, maps each scalar through the immutable font service, publishes horizontal
+or vertical advances from bounded font metrics when available, and writes
 caller-owned glyph output storage.  Missing mappings are nonfatal and emit glyph
-ID zero with the source cluster preserved and the missing flag set.
+ID zero with the source cluster preserved and the missing flag set.  Missing or
+malformed metrics fall back to zero advances without changing the glyph mapping
+result.
 
 `Shaping.Shaping.Shape` uses owned result storage and returns an immutable
 result value.  Successful owned results record the generic pipeline operation
