@@ -4262,6 +4262,27 @@
         "documentation": ["docs/variable-fonts.md"],
         "release_gate": ["tools/bin/shaping_tool release-check"]
       }
+    },
+    {
+      "id": "CAP-EXAMPLES-PUBLIC-COLOR-INSPECTION",
+      "description": "Subordinate examples crate demonstrates public CPAL inspection",
+      "status": "foundation",
+      "public_api": ["Shaping.Faces", "Shaping.OpenType.Color"],
+      "implementation_packages": ["shaping_examples"],
+      "generated_definitions": [],
+      "tests": ["alr build in examples", "examples/bin/color_inspection"],
+      "v1_complete": true,
+      "v1_evidence": {
+        "implementation": [
+          "examples/shaping_examples.gpr",
+          "examples/src/color_inspection.adb"
+        ],
+        "aunit": [],
+        "proof": [],
+        "conformance": ["examples/bin/color_inspection"],
+        "documentation": ["docs/examples.md", "README.md"],
+        "release_gate": ["alr build in examples"]
+      }
     }
   ]
 }

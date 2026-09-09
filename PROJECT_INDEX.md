@@ -56,6 +56,7 @@
   registry foundation.
 * `docs/complex-scripts.md`: complex-script support registry, pipeline, and
   category foundation.
+* `docs/examples.md`: subordinate examples crate and public example coverage.
 * `docs/face-font-model.md`: validated face and immutable font model
   foundation.
 * `docs/generic-shaping.md`: public generic shaping API and bounded result

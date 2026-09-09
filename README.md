@@ -10,6 +10,10 @@ bounded byte-view primitives, Shaping-DSL parsing and generation foundations,
 release metadata, and subordinate crates for tests, tools, examples,
 benchmarks, and conformance.
 
+Public examples live in the subordinate `shaping_examples` crate.  The current
+examples cover basic text setup and public color-palette inspection without
+using generated or internal packages.
+
 ## Scope
 
 The V1 scope is intentionally broad: Unicode shaping data, OpenType layout,
@@ -26,6 +30,13 @@ All project builds are coordinated by Alire. Generated runtime Ada sources are
 checked in and normal library builds do not run generators.
 
 ```sh
+alr build
+```
+
+Examples build through their subordinate Alire crate:
+
+```sh
+cd examples
 alr build
 ```
 
