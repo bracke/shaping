@@ -630,7 +630,7 @@ procedure Shaping_Tool is
    end Qualification_Check;
 
    function Provenance_Digest_Check return Boolean is
-      Manifest_Buffer : String (1 .. 16_384) := [others => Character'Val (0)];
+      Manifest_Buffer : String (1 .. 65_536) := [others => Character'Val (0)];
       Manifest_Last : Natural := 0;
       Digest : SHA256_Image := [others => '0'];
 
@@ -651,15 +651,45 @@ procedure Shaping_Tool is
         and then Check_File_Digest ("sources/upstream/opentype-1.9.1.manifest")
         and then Check_File_Digest ("definitions/schema1_foundation.shaping")
         and then Check_File_Digest ("generated/README.md")
+        and then Check_File_Digest ("generated/shaping-generated.ads")
+        and then Check_File_Digest ("generated/shaping-generated-unicode_data.adb")
         and then Check_File_Digest ("generated/shaping-generated-unicode_data.ads")
+        and then Check_File_Digest ("generated/shaping-generated-script_registry.adb")
         and then Check_File_Digest ("generated/shaping-generated-script_registry.ads")
-        and then Check_File_Digest ("generated/shaping-generated-opentype_head.ads");
+        and then Check_File_Digest ("generated/shaping-generated-script_pipelines.adb")
+        and then Check_File_Digest ("generated/shaping-generated-script_pipelines.ads")
+        and then Check_File_Digest ("generated/shaping-generated-opentype_avar.adb")
+        and then Check_File_Digest ("generated/shaping-generated-opentype_avar.ads")
+        and then Check_File_Digest ("generated/shaping-generated-opentype_cbdt.adb")
+        and then Check_File_Digest ("generated/shaping-generated-opentype_cbdt.ads")
+        and then Check_File_Digest ("generated/shaping-generated-opentype_cblc.adb")
+        and then Check_File_Digest ("generated/shaping-generated-opentype_cblc.ads")
+        and then Check_File_Digest ("generated/shaping-generated-opentype_colr.adb")
+        and then Check_File_Digest ("generated/shaping-generated-opentype_colr.ads")
+        and then Check_File_Digest ("generated/shaping-generated-opentype_cpal.adb")
+        and then Check_File_Digest ("generated/shaping-generated-opentype_cpal.ads")
+        and then Check_File_Digest ("generated/shaping-generated-opentype_fvar.adb")
+        and then Check_File_Digest ("generated/shaping-generated-opentype_fvar.ads")
+        and then Check_File_Digest ("generated/shaping-generated-opentype_gvar.adb")
+        and then Check_File_Digest ("generated/shaping-generated-opentype_gvar.ads")
+        and then Check_File_Digest ("generated/shaping-generated-opentype_head.adb")
+        and then Check_File_Digest ("generated/shaping-generated-opentype_head.ads")
+        and then Check_File_Digest ("generated/shaping-generated-opentype_hvar.adb")
+        and then Check_File_Digest ("generated/shaping-generated-opentype_hvar.ads")
+        and then Check_File_Digest ("generated/shaping-generated-opentype_mvar.adb")
+        and then Check_File_Digest ("generated/shaping-generated-opentype_mvar.ads")
+        and then Check_File_Digest ("generated/shaping-generated-opentype_sbix.adb")
+        and then Check_File_Digest ("generated/shaping-generated-opentype_sbix.ads")
+        and then Check_File_Digest ("generated/shaping-generated-opentype_svg.adb")
+        and then Check_File_Digest ("generated/shaping-generated-opentype_svg.ads")
+        and then Check_File_Digest ("generated/shaping-generated-opentype_vvar.adb")
+        and then Check_File_Digest ("generated/shaping-generated-opentype_vvar.ads");
    end Provenance_Digest_Check;
 
    function Release_Metadata_Check return Boolean is
       License_Buffer : String (1 .. 4_096) := [others => Character'Val (0)];
       Dependency_Buffer : String (1 .. 8_192) := [others => Character'Val (0)];
-      Provenance_Buffer : String (1 .. 16_384) := [others => Character'Val (0)];
+      Provenance_Buffer : String (1 .. 65_536) := [others => Character'Val (0)];
       Prohibited_Buffer : String (1 .. 4_096) := [others => Character'Val (0)];
       License_Last : Natural := 0;
       Dependency_Last : Natural := 0;

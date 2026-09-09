@@ -12,6 +12,7 @@ The Ada release-check path validates:
 * prohibited implementation shortcut policy metadata;
 * source and generated-output provenance metadata;
 * cryptolib-backed file digest checks for tracked provenance entries;
+* complete generated Ada source digest coverage in provenance metadata;
 * generated OpenType schema family version pinning;
 * release-gate and V1 qualification metadata;
 * AI API manifest, package map, and public contract metadata;

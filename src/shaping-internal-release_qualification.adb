@@ -86,6 +86,7 @@ is
         and then Contains (Source.all, """subordinate conformance crate entry-point validation""")
         and then Contains (Source.all, """prohibited implementation shortcut policy validation""")
         and then Contains (Source.all, """cryptolib provenance file digest verification""")
+        and then Contains (Source.all, """complete generated-output provenance digest verification""")
         and then Contains (Source.all, """subordinate examples crate public API boundary""")
         and then Contains (Source.all, """subordinate examples build and executable checks""")
         and then Contains (Source.all, """expected-difference registry validation""")

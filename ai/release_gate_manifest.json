@@ -22,6 +22,7 @@
       "provenance metadata validation",
       "prohibited implementation shortcut policy validation",
       "cryptolib provenance file digest verification",
+      "complete generated-output provenance digest verification",
       "root and subordinate crate manifests present",
       "source-data directory skeleton present",
       "documentation files present",

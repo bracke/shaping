@@ -62,10 +62,24 @@
       "digest_status": "verified-by-release-check"
     },
     {
+      "id": "PROV-GEN-ROOT-SPEC",
+      "path": "generated/shaping-generated.ads",
+      "role": "Generated root package marker",
+      "sha256": "67725c631fda0791f25ddc507561318269d12a3fed6cdf92b95ac2f7597a5490",
+      "digest_status": "verified-by-release-check"
+    },
+    {
       "id": "PROV-GEN-UNICODE-DATA",
       "path": "generated/shaping-generated-unicode_data.ads",
       "role": "Generated Unicode 17.0.0 property API for runtime lookup",
       "sha256": "1e58fda8882a7977ed40c30779ba80c320095b91acf83703e8bb50f6d61f7060",
+      "digest_status": "verified-by-release-check"
+    },
+    {
+      "id": "PROV-GEN-UNICODE-DATA-BODY",
+      "path": "generated/shaping-generated-unicode_data.adb",
+      "role": "Generated Unicode 17.0.0 property lookup implementation",
+      "sha256": "5091c5101b8bbc6c5a5d8d82201baf1ffc0dd75d38bffcecb0aba2bbb1c36fae",
       "digest_status": "verified-by-release-check"
     },
     {
@@ -76,10 +90,206 @@
       "digest_status": "verified-by-release-check"
     },
     {
+      "id": "PROV-GEN-SCRIPT-REGISTRY-BODY",
+      "path": "generated/shaping-generated-script_registry.adb",
+      "role": "Generated Unicode 17.0.0 script registry implementation",
+      "sha256": "434d61fd3a3e16d0460655a987c447d35476cdf8ccc9872871f9f2ca87d1bcfd",
+      "digest_status": "verified-by-release-check"
+    },
+    {
+      "id": "PROV-GEN-SCRIPT-PIPELINES",
+      "path": "generated/shaping-generated-script_pipelines.ads",
+      "role": "Generated Unicode 17.0.0 script pipeline declarations",
+      "sha256": "102a443e577c01f3c1c5e2b0e664eb9257fa1905d8e942fc98161d4cc0c7de43",
+      "digest_status": "verified-by-release-check"
+    },
+    {
+      "id": "PROV-GEN-SCRIPT-PIPELINES-BODY",
+      "path": "generated/shaping-generated-script_pipelines.adb",
+      "role": "Generated Unicode 17.0.0 script pipeline implementation",
+      "sha256": "88c303385e33395233ab6065a1f2f25a83b9857d1ff6462397dec06d5e055796",
+      "digest_status": "verified-by-release-check"
+    },
+    {
       "id": "PROV-GEN-OPENTYPE-HEAD",
       "path": "generated/shaping-generated-opentype_head.ads",
       "role": "Generated OpenType 1.9.1 head table codec",
       "sha256": "95dc84a3ca7fcbead01db3c00ec2ced6e074af17f24102d4e6f6ac6239319d43",
+      "digest_status": "verified-by-release-check"
+    },
+    {
+      "id": "PROV-GEN-OPENTYPE-HEAD-BODY",
+      "path": "generated/shaping-generated-opentype_head.adb",
+      "role": "Generated OpenType 1.9.1 head table implementation",
+      "sha256": "7430747b8fb186dd2891bd9f273de9c9683987705d04ce8482632fb6b231fd88",
+      "digest_status": "verified-by-release-check"
+    },
+    {
+      "id": "PROV-GEN-OPENTYPE-AVAR",
+      "path": "generated/shaping-generated-opentype_avar.ads",
+      "role": "Generated OpenType 1.9.1 avar table declarations",
+      "sha256": "af9e8c76f9c436628bbb05e1d4f8a189ab32ced4694899bc43c2dd46bfe3a9fc",
+      "digest_status": "verified-by-release-check"
+    },
+    {
+      "id": "PROV-GEN-OPENTYPE-AVAR-BODY",
+      "path": "generated/shaping-generated-opentype_avar.adb",
+      "role": "Generated OpenType 1.9.1 avar table implementation",
+      "sha256": "77767a48385c0dca19faed392476f80dffe6de3224526fa07a5f35b67de1874f",
+      "digest_status": "verified-by-release-check"
+    },
+    {
+      "id": "PROV-GEN-OPENTYPE-CBDT",
+      "path": "generated/shaping-generated-opentype_cbdt.ads",
+      "role": "Generated OpenType 1.9.1 CBDT declarations",
+      "sha256": "a9b4dd2371a3a3b784924649b06e9e3236f38e0c8983385d1e39aad0d4f4def0",
+      "digest_status": "verified-by-release-check"
+    },
+    {
+      "id": "PROV-GEN-OPENTYPE-CBDT-BODY",
+      "path": "generated/shaping-generated-opentype_cbdt.adb",
+      "role": "Generated OpenType 1.9.1 CBDT implementation",
+      "sha256": "1df6323d3ab010ee07f255d353c62acf6da94a22137a6ab32575a85121cced48",
+      "digest_status": "verified-by-release-check"
+    },
+    {
+      "id": "PROV-GEN-OPENTYPE-CBLC",
+      "path": "generated/shaping-generated-opentype_cblc.ads",
+      "role": "Generated OpenType 1.9.1 CBLC declarations",
+      "sha256": "ec90ddf206952ef649e8d05475799731785e2521c9ace4d6d732576bcfe435b9",
+      "digest_status": "verified-by-release-check"
+    },
+    {
+      "id": "PROV-GEN-OPENTYPE-CBLC-BODY",
+      "path": "generated/shaping-generated-opentype_cblc.adb",
+      "role": "Generated OpenType 1.9.1 CBLC implementation",
+      "sha256": "e9300ec08b16eb4a9e437385fc889f2aa2ca5eea3ba1678179ed72320987c50e",
+      "digest_status": "verified-by-release-check"
+    },
+    {
+      "id": "PROV-GEN-OPENTYPE-COLR",
+      "path": "generated/shaping-generated-opentype_colr.ads",
+      "role": "Generated OpenType 1.9.1 COLR declarations",
+      "sha256": "cc2cd124823fcb78720e0bdfb468721d1bae6075e235fecbe44c3b5b8623d629",
+      "digest_status": "verified-by-release-check"
+    },
+    {
+      "id": "PROV-GEN-OPENTYPE-COLR-BODY",
+      "path": "generated/shaping-generated-opentype_colr.adb",
+      "role": "Generated OpenType 1.9.1 COLR implementation",
+      "sha256": "3dd043cc7d415be6c3087b6e4c23c55edd678ef7fd60f503fc9dfc2cc1c07df9",
+      "digest_status": "verified-by-release-check"
+    },
+    {
+      "id": "PROV-GEN-OPENTYPE-CPAL",
+      "path": "generated/shaping-generated-opentype_cpal.ads",
+      "role": "Generated OpenType 1.9.1 CPAL declarations",
+      "sha256": "b2b30dc1253256604b04b1993d0f2a04ba997ed9159d2887821f2785dba9b626",
+      "digest_status": "verified-by-release-check"
+    },
+    {
+      "id": "PROV-GEN-OPENTYPE-CPAL-BODY",
+      "path": "generated/shaping-generated-opentype_cpal.adb",
+      "role": "Generated OpenType 1.9.1 CPAL implementation",
+      "sha256": "1644c596d43c974c2998817a4fdfe18179cdc77059dfb8961a7600ffd30412b1",
+      "digest_status": "verified-by-release-check"
+    },
+    {
+      "id": "PROV-GEN-OPENTYPE-FVAR",
+      "path": "generated/shaping-generated-opentype_fvar.ads",
+      "role": "Generated OpenType 1.9.1 fvar declarations",
+      "sha256": "3e15c9dcbbd009bc8f709a44763acd72e43f8efc021726f2be6981d2fbe9b105",
+      "digest_status": "verified-by-release-check"
+    },
+    {
+      "id": "PROV-GEN-OPENTYPE-FVAR-BODY",
+      "path": "generated/shaping-generated-opentype_fvar.adb",
+      "role": "Generated OpenType 1.9.1 fvar implementation",
+      "sha256": "91218c807493904394609a070aef91a9a6aaf14bd7b29934c89805ee2a019a9d",
+      "digest_status": "verified-by-release-check"
+    },
+    {
+      "id": "PROV-GEN-OPENTYPE-GVAR",
+      "path": "generated/shaping-generated-opentype_gvar.ads",
+      "role": "Generated OpenType 1.9.1 gvar declarations",
+      "sha256": "77439a4664b200976cec1efa4afd21606325be22d78a0cc2b029b2b155ff325a",
+      "digest_status": "verified-by-release-check"
+    },
+    {
+      "id": "PROV-GEN-OPENTYPE-GVAR-BODY",
+      "path": "generated/shaping-generated-opentype_gvar.adb",
+      "role": "Generated OpenType 1.9.1 gvar implementation",
+      "sha256": "5f4b33eedd67519515c73907a9b8de7f089907566febd0dcb3cc55648c8965e8",
+      "digest_status": "verified-by-release-check"
+    },
+    {
+      "id": "PROV-GEN-OPENTYPE-HVAR",
+      "path": "generated/shaping-generated-opentype_hvar.ads",
+      "role": "Generated OpenType 1.9.1 HVAR declarations",
+      "sha256": "52b2413bb4e27ec54d1f939de9a4d44f8efee9a19312e9b647185925b930b263",
+      "digest_status": "verified-by-release-check"
+    },
+    {
+      "id": "PROV-GEN-OPENTYPE-HVAR-BODY",
+      "path": "generated/shaping-generated-opentype_hvar.adb",
+      "role": "Generated OpenType 1.9.1 HVAR implementation",
+      "sha256": "f12389725860a3ce35690ba73ba0c68ed2111244fcd893de46538c0fafda84b8",
+      "digest_status": "verified-by-release-check"
+    },
+    {
+      "id": "PROV-GEN-OPENTYPE-MVAR",
+      "path": "generated/shaping-generated-opentype_mvar.ads",
+      "role": "Generated OpenType 1.9.1 MVAR declarations",
+      "sha256": "456e88b2cf7a2a24036513805046504f31562749d9eb6c5abb17b9528471078b",
+      "digest_status": "verified-by-release-check"
+    },
+    {
+      "id": "PROV-GEN-OPENTYPE-MVAR-BODY",
+      "path": "generated/shaping-generated-opentype_mvar.adb",
+      "role": "Generated OpenType 1.9.1 MVAR implementation",
+      "sha256": "bdb7d6b147d96e9094aa9eb9cf9aef6672de7d8e7e9062cc2df656d0b0d18a53",
+      "digest_status": "verified-by-release-check"
+    },
+    {
+      "id": "PROV-GEN-OPENTYPE-SBIX",
+      "path": "generated/shaping-generated-opentype_sbix.ads",
+      "role": "Generated OpenType 1.9.1 sbix declarations",
+      "sha256": "a1ea1f32990d8650129268f1a22bc9c663ece1aaa1108af540ae85a8702d2134",
+      "digest_status": "verified-by-release-check"
+    },
+    {
+      "id": "PROV-GEN-OPENTYPE-SBIX-BODY",
+      "path": "generated/shaping-generated-opentype_sbix.adb",
+      "role": "Generated OpenType 1.9.1 sbix implementation",
+      "sha256": "1286aa27f83c0a53e6c1f27582a04acceb870dbf3f6fe43819ee0eaaf2d8cf5b",
+      "digest_status": "verified-by-release-check"
+    },
+    {
+      "id": "PROV-GEN-OPENTYPE-SVG",
+      "path": "generated/shaping-generated-opentype_svg.ads",
+      "role": "Generated OpenType 1.9.1 SVG declarations",
+      "sha256": "924b032aa512edff00207bdf3f9ca5c4cd140265f969e154fc3ae6817319578b",
+      "digest_status": "verified-by-release-check"
+    },
+    {
+      "id": "PROV-GEN-OPENTYPE-SVG-BODY",
+      "path": "generated/shaping-generated-opentype_svg.adb",
+      "role": "Generated OpenType 1.9.1 SVG implementation",
+      "sha256": "c597b37a3d8814fdf2dc0840ad0662e1e2718617f06ca347d0e6bbd13933cf02",
+      "digest_status": "verified-by-release-check"
+    },
+    {
+      "id": "PROV-GEN-OPENTYPE-VVAR",
+      "path": "generated/shaping-generated-opentype_vvar.ads",
+      "role": "Generated OpenType 1.9.1 VVAR declarations",
+      "sha256": "4ddece308aaa67dbb042b8a016047c2e90cfbdc9630e85edee729bc70ccdb487",
+      "digest_status": "verified-by-release-check"
+    },
+    {
+      "id": "PROV-GEN-OPENTYPE-VVAR-BODY",
+      "path": "generated/shaping-generated-opentype_vvar.adb",
+      "role": "Generated OpenType 1.9.1 VVAR implementation",
+      "sha256": "cafad2f6774ab4992eee67f5cf5a6efdba5c65d3309576054cfd241dd5521033",
       "digest_status": "verified-by-release-check"
     }
   ]
