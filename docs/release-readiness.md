@@ -24,5 +24,5 @@ The Ada release-check path validates:
 
 The current validator is intentionally structural.  It establishes an Ada-only
 release metadata boundary and requires the capability matrix and qualification
-report to agree on the V1-qualified state.  Later digest, archive, and
+report to agree on the foundation-qualified state.  Later archive and full
 conformance checks can extend it without changing the public runtime API.

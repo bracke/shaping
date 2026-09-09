@@ -625,7 +625,7 @@ procedure Shaping_Tool is
          return Shaping.Results.Is_Success (Gate_Status)
            and then Shaping.Results.Is_Success (Capability_Status)
            and then Shaping.Results.Is_Success (Report_Status)
-           and then Qualification = Shaping.Internal.Release_Qualification.V1_Qualified;
+           and then Qualification = Shaping.Internal.Release_Qualification.Foundation_Qualified;
       end;
    end Qualification_Check;
 

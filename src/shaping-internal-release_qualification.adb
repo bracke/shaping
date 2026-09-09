@@ -76,7 +76,7 @@ is
       if Contains (Source.all, """schema_version"": 1")
         and then Contains (Source.all, """id"": ""REL-GATE-V1""")
         and then Contains (Source.all, """implemented_tool"": ""tools/bin/shaping_tool release-check""")
-        and then Contains (Source.all, """status"": ""v1-qualified""")
+        and then Contains (Source.all, """status"": ""foundation-qualified""")
         and then Contains (Source.all, """generated OpenType schema family version-pinned""")
         and then Contains (Source.all, """AI API manifest contract and package-map validation""")
         and then Contains (Source.all, """AI standards DSL and platform baseline validation""")
@@ -134,7 +134,7 @@ is
          Evidence_Count : constant Natural :=
            Count_Occurrences (Source.all, """v1_evidence""");
       begin
-         if Incomplete_Count > 0 then
+         if Incomplete_Count > 0 or else Contains (Source.all, """status"": ""foundation""") then
             Status := Foundation_Qualified;
          elsif Complete_Count > 0 and then Incomplete_Count = 0
            and then Evidence_Count = Complete_Count
@@ -154,9 +154,9 @@ is
    is
    begin
       if Contains (Source.all, """schema_version"": 1")
-        and then Contains (Source.all, """qualification_stage"": ""Stage 14""")
-        and then Contains (Source.all, """status"": ""v1-qualified""")
-        and then Contains (Source.all, """v1_complete"": true")
+        and then Contains (Source.all, """qualification_stage"": ""Foundation""")
+        and then Contains (Source.all, """status"": ""foundation-qualified""")
+        and then Contains (Source.all, """v1_complete"": false")
         and then Contains (Source.all, """release_gate"": ""tools/bin/shaping_tool release-check""")
       then
          return Results.Success;

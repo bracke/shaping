@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "qualification_stage": "Stage 14",
-  "status": "v1-qualified",
-  "v1_complete": true,
+  "qualification_stage": "Foundation",
+  "status": "foundation-qualified",
+  "v1_complete": false,
   "release_gate": "tools/bin/shaping_tool release-check",
-  "reason": "Ada release qualification checks and capability evidence are complete.",
+  "reason": "Ada foundation release checks pass; full V1 shaping and subsetting remain incomplete.",
   "validated_artifacts": [
     "ai/release_gate_manifest.json",
     "ai/capability_matrix.json",

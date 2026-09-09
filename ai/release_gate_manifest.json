@@ -3,7 +3,7 @@
   "release_gate": {
     "id": "REL-GATE-V1",
     "implemented_tool": "tools/bin/shaping_tool release-check",
-    "status": "v1-qualified",
+    "status": "foundation-qualified",
     "current_checks": [
       "public smoke face validation",
       "all checked-in Shaping-DSL definitions parse",

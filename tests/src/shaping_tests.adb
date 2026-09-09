@@ -7349,7 +7349,7 @@ begin
       Good_Gate : aliased constant String :=
         "{""schema_version"": 1,""id"": ""REL-GATE-V1"","
         & """implemented_tool"": ""tools/bin/shaping_tool release-check"","
-        & """status"": ""v1-qualified"","
+        & """status"": ""foundation-qualified"","
         & """current_checks"": [""generated OpenType schema family version-pinned"","
         & """AI API manifest contract and package-map validation"","
         & """AI standards DSL and platform baseline validation"","
@@ -7371,7 +7371,8 @@ begin
       Complete_Capabilities : aliased constant String :=
         "{""schema_version"": 1,""capabilities"": [{""v1_complete"": true}]}";
       Evidenced_Capabilities : aliased constant String :=
-        "{""schema_version"": 1,""capabilities"": [{""v1_complete"": true,"
+        "{""schema_version"": 1,""capabilities"": [{""status"": ""production"","
+        & """v1_complete"": true,"
         & """v1_evidence"": {""implementation"": [""Shaping.Results""],"
         & """aunit"": [""shaping_tests""],"
         & """proof"": [""gnatprove""],"
@@ -7380,7 +7381,7 @@ begin
         & """release_gate"": [""tools/bin/shaping_tool release-check""]}}]}";
       Mixed_Capabilities : aliased constant String :=
         "{""schema_version"": 1,""capabilities"": ["
-        & "{""v1_complete"": true,""v1_evidence"": {"
+        & "{""status"": ""production"",""v1_complete"": true,""v1_evidence"": {"
         & """implementation"": [""Shaping.Results""],"
         & """aunit"": [""shaping_tests""],"
         & """proof"": [""gnatprove""],"
@@ -7391,12 +7392,12 @@ begin
       Broken_Capabilities : aliased constant String :=
         "{""schema_version"": 1,""capability"": []}";
       Good_Report : aliased constant String :=
-        "{""schema_version"": 1,""qualification_stage"": ""Stage 14"","
-        & """status"": ""v1-qualified"",""v1_complete"": true,"
+        "{""schema_version"": 1,""qualification_stage"": ""Foundation"","
+        & """status"": ""foundation-qualified"",""v1_complete"": false,"
         & """release_gate"": ""tools/bin/shaping_tool release-check""}";
       Bad_Report : aliased constant String :=
         "{""schema_version"": 1,""qualification_stage"": ""Stage 14"","
-        & """status"": ""foundation-qualified"",""v1_complete"": false,"
+        & """status"": ""v1-qualified"",""v1_complete"": true,"
         & """release_gate"": ""tools/bin/shaping_tool release-check""}";
       Qualification : Shaping.Internal.Release_Qualification.Qualification_Status;
    begin
