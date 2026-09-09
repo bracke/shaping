@@ -74,6 +74,8 @@ container boundary so later compression work cannot bypass directory
 validation.  `Shaping.Faces.Table_Data` exposes untransformed WOFF2 table bytes
 through validated stream offsets and returns `Unsupported_Format` for
 transformed records until that reconstruction path publishes validated output.
+Stream offsets are accumulated from prior transformed lengths in directory
+order and validated against the declared compressed stream bounds.
 The WOFF2 subset tests cover both one-byte and multi-byte Base128 length
 encodings.
 

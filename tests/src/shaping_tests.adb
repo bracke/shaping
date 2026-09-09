@@ -170,6 +170,8 @@ procedure Shaping_Tests is
 
    Head_Tag : constant Shaping.Tags.Table_Tag :=
      Shaping.Tags.Table_Tag (Shaping.Tags.Make ('h', 'e', 'a', 'd'));
+   Cmap_Tag : constant Shaping.Tags.Table_Tag :=
+     Shaping.Tags.Table_Tag (Shaping.Tags.Make ('c', 'm', 'a', 'p'));
    Payload : constant Shaping.Byte_Array :=
      [1 => 16#12#, 2 => 16#34#, 3 => 16#56#, 4 => 16#78#];
    Other_Payload : constant Shaping.Byte_Array :=
@@ -8469,6 +8471,86 @@ begin
            "public woff2 find table length");
    Assert (Shaping.Containers.WOFF2.Contains_Table (WOFF2_Data'Unchecked_Access, Head_Tag),
            "public woff2 contains head");
+   declare
+      Two_Table_WOFF2 : aliased Shaping.Byte_Array := [1 .. 59 => 0];
+      Two_Table_Face : Shaping.Faces.Face;
+   begin
+      declare
+         Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
+           Shaping.Internal.Byte_Writers.Create (Two_Table_WOFF2'Unchecked_Access);
+      begin
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#774F_4632#);
+         Assert (Shaping.Results.Is_Success (Status), "two-table woff2 signature");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#0001_0000#);
+         Assert (Shaping.Results.Is_Success (Status), "two-table woff2 flavor");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 59);
+         Assert (Shaping.Results.Is_Success (Status), "two-table woff2 length");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 2);
+         Assert (Shaping.Results.Is_Success (Status), "two-table woff2 table count");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "two-table woff2 reserved");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 52);
+         Assert (Shaping.Results.Is_Success (Status), "two-table woff2 total sfnt size");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 7);
+         Assert (Shaping.Results.Is_Success (Status), "two-table woff2 compressed size");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "two-table woff2 major version");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "two-table woff2 minor version");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "two-table woff2 meta offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "two-table woff2 meta length");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "two-table woff2 meta original length");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "two-table woff2 private offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "two-table woff2 private length");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "two-table woff2 cmap tag flag");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 3);
+         Assert (Shaping.Results.Is_Success (Status), "two-table woff2 cmap length");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "two-table woff2 head tag flag");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 4);
+         Assert (Shaping.Results.Is_Success (Status), "two-table woff2 head length");
+         Status := Shaping.Internal.Byte_Writers.Write_Bytes (Writer, Cmap_Payload);
+         Assert (Shaping.Results.Is_Success (Status), "two-table woff2 cmap payload");
+         Status := Shaping.Internal.Byte_Writers.Write_Bytes (Writer, Payload);
+         Assert (Shaping.Results.Is_Success (Status), "two-table woff2 head payload");
+         Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 59, "two-table woff2 fixture length");
+      end;
+
+      Status :=
+        Shaping.Containers.WOFF2.Validate_Bytes
+          (Two_Table_WOFF2'Unchecked_Access, Public_WOFF2_Status, Public_Table_Count);
+      Assert (Shaping.Results.Is_Success (Status), "two-table public woff2 validates");
+      Assert (Public_Table_Count = 2, "two-table public woff2 count");
+      Status :=
+        Shaping.Containers.WOFF2.Find_Table
+          (Two_Table_WOFF2'Unchecked_Access, Cmap_Tag, Public_WOFF2_Table);
+      Assert (Shaping.Results.Is_Success (Status), "two-table public woff2 finds cmap");
+      Assert (Shaping.Containers.WOFF2.Offset (Public_WOFF2_Table) = 52,
+              "two-table public woff2 cmap offset");
+      Assert (Shaping.Containers.WOFF2.Length (Public_WOFF2_Table) = 3,
+              "two-table public woff2 cmap length");
+      Status :=
+        Shaping.Containers.WOFF2.Find_Table
+          (Two_Table_WOFF2'Unchecked_Access, Head_Tag, Public_WOFF2_Table);
+      Assert (Shaping.Results.Is_Success (Status), "two-table public woff2 finds head");
+      Assert (Shaping.Containers.WOFF2.Offset (Public_WOFF2_Table) = 55,
+              "two-table public woff2 head offset");
+      Status := Shaping.Faces.From_Owned_Bytes (Two_Table_WOFF2'Unchecked_Access, Two_Table_Face);
+      Assert (Shaping.Results.Is_Success (Status), "two-table woff2 face validates");
+      Status := Shaping.Faces.Find_Table (Two_Table_Face, 0, Head_Tag, Table_Info);
+      Assert (Shaping.Results.Is_Success (Status), "two-table woff2 face finds head");
+      Status := Shaping.Faces.Table_Data (Two_Table_Face, Table_Info, Table_View);
+      Assert (Shaping.Results.Is_Success (Status), "two-table woff2 face head view succeeds");
+      Status := Shaping.Faces.Read_U32_BE (Table_View, 0, U32_Value);
+      Assert (Shaping.Results.Is_Success (Status), "two-table woff2 face head read succeeds");
+      Assert (U32_Value = 16#1234_5678#, "two-table woff2 face head payload");
+   end;
    Status :=
      Shaping.Containers.WOFF2.Find_Table
        (WOFF2_Data'Unchecked_Access, Shaping.Tags.Table_GDEF, Public_WOFF2_Table);

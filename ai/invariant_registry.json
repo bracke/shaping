@@ -209,6 +209,15 @@
       "failure_behavior": "unsupported-format status with invalid table view"
     },
     {
+      "id": "INV-WOFF2-STREAM-OFFSET-001",
+      "statement": "WOFF2 table stream offsets are accumulated from prior transformed lengths.",
+      "enforcing_package": "Shaping.Internal.SFNT",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "malformed-font status before table metadata publication"
+    },
+    {
       "id": "INV-SFNT-CHECKSUM-ADJUSTMENT-001",
       "statement": "Serialized head tables with a checkSumAdjustment field make the whole-font checksum canonical.",
       "enforcing_package": "Shaping.Internal.SFNT_Serialization",
