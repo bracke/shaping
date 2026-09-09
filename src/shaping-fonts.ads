@@ -258,6 +258,18 @@ is
       Glyph   : Glyph_ID;
       Metrics : out OpenType.Metrics.Metric_Record) return Results.Status;
 
+   --  Read a glyph name from a validated post table into caller-owned storage.
+   --  @param Item Font to inspect.
+   --  @param Glyph Glyph identifier to inspect.
+   --  @param Output Caller-owned output buffer.
+   --  @param Written Number of characters written on success.
+   --  @return Success unless the post table is absent, malformed, or Output is too small.
+   function Glyph_Name
+     (Item    : Font;
+      Glyph   : Glyph_ID;
+      Output  : in out String;
+      Written : out Natural) return Results.Status;
+
    --  Map one Unicode scalar to a nominal glyph ID.
    --  @param Item Font to inspect.
    --  @param Value Unicode scalar value.

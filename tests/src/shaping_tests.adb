@@ -4544,6 +4544,84 @@ begin
          Assert (Metrics.Width = 0, "font glyf long loca failure clears metrics");
       end;
       declare
+         Post_Payload : aliased Shaping.Byte_Array := [1 .. 48 => 0];
+         Post_Font_Data : aliased Shaping.Byte_Array := [1 .. 76 => 0];
+         Post_Font : Shaping.Fonts.Font;
+         Name_Output : String (1 .. 16);
+         Name_Written : Natural;
+      begin
+         Post_Payload (2) := 2;
+         Post_Payload (34) := 3;
+         Post_Payload (36) := 36;
+         Post_Payload (37) := 1;
+         Post_Payload (38) := 2;
+         Post_Payload (39) := 1;
+         Post_Payload (40) := 3;
+         Post_Payload (41) := 1;
+         Post_Payload (42) := 16#58#;
+         Post_Payload (43) := 5;
+         Post_Payload (44) := 16#61#;
+         Post_Payload (45) := 16#6C#;
+         Post_Payload (46) := 16#70#;
+         Post_Payload (47) := 16#68#;
+         Post_Payload (48) := 16#61#;
+         Status :=
+           Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+             (Output => Post_Font_Data'Unchecked_Access,
+              Table_Tag => 16#706F_7374#,
+              Payload => Post_Payload,
+              Written => Written);
+         Assert (Shaping.Results.Is_Success (Status), "font post sfnt builds");
+         Status := Shaping.Faces.From_Owned_Bytes (Post_Font_Data'Unchecked_Access, Face);
+         Assert (Shaping.Results.Is_Success (Status), "font post face validates");
+         Post_Font := Shaping.Fonts.Create (Face);
+         Status := Shaping.Fonts.Glyph_Name (Post_Font, 0, Name_Output, Name_Written);
+         Assert (Shaping.Results.Is_Success (Status), "font post standard name reads");
+         Assert (Name_Output (1 .. Name_Written) = "A", "font post standard name value");
+         Status := Shaping.Fonts.Glyph_Name (Post_Font, 1, Name_Output, Name_Written);
+         Assert (Shaping.Results.Is_Success (Status), "font post custom one-byte name reads");
+         Assert (Name_Output (1 .. Name_Written) = "X", "font post custom one-byte name value");
+         Status := Shaping.Fonts.Glyph_Name (Post_Font, 2, Name_Output, Name_Written);
+         Assert (Shaping.Results.Is_Success (Status), "font post custom name reads");
+         Assert (Name_Output (1 .. Name_Written) = "alpha", "font post custom name value");
+         declare
+            Small_Name_Output : String (1 .. 4);
+         begin
+            Status := Shaping.Fonts.Glyph_Name (Post_Font, 2, Small_Name_Output, Name_Written);
+            Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+                    "font post glyph name reports capacity");
+            Assert (Name_Written = 0, "font post glyph name capacity clears written");
+         end;
+      end;
+      declare
+         Post_Payload : aliased Shaping.Byte_Array := [1 .. 41 => 0];
+         Post_Font_Data : aliased Shaping.Byte_Array := [1 .. 72 => 0];
+         Post_Font : Shaping.Fonts.Font;
+         Name_Output : String (1 .. 16);
+         Name_Written : Natural;
+      begin
+         Post_Payload (2) := 2;
+         Post_Payload (34) := 1;
+         Post_Payload (35) := 1;
+         Post_Payload (36) := 2;
+         Post_Payload (37) := 5;
+         Post_Payload (38) := 16#61#;
+         Status :=
+           Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+             (Output => Post_Font_Data'Unchecked_Access,
+              Table_Tag => 16#706F_7374#,
+              Payload => Post_Payload,
+              Written => Written);
+         Assert (Shaping.Results.Is_Success (Status), "font malformed post sfnt builds");
+         Status := Shaping.Faces.From_Owned_Bytes (Post_Font_Data'Unchecked_Access, Face);
+         Assert (Shaping.Results.Is_Success (Status), "font malformed post face validates");
+         Post_Font := Shaping.Fonts.Create (Face);
+         Status := Shaping.Fonts.Glyph_Name (Post_Font, 0, Name_Output, Name_Written);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+                 "font post rejects unbounded custom name");
+         Assert (Name_Written = 0, "font post malformed name clears written");
+      end;
+      declare
          Cmap_Payload : aliased Shaping.Byte_Array := [1 .. 274 => 0];
          Cmap_Font_Data : aliased Shaping.Byte_Array := [1 .. 304 => 0];
          Cmap_Font : Shaping.Fonts.Font;

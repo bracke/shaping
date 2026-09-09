@@ -10,6 +10,8 @@ package body Shaping.Fonts is
      [1 => 16#68#, 2 => 16#65#, 3 => 16#61#, 4 => 16#64#];
    Cmap_Tag : constant Tags.Table_Tag :=
      [1 => 16#63#, 2 => 16#6D#, 3 => 16#61#, 4 => 16#70#];
+   Post_Tag : constant Tags.Table_Tag :=
+     [1 => 16#70#, 2 => 16#6F#, 3 => 16#73#, 4 => 16#74#];
    Hhea_Tag : constant Tags.Table_Tag :=
      [1 => 16#68#, 2 => 16#68#, 3 => 16#65#, 4 => 16#61#];
    Hmtx_Tag : constant Tags.Table_Tag :=
@@ -98,6 +100,16 @@ package body Shaping.Fonts is
    function Read_Head_Loc_Format
      (Item  : Font;
       Value : out Integer) return Results.Status;
+
+   function Copy_Name
+     (Name    : String;
+      Output  : in out String;
+      Written : out Natural) return Results.Status;
+
+   function Standard_Glyph_Name
+     (Index   : Natural;
+      Output  : in out String;
+      Written : out Natural) return Results.Status;
 
    function Apply_Cmap_Delta
      (Glyph : Natural;
@@ -212,6 +224,50 @@ package body Shaping.Fonts is
       Value := Generated.OpenType_Head.Index_To_Loc_Format (Head);
       return Results.Success;
    end Read_Head_Loc_Format;
+
+   function Copy_Name
+     (Name    : String;
+      Output  : in out String;
+      Written : out Natural) return Results.Status
+   is
+   begin
+      Written := 0;
+      if Output'Length < Name'Length then
+         return Results.Failure (Errors.Capacity_Exceeded);
+      end if;
+
+      for Index in Name'Range loop
+         Output (Output'First + Index - Name'First) := Name (Index);
+      end loop;
+
+      Written := Name'Length;
+      return Results.Success;
+   end Copy_Name;
+
+   function Standard_Glyph_Name
+     (Index   : Natural;
+      Output  : in out String;
+      Written : out Natural) return Results.Status
+   is
+   begin
+      case Index is
+         when 0 =>
+            return Copy_Name (".notdef", Output, Written);
+         when 1 =>
+            return Copy_Name (".null", Output, Written);
+         when 2 =>
+            return Copy_Name ("nonmarkingreturn", Output, Written);
+         when 36 =>
+            return Copy_Name ("A", Output, Written);
+         when 37 =>
+            return Copy_Name ("B", Output, Written);
+         when 38 =>
+            return Copy_Name ("C", Output, Written);
+         when others =>
+            Written := 0;
+            return Results.Failure (Errors.Unsupported_Format);
+      end case;
+   end Standard_Glyph_Name;
 
    function Map_Cmap_Format_0
      (View  : Faces.Table_View;
@@ -1753,6 +1809,116 @@ package body Shaping.Fonts is
 
       return Results.Success;
    end Glyph_Metrics;
+
+   function Glyph_Name
+     (Item    : Font;
+      Glyph   : Glyph_ID;
+      Output  : in out String;
+      Written : out Natural) return Results.Status
+   is
+      use type Interfaces.Unsigned_64;
+
+      Post_Info : Faces.Table_Info;
+      Post_View : Faces.Table_View;
+      Format : Interfaces.Unsigned_32;
+      Glyph_Count : Natural;
+      Name_Index : Natural;
+      Custom_Target : Natural;
+      Custom_Index : Natural := 0;
+      Cursor : Interfaces.Unsigned_64;
+      Length : Byte;
+      Byte_Value : Byte;
+      Glyph_Number : constant Interfaces.Unsigned_64 := Interfaces.Unsigned_64 (Glyph);
+      Status : Results.Status;
+   begin
+      Written := 0;
+
+      if not Is_Valid (Item) then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Status := Faces.Find_Table (Item.Source_Face, Item.Source_Index, Post_Tag, Post_Info);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Faces.Table_Data (Item.Source_Face, Post_Info, Post_View);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Faces.Byte_Length (Post_View) < 34 then
+         return Results.Failure (Errors.Malformed_Font);
+      end if;
+
+      Status := Faces.Read_U32_BE (Post_View, 0, Format);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Format /= 16#0002_0000# then
+         return Results.Failure (Errors.Unsupported_Format);
+      end if;
+
+      Status := Faces.Read_U16_BE (Post_View, 32, Glyph_Count);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Glyph_Number >= Interfaces.Unsigned_64 (Glyph_Count) then
+         return Results.Failure (Errors.Malformed_Font);
+      elsif Interfaces.Unsigned_64 (34) + Interfaces.Unsigned_64 (Glyph_Count) * 2
+        > Interfaces.Unsigned_64 (Faces.Byte_Length (Post_View))
+      then
+         return Results.Failure (Errors.Malformed_Font);
+      end if;
+
+      Status :=
+        Faces.Read_U16_BE
+          (View => Post_View,
+           Offset => Table_Offset (Interfaces.Unsigned_64 (34) + Glyph_Number * 2),
+           Value => Name_Index);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Name_Index <= 257 then
+         return Standard_Glyph_Name (Name_Index, Output, Written);
+      end if;
+
+      Custom_Target := Name_Index - 258;
+      Cursor := Interfaces.Unsigned_64 (34) + Interfaces.Unsigned_64 (Glyph_Count) * 2;
+      loop
+         if Cursor >= Interfaces.Unsigned_64 (Faces.Byte_Length (Post_View)) then
+            return Results.Failure (Errors.Malformed_Font);
+         end if;
+
+         Status := Faces.Read_Byte (Post_View, Table_Offset (Cursor), Length);
+         if not Results.Is_Success (Status) then
+            return Status;
+         elsif Cursor + 1 + Interfaces.Unsigned_64 (Length)
+           > Interfaces.Unsigned_64 (Faces.Byte_Length (Post_View))
+         then
+            return Results.Failure (Errors.Malformed_Font);
+         end if;
+
+         if Custom_Index = Custom_Target then
+            if Output'Length < Natural (Length) then
+               return Results.Failure (Errors.Capacity_Exceeded);
+            end if;
+
+            for Offset in 1 .. Natural (Length) loop
+               Status :=
+                 Faces.Read_Byte
+                   (Post_View, Table_Offset (Cursor + Interfaces.Unsigned_64 (Offset)), Byte_Value);
+               if not Results.Is_Success (Status) then
+                  Written := 0;
+                  return Status;
+               end if;
+
+               Output (Output'First + Offset - 1) := Character'Val (Byte_Value);
+            end loop;
+
+            Written := Natural (Length);
+            return Results.Success;
+         end if;
+
+         Custom_Index := Custom_Index + 1;
+         Cursor := Cursor + 1 + Interfaces.Unsigned_64 (Length);
+      end loop;
+   end Glyph_Name;
 
    function Map_Nominal_Glyph
      (Item  : Font;

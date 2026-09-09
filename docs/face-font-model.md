@@ -73,6 +73,11 @@ malformed glyph records instead of exposing partial metrics.
 from the metric tables available in the face.  Absent optional tables leave
 their fields at zero, while malformed present tables fail the whole query.
 
+`Glyph_Name` reads bounded `post` format 2.0 glyph-name data into caller-owned
+string storage.  It supports custom Pascal-string names and the initial standard
+name records used by the synthetic fixtures, reports capacity separately, and
+rejects malformed name storage without publishing partial output.
+
 `Shaping.OpenType.Names` defines OpenType predefined name identifiers and
 classifies font-specific IDs without rejecting unknown future identifiers.
 

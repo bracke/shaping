@@ -1611,6 +1611,15 @@
       "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "invalid units or overflow returns structured failure"
+    },
+    {
+      "id": "INV-FONT-POST-GLYPH-NAMES-001",
+      "statement": "Glyph names are copied only after post table bounds and output capacity are checked.",
+      "enforcing_package": "Shaping.Fonts",
+      "aunit_coverage": ["Font_Model_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "malformed names or short output return structured failure"
     }
   ]
 }
