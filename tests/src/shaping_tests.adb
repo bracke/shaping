@@ -1079,6 +1079,26 @@ begin
         (Shaping.OpenType.Metrics.Requires_Extents
            (Shaping.OpenType.Metrics.Glyph_Extents),
          "glyph extents requires extents");
+      Assert
+        (Shaping.OpenType.Metrics.Image (Shaping.OpenType.Metrics.Horizontal_Advance) =
+         "horizontal-advance",
+         "horizontal advance metric image");
+      Assert
+        (Shaping.OpenType.Metrics.Image (Shaping.OpenType.Metrics.Vertical_Advance) =
+         "vertical-advance",
+         "vertical advance metric image");
+      Assert
+        (Shaping.OpenType.Metrics.Image (Shaping.OpenType.Metrics.Horizontal_Origin) =
+         "horizontal-origin",
+         "horizontal origin metric image");
+      Assert
+        (Shaping.OpenType.Metrics.Image (Shaping.OpenType.Metrics.Vertical_Origin) =
+         "vertical-origin",
+         "vertical origin metric image");
+      Assert
+        (Shaping.OpenType.Metrics.Image (Shaping.OpenType.Metrics.Glyph_Extents) =
+         "glyph-extents",
+         "glyph extents metric image");
    end;
 
    declare

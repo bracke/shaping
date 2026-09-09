@@ -28,4 +28,20 @@ is
    begin
       return Kind = Glyph_Extents;
    end Requires_Extents;
+
+   function Image (Kind : Metric_Kind) return String is
+   begin
+      case Kind is
+         when Horizontal_Advance =>
+            return "horizontal-advance";
+         when Vertical_Advance =>
+            return "vertical-advance";
+         when Horizontal_Origin =>
+            return "horizontal-origin";
+         when Vertical_Origin =>
+            return "vertical-origin";
+         when Glyph_Extents =>
+            return "glyph-extents";
+      end case;
+   end Image;
 end Shaping.OpenType.Metrics;

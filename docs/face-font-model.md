@@ -60,10 +60,11 @@ unsupported versions or short data as malformed font input.
 When `maxp` is present, glyph-specific metric queries validate the requested
 glyph against `numGlyphs` before reading metric, outline, origin, or name data.
 
-`Shaping.OpenType.Metrics` provides a renderer-neutral typed metric record and
-classifies advance, vertical, and glyph-extents requests.  Later generated table
-accessors and custom font services can use that shared public vocabulary without
-exposing raw font offsets.
+`Shaping.OpenType.Metrics` provides a renderer-neutral typed metric record,
+classifies advance, vertical, and glyph-extents requests, and exposes canonical
+locale-neutral metric-kind images.  Later generated table accessors and custom
+font services can use that shared public vocabulary without exposing raw font
+offsets.
 
 `Horizontal_Advance` reads validated `hhea` and `hmtx` table views.  It uses
 `hhea.numberOfHMetrics` to select the long horizontal metric for a glyph, uses

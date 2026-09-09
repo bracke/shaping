@@ -37,4 +37,9 @@ is
    --  @param Kind Metric kind to classify.
    --  @return True for glyph extents.
    function Requires_Extents (Kind : Metric_Kind) return Boolean;
+
+   --  Return the canonical locale-neutral image for a metric kind.
+   --  @param Kind Metric kind to image.
+   --  @return Stable metric kind name.
+   function Image (Kind : Metric_Kind) return String;
 end Shaping.OpenType.Metrics;
