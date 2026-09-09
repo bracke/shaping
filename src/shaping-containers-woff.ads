@@ -174,6 +174,11 @@ is
    --  @return Original block byte length.
    function Original_Length (Info : Block_Info) return Table_Length;
 
+   --  Return whether the WOFF auxiliary block payload is compressed.
+   --  @param Info Block metadata to inspect.
+   --  @return True when the stored payload length is shorter than the original length.
+   function Is_Compressed (Info : Block_Info) return Boolean;
+
    --  Read one byte from a validated WOFF auxiliary block.
    --  @param Data Immutable WOFF container bytes.
    --  @param Info Block metadata returned by Metadata_Block or Private_Block.

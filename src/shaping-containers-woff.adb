@@ -474,6 +474,11 @@ is
       return Info.Stored_Original_Length;
    end Original_Length;
 
+   function Is_Compressed (Info : Block_Info) return Boolean is
+   begin
+      return Info.Stored_Length < Info.Stored_Original_Length;
+   end Is_Compressed;
+
    function Read_Block_Byte
      (Data   : not null Shaping.Byte_Array_Access;
       Info   : Block_Info;

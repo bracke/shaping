@@ -8280,12 +8280,16 @@ begin
    Assert (Shaping.Results.Is_Success (Status), "public woff metadata block query succeeds");
    Assert (not Shaping.Containers.WOFF.Is_Present (Public_WOFF_Block),
            "public woff metadata block absent");
+   Assert (not Shaping.Containers.WOFF.Is_Compressed (Public_WOFF_Block),
+           "public woff absent metadata block not compressed");
    Status :=
      Shaping.Containers.WOFF.Private_Block
        (WOFF_Data'Unchecked_Access, Public_WOFF_Block);
    Assert (Shaping.Results.Is_Success (Status), "public woff private block query succeeds");
    Assert (not Shaping.Containers.WOFF.Is_Present (Public_WOFF_Block),
            "public woff private block absent");
+   Assert (not Shaping.Containers.WOFF.Is_Compressed (Public_WOFF_Block),
+           "public woff absent private block not compressed");
    declare
       WOFF_With_Metadata : aliased Shaping.Byte_Array := [1 .. 72 => 0];
    begin
@@ -8307,6 +8311,8 @@ begin
               "public woff metadata block length");
       Assert (Shaping.Containers.WOFF.Original_Length (Public_WOFF_Block) = 6,
               "public woff metadata block original length");
+      Assert (Shaping.Containers.WOFF.Is_Compressed (Public_WOFF_Block),
+              "public woff metadata block compressed");
       Status :=
         Shaping.Containers.WOFF.Read_Block_Byte
           (WOFF_With_Metadata'Unchecked_Access, Public_WOFF_Block, 1, Byte_Value);
@@ -8556,6 +8562,14 @@ begin
            "public woff2 find table length");
    Assert (Shaping.Containers.WOFF2.Contains_Table (WOFF2_Data'Unchecked_Access, Head_Tag),
            "public woff2 contains head");
+   Status :=
+     Shaping.Containers.WOFF2.Metadata_Block
+       (WOFF2_Data'Unchecked_Access, Public_WOFF2_Block);
+   Assert (Shaping.Results.Is_Success (Status), "public woff2 metadata block query succeeds");
+   Assert (not Shaping.Containers.WOFF2.Is_Present (Public_WOFF2_Block),
+           "public woff2 metadata block absent");
+   Assert (not Shaping.Containers.WOFF2.Is_Compressed (Public_WOFF2_Block),
+           "public woff2 absent metadata block not compressed");
    declare
       Two_Table_WOFF2 : aliased Shaping.Byte_Array := [1 .. 59 => 0];
       Two_Table_Face : Shaping.Faces.Face;

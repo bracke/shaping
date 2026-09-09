@@ -55,6 +55,8 @@ without exposing mutable bytes.  Absent blocks return a successful empty
 `Block_Info`; malformed or mismatched containers clear the output and return a
 structured failure.  `Read_Block_Byte` revalidates the container and bounds the
 relative block offset before returning a single immutable byte.
+`Is_Compressed` reports whether an auxiliary block's stored length is shorter
+than its original length.
 
 ## WOFF2
 
@@ -113,3 +115,5 @@ without exposing mutable bytes.  Absent blocks return a successful empty
 `Block_Info`; malformed or mismatched containers clear the output and return a
 structured failure.  `Read_Block_Byte` revalidates the container and bounds the
 relative block offset before returning a single immutable byte.
+`Is_Compressed` reports whether an auxiliary block's stored length is shorter
+than its original length.
