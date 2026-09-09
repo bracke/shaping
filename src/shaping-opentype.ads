@@ -18,4 +18,9 @@ is
    --  @param Status Table status to classify.
    --  @return True for Present_Raw.
    function Needs_Validation (Status : Table_Status) return Boolean;
+
+   --  Return the canonical locale-neutral image for an OpenType table status.
+   --  @param Status Table status to image.
+   --  @return Stable table status name.
+   function Image (Status : Table_Status) return String;
 end Shaping.OpenType;

@@ -39,7 +39,7 @@
       "name": "Shaping.Containers.WOFF2",
       "role": "WOFF2 signature, status images, byte validation, flavor, metadata, and byte reads"
     },
-    {"name": "Shaping.OpenType", "role": "OpenType table status classification"},
+    {"name": "Shaping.OpenType", "role": "OpenType table status classification and images"},
     {"name": "Shaping.OpenType.Layout", "role": "public GSUB and GPOS lookup taxonomy"},
     {"name": "Shaping.OpenType.Metrics", "role": "renderer-neutral metric records and classification"},
     {"name": "Shaping.OpenType.Names", "role": "OpenType predefined and font-specific name IDs"},

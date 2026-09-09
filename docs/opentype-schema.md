@@ -20,9 +20,10 @@ GPOS lookup taxonomy, including extension lookup kinds.  Helper predicates
 classify substitution, positioning, contextual, and extension lookup kinds
 without exposing generated table internals.
 
-The parent `Shaping.OpenType` package defines table-status predicates so callers
-can distinguish absent data, present raw bytes, validated semantic data, and
-preserved tables without inspecting private face caches.
+The parent `Shaping.OpenType` package defines table-status predicates and
+canonical locale-neutral status images so callers can distinguish absent data,
+present raw bytes, validated semantic data, and preserved tables without
+inspecting private face caches.
 
 This foundation establishes the generated-code boundary for later table schemas:
 OpenType table readers and validators are generated from checked schemas and

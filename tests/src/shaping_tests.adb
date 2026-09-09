@@ -1007,6 +1007,18 @@ begin
      (Shaping.OpenType.Is_Usable (Shaping.OpenType.Preserved),
       "preserved OpenType table is usable");
    Assert
+     (Shaping.OpenType.Image (Shaping.OpenType.Absent) = "absent",
+      "absent OpenType table status image");
+   Assert
+     (Shaping.OpenType.Image (Shaping.OpenType.Present_Raw) = "present-raw",
+      "raw OpenType table status image");
+   Assert
+     (Shaping.OpenType.Image (Shaping.OpenType.Validated) = "validated",
+      "validated OpenType table status image");
+   Assert
+     (Shaping.OpenType.Image (Shaping.OpenType.Preserved) = "preserved",
+      "preserved OpenType table status image");
+   Assert
      (Shaping.OpenType.Names.Is_Predefined
         (Shaping.OpenType.Names.PostScript_Name),
       "OpenType PostScript name id is predefined");
