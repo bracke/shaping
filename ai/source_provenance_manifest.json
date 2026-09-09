@@ -18,14 +18,16 @@
       "path": "sources/upstream/unicode-17.0.0.manifest",
       "role": "Unicode 17.0.0 source inventory and acquisition policy",
       "license": "Unicode-3.0",
-      "digest_status": "pending Ada release-tool cryptolib validation"
+      "sha256": "40092ff3d6bc894326e72ac504b81f4fe2d75cd0fd1ef288b50eb925b61a26aa",
+      "digest_status": "verified-by-release-check"
     },
     {
       "id": "PROV-OPENTYPE-191",
       "path": "sources/upstream/opentype-1.9.1.manifest",
       "role": "OpenType 1.9.1 source inventory and registry policy",
       "license": "Microsoft OpenType specification terms",
-      "digest_status": "pending Ada release-tool cryptolib validation"
+      "sha256": "8b997aaff875e9aa1e386ca987757f56d624501c55f3373a951fa7b05865999b",
+      "digest_status": "verified-by-release-check"
     },
     {
       "id": "SRC-NORMALIZED",
@@ -47,7 +49,8 @@
       "format": "Shaping-DSL schema 1",
       "license": "MIT",
       "origin": "project-owned fixture with ranges and table-schema declarations",
-      "digest_status": "pending Ada release-tool cryptolib validation"
+      "sha256": "07bca2fa07342c7f72c08cf0565fbc2a4492f8d41b916ec26eff239e77903071",
+      "digest_status": "verified-by-release-check"
     }
   ],
   "generated_outputs": [
@@ -55,25 +58,29 @@
       "id": "PROV-GEN-BOUNDARY",
       "path": "generated/README.md",
       "role": "generated-source boundary contract",
-      "digest_status": "pending deterministic regeneration gate"
+      "sha256": "242e92f3311d3a7c21e8da0a0354df580c219a3540a4fce749aa711c2372872b",
+      "digest_status": "verified-by-release-check"
     },
     {
       "id": "PROV-GEN-UNICODE-DATA",
       "path": "generated/shaping-generated-unicode_data.ads",
       "role": "Generated Unicode 17.0.0 property API for runtime lookup",
-      "digest_status": "pending deterministic regeneration gate"
+      "sha256": "1e58fda8882a7977ed40c30779ba80c320095b91acf83703e8bb50f6d61f7060",
+      "digest_status": "verified-by-release-check"
     },
     {
       "id": "PROV-GEN-SCRIPT-REGISTRY",
       "path": "generated/shaping-generated-script_registry.ads",
       "role": "Generated Unicode 17.0.0 script support registry",
-      "digest_status": "pending deterministic regeneration gate"
+      "sha256": "3744992e11914488331e49633531a47a70e9a1fa76f06cb6882f7d1936f9ab4b",
+      "digest_status": "verified-by-release-check"
     },
     {
       "id": "PROV-GEN-OPENTYPE-HEAD",
       "path": "generated/shaping-generated-opentype_head.ads",
       "role": "Generated OpenType 1.9.1 head table codec",
-      "digest_status": "pending deterministic regeneration gate"
+      "sha256": "95dc84a3ca7fcbead01db3c00ec2ced6e074af17f24102d4e6f6ac6239319d43",
+      "digest_status": "verified-by-release-check"
     }
   ]
 }

@@ -1,7 +1,10 @@
 with Ada.Command_Line;
 with Ada.Directories;
+with Ada.Streams;
+with Ada.Streams.Stream_IO;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
+with CryptoLib.Hashes;
 with Shaping.Compatibility;
 with Shaping.Diagnostics;
 with Shaping.Errors;
@@ -19,7 +22,10 @@ with Shaping.Results;
 with Shaping.Tags;
 
 procedure Shaping_Tool is
+   use type Ada.Streams.Stream_Element_Offset;
    use type Shaping.Errors.Error_Code;
+
+   subtype SHA256_Image is String (1 .. 64);
 
    function Definition_Check return Boolean;
 
@@ -39,6 +45,10 @@ procedure Shaping_Tool is
      (Path   : String;
       Needle : String) return Boolean;
 
+   function File_SHA256_Image
+     (Path  : String;
+      Image : out SHA256_Image) return Boolean;
+
    function Manifest_Check return Boolean;
 
    function Metadata_Check return Boolean;
@@ -48,6 +58,8 @@ procedure Shaping_Tool is
    function OpenType_Manifest_File_Check (Path : String) return Boolean;
 
    function Qualification_Check return Boolean;
+
+   function Provenance_Digest_Check return Boolean;
 
    function Release_Metadata_Check return Boolean;
 
@@ -248,6 +260,61 @@ procedure Shaping_Tool is
         and then not File_Contains (Path, Needle);
    end File_Does_Not_Contain;
 
+   function File_SHA256_Image
+     (Path  : String;
+      Image : out SHA256_Image) return Boolean
+   is
+      function Hex_Digit (Value : Natural) return Character;
+
+      function Hex_Digit (Value : Natural) return Character is
+      begin
+         if Value < 10 then
+            return Character'Val (Character'Pos ('0') + Value);
+         end if;
+
+         return Character'Val (Character'Pos ('a') + Value - 10);
+      end Hex_Digit;
+
+      File : Ada.Streams.Stream_IO.File_Type;
+      Context : CryptoLib.Hashes.SHA256_Context;
+      Digest : CryptoLib.Hashes.SHA256_Digest;
+      Buffer : Ada.Streams.Stream_Element_Array (1 .. 4_096);
+      Last : Ada.Streams.Stream_Element_Offset;
+      Cursor : Positive := Image'First;
+      Byte_Value : Natural;
+   begin
+      Image := [others => '0'];
+      if not Ada.Directories.Exists (Path) then
+         return False;
+      end if;
+
+      CryptoLib.Hashes.Initialize_SHA256 (Context);
+      Ada.Streams.Stream_IO.Open
+        (File => File,
+         Mode => Ada.Streams.Stream_IO.In_File,
+         Name => Path);
+
+      while not Ada.Streams.Stream_IO.End_Of_File (File) loop
+         Ada.Streams.Stream_IO.Read (File, Buffer, Last);
+         if Last >= Buffer'First then
+            CryptoLib.Hashes.Update (Context, Buffer (Buffer'First .. Last));
+         end if;
+      end loop;
+
+      Ada.Streams.Stream_IO.Close (File);
+      Digest := CryptoLib.Hashes.Finalize (Context);
+
+      for Item of Digest loop
+         Byte_Value := Natural (Item);
+         Image (Cursor) := Hex_Digit (Byte_Value / 16);
+         Cursor := Cursor + 1;
+         Image (Cursor) := Hex_Digit (Byte_Value mod 16);
+         Cursor := Cursor + 1;
+      end loop;
+
+      return True;
+   end File_SHA256_Image;
+
    function Read_File
      (Path   : String;
       Buffer : in out String;
@@ -445,6 +512,33 @@ procedure Shaping_Tool is
            and then Qualification = Shaping.Internal.Release_Qualification.V1_Qualified;
       end;
    end Qualification_Check;
+
+   function Provenance_Digest_Check return Boolean is
+      Manifest_Buffer : String (1 .. 16_384) := [others => Character'Val (0)];
+      Manifest_Last : Natural := 0;
+      Digest : SHA256_Image := [others => '0'];
+
+      function Check_File_Digest (Path : String) return Boolean;
+
+      function Check_File_Digest (Path : String) return Boolean is
+      begin
+         return File_SHA256_Image (Path, Digest)
+           and then Ada.Strings.Fixed.Index (Manifest_Buffer (1 .. Manifest_Last), Path) /= 0
+           and then Ada.Strings.Fixed.Index (Manifest_Buffer (1 .. Manifest_Last), Digest) /= 0;
+      end Check_File_Digest;
+   begin
+      if not Read_File ("ai/source_provenance_manifest.json", Manifest_Buffer, Manifest_Last) then
+         return False;
+      end if;
+
+      return Check_File_Digest ("sources/upstream/unicode-17.0.0.manifest")
+        and then Check_File_Digest ("sources/upstream/opentype-1.9.1.manifest")
+        and then Check_File_Digest ("definitions/schema1_foundation.shaping")
+        and then Check_File_Digest ("generated/README.md")
+        and then Check_File_Digest ("generated/shaping-generated-unicode_data.ads")
+        and then Check_File_Digest ("generated/shaping-generated-script_registry.ads")
+        and then Check_File_Digest ("generated/shaping-generated-opentype_head.ads");
+   end Provenance_Digest_Check;
 
    function Release_Metadata_Check return Boolean is
       License_Buffer : String (1 .. 4_096) := [others => Character'Val (0)];
@@ -675,9 +769,23 @@ begin
            and then Expected_Difference_Check
            and then Qualification_Check
            and then Release_Metadata_Check
+           and then Provenance_Digest_Check
            and then Metadata_Check
          then Ada.Command_Line.Success
          else Ada.Command_Line.Failure);
+   elsif Selected_Command = "provenance-digest"
+     and then Ada.Command_Line.Argument_Count = 2
+   then
+      declare
+         Digest : SHA256_Image;
+      begin
+         if File_SHA256_Image (Ada.Command_Line.Argument (2), Digest) then
+            Ada.Text_IO.Put_Line (Digest);
+            Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Success);
+         else
+            Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
+         end if;
+      end;
    else
       Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
    end if;

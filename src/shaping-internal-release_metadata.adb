@@ -68,7 +68,9 @@ is
         and then Contains (Source.all, """sources/upstream/opentype-1.9.1.manifest""")
         and then Contains (Source.all, """definitions/schema1_foundation.shaping""")
         and then Contains (Source.all, """generated/README.md""")
+        and then Contains (Source.all, """sha256""")
         and then Contains (Source.all, """digest_status""")
+        and then Contains (Source.all, """verified-by-release-check""")
       then
          return Results.Success;
       end if;

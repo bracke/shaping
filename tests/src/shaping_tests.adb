@@ -7096,7 +7096,8 @@ begin
         & """sources/upstream/opentype-1.9.1.manifest""],"
         & """project_definitions"": [""definitions/schema1_foundation.shaping""],"
         & """generated_outputs"": [""generated/README.md""],"
-        & """digest_status"": ""pending""}";
+        & """sha256"": ""40092ff3d6bc894326e72ac504b81f4fe2d75cd0fd1ef288b50eb925b61a26aa"","
+        & """digest_status"": ""verified-by-release-check""}";
       Bad_Provenance_Manifest : aliased constant String :=
         "{""schema_version"": 1,""code_license"": ""unknown""}";
       Good_License : aliased constant String :=
@@ -7141,6 +7142,7 @@ begin
         & """implemented_tool"": ""tools/bin/shaping_tool release-check"","
         & """status"": ""v1-qualified"","
         & """current_checks"": [""generated OpenType schema family version-pinned"","
+        & """cryptolib provenance file digest verification"","
         & """expected-difference registry validation"","
         & """subordinate examples crate public API boundary"","
         & """subordinate examples build and executable checks""],"
