@@ -57,6 +57,26 @@ is
       Info  : out Table_Info) return Shaping.Results.Status
       with SPARK_Mode => Off;
 
+   --  Return validated WOFF2 table metadata by tag.
+   --  @param Data Immutable WOFF2 container bytes.
+   --  @param Tag Table tag to find.
+   --  @param Info Table metadata when successful.
+   --  @return Success when Data is a structurally valid WOFF2 container and Tag exists.
+   function Find_Table
+     (Data : not null Shaping.Byte_Array_Access;
+      Tag  : Shaping.Tags.Table_Tag;
+      Info : out Table_Info) return Shaping.Results.Status
+      with SPARK_Mode => Off;
+
+   --  Return whether a table tag exists in a structurally valid WOFF2 container.
+   --  @param Data Immutable WOFF2 container bytes.
+   --  @param Tag Table tag to find.
+   --  @return True when Data validates as WOFF2 and contains Tag.
+   function Contains_Table
+     (Data : not null Shaping.Byte_Array_Access;
+      Tag  : Shaping.Tags.Table_Tag) return Boolean
+      with SPARK_Mode => Off;
+
    --  Return the table tag.
    --  @param Info Table metadata to inspect.
    --  @return Table tag.

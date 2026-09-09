@@ -36,9 +36,10 @@ checked container path used by `Shaping.Faces` and returns a structural WOFF
 status.  The overload with `Table_Count` returns the validated number of table
 records and clears it on failure.  `Table` returns one validated directory
 record by one-based index only after the same structural validation succeeds.
-The public metadata exposes the table tag, compressed payload offset,
-compressed payload length, and reconstructed OpenType checksum, and clears the
-metadata on failure.
+`Find_Table` and `Contains_Table` provide tag-based lookup through strict
+four-byte Ada tag values.  The public metadata exposes the table tag,
+compressed payload offset, compressed payload length, and reconstructed
+OpenType checksum, and clears the metadata on failure.
 
 ## WOFF2
 
@@ -72,7 +73,8 @@ checked container path used by `Shaping.Faces` and returns a structural WOFF2
 status.  The overload with `Table_Count` returns the validated number of table
 records and clears it on failure.  `Table` returns one validated directory
 record by one-based index only after the same structural validation succeeds.
-The public metadata exposes the expanded table tag, reconstructed stream offset
-where available, reconstructed length, and a zero checksum value because WOFF2
-directory entries do not carry OpenType table checksums.  Metadata is cleared on
-failure.
+`Find_Table` and `Contains_Table` provide tag-based lookup through strict
+four-byte Ada tag values.  The public metadata exposes the expanded table tag,
+reconstructed stream offset where available, reconstructed length, and a zero
+checksum value because WOFF2 directory entries do not carry OpenType table
+checksums.  Metadata is cleared on failure.

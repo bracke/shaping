@@ -9,6 +9,8 @@ is
 
    function Empty_Table_Info return Table_Info;
 
+   function Packed_Tag (Tag : Shaping.Tags.Table_Tag) return Interfaces.Unsigned_32;
+
    function To_Table_Tag (Value : Interfaces.Unsigned_32) return Shaping.Tags.Table_Tag;
 
    function To_Table_Info
@@ -22,6 +24,15 @@ is
          Stored_Length => 0,
          Stored_Checksum => 0);
    end Empty_Table_Info;
+
+   function Packed_Tag (Tag : Shaping.Tags.Table_Tag) return Interfaces.Unsigned_32 is
+   begin
+      return
+        Interfaces.Unsigned_32 (Tag (1)) * 16#01_00_00_00#
+        + Interfaces.Unsigned_32 (Tag (2)) * 16#00_01_00_00#
+        + Interfaces.Unsigned_32 (Tag (3)) * 16#00_00_01_00#
+        + Interfaces.Unsigned_32 (Tag (4));
+   end Packed_Tag;
 
    function To_Table_Tag (Value : Interfaces.Unsigned_32) return Shaping.Tags.Table_Tag is
    begin
@@ -136,6 +147,52 @@ is
 
       return Result;
    end Table;
+
+   function Find_Table
+     (Data : not null Shaping.Byte_Array_Access;
+      Tag  : Shaping.Tags.Table_Tag;
+      Info : out Table_Info) return Shaping.Results.Status
+      with SPARK_Mode => Off
+   is
+      View : constant Shaping.Internal.Byte_Views.Byte_View :=
+        Shaping.Internal.Byte_Views.Borrow (Data);
+      Container_Status : WOFF2_Status;
+      Table_Count : Natural;
+      Raw_Info : Shaping.Internal.SFNT.Table_Directory_Record;
+      Result : Shaping.Results.Status;
+   begin
+      Info := Empty_Table_Info;
+      Result := Validate_Bytes (Data, Container_Status, Table_Count);
+      if not Shaping.Results.Is_Success (Result) then
+         return Result;
+      end if;
+
+      Result :=
+        Shaping.Internal.SFNT.Find_Table
+          (View => View,
+           Face => 0,
+           Tag => Packed_Tag (Tag),
+           Info => Raw_Info);
+
+      if Shaping.Results.Is_Success (Result) then
+         Info := To_Table_Info (Raw_Info);
+      else
+         Info := Empty_Table_Info;
+      end if;
+
+      return Result;
+   end Find_Table;
+
+   function Contains_Table
+     (Data : not null Shaping.Byte_Array_Access;
+      Tag  : Shaping.Tags.Table_Tag) return Boolean
+      with SPARK_Mode => Off
+   is
+      Info : Table_Info;
+      Result : constant Shaping.Results.Status := Find_Table (Data, Tag, Info);
+   begin
+      return Shaping.Results.Is_Success (Result);
+   end Contains_Table;
 
    function Tag (Info : Table_Info) return Shaping.Tags.Table_Tag is
    begin

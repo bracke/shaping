@@ -166,6 +166,8 @@ procedure Shaping_Tests is
    use type Shaping.Unicode.Vertical_Orientation_Kind;
    use type Shaping.Variation_Coordinate;
 
+   Head_Tag : constant Shaping.Tags.Table_Tag :=
+     Shaping.Tags.Table_Tag (Shaping.Tags.Make ('h', 'e', 'a', 'd'));
    Payload : constant Shaping.Byte_Array :=
      [1 => 16#12#, 2 => 16#34#, 3 => 16#56#, 4 => 16#78#];
    Other_Payload : constant Shaping.Byte_Array :=
@@ -8181,6 +8183,23 @@ begin
    Assert (Shaping.Containers.WOFF.Checksum (Public_WOFF_Table) = 16#1234_5678#,
            "public woff checksum");
    Status :=
+     Shaping.Containers.WOFF.Find_Table
+       (WOFF_Data'Unchecked_Access, Head_Tag, Public_WOFF_Table);
+   Assert (Shaping.Results.Is_Success (Status), "public woff find table succeeds");
+   Assert (Shaping.Containers.WOFF.Checksum (Public_WOFF_Table) = 16#1234_5678#,
+           "public woff find table checksum");
+   Assert (Shaping.Containers.WOFF.Contains_Table (WOFF_Data'Unchecked_Access, Head_Tag),
+           "public woff contains head");
+   Status :=
+     Shaping.Containers.WOFF.Find_Table
+       (WOFF_Data'Unchecked_Access, Shaping.Tags.Table_GDEF, Public_WOFF_Table);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+           "public woff find table rejects missing tag");
+   Assert (not Shaping.Containers.WOFF.Contains_Table (WOFF_Data'Unchecked_Access, Shaping.Tags.Table_GDEF),
+           "public woff does not contain gdef");
+   Assert (Shaping.Containers.WOFF.Checksum (Public_WOFF_Table) = 0,
+           "public woff missing tag clears checksum");
+   Status :=
      Shaping.Containers.WOFF.Table
        (WOFF_Data'Unchecked_Access, 2, Public_WOFF_Table);
    Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
@@ -8294,6 +8313,23 @@ begin
            "public woff2 original table length");
    Assert (Shaping.Containers.WOFF2.Checksum (Public_WOFF2_Table) = 0,
            "public woff2 checksum default");
+   Status :=
+     Shaping.Containers.WOFF2.Find_Table
+       (WOFF2_Data'Unchecked_Access, Head_Tag, Public_WOFF2_Table);
+   Assert (Shaping.Results.Is_Success (Status), "public woff2 find table succeeds");
+   Assert (Shaping.Containers.WOFF2.Length (Public_WOFF2_Table) = 4,
+           "public woff2 find table length");
+   Assert (Shaping.Containers.WOFF2.Contains_Table (WOFF2_Data'Unchecked_Access, Head_Tag),
+           "public woff2 contains head");
+   Status :=
+     Shaping.Containers.WOFF2.Find_Table
+       (WOFF2_Data'Unchecked_Access, Shaping.Tags.Table_GDEF, Public_WOFF2_Table);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+           "public woff2 find table rejects missing tag");
+   Assert (not Shaping.Containers.WOFF2.Contains_Table (WOFF2_Data'Unchecked_Access, Shaping.Tags.Table_GDEF),
+           "public woff2 does not contain gdef");
+   Assert (Shaping.Containers.WOFF2.Length (Public_WOFF2_Table) = 0,
+           "public woff2 missing tag clears length");
    Status :=
      Shaping.Containers.WOFF2.Table
        (WOFF2_Data'Unchecked_Access, 2, Public_WOFF2_Table);

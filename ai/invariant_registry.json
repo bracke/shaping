@@ -137,6 +137,24 @@
       "failure_behavior": "cleared table metadata with structured failure status"
     },
     {
+      "id": "INV-WOFF-PUBLIC-FIND-001",
+      "statement": "Public WOFF tag lookup validates the container before matching strict four-byte table tags.",
+      "enforcing_package": "Shaping.Containers.WOFF",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "cleared table metadata with structured failure status"
+    },
+    {
+      "id": "INV-WOFF2-PUBLIC-FIND-001",
+      "statement": "Public WOFF2 tag lookup validates the container before matching strict four-byte table tags.",
+      "enforcing_package": "Shaping.Containers.WOFF2",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "cleared table metadata with structured failure status"
+    },
+    {
       "id": "INV-SFNT-CHECKSUM-ADJUSTMENT-001",
       "statement": "Serialized head tables with a checkSumAdjustment field make the whole-font checksum canonical.",
       "enforcing_package": "Shaping.Internal.SFNT_Serialization",
