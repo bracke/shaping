@@ -8276,6 +8276,17 @@ begin
               "public woff metadata block length");
       Assert (Shaping.Containers.WOFF.Original_Length (Public_WOFF_Block) = 6,
               "public woff metadata block original length");
+      Status :=
+        Shaping.Containers.WOFF.Read_Block_Byte
+          (WOFF_With_Metadata'Unchecked_Access, Public_WOFF_Block, 1, Byte_Value);
+      Assert (Shaping.Results.Is_Success (Status), "public woff metadata byte read succeeds");
+      Assert (Byte_Value = 16#42#, "public woff metadata byte value");
+      Status :=
+        Shaping.Containers.WOFF.Read_Block_Byte
+          (WOFF_With_Metadata'Unchecked_Access, Public_WOFF_Block, 4, Byte_Value);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "public woff metadata byte read rejects range");
+      Assert (Byte_Value = 0, "public woff metadata byte read clears value");
    end;
    Status :=
      Shaping.Containers.WOFF.Table
@@ -8315,6 +8326,11 @@ begin
            "public woff metadata block rejects sfnt");
    Assert (Shaping.Containers.WOFF.Length (Public_WOFF_Block) = 0,
            "public woff metadata block mismatch clears length");
+   Status :=
+     Shaping.Containers.WOFF.Read_Block_Byte
+       (Font_Data'Unchecked_Access, Public_WOFF_Block, 0, Byte_Value);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+           "public woff block byte read rejects sfnt");
 
    Status := Shaping.Faces.From_Owned_Bytes (WOFF_Data'Unchecked_Access, Face);
    Assert (Shaping.Results.Is_Success (Status), "woff face validation succeeds");
@@ -8602,6 +8618,17 @@ begin
               "public woff2 metadata block length");
       Assert (Shaping.Containers.WOFF2.Original_Length (Public_WOFF2_Block) = 6,
               "public woff2 metadata block original length");
+      Status :=
+        Shaping.Containers.WOFF2.Read_Block_Byte
+          (WOFF2_With_Metadata'Unchecked_Access, Public_WOFF2_Block, 2, Byte_Value);
+      Assert (Shaping.Results.Is_Success (Status), "public woff2 metadata byte read succeeds");
+      Assert (Byte_Value = 16#43#, "public woff2 metadata byte value");
+      Status :=
+        Shaping.Containers.WOFF2.Read_Block_Byte
+          (WOFF2_With_Metadata'Unchecked_Access, Public_WOFF2_Block, 4, Byte_Value);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "public woff2 metadata byte read rejects range");
+      Assert (Byte_Value = 0, "public woff2 metadata byte read clears value");
    end;
    Status :=
      Shaping.Containers.WOFF2.Table
@@ -8645,6 +8672,11 @@ begin
            "public woff2 private block rejects sfnt");
    Assert (Shaping.Containers.WOFF2.Length (Public_WOFF2_Block) = 0,
            "public woff2 private block mismatch clears length");
+   Status :=
+     Shaping.Containers.WOFF2.Read_Block_Byte
+       (Font_Data'Unchecked_Access, Public_WOFF2_Block, 0, Byte_Value);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+           "public woff2 block byte read rejects sfnt");
 
    Status := Shaping.Faces.From_Owned_Bytes (WOFF2_Data'Unchecked_Access, Face);
    Assert (Shaping.Results.Is_Success (Status), "woff2 face validation succeeds");

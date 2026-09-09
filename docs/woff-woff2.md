@@ -48,7 +48,8 @@ metadata is cleared on failure.
 `Metadata_Block` and `Private_Block` expose validated auxiliary block ranges
 without exposing mutable bytes.  Absent blocks return a successful empty
 `Block_Info`; malformed or mismatched containers clear the output and return a
-structured failure.
+structured failure.  `Read_Block_Byte` revalidates the container and bounds the
+relative block offset before returning a single immutable byte.
 
 ## WOFF2
 
@@ -100,4 +101,5 @@ font stream size.  Header metadata is cleared on failure.
 `Metadata_Block` and `Private_Block` expose validated auxiliary block ranges
 without exposing mutable bytes.  Absent blocks return a successful empty
 `Block_Info`; malformed or mismatched containers clear the output and return a
-structured failure.
+structured failure.  `Read_Block_Byte` revalidates the container and bounds the
+relative block offset before returning a single immutable byte.

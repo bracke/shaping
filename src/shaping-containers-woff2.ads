@@ -152,6 +152,19 @@ is
    --  @return Original block byte length.
    function Original_Length (Info : Block_Info) return Table_Length;
 
+   --  Read one byte from a validated WOFF2 auxiliary block.
+   --  @param Data Immutable WOFF2 container bytes.
+   --  @param Info Block metadata returned by Metadata_Block or Private_Block.
+   --  @param Offset Relative byte offset inside the block.
+   --  @param Value Byte value when successful.
+   --  @return Success when Data validates and Offset is inside Info.
+   function Read_Block_Byte
+     (Data   : not null Shaping.Byte_Array_Access;
+      Info   : Block_Info;
+      Offset : Table_Offset;
+      Value  : out Byte) return Shaping.Results.Status
+      with SPARK_Mode => Off;
+
    --  Return the table tag.
    --  @param Info Table metadata to inspect.
    --  @return Table tag.

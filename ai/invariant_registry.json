@@ -227,6 +227,24 @@
       "failure_behavior": "malformed-font status before table metadata publication"
     },
     {
+      "id": "INV-WOFF-PUBLIC-BLOCK-READ-001",
+      "statement": "Public WOFF auxiliary block byte reads revalidate the container and check relative bounds.",
+      "enforcing_package": "Shaping.Containers.WOFF",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "zero byte with structured failure status"
+    },
+    {
+      "id": "INV-WOFF2-PUBLIC-BLOCK-READ-001",
+      "statement": "Public WOFF2 auxiliary block byte reads revalidate the container and check relative bounds.",
+      "enforcing_package": "Shaping.Containers.WOFF2",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "zero byte with structured failure status"
+    },
+    {
       "id": "INV-SFNT-CHECKSUM-ADJUSTMENT-001",
       "statement": "Serialized head tables with a checkSumAdjustment field make the whole-font checksum canonical.",
       "enforcing_package": "Shaping.Internal.SFNT_Serialization",

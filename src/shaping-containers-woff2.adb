@@ -6,6 +6,7 @@ package body Shaping.Containers.WOFF2
   with SPARK_Mode
 is
    use type Interfaces.Unsigned_32;
+   use type Interfaces.Unsigned_64;
 
    function Empty_Header_Info return Header_Info;
 
@@ -26,6 +27,12 @@ is
       Length_Field    : Shaping.Byte_Count;
       Original_Field  : Shaping.Byte_Count;
       Info            : out Block_Info) return Shaping.Results.Status
+      with SPARK_Mode => Off;
+
+   function Absolute_Block_Offset
+     (Info   : Block_Info;
+      Offset : Table_Offset;
+      Value  : out Byte_Count) return Shaping.Results.Status
       with SPARK_Mode => Off;
 
    function Empty_Header_Info return Header_Info is
@@ -140,6 +147,31 @@ is
          Stored_Original_Length => Shaping.Table_Length (Raw_Original_Length));
       return Shaping.Results.Success;
    end Read_Block;
+
+   function Absolute_Block_Offset
+     (Info   : Block_Info;
+      Offset : Table_Offset;
+      Value  : out Byte_Count) return Shaping.Results.Status
+      with SPARK_Mode => Off
+   is
+      End_Offset : constant Interfaces.Unsigned_64 :=
+        Interfaces.Unsigned_64 (Offset) + Interfaces.Unsigned_64'(1);
+      Absolute : constant Interfaces.Unsigned_64 :=
+        Interfaces.Unsigned_64 (Info.Stored_Offset)
+        + Interfaces.Unsigned_64 (Offset);
+   begin
+      Value := 0;
+      if End_Offset > Interfaces.Unsigned_64 (Info.Stored_Length) then
+         return Shaping.Results.Failure (Shaping.Errors.Invalid_Argument);
+      end if;
+
+      if Absolute > Interfaces.Unsigned_64 (Byte_Count'Last) then
+         return Shaping.Results.Failure (Shaping.Errors.Arithmetic_Overflow);
+      end if;
+
+      Value := Byte_Count (Absolute);
+      return Shaping.Results.Success;
+   end Absolute_Block_Offset;
 
    function Is_Inspected (Status : WOFF2_Status) return Boolean is
    begin
@@ -395,6 +427,34 @@ is
    begin
       return Info.Stored_Original_Length;
    end Original_Length;
+
+   function Read_Block_Byte
+     (Data   : not null Shaping.Byte_Array_Access;
+      Info   : Block_Info;
+      Offset : Table_Offset;
+      Value  : out Byte) return Shaping.Results.Status
+      with SPARK_Mode => Off
+   is
+      View : constant Shaping.Internal.Byte_Views.Byte_View :=
+        Shaping.Internal.Byte_Views.Borrow (Data);
+      Container_Status : WOFF2_Status;
+      Table_Count : Natural;
+      Absolute : Byte_Count;
+      Result : Shaping.Results.Status;
+   begin
+      Value := 0;
+      Result := Validate_Bytes (Data, Container_Status, Table_Count);
+      if not Shaping.Results.Is_Success (Result) then
+         return Result;
+      end if;
+
+      Result := Absolute_Block_Offset (Info, Offset, Absolute);
+      if not Shaping.Results.Is_Success (Result) then
+         return Result;
+      end if;
+
+      return Shaping.Internal.Byte_Views.Read_Byte (View, Absolute, Value);
+   end Read_Block_Byte;
 
    function Tag (Info : Table_Info) return Shaping.Tags.Table_Tag is
    begin
