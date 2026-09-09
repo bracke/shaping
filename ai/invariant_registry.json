@@ -209,6 +209,15 @@
       "failure_behavior": "unsupported-format status with invalid table view"
     },
     {
+      "id": "INV-FACE-TABLE-METADATA-001",
+      "statement": "Face table metadata preserves stored, original, transformed, and transform-version values.",
+      "enforcing_package": "Shaping.Faces",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "cleared table metadata with structured failure status"
+    },
+    {
       "id": "INV-WOFF2-STREAM-OFFSET-001",
       "statement": "WOFF2 table stream offsets are accumulated from prior transformed lengths.",
       "enforcing_package": "Shaping.Internal.SFNT",

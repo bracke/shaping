@@ -16,6 +16,9 @@ records fail with `Unsupported_Format` until reconstruction is implemented.
 WOFF2 table views are available for untransformed records and fail with
 `Unsupported_Format` for transformed records until the transformed stream
 reconstruction path publishes validated table bytes.
+Generic face table metadata exposes stored length, original length, transformed
+length, transform version, and predicates for compressed and transformed
+records.
 
 Owned faces retain their bytes independently of the caller input buffer.  The
 borrowed path is treated as an advanced API with explicit lifetime obligations.

@@ -8062,6 +8062,11 @@ begin
    Assert (Shaping.Results.Is_Success (Status), "table-view face validates");
    Status := Shaping.Faces.Table (View_Face, 0, 1, Table_Info);
    Assert (Shaping.Results.Is_Success (Status), "table-view metadata succeeds");
+   Assert (Shaping.Faces.Original_Length (Table_Info) = 4, "sfnt face original table length");
+   Assert (Shaping.Faces.Transformed_Length (Table_Info) = 4, "sfnt face transformed table length");
+   Assert (Shaping.Faces.Transform_Version (Table_Info) = 0, "sfnt face transform version");
+   Assert (not Shaping.Faces.Is_Compressed (Table_Info), "sfnt face table is not compressed");
+   Assert (not Shaping.Faces.Is_Transformed (Table_Info), "sfnt face table is not transformed");
    Status := Shaping.Faces.Table_Data (View_Face, Table_Info, Table_View);
    Assert (Shaping.Results.Is_Success (Status), "retained table view creation");
    View_Face := Shaping.Faces.Empty;
@@ -8324,6 +8329,9 @@ begin
    Assert (Shaping.Faces.Offset (Table_Info) = 64, "woff table offset");
    Assert (Shaping.Faces.Length (Table_Info) = 4, "woff face table length");
    Assert (Shaping.Faces.Original_Length (Table_Info) = 4, "woff face original table length");
+   Assert (Shaping.Faces.Transformed_Length (Table_Info) = 4, "woff face transformed table length");
+   Assert (not Shaping.Faces.Is_Compressed (Table_Info), "woff face direct table is not compressed");
+   Assert (not Shaping.Faces.Is_Transformed (Table_Info), "woff face table is not transformed");
    Status := Shaping.Faces.Table_Data (Face, Table_Info, Table_View);
    Assert (Shaping.Results.Is_Success (Status), "woff table view");
    Status := Shaping.Faces.Read_U32_BE (Table_View, 0, U32_Value);
@@ -8342,6 +8350,7 @@ begin
       Assert (Shaping.Results.Is_Success (Status), "compressed woff face table metadata");
       Assert (Shaping.Faces.Length (Table_Info) = 4, "compressed woff face stored table length");
       Assert (Shaping.Faces.Original_Length (Table_Info) = 6, "compressed woff face original table length");
+      Assert (Shaping.Faces.Is_Compressed (Table_Info), "compressed woff face table predicate");
       Status := Shaping.Faces.Table_Data (Compressed_WOFF_Face, Table_Info, Table_View);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Unsupported_Format,
               "compressed woff face table data requires reconstruction");
@@ -8650,6 +8659,9 @@ begin
            "woff2 known tag expands");
    Assert (Shaping.Faces.Length (Table_Info) = 4, "woff2 original table length");
    Assert (Shaping.Faces.Original_Length (Table_Info) = 4, "woff2 face original table length");
+   Assert (Shaping.Faces.Transformed_Length (Table_Info) = 4, "woff2 face transformed table length");
+   Assert (not Shaping.Faces.Is_Compressed (Table_Info), "woff2 face table is not compressed");
+   Assert (not Shaping.Faces.Is_Transformed (Table_Info), "woff2 face table is not transformed");
    Status := Shaping.Faces.Table_Data (Face, Table_Info, Table_View);
    Assert (Shaping.Results.Is_Success (Status), "untransformed woff2 face table data succeeds");
    Status := Shaping.Faces.Read_U32_BE (Table_View, 0, U32_Value);
@@ -8669,6 +8681,9 @@ begin
       Assert (Shaping.Results.Is_Success (Status), "transformed woff2 face validation succeeds");
       Status := Shaping.Faces.Table (Transformed_WOFF2_Face, 0, 1, Table_Info);
       Assert (Shaping.Results.Is_Success (Status), "transformed woff2 face table metadata");
+      Assert (Shaping.Faces.Transform_Version (Table_Info) = 1, "transformed woff2 face transform version");
+      Assert (Shaping.Faces.Transformed_Length (Table_Info) = 3, "transformed woff2 face transformed length");
+      Assert (Shaping.Faces.Is_Transformed (Table_Info), "transformed woff2 face table predicate");
       Status := Shaping.Faces.Table_Data (Transformed_WOFF2_Face, Table_Info, Table_View);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Unsupported_Format,
               "transformed woff2 face table data requires reconstruction");

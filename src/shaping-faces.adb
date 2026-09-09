@@ -1027,6 +1027,26 @@ package body Shaping.Faces is
       return Info.Stored_Original_Length;
    end Original_Length;
 
+   function Transformed_Length (Info : Table_Info) return Table_Length is
+   begin
+      return Info.Stored_Transformed_Length;
+   end Transformed_Length;
+
+   function Transform_Version (Info : Table_Info) return Natural is
+   begin
+      return Info.Stored_Transform_Version;
+   end Transform_Version;
+
+   function Is_Compressed (Info : Table_Info) return Boolean is
+   begin
+      return Info.Stored_Length < Info.Stored_Original_Length;
+   end Is_Compressed;
+
+   function Is_Transformed (Info : Table_Info) return Boolean is
+   begin
+      return Info.Stored_Transform_Version /= 0;
+   end Is_Transformed;
+
    function Checksum (Info : Table_Info) return Interfaces.Unsigned_32 is
    begin
       return Info.Stored_Checksum;

@@ -146,6 +146,26 @@ package Shaping.Faces is
    --  @return Original table length when the container stores one.
    function Original_Length (Info : Table_Info) return Table_Length;
 
+   --  Return the transformed table stream length.
+   --  @param Info Table metadata to inspect.
+   --  @return Transformed table length, or table length when no transform is used.
+   function Transformed_Length (Info : Table_Info) return Table_Length;
+
+   --  Return the container transform version for table data.
+   --  @param Info Table metadata to inspect.
+   --  @return Transform version, or zero when no transform is used.
+   function Transform_Version (Info : Table_Info) return Natural;
+
+   --  Return whether stored table bytes are compressed below their original length.
+   --  @param Info Table metadata to inspect.
+   --  @return True when stored length is shorter than original length.
+   function Is_Compressed (Info : Table_Info) return Boolean;
+
+   --  Return whether table bytes require a container transform before use.
+   --  @param Info Table metadata to inspect.
+   --  @return True when the container records a nonzero transform version.
+   function Is_Transformed (Info : Table_Info) return Boolean;
+
    --  Return the stored OpenType table checksum.
    --  @param Info Table metadata to inspect.
    --  @return Table checksum from the directory.
