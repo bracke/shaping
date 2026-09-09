@@ -7,6 +7,18 @@ is
       return Workspace.Mutations;
    end Mutation_Count;
 
+   function Image (Level : Cluster_Level) return String is
+   begin
+      case Level is
+         when Monotone_Graphemes =>
+            return "monotone-graphemes";
+         when Monotone_Characters =>
+            return "monotone-characters";
+         when Independent_Characters =>
+            return "independent-characters";
+      end case;
+   end Image;
+
    procedure Record_Mutation (Workspace : in out Shape_Workspace) is
    begin
       if Workspace.Mutations < Operation_Count'Last then

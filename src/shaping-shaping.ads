@@ -160,6 +160,31 @@ is
    function Mandatory_Feature_Handling
      (Options : Shape_Options) return Mandatory_Feature_Policy;
 
+   --  Return the canonical locale-neutral image for a resource-limit profile.
+   --  @param Profile Resource-limit profile to image.
+   --  @return Stable resource-limit profile name.
+   function Image (Profile : Resource_Limit_Profile) return String;
+
+   --  Return the canonical locale-neutral image for an invalid-text policy.
+   --  @param Policy Invalid-text policy to image.
+   --  @return Stable invalid-text policy name.
+   function Image (Policy : Invalid_Text_Policy) return String;
+
+   --  Return the canonical locale-neutral image for a default-ignorable policy.
+   --  @param Policy Default-ignorable policy to image.
+   --  @return Stable default-ignorable policy name.
+   function Image (Policy : Default_Ignorable_Policy) return String;
+
+   --  Return the canonical locale-neutral image for a dotted-circle policy.
+   --  @param Policy Dotted-circle policy to image.
+   --  @return Stable dotted-circle policy name.
+   function Image (Policy : Dotted_Circle_Policy) return String;
+
+   --  Return the canonical locale-neutral image for a mandatory-feature policy.
+   --  @param Policy Mandatory-feature policy to image.
+   --  @return Stable mandatory-feature policy name.
+   function Image (Policy : Mandatory_Feature_Policy) return String;
+
    --  Mark a caller-owned cancellation source as cancelled.
    --  @param Source Cancellation source to update.
    procedure Cancel (Source : out Cancellation_Source)

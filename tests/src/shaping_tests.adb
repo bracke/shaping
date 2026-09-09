@@ -793,6 +793,59 @@ begin
            "strict compatibility profile image");
    Assert (Shaping.Image (Shaping.HarfBuzz) = "harfbuzz",
            "harfbuzz compatibility profile image");
+   Assert (Shaping.Buffers.Image (Shaping.Buffers.Monotone_Graphemes) = "monotone-graphemes",
+           "monotone graphemes image");
+   Assert (Shaping.Buffers.Image (Shaping.Buffers.Monotone_Characters) = "monotone-characters",
+           "monotone characters image");
+   Assert
+     (Shaping.Buffers.Image (Shaping.Buffers.Independent_Characters)
+      = "independent-characters",
+      "independent characters image");
+   Assert (Shaping.Text.Image (Shaping.Text.UTF_8) = "UTF-8",
+           "utf-8 encoding image");
+   Assert (Shaping.Text.Image (Shaping.Text.UTF_16) = "UTF-16",
+           "utf-16 encoding image");
+   Assert (Shaping.Text.Image (Shaping.Text.UTF_32) = "UTF-32",
+           "utf-32 encoding image");
+   Assert (Shaping.Text.Image (Shaping.Text.Code_Points) = "code-points",
+           "code points encoding image");
+   Assert
+     (Shaping.Shaping.Image (Shaping.Shaping.Desktop_Defaults) = "desktop-defaults",
+      "desktop resource profile image");
+   Assert
+     (Shaping.Shaping.Image (Shaping.Shaping.Server_Defaults) = "server-defaults",
+      "server resource profile image");
+   Assert
+     (Shaping.Shaping.Image (Shaping.Shaping.Bounded_Defaults) = "bounded-defaults",
+      "bounded resource profile image");
+   Assert
+     (Shaping.Shaping.Image (Shaping.Shaping.Reject_Invalid_Text) = "reject-invalid-text",
+      "reject invalid text policy image");
+   Assert
+     (Shaping.Shaping.Image (Shaping.Shaping.Replace_Malformed_Text) = "replace-malformed-text",
+      "replace malformed text policy image");
+   Assert
+     (Shaping.Shaping.Image (Shaping.Shaping.Preserve_Default_Ignorables)
+      = "preserve-default-ignorables",
+      "preserve default ignorables image");
+   Assert
+     (Shaping.Shaping.Image (Shaping.Shaping.Drop_Default_Ignorables) = "drop-default-ignorables",
+      "drop default ignorables image");
+   Assert
+     (Shaping.Shaping.Image (Shaping.Shaping.Preserve_Broken_Clusters) = "preserve-broken-clusters",
+      "preserve broken clusters image");
+   Assert
+     (Shaping.Shaping.Image (Shaping.Shaping.Insert_Dotted_Circle_For_Broken_Clusters)
+      = "insert-dotted-circle-for-broken-clusters",
+      "insert dotted circle image");
+   Assert
+     (Shaping.Shaping.Image (Shaping.Shaping.Protect_Mandatory_Features)
+      = "protect-mandatory-features",
+      "protect mandatory features image");
+   Assert
+     (Shaping.Shaping.Image (Shaping.Shaping.Allow_Mandatory_Feature_Overrides)
+      = "allow-mandatory-feature-overrides",
+      "allow mandatory feature override image");
 
    Assert
      (Shaping.Results.Is_Success (Shaping.Results.Success),

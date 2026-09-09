@@ -11,6 +11,11 @@ is
    --  @return Mutation operation count.
    function Mutation_Count (Workspace : Shape_Workspace) return Operation_Count;
 
+   --  Return the canonical locale-neutral image for a cluster level.
+   --  @param Level Cluster level to image.
+   --  @return Stable cluster-level name.
+   function Image (Level : Cluster_Level) return String;
+
    --  Record one successful bounded buffer mutation.
    --  @param Workspace Workspace to update.
    procedure Record_Mutation (Workspace : in out Shape_Workspace);

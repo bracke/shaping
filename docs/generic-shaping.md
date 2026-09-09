@@ -43,6 +43,11 @@ can select the advanced unsafe override mode when a caller needs to retain an
 explicit mandatory-feature override; results then record the relaxed feature
 set.
 
+`Shaping.Text.Image`, `Shaping.Buffers.Image`, and `Shaping.Shaping.Image`
+provide canonical locale-neutral images for text encodings, cluster levels,
+resource-limit profiles, and shaping policy enums.  Canonical reports and
+localized tools use these values instead of Ada enumeration images.
+
 ## Shape Results
 
 `Shaping.Shape_Results.Shape_Result` is immutable.  Failed results expose no

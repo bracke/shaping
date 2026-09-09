@@ -189,6 +189,20 @@ package body Shaping.Text is
       return Text.Kind;
    end Encoding;
 
+   function Image (Encoding : Text_Encoding) return String is
+   begin
+      case Encoding is
+         when UTF_8 =>
+            return "UTF-8";
+         when UTF_16 =>
+            return "UTF-16";
+         when UTF_32 =>
+            return "UTF-32";
+         when Code_Points =>
+            return "code-points";
+      end case;
+   end Image;
+
    function Byte_Length (Text : Text_View) return Byte_Count is
    begin
       case Text.Kind is

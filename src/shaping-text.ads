@@ -91,6 +91,11 @@ is
    --  @return Text encoding.
    function Encoding (Text : Text_View) return Text_Encoding;
 
+   --  Return the canonical locale-neutral image for a text encoding.
+   --  @param Encoding Text encoding to image.
+   --  @return Stable text-encoding name.
+   function Image (Encoding : Text_Encoding) return String;
+
    --  Return the number of source bytes in a text view.
    --  @param Text Text view.
    --  @return Byte count.

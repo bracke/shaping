@@ -24,12 +24,12 @@
       "name": "Shaping.Fonts",
       "role": "immutable font values, source face, scale, instances, variations, cmap, metrics, and service"
     },
-    {"name": "Shaping.Buffers", "role": "shape workspace and mutation accounting"},
+    {"name": "Shaping.Buffers", "role": "shape workspace, cluster-level images, and mutation accounting"},
     {"name": "Shaping.Shape_Results", "role": "immutable shape results, diagnostics, usage, and missing data"},
-    {"name": "Shaping.Shaping", "role": "public generic shaping operations and shaping text policies"},
+    {"name": "Shaping.Shaping", "role": "public generic shaping operations, shaping policies, and images"},
     {"name": "Shaping.Serialization", "role": "canonical shape-result JSON serialization"},
     {"name": "Shaping.Plans", "role": "immutable shaping plan identity foundation"},
-    {"name": "Shaping.Text", "role": "text views, decoded scalar runs, replacement decoding, and clusters"},
+    {"name": "Shaping.Text", "role": "text views, encoding images, decoded scalar runs, and clusters"},
     {"name": "Shaping.Containers", "role": "container format classification and image helpers"},
     {
       "name": "Shaping.Containers.WOFF",

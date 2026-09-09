@@ -528,6 +528,58 @@ package body Shaping.Shaping is
       return Options.Mandatory_Feature_Mode;
    end Mandatory_Feature_Handling;
 
+   function Image (Profile : Resource_Limit_Profile) return String is
+   begin
+      case Profile is
+         when Desktop_Defaults =>
+            return "desktop-defaults";
+         when Server_Defaults =>
+            return "server-defaults";
+         when Bounded_Defaults =>
+            return "bounded-defaults";
+      end case;
+   end Image;
+
+   function Image (Policy : Invalid_Text_Policy) return String is
+   begin
+      case Policy is
+         when Reject_Invalid_Text =>
+            return "reject-invalid-text";
+         when Replace_Malformed_Text =>
+            return "replace-malformed-text";
+      end case;
+   end Image;
+
+   function Image (Policy : Default_Ignorable_Policy) return String is
+   begin
+      case Policy is
+         when Preserve_Default_Ignorables =>
+            return "preserve-default-ignorables";
+         when Drop_Default_Ignorables =>
+            return "drop-default-ignorables";
+      end case;
+   end Image;
+
+   function Image (Policy : Dotted_Circle_Policy) return String is
+   begin
+      case Policy is
+         when Preserve_Broken_Clusters =>
+            return "preserve-broken-clusters";
+         when Insert_Dotted_Circle_For_Broken_Clusters =>
+            return "insert-dotted-circle-for-broken-clusters";
+      end case;
+   end Image;
+
+   function Image (Policy : Mandatory_Feature_Policy) return String is
+   begin
+      case Policy is
+         when Protect_Mandatory_Features =>
+            return "protect-mandatory-features";
+         when Allow_Mandatory_Feature_Overrides =>
+            return "allow-mandatory-feature-overrides";
+      end case;
+   end Image;
+
    procedure Cancel (Source : out Cancellation_Source)
       with SPARK_Mode
    is
