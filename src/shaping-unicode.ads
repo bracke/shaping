@@ -89,6 +89,31 @@ is
    --  @return Vertical orientation kind.
    function Vertical_Orientation_Of (Value : Code_Point) return Vertical_Orientation_Kind;
 
+   --  Return the canonical locale-neutral image for a Unicode general category.
+   --  @param Kind General category to image.
+   --  @return Stable general-category name.
+   function Image (Kind : General_Category_Kind) return String;
+
+   --  Return the canonical locale-neutral image for a Unicode script property.
+   --  @param Script Script property to image.
+   --  @return Stable script-property name.
+   function Image (Script : Script_Property) return String;
+
+   --  Return the canonical locale-neutral image for a Unicode joining type.
+   --  @param Kind Joining type to image.
+   --  @return Stable joining-type name.
+   function Image (Kind : Joining_Type_Kind) return String;
+
+   --  Return the canonical locale-neutral image for a Unicode joining group.
+   --  @param Kind Joining group to image.
+   --  @return Stable joining-group name.
+   function Image (Kind : Joining_Group_Kind) return String;
+
+   --  Return the canonical locale-neutral image for a Unicode vertical orientation.
+   --  @param Kind Vertical orientation to image.
+   --  @return Stable vertical-orientation name.
+   function Image (Kind : Vertical_Orientation_Kind) return String;
+
    --  Return True when a scalar value is default ignorable.
    --  @param Value Unicode scalar value.
    --  @return True for default-ignorable values.

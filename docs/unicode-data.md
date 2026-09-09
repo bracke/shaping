@@ -64,6 +64,11 @@ and provides deterministic scalar lookup defaults for missing records.
 Unknown category abbreviations fail before any generated lookup table can be
 emitted.
 
+`Shaping.Unicode.Image` returns canonical locale-neutral images for public
+general categories, script properties, joining types, joining groups, and
+vertical-orientation values.  These names are stable report and diagnostic
+values; localized wording remains a tool presentation responsibility.
+
 The same model can compile canonical decomposition mappings from the imported
 decomposition field. It accepts scalar-only canonical mappings, rejects
 compatibility-tagged mappings, bounds the mapping length, and clears the output

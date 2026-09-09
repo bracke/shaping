@@ -2922,17 +2922,137 @@ begin
      (Shaping.Unicode.Script_Of (16#0301#) = Shaping.Unicode.Inherited,
       "unicode inherited mark script");
    Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Other_Category) = "other",
+      "unicode other category image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Uppercase_Letter) = "uppercase-letter",
+      "unicode uppercase category image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Lowercase_Letter) = "lowercase-letter",
+      "unicode lowercase category image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Other_Letter) = "other-letter",
+      "unicode other letter category image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Nonspacing_Mark) = "nonspacing-mark",
+      "unicode nonspacing mark category image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Decimal_Number) = "decimal-number",
+      "unicode decimal number category image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Space_Separator) = "space-separator",
+      "unicode space separator category image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Format) = "format",
+      "unicode format category image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Unknown_Script_Property) = "unknown",
+      "unicode unknown script image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Common) = "common",
+      "unicode common script image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Inherited) = "inherited",
+      "unicode inherited script image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Latin) = "latin",
+      "unicode latin script image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Greek) = "greek",
+      "unicode greek script image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Cyrillic) = "cyrillic",
+      "unicode cyrillic script image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Hebrew) = "hebrew",
+      "unicode hebrew script image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Arabic) = "arabic",
+      "unicode arabic script image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Devanagari) = "devanagari",
+      "unicode devanagari script image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Bengali) = "bengali",
+      "unicode bengali script image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Thai) = "thai",
+      "unicode thai script image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Lao) = "lao",
+      "unicode lao script image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Tibetan) = "tibetan",
+      "unicode tibetan script image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Hangul) = "hangul",
+      "unicode hangul script image");
+   Assert
      (Shaping.Unicode.Joining_Type_Of (16#0628#) = Shaping.Unicode.Dual_Joining,
       "unicode beh joining type");
    Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Non_Joining) = "non-joining",
+      "unicode non joining image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Right_Joining) = "right-joining",
+      "unicode right joining image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Left_Joining) = "left-joining",
+      "unicode left joining image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Dual_Joining) = "dual-joining",
+      "unicode dual joining image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Join_Causing) = "join-causing",
+      "unicode join causing image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Transparent_Joining) = "transparent",
+      "unicode transparent joining image");
+   Assert
      (Shaping.Unicode.Joining_Group_Of (16#0628#) = Shaping.Unicode.Beh_Group,
       "unicode beh joining group");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.No_Joining_Group) = "none",
+      "unicode no joining group image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Alef_Group) = "alef",
+      "unicode alef joining group image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Beh_Group) = "beh",
+      "unicode beh joining group image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Dal_Group) = "dal",
+      "unicode dal joining group image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Heh_Group) = "heh",
+      "unicode heh joining group image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Lam_Group) = "lam",
+      "unicode lam joining group image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Reh_Group) = "reh",
+      "unicode reh joining group image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Yeh_Group) = "yeh",
+      "unicode yeh joining group image");
    Assert
      (Shaping.Unicode.Vertical_Orientation_Of (16#AC00#) = Shaping.Unicode.Upright,
       "unicode hangul vertical orientation");
    Assert
      (Shaping.Unicode.Vertical_Orientation_Of (16#0041#) = Shaping.Unicode.Rotated,
       "unicode latin vertical orientation");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Upright) = "upright",
+      "unicode upright vertical orientation image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Rotated) = "rotated",
+      "unicode rotated vertical orientation image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Transformed_Upright) = "transformed-upright",
+      "unicode transformed upright orientation image");
+   Assert
+     (Shaping.Unicode.Image (Shaping.Unicode.Transformed_Rotated) = "transformed-rotated",
+      "unicode transformed rotated orientation image");
    Assert
      (Shaping.Unicode.Is_Default_Ignorable (16#200D#),
       "unicode default ignorable zwj");

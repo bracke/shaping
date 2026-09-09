@@ -54,6 +54,116 @@ is
       return Shaping.Generated.Unicode_Data.Vertical_Orientation_Of (Value);
    end Vertical_Orientation_Of;
 
+   function Image (Kind : General_Category_Kind) return String is
+   begin
+      case Kind is
+         when Other_Category =>
+            return "other";
+         when Uppercase_Letter =>
+            return "uppercase-letter";
+         when Lowercase_Letter =>
+            return "lowercase-letter";
+         when Other_Letter =>
+            return "other-letter";
+         when Nonspacing_Mark =>
+            return "nonspacing-mark";
+         when Decimal_Number =>
+            return "decimal-number";
+         when Space_Separator =>
+            return "space-separator";
+         when Format =>
+            return "format";
+      end case;
+   end Image;
+
+   function Image (Script : Script_Property) return String is
+   begin
+      case Script is
+         when Unknown_Script_Property =>
+            return "unknown";
+         when Common =>
+            return "common";
+         when Inherited =>
+            return "inherited";
+         when Latin =>
+            return "latin";
+         when Greek =>
+            return "greek";
+         when Cyrillic =>
+            return "cyrillic";
+         when Hebrew =>
+            return "hebrew";
+         when Arabic =>
+            return "arabic";
+         when Devanagari =>
+            return "devanagari";
+         when Bengali =>
+            return "bengali";
+         when Thai =>
+            return "thai";
+         when Lao =>
+            return "lao";
+         when Tibetan =>
+            return "tibetan";
+         when Hangul =>
+            return "hangul";
+      end case;
+   end Image;
+
+   function Image (Kind : Joining_Type_Kind) return String is
+   begin
+      case Kind is
+         when Non_Joining =>
+            return "non-joining";
+         when Right_Joining =>
+            return "right-joining";
+         when Left_Joining =>
+            return "left-joining";
+         when Dual_Joining =>
+            return "dual-joining";
+         when Join_Causing =>
+            return "join-causing";
+         when Transparent_Joining =>
+            return "transparent";
+      end case;
+   end Image;
+
+   function Image (Kind : Joining_Group_Kind) return String is
+   begin
+      case Kind is
+         when No_Joining_Group =>
+            return "none";
+         when Alef_Group =>
+            return "alef";
+         when Beh_Group =>
+            return "beh";
+         when Dal_Group =>
+            return "dal";
+         when Heh_Group =>
+            return "heh";
+         when Lam_Group =>
+            return "lam";
+         when Reh_Group =>
+            return "reh";
+         when Yeh_Group =>
+            return "yeh";
+      end case;
+   end Image;
+
+   function Image (Kind : Vertical_Orientation_Kind) return String is
+   begin
+      case Kind is
+         when Upright =>
+            return "upright";
+         when Rotated =>
+            return "rotated";
+         when Transformed_Upright =>
+            return "transformed-upright";
+         when Transformed_Rotated =>
+            return "transformed-rotated";
+      end case;
+   end Image;
+
    function Is_Default_Ignorable (Value : Code_Point) return Boolean is
    begin
       return Shaping.Generated.Unicode_Data.Is_Default_Ignorable (Value);

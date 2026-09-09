@@ -29,6 +29,15 @@
       "failure_behavior": "stable string result"
     },
     {
+      "id": "INV-UNICODE-IMAGE-001",
+      "statement": "Public Unicode property classifications have canonical locale-neutral images.",
+      "enforcing_package": "Shaping.Unicode",
+      "aunit_coverage": ["Unicode_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "stable string result"
+    },
+    {
       "id": "INV-BYTE-BOUNDS-001",
       "statement": "Every byte read validates the requested range before indexing storage.",
       "enforcing_package": "Shaping.Internal.Byte_Views",
