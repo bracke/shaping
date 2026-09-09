@@ -4383,6 +4383,89 @@ begin
          Assert (Advance = 0, "font vmtx failed advance clears output");
       end;
       declare
+         Head_Payload : aliased Shaping.Byte_Array := [1 .. 54 => 0];
+         Loca_Payload : aliased Shaping.Byte_Array := [1 .. 6 => 0];
+         Glyf_Payload : aliased Shaping.Byte_Array := [1 .. 20 => 0];
+         Extent_Font_Data : aliased Shaping.Byte_Array := [1 .. 144 => 0];
+         Extent_Tables : constant Shaping.Internal.SFNT_Serialization.Table_Source_Array :=
+           [1 => (Tag => 16#6865_6164#, Payload => Head_Payload'Unchecked_Access),
+            2 => (Tag => 16#6C6F_6361#, Payload => Loca_Payload'Unchecked_Access),
+            3 => (Tag => 16#676C_7966#, Payload => Glyf_Payload'Unchecked_Access)];
+         Extent_Font : Shaping.Fonts.Font;
+         Metrics : Shaping.OpenType.Metrics.Metric_Record;
+      begin
+         Head_Payload (2) := 1;
+         Head_Payload (13) := 16#5F#;
+         Head_Payload (14) := 16#0F#;
+         Head_Payload (15) := 16#3C#;
+         Head_Payload (16) := 16#F5#;
+         Head_Payload (19) := 4;
+         Loca_Payload (6) := 5;
+         Glyf_Payload (3) := 16#FF#;
+         Glyf_Payload (4) := 16#EC#;
+         Glyf_Payload (5) := 16#FF#;
+         Glyf_Payload (6) := 16#F6#;
+         Glyf_Payload (8) := 40;
+         Glyf_Payload (10) := 60;
+         Status :=
+           Shaping.Internal.SFNT_Serialization.Serialize_Face
+             (Output => Extent_Font_Data'Unchecked_Access,
+              Tables => Extent_Tables,
+              Written => Written);
+         Assert (Shaping.Results.Is_Success (Status), "font glyf short loca sfnt builds");
+         Status := Shaping.Faces.From_Owned_Bytes (Extent_Font_Data'Unchecked_Access, Face);
+         Assert (Shaping.Results.Is_Success (Status), "font glyf short loca face validates");
+         Extent_Font := Shaping.Fonts.Create (Face);
+         Status := Shaping.Fonts.Glyph_Extents (Extent_Font, 0, Metrics);
+         Assert (Shaping.Results.Is_Success (Status), "font empty glyph extents succeed");
+         Assert (Metrics.Width = 0, "font empty glyph extents width");
+         Status := Shaping.Fonts.Glyph_Extents (Extent_Font, 1, Metrics);
+         Assert (Shaping.Results.Is_Success (Status), "font glyf short loca extents read");
+         Assert (Metrics.X_Bearing = -20, "font glyf short loca x bearing");
+         Assert (Metrics.Y_Bearing = 60, "font glyf short loca y bearing");
+         Assert (Metrics.Width = 60, "font glyf short loca width");
+         Assert (Metrics.Height = 70, "font glyf short loca height");
+         Status := Shaping.Fonts.Glyph_Extents (Extent_Font, 2, Metrics);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+                 "font glyf short loca rejects unbounded glyph");
+         Assert (Metrics.Width = 0, "font failed extents clear metrics");
+      end;
+      declare
+         Head_Payload : aliased Shaping.Byte_Array := [1 .. 54 => 0];
+         Loca_Payload : aliased Shaping.Byte_Array := [1 .. 12 => 0];
+         Glyf_Payload : aliased Shaping.Byte_Array := [1 .. 16 => 0];
+         Extent_Font_Data : aliased Shaping.Byte_Array := [1 .. 152 => 0];
+         Extent_Tables : constant Shaping.Internal.SFNT_Serialization.Table_Source_Array :=
+           [1 => (Tag => 16#6865_6164#, Payload => Head_Payload'Unchecked_Access),
+            2 => (Tag => 16#6C6F_6361#, Payload => Loca_Payload'Unchecked_Access),
+            3 => (Tag => 16#676C_7966#, Payload => Glyf_Payload'Unchecked_Access)];
+         Extent_Font : Shaping.Fonts.Font;
+         Metrics : Shaping.OpenType.Metrics.Metric_Record;
+      begin
+         Head_Payload (2) := 1;
+         Head_Payload (13) := 16#5F#;
+         Head_Payload (14) := 16#0F#;
+         Head_Payload (15) := 16#3C#;
+         Head_Payload (16) := 16#F5#;
+         Head_Payload (19) := 4;
+         Head_Payload (52) := 1;
+         Loca_Payload (8) := 12;
+         Loca_Payload (12) := 16;
+         Status :=
+           Shaping.Internal.SFNT_Serialization.Serialize_Face
+             (Output => Extent_Font_Data'Unchecked_Access,
+              Tables => Extent_Tables,
+              Written => Written);
+         Assert (Shaping.Results.Is_Success (Status), "font glyf long loca sfnt builds");
+         Status := Shaping.Faces.From_Owned_Bytes (Extent_Font_Data'Unchecked_Access, Face);
+         Assert (Shaping.Results.Is_Success (Status), "font glyf long loca face validates");
+         Extent_Font := Shaping.Fonts.Create (Face);
+         Status := Shaping.Fonts.Glyph_Extents (Extent_Font, 1, Metrics);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+                 "font glyf long loca rejects short glyph record");
+         Assert (Metrics.Width = 0, "font glyf long loca failure clears metrics");
+      end;
+      declare
          Cmap_Payload : aliased Shaping.Byte_Array := [1 .. 274 => 0];
          Cmap_Font_Data : aliased Shaping.Byte_Array := [1 .. 304 => 0];
          Cmap_Font : Shaping.Fonts.Font;

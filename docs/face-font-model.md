@@ -60,6 +60,11 @@ requested glyph.
 `vhea.numberOfLongVerMetrics` and the final long vertical metric for glyphs
 covered by trailing top-side bearings.
 
+`Glyph_Extents` reads validated `head`, `loca`, and `glyf` table views.  It
+supports short and long `loca` formats, treats empty glyph ranges as successful
+zero extents, rejects unbounded or non-monotonic glyph offsets, and reports
+malformed glyph records instead of exposing partial metrics.
+
 `Shaping.OpenType.Names` defines OpenType predefined name identifiers and
 classifies font-specific IDs without rejecting unknown future identifiers.
 

@@ -1,4 +1,5 @@
 with Shaping.Faces;
+with Shaping.OpenType.Metrics;
 with Shaping.Results;
 with Shaping.Tags;
 
@@ -226,6 +227,16 @@ is
      (Item    : Font;
       Glyph   : Glyph_ID;
       Advance : out Design_Units) return Results.Status;
+
+   --  Read a glyph's outline extents from validated loca and glyf tables.
+   --  @param Item Font to inspect.
+   --  @param Glyph Glyph identifier to inspect.
+   --  @param Metrics Glyph extents when successful.
+   --  @return Success when outline tables exist and bound the glyph.
+   function Glyph_Extents
+     (Item    : Font;
+      Glyph   : Glyph_ID;
+      Metrics : out OpenType.Metrics.Metric_Record) return Results.Status;
 
    --  Map one Unicode scalar to a nominal glyph ID.
    --  @param Item Font to inspect.

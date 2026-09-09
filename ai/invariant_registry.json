@@ -1575,6 +1575,15 @@
       "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "metrics failure falls back to zero positioning without failing glyph mapping"
+    },
+    {
+      "id": "INV-FONT-GLYF-EXTENTS-001",
+      "statement": "Glyph extents are read only from bounded loca and glyf ranges.",
+      "enforcing_package": "Shaping.Fonts",
+      "aunit_coverage": ["Font_Model_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "malformed extents return structured failure and zero metrics"
     }
   ]
 }
