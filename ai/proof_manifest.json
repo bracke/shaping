@@ -393,6 +393,7 @@
         "Named-instance selection is an immutable scalar field covered by AUnit",
         "Font table access uses the selected validated source face index",
         "Built-in cmap format 0 mapping reads through validated table views",
+        "Built-in cmap format 2 mapping validates subheader keys and glyph offsets before table reads",
         "Built-in cmap format 4 mapping bounds segment arrays before table reads",
         "Built-in cmap format 6 mapping bounds the trimmed glyph array before table reads",
         "Built-in cmap format 8 mapping validates the is32 bitmap and group records before table reads",

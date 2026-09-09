@@ -524,6 +524,15 @@
       "failure_behavior": "unsupported or missing mappings clear the glyph output"
     },
     {
+      "id": "INV-FONT-CMAP-FORMAT-2-001",
+      "statement": "Built-in cmap format 2 mapping validates subheader keys and glyph offsets before reading.",
+      "enforcing_package": "Shaping.Fonts",
+      "aunit_coverage": ["Font_Model_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "unsupported or missing mappings clear the glyph output"
+    },
+    {
       "id": "INV-FONT-CMAP-FORMAT-4-001",
       "statement": "Built-in cmap format 4 mapping bounds segment arrays and glyph lookups before reading.",
       "enforcing_package": "Shaping.Fonts",
