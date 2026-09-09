@@ -779,6 +779,21 @@ procedure Shaping_Tests is
    end Write;
 
 begin
+   Assert (Shaping.Image (Shaping.Left_To_Right) = "left-to-right",
+           "left-to-right direction image");
+   Assert (Shaping.Image (Shaping.Right_To_Left) = "right-to-left",
+           "right-to-left direction image");
+   Assert (Shaping.Image (Shaping.Top_To_Bottom) = "top-to-bottom",
+           "top-to-bottom direction image");
+   Assert (Shaping.Image (Shaping.Bottom_To_Top) = "bottom-to-top",
+           "bottom-to-top direction image");
+   Assert (Shaping.Image (Shaping.Portable) = "portable",
+           "portable compatibility profile image");
+   Assert (Shaping.Image (Shaping.Strict) = "strict",
+           "strict compatibility profile image");
+   Assert (Shaping.Image (Shaping.HarfBuzz) = "harfbuzz",
+           "harfbuzz compatibility profile image");
+
    Assert
      (Shaping.Results.Is_Success (Shaping.Results.Success),
       "status success predicate");

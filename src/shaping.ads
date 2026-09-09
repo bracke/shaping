@@ -82,4 +82,14 @@ is
    CLDR_Version : constant String := "48.2";
    HarfBuzz_Reference_Version : constant String := "14.2.1";
 
+   --  Return the canonical locale-neutral image for a shaping direction.
+   --  @param Value Direction to image.
+   --  @return Stable direction name.
+   function Image (Value : Direction) return String;
+
+   --  Return the canonical locale-neutral image for a compatibility profile.
+   --  @param Profile Compatibility profile to image.
+   --  @return Stable compatibility-profile name.
+   function Image (Profile : Compatibility_Profile) return String;
+
 end Shaping;

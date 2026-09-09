@@ -46,6 +46,11 @@ web-font container formats without requiring callers to inspect signatures or
 internal directory state.  Its format images are canonical and locale-neutral
 for diagnostics, reports, and deterministic serialized artifacts.
 
+The root `Shaping` package exposes canonical locale-neutral images for run
+directions and compatibility profiles.  Presentation layers and canonical
+serialized artifacts use these images instead of compiler-dependent enumeration
+formatting.
+
 Validated table payload views provide relative byte and big-endian integer
 reads. A view is created only after the referenced table range is checked
 against the validated face source, and every relative read is bounded by the
