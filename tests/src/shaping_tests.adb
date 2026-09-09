@@ -1055,8 +1055,13 @@ begin
       Public_Avar_Axis_Count : Natural;
       Mvar_Data : aliased Shaping.Byte_Array := [1 .. 20 => 0];
       Broken_Mvar_Data : aliased Shaping.Byte_Array := [1 .. 20 => 0];
+      Mvar_Font_Data : aliased Shaping.Byte_Array := [1 .. 48 => 0];
       Mvar_Table : Shaping.Generated.OpenType_Mvar.Mvar_Table;
       Mvar_Record : Shaping.Generated.OpenType_Mvar.Mvar_Value_Record;
+      Public_Mvar_Record : Shaping.OpenType.Variations.MVAR_Value_Record;
+      Mvar_Face : Shaping.Faces.Face;
+      Public_Mvar_Count : Natural;
+      Public_Mvar_Offset : Shaping.Table_Offset;
       Hvar_Data : aliased Shaping.Byte_Array := [1 .. 20 => 0];
       Broken_Hvar_Data : aliased Shaping.Byte_Array := [1 .. 20 => 0];
       Hvar_Table : Shaping.Generated.OpenType_Hvar.Hvar_Table;
@@ -1592,6 +1597,36 @@ begin
          "generated mvar value tag");
       Assert (Mvar_Record.Delta_Set_Outer_Index = 2, "generated mvar outer index");
       Assert (Mvar_Record.Delta_Set_Inner_Index = 3, "generated mvar inner index");
+      Status :=
+        Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+          (Output => Mvar_Font_Data'Unchecked_Access,
+           Table_Tag => 16#4D56_4152#,
+           Payload => Mvar_Data,
+           Written => Written);
+      Assert (Shaping.Results.Is_Success (Status), "public mvar sfnt builds");
+      Status := Shaping.Faces.From_Owned_Bytes (Mvar_Font_Data'Unchecked_Access, Mvar_Face);
+      Assert (Shaping.Results.Is_Success (Status), "public mvar face validates");
+      Status := Shaping.Faces.MVAR_Value_Record_Count (Mvar_Face, 0, Public_Mvar_Count);
+      Assert (Shaping.Results.Is_Success (Status), "public mvar value count reads");
+      Assert (Public_Mvar_Count = 1, "public mvar value count");
+      Status :=
+        Shaping.Faces.MVAR_Item_Variation_Store_Offset
+          (Mvar_Face, 0, Public_Mvar_Offset);
+      Assert (Shaping.Results.Is_Success (Status), "public mvar item store offset reads");
+      Assert (Public_Mvar_Offset = 20, "public mvar item store offset");
+      Status := Shaping.Faces.MVAR_Value_Record (Mvar_Face, 0, 1, Public_Mvar_Record);
+      Assert (Shaping.Results.Is_Success (Status), "public mvar value record reads");
+      Assert
+        (Public_Mvar_Record.Value_Tag
+         = Shaping.Tags.Variation_Value_Tag (Shaping.Tags.Make ('h', 'a', 's', 'c')),
+         "public mvar value tag");
+      Assert (Public_Mvar_Record.Delta_Set_Outer_Index = 2,
+              "public mvar outer index");
+      Status := Shaping.Faces.MVAR_Value_Record (Mvar_Face, 0, 2, Public_Mvar_Record);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "public mvar rejects value index");
+      Assert (Public_Mvar_Record.Delta_Set_Outer_Index = 0,
+              "public mvar rejected record clears");
 
       Broken_Mvar_Data := Mvar_Data;
       Broken_Mvar_Data (8) := 7;

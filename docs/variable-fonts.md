@@ -67,6 +67,8 @@ their item-variation-store offset through checked byte views.  It validates:
 
 The generated reader exposes strongly typed variation value tags and publishes
 no value records until full validation succeeds.
+Stable face-level APIs expose the value-record count, item variation store
+offset, and validated value records through public variation value types.
 
 ## HVAR and VVAR Foundation
 

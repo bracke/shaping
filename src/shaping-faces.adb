@@ -6,6 +6,7 @@ with Shaping.Generated.OpenType_CBLC;
 with Shaping.Generated.OpenType_COLR;
 with Shaping.Generated.OpenType_CPAL;
 with Shaping.Generated.OpenType_Fvar;
+with Shaping.Generated.OpenType_Mvar;
 with Shaping.Generated.OpenType_Sbix;
 with Shaping.Generated.OpenType_SVG;
 with Shaping.Internal.Byte_Views;
@@ -51,6 +52,11 @@ package body Shaping.Faces is
      (Item        : Face;
       Face_Number : Face_Index;
       Table       : out Generated.OpenType_Fvar.Fvar_Table) return Results.Status;
+
+   function Read_Mvar
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Table       : out Generated.OpenType_Mvar.Mvar_Table) return Results.Status;
 
    function Read_CBDT
      (Item        : Face;
@@ -319,6 +325,52 @@ package body Shaping.Faces is
          return Generated.OpenType_Fvar.Read (View, Table);
       end;
    end Read_Fvar;
+
+   function Read_Mvar
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Table       : out Generated.OpenType_Mvar.Mvar_Table) return Results.Status
+   is
+      Mvar_Tag : constant Tags.Table_Tag :=
+        [1 => 16#4D#, 2 => 16#56#, 3 => 16#41#, 4 => 16#52#];
+      Max_Mvar_Bytes : constant Table_Length :=
+        Table_Length (4_096);
+      Info : Table_Info;
+      Source : Table_View;
+      Status : Results.Status;
+   begin
+      Status := Find_Table (Item, Face_Number, Mvar_Tag, Info);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Info.Stored_Length = 0 then
+         return Results.Failure (Errors.Malformed_Font);
+      elsif Info.Stored_Length > Max_Mvar_Bytes then
+         return Results.Failure (Errors.Malformed_Font);
+      end if;
+
+      Status := Table_Data (Item, Info, Source);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      declare
+         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Length) => 0];
+         Byte_Value : Byte;
+         View : Internal.Byte_Views.Byte_View;
+      begin
+         for Index in Data'Range loop
+            Status := Read_Byte (Source, Table_Offset (Index - 1), Byte_Value);
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            Data (Index) := Byte_Value;
+         end loop;
+
+         View := Internal.Byte_Views.Borrow (Data'Unchecked_Access);
+         return Generated.OpenType_Mvar.Read (View, Table);
+      end;
+   end Read_Mvar;
 
    function Read_CBDT
      (Item        : Face;
@@ -1348,6 +1400,68 @@ package body Shaping.Faces is
       Map := Generated.OpenType_Avar.Axis_Map (Table, Axis_Index);
       return Results.Success;
    end Avar_Axis_Map;
+
+   function MVAR_Value_Record_Count
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Count       : out Natural) return Results.Status
+   is
+      Table : Generated.OpenType_Mvar.Mvar_Table;
+      Status : Results.Status;
+   begin
+      Count := 0;
+      Status := Read_Mvar (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Count := Generated.OpenType_Mvar.Value_Record_Count (Table);
+      return Results.Success;
+   end MVAR_Value_Record_Count;
+
+   function MVAR_Item_Variation_Store_Offset
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Offset      : out Table_Offset) return Results.Status
+   is
+      Table : Generated.OpenType_Mvar.Mvar_Table;
+      Status : Results.Status;
+   begin
+      Offset := 0;
+      Status := Read_Mvar (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Offset := Generated.OpenType_Mvar.Item_Variation_Store_Offset (Table);
+      return Results.Success;
+   end MVAR_Item_Variation_Store_Offset;
+
+   function MVAR_Value_Record
+     (Item         : Face;
+      Face_Number  : Face_Index;
+      Record_Index : Positive;
+      Value_Record : out OpenType.Variations.MVAR_Value_Record) return Results.Status
+   is
+      Table : Generated.OpenType_Mvar.Mvar_Table;
+      Generated_Record : Generated.OpenType_Mvar.Mvar_Value_Record;
+      Status : Results.Status;
+   begin
+      Value_Record := (others => <>);
+      Status := Read_Mvar (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Record_Index > Generated.OpenType_Mvar.Value_Record_Count (Table) then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Generated_Record := Generated.OpenType_Mvar.Value_Record (Table, Record_Index);
+      Value_Record :=
+        (Value_Tag => Generated_Record.Value_Tag,
+         Delta_Set_Outer_Index => Generated_Record.Delta_Set_Outer_Index,
+         Delta_Set_Inner_Index => Generated_Record.Delta_Set_Inner_Index);
+      return Results.Success;
+   end MVAR_Value_Record;
 
    function From_Owned_Bytes
      (Data : not null Byte_Array_Access;

@@ -417,6 +417,38 @@ package Shaping.Faces is
       Axis_Index  : Positive;
       Map         : out OpenType.Variations.Axis_Map) return Results.Status;
 
+   --  Return the number of validated MVAR value records.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Count Value-record count when successful.
+   --  @return Success when the MVAR table exists and validates.
+   function MVAR_Value_Record_Count
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Count       : out Natural) return Results.Status;
+
+   --  Return the validated MVAR item variation store offset.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Offset Offset when the MVAR table validates.
+   --  @return Success when the MVAR table exists and validates.
+   function MVAR_Item_Variation_Store_Offset
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Offset      : out Table_Offset) return Results.Status;
+
+   --  Return one validated MVAR value record.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Record_Index One-based value-record index.
+   --  @param Value_Record Value record when successful.
+   --  @return Success when the MVAR table and requested index validate.
+   function MVAR_Value_Record
+     (Item         : Face;
+      Face_Number  : Face_Index;
+      Record_Index : Positive;
+      Value_Record : out OpenType.Variations.MVAR_Value_Record) return Results.Status;
+
    --  Validate and copy face bytes into an immutable owned face.
    --  @param Data Font bytes to copy.
    --  @param Item Face result when validation succeeds.

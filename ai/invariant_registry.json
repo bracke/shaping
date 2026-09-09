@@ -1710,6 +1710,15 @@
       "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "malformed avar data or out-of-range axis indexes return structured failure"
+    },
+    {
+      "id": "INV-FACE-MVAR-VALUE-INSPECTION-001",
+      "statement": "Public MVAR inspection publishes only generated-validated value records.",
+      "enforcing_package": "Shaping.Faces",
+      "aunit_coverage": ["Variation_Font_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "malformed MVAR data or out-of-range value indexes return structured failure"
     }
   ]
 }

@@ -44,6 +44,12 @@ is
 
    type Delta_Set_Index_Map is private;
 
+   type MVAR_Value_Record is record
+      Value_Tag : Tags.Variation_Value_Tag := [others => 0];
+      Delta_Set_Outer_Index : Natural := 0;
+      Delta_Set_Inner_Index : Natural := 0;
+   end record;
+
    type Feature_Variation_Condition is record
       Axis_Tag : Tags.Axis_Tag := [others => 0];
       Minimum : Normalized_Coordinate := Normalized_Coordinate'First;
