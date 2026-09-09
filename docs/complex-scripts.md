@@ -45,6 +45,11 @@ diagnostics, traces, and canonical JSON do not depend on Ada enumeration images.
 * USE base, mark, number, and joiner categories;
 * Hangul L, V, T, LV, and LVT categories.
 
+`Shaping.Complex.Image` exposes canonical locale-neutral category names for
+these families.  Traces, diagnostics, generated test vectors, and canonical
+JSON can report complex-script category decisions without depending on Ada
+enumeration images.
+
 The category hooks are intentionally small and table-driven where current
 generated Unicode data is available.  Later generated definitions will expand
 coverage and state-machine transitions without changing the shared executor

@@ -52,4 +52,24 @@ is
    --  @param Value Unicode scalar value.
    --  @return Hangul shaping category.
    function Hangul_Class (Value : Code_Point) return Hangul_Category;
+
+   --  Return the canonical locale-neutral image for an Arabic joining form.
+   --  @param Form Arabic joining form to image.
+   --  @return Stable Arabic joining form name.
+   function Image (Form : Arabic_Joining_Form) return String;
+
+   --  Return the canonical locale-neutral image for an Indic category.
+   --  @param Category Indic category to image.
+   --  @return Stable Indic category name.
+   function Image (Category : Indic_Category) return String;
+
+   --  Return the canonical locale-neutral image for a USE category.
+   --  @param Category USE category to image.
+   --  @return Stable USE category name.
+   function Image (Category : USE_Category) return String;
+
+   --  Return the canonical locale-neutral image for a Hangul category.
+   --  @param Category Hangul category to image.
+   --  @return Stable Hangul category name.
+   function Image (Category : Hangul_Category) return String;
 end Shaping.Complex;

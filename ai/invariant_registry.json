@@ -1379,6 +1379,15 @@
       "failure_behavior": "typed category result"
     },
     {
+      "id": "INV-COMPLEX-IMAGE-001",
+      "statement": "Public complex-script category families have canonical locale-neutral images.",
+      "enforcing_package": "Shaping.Complex",
+      "aunit_coverage": ["Complex_Script_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "stable string result"
+    },
+    {
       "id": "INV-VARIATION-AXIS-001",
       "statement": "Variation axes validate minimum <= default <= maximum before normalization.",
       "enforcing_package": "Shaping.OpenType.Variations",

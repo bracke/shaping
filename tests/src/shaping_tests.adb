@@ -3619,21 +3619,69 @@ begin
    Assert
      (Shaping.Complex.Arabic_Form (16#064B#) = Shaping.Complex.Transparent_Form,
       "arabic transparent class");
+   Assert (Shaping.Complex.Image (Shaping.Complex.No_Joining_Form) = "none",
+           "arabic no joining form image");
+   Assert (Shaping.Complex.Image (Shaping.Complex.Isolated_Form) = "isolated",
+           "arabic isolated form image");
+   Assert (Shaping.Complex.Image (Shaping.Complex.Initial_Form) = "initial",
+           "arabic initial form image");
+   Assert (Shaping.Complex.Image (Shaping.Complex.Medial_Form) = "medial",
+           "arabic medial form image");
+   Assert (Shaping.Complex.Image (Shaping.Complex.Final_Form) = "final",
+           "arabic final form image");
+   Assert (Shaping.Complex.Image (Shaping.Complex.Transparent_Form) = "transparent",
+           "arabic transparent form image");
    Assert
      (Shaping.Complex.Indic_Class (16#0915#) = Shaping.Complex.Indic_Consonant,
       "indic consonant class");
    Assert
      (Shaping.Complex.Indic_Class (16#094D#) = Shaping.Complex.Indic_Virama,
       "indic virama class");
+   Assert (Shaping.Complex.Image (Shaping.Complex.Not_Indic) = "not-indic",
+           "not indic image");
+   Assert (Shaping.Complex.Image (Shaping.Complex.Indic_Consonant) = "consonant",
+           "indic consonant image");
+   Assert (Shaping.Complex.Image (Shaping.Complex.Indic_Matra) = "matra",
+           "indic matra image");
+   Assert (Shaping.Complex.Image (Shaping.Complex.Indic_Virama) = "virama",
+           "indic virama image");
+   Assert (Shaping.Complex.Image (Shaping.Complex.Indic_Nukta) = "nukta",
+           "indic nukta image");
+   Assert (Shaping.Complex.Image (Shaping.Complex.Indic_Number) = "number",
+           "indic number image");
+   Assert (Shaping.Complex.Image (Shaping.Complex.Indic_Mark) = "mark",
+           "indic mark image");
    Assert
      (Shaping.Complex.USE_Class (16#200D#) = Shaping.Complex.USE_Joiner,
       "use joiner class");
+   Assert (Shaping.Complex.Image (Shaping.Complex.Not_USE) = "not-use",
+           "not use image");
+   Assert (Shaping.Complex.Image (Shaping.Complex.USE_Base) = "base",
+           "use base image");
+   Assert (Shaping.Complex.Image (Shaping.Complex.USE_Mark) = "mark",
+           "use mark image");
+   Assert (Shaping.Complex.Image (Shaping.Complex.USE_Number) = "number",
+           "use number image");
+   Assert (Shaping.Complex.Image (Shaping.Complex.USE_Joiner) = "joiner",
+           "use joiner image");
    Assert
      (Shaping.Complex.Hangul_Class (16#AC00#) = Shaping.Complex.Hangul_LV,
       "hangul lv class");
    Assert
      (Shaping.Complex.Hangul_Class (16#AC01#) = Shaping.Complex.Hangul_LVT,
       "hangul lvt class");
+   Assert (Shaping.Complex.Image (Shaping.Complex.Not_Hangul) = "not-hangul",
+           "not hangul image");
+   Assert (Shaping.Complex.Image (Shaping.Complex.Hangul_L) = "l",
+           "hangul l image");
+   Assert (Shaping.Complex.Image (Shaping.Complex.Hangul_V) = "v",
+           "hangul v image");
+   Assert (Shaping.Complex.Image (Shaping.Complex.Hangul_T) = "t",
+           "hangul t image");
+   Assert (Shaping.Complex.Image (Shaping.Complex.Hangul_LV) = "lv",
+           "hangul lv image");
+   Assert (Shaping.Complex.Image (Shaping.Complex.Hangul_LVT) = "lvt",
+           "hangul lvt image");
 
    declare
       File : Ada.Text_IO.File_Type;

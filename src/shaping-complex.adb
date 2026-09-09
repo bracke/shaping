@@ -93,4 +93,76 @@ is
          return Not_Hangul;
       end if;
    end Hangul_Class;
+
+   function Image (Form : Arabic_Joining_Form) return String is
+   begin
+      case Form is
+         when No_Joining_Form =>
+            return "none";
+         when Isolated_Form =>
+            return "isolated";
+         when Initial_Form =>
+            return "initial";
+         when Medial_Form =>
+            return "medial";
+         when Final_Form =>
+            return "final";
+         when Transparent_Form =>
+            return "transparent";
+      end case;
+   end Image;
+
+   function Image (Category : Indic_Category) return String is
+   begin
+      case Category is
+         when Not_Indic =>
+            return "not-indic";
+         when Indic_Consonant =>
+            return "consonant";
+         when Indic_Matra =>
+            return "matra";
+         when Indic_Virama =>
+            return "virama";
+         when Indic_Nukta =>
+            return "nukta";
+         when Indic_Number =>
+            return "number";
+         when Indic_Mark =>
+            return "mark";
+      end case;
+   end Image;
+
+   function Image (Category : USE_Category) return String is
+   begin
+      case Category is
+         when Not_USE =>
+            return "not-use";
+         when USE_Base =>
+            return "base";
+         when USE_Mark =>
+            return "mark";
+         when USE_Number =>
+            return "number";
+         when USE_Joiner =>
+            return "joiner";
+      end case;
+   end Image;
+
+   function Image (Category : Hangul_Category) return String is
+   begin
+      case Category is
+         when Not_Hangul =>
+            return "not-hangul";
+         when Hangul_L =>
+            return "l";
+         when Hangul_V =>
+            return "v";
+         when Hangul_T =>
+            return "t";
+         when Hangul_LV =>
+            return "lv";
+         when Hangul_LVT =>
+            return "lvt";
+      end case;
+   end Image;
 end Shaping.Complex;

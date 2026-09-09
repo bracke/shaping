@@ -13,7 +13,7 @@
     {"name": "Shaping.Features", "role": "bounded feature sets, parsing, normalization, and mandatory protection"},
     {"name": "Shaping.Unicode", "role": "Unicode scalar properties, images, and normalization primitives"},
     {"name": "Shaping.Scripts", "role": "Unicode script support and pipeline classification images"},
-    {"name": "Shaping.Complex", "role": "complex-script category classification"},
+    {"name": "Shaping.Complex", "role": "complex-script category classification and images"},
     {"name": "Shaping.Diagnostics", "role": "locale-neutral structured diagnostics and bounded buffers"},
     {
       "name": "Shaping.Faces",
