@@ -229,6 +229,18 @@ is
       return Status = Structurally_Invalid;
    end Is_Invalid;
 
+   function Image (Status : WOFF_Status) return String is
+   begin
+      case Status is
+         when Not_Inspected =>
+            return "not-inspected";
+         when Structurally_Valid =>
+            return "structurally-valid";
+         when Structurally_Invalid =>
+            return "structurally-invalid";
+      end case;
+   end Image;
+
    function Validate_Bytes
      (Data   : not null Shaping.Byte_Array_Access;
       Status : out WOFF_Status) return Shaping.Results.Status
@@ -351,6 +363,20 @@ is
    begin
       return Classify_Flavor (Value) = CFF2_Flavor;
    end Is_CFF2;
+
+   function Image (Kind : Flavor_Kind) return String is
+   begin
+      case Kind is
+         when TrueType_Flavor =>
+            return "truetype";
+         when CFF_Flavor =>
+            return "cff";
+         when CFF2_Flavor =>
+            return "cff2";
+         when Unknown_Flavor =>
+            return "unknown";
+      end case;
+   end Image;
 
    function Declared_Length (Info : Header_Info) return Byte_Count is
    begin

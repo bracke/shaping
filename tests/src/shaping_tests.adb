@@ -8136,12 +8136,24 @@ begin
            "WOFF valid status is valid");
    Assert (Shaping.Containers.WOFF.Is_Invalid (Shaping.Containers.WOFF.Structurally_Invalid),
            "WOFF invalid status is invalid");
+   Assert (Shaping.Containers.WOFF.Image (Shaping.Containers.WOFF.Not_Inspected) = "not-inspected",
+           "WOFF not-inspected status image");
+   Assert (Shaping.Containers.WOFF.Image (Shaping.Containers.WOFF.Structurally_Valid) = "structurally-valid",
+           "WOFF valid status image");
+   Assert (Shaping.Containers.WOFF.Image (Shaping.Containers.WOFF.Structurally_Invalid) = "structurally-invalid",
+           "WOFF invalid status image");
    Assert (not Shaping.Containers.WOFF2.Is_Inspected (Shaping.Containers.WOFF2.Not_Inspected),
            "WOFF2 not-inspected status is not inspected");
    Assert (Shaping.Containers.WOFF2.Is_Valid (Shaping.Containers.WOFF2.Structurally_Valid),
            "WOFF2 valid status is valid");
    Assert (Shaping.Containers.WOFF2.Is_Invalid (Shaping.Containers.WOFF2.Structurally_Invalid),
            "WOFF2 invalid status is invalid");
+   Assert (Shaping.Containers.WOFF2.Image (Shaping.Containers.WOFF2.Not_Inspected) = "not-inspected",
+           "WOFF2 not-inspected status image");
+   Assert (Shaping.Containers.WOFF2.Image (Shaping.Containers.WOFF2.Structurally_Valid) = "structurally-valid",
+           "WOFF2 valid status image");
+   Assert (Shaping.Containers.WOFF2.Image (Shaping.Containers.WOFF2.Structurally_Invalid) = "structurally-invalid",
+           "WOFF2 invalid status image");
 
    declare
       Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
@@ -8214,6 +8226,14 @@ begin
    Assert (Shaping.Containers.WOFF.Classify_Flavor (16#4346_4632#) =
            Shaping.Containers.WOFF.Unknown_Flavor,
            "public woff unknown cff2 tag flavor category");
+   Assert (Shaping.Containers.WOFF.Image (Shaping.Containers.WOFF.TrueType_Flavor) = "truetype",
+           "public woff truetype flavor image");
+   Assert (Shaping.Containers.WOFF.Image (Shaping.Containers.WOFF.CFF_Flavor) = "cff",
+           "public woff cff flavor image");
+   Assert (Shaping.Containers.WOFF.Image (Shaping.Containers.WOFF.CFF2_Flavor) = "cff2",
+           "public woff cff2 flavor image");
+   Assert (Shaping.Containers.WOFF.Image (Shaping.Containers.WOFF.Unknown_Flavor) = "unknown",
+           "public woff unknown flavor image");
    Assert (Shaping.Containers.WOFF.Declared_Length (Public_WOFF_Header) = 68,
            "public woff declared length");
    Assert (Shaping.Containers.WOFF.Table_Count (Public_WOFF_Header) = 1,
@@ -8513,6 +8533,14 @@ begin
    Assert (Shaping.Containers.WOFF2.Classify_Flavor (16#4346_4632#) =
            Shaping.Containers.WOFF2.Unknown_Flavor,
            "public woff2 unknown cff2 tag flavor category");
+   Assert (Shaping.Containers.WOFF2.Image (Shaping.Containers.WOFF2.TrueType_Flavor) = "truetype",
+           "public woff2 truetype flavor image");
+   Assert (Shaping.Containers.WOFF2.Image (Shaping.Containers.WOFF2.CFF_Flavor) = "cff",
+           "public woff2 cff flavor image");
+   Assert (Shaping.Containers.WOFF2.Image (Shaping.Containers.WOFF2.CFF2_Flavor) = "cff2",
+           "public woff2 cff2 flavor image");
+   Assert (Shaping.Containers.WOFF2.Image (Shaping.Containers.WOFF2.Unknown_Flavor) = "unknown",
+           "public woff2 unknown flavor image");
    Assert (Shaping.Containers.WOFF2.Declared_Length (Public_WOFF2_Header) = 54,
            "public woff2 declared length");
    Assert (Shaping.Containers.WOFF2.Table_Count (Public_WOFF2_Header) = 1,

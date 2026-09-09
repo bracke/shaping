@@ -31,6 +31,11 @@ is
    --  @return True when Status is Structurally_Invalid.
    function Is_Invalid (Status : WOFF2_Status) return Boolean;
 
+   --  Return the canonical locale-neutral image for a WOFF2 validation status.
+   --  @param Status WOFF2 status to image.
+   --  @return Stable WOFF2 status name.
+   function Image (Status : WOFF2_Status) return String;
+
    --  Validate a caller-owned WOFF2 byte buffer.
    --  @param Data Immutable WOFF2 container bytes.
    --  @param Status Structural status returned for the WOFF2 container.
@@ -89,6 +94,11 @@ is
    --  @param Value Flavor value to classify.
    --  @return True for CFF2-flavored OpenType.
    function Is_CFF2 (Value : Flavor_Value) return Boolean;
+
+   --  Return the canonical locale-neutral image for a WOFF2 flavor kind.
+   --  @param Kind Flavor kind to image.
+   --  @return Stable WOFF2 flavor kind name.
+   function Image (Kind : Flavor_Kind) return String;
 
    --  Return the declared WOFF2 container length.
    --  @param Info Header metadata to inspect.
