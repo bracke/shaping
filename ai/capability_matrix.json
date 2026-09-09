@@ -8,7 +8,7 @@
       "public_api": ["Shaping.Results"],
       "implementation_packages": ["Shaping.Results"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-results.ads", "src/shaping-results.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -25,7 +25,7 @@
       "public_api": ["Shaping.Tags"],
       "implementation_packages": ["Shaping.Tags"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-tags.ads", "src/shaping-tags.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -42,7 +42,7 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Byte_Views"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-byte_views.ads",
@@ -68,7 +68,7 @@
         "Shaping.Internal.OpenType_Checksums"
       ],
       "tests": ["shaping_tests", "shaping_tool"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-sfnt.ads",
@@ -97,7 +97,7 @@
       "public_api": ["Shaping.Containers"],
       "implementation_packages": ["Shaping.Containers"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-containers.ads", "src/shaping-containers.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -114,7 +114,7 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Byte_Writers"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-byte_writers.ads",
@@ -137,7 +137,7 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Synthetic_SFNT"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-synthetic_sfnt.ads",
@@ -157,7 +157,7 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.SFNT_Serialization"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-sfnt_serialization.ads",
@@ -180,7 +180,7 @@
       "public_api": ["Shaping.Faces", "Shaping.Containers.WOFF"],
       "implementation_packages": ["Shaping.Internal.SFNT", "Shaping.Containers.WOFF"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-sfnt.ads",
@@ -207,7 +207,7 @@
       "public_api": ["Shaping.Faces", "Shaping.Containers.WOFF2"],
       "implementation_packages": ["Shaping.Internal.SFNT", "Shaping.Containers.WOFF2"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-sfnt.ads",
@@ -234,7 +234,7 @@
       "public_api": ["Shaping.Faces"],
       "implementation_packages": ["Shaping.Faces", "Shaping.Internal.SFNT"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-faces.ads",
@@ -259,7 +259,7 @@
       "public_api": ["Shaping.Faces"],
       "implementation_packages": ["Shaping.Faces", "Shaping.Internal.Byte_Views"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-faces.ads",
@@ -284,7 +284,7 @@
       "public_api": ["Shaping.Faces"],
       "implementation_packages": ["Shaping.Faces", "Shaping.Internal.SFNT"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-faces.ads",
@@ -309,7 +309,7 @@
       "public_api": ["Shaping.Faces.Fingerprints"],
       "implementation_packages": ["Shaping.Faces.Fingerprints"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-faces-fingerprints.ads",
@@ -329,7 +329,7 @@
       "public_api": ["Shaping.Faces"],
       "implementation_packages": ["Shaping.Faces"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-faces.ads",
@@ -351,7 +351,7 @@
       "public_api": ["Shaping.Subsetting"],
       "implementation_packages": ["Shaping.Subsetting"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-subsetting.ads", "src/shaping-subsetting.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -371,7 +371,7 @@
       "public_api": ["Shaping.Subsetting"],
       "implementation_packages": ["Shaping.Subsetting"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-subsetting.ads", "src/shaping-subsetting.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -391,7 +391,7 @@
       "public_api": ["Shaping.Subsetting"],
       "implementation_packages": ["Shaping.Subsetting"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-subsetting.ads", "src/shaping-subsetting.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -411,7 +411,7 @@
       "public_api": ["Shaping.Subsetting"],
       "implementation_packages": ["Shaping.Subsetting"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-subsetting.ads", "src/shaping-subsetting.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -431,7 +431,7 @@
       "public_api": ["Shaping.Subsetting", "Shaping.OpenType.Names"],
       "implementation_packages": ["Shaping.Subsetting", "Shaping.OpenType.Names"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-subsetting.ads",
@@ -456,7 +456,7 @@
       "public_api": ["Shaping.Subsetting"],
       "implementation_packages": ["Shaping.Subsetting"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-subsetting.ads", "src/shaping-subsetting.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -476,7 +476,7 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Subset_Graphs"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-subset_graphs.ads",
@@ -499,7 +499,7 @@
       "public_api": ["Shaping.Subsetting"],
       "implementation_packages": ["Shaping.Subsetting", "Shaping.Internal.Subset_Graphs"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-subsetting.ads",
@@ -524,7 +524,7 @@
       "public_api": ["Shaping.Subsetting"],
       "implementation_packages": ["Shaping.Subsetting", "Shaping.Internal.Subset_Graphs"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-subsetting.ads",
@@ -549,7 +549,7 @@
       "public_api": ["Shaping.Subsetting"],
       "implementation_packages": ["Shaping.Subsetting"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-subsetting.ads", "src/shaping-subsetting.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -569,7 +569,7 @@
       "public_api": ["Shaping.Subsetting"],
       "implementation_packages": ["Shaping.Subsetting"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-subsetting.ads", "src/shaping-subsetting.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -589,7 +589,7 @@
       "public_api": ["Shaping.Subsetting"],
       "implementation_packages": ["Shaping.Subsetting"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-subsetting.ads", "src/shaping-subsetting.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -609,7 +609,7 @@
       "public_api": ["Shaping.Subsetting"],
       "implementation_packages": ["Shaping.Subsetting"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-subsetting.ads", "src/shaping-subsetting.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -629,7 +629,7 @@
       "public_api": ["Shaping.Subsetting", "Shaping.Features"],
       "implementation_packages": ["Shaping.Subsetting", "Shaping.Features"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-subsetting.ads",
@@ -654,7 +654,7 @@
       "public_api": ["Shaping.Subsetting", "Shaping.Scripts"],
       "implementation_packages": ["Shaping.Subsetting", "Shaping.Scripts"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-subsetting.ads",
@@ -679,7 +679,7 @@
       "public_api": ["Shaping.Subsetting", "Shaping.Languages"],
       "implementation_packages": ["Shaping.Subsetting", "Shaping.Languages"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-subsetting.ads",
@@ -703,7 +703,7 @@
       "public_api": ["Shaping.Subsetting"],
       "implementation_packages": ["Shaping.Subsetting", "Shaping.Faces"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-subsetting.ads",
@@ -730,7 +730,7 @@
       "public_api": ["Shaping.Subsetting", "Shaping.Containers.WOFF"],
       "implementation_packages": ["Shaping.Subsetting", "Shaping.Faces"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-subsetting.ads",
@@ -755,7 +755,7 @@
       "public_api": ["Shaping.Subsetting", "Shaping.Containers.WOFF2"],
       "implementation_packages": ["Shaping.Subsetting", "Shaping.Faces"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-subsetting.ads",
@@ -780,7 +780,7 @@
       "public_api": ["Shaping.Subsetting", "Shaping.Containers.WOFF2"],
       "implementation_packages": ["Shaping.Subsetting", "Shaping.Faces"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-subsetting.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -800,7 +800,7 @@
       "public_api": ["Shaping.Subsetting"],
       "implementation_packages": ["Shaping.Subsetting"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-subsetting.ads", "src/shaping-subsetting.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -820,7 +820,7 @@
       "public_api": ["Shaping.Subsetting"],
       "implementation_packages": ["Shaping.Subsetting"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-subsetting.ads", "src/shaping-subsetting.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -840,7 +840,7 @@
       "public_api": ["Shaping.Subsetting"],
       "implementation_packages": ["Shaping.Subsetting"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-subsetting.ads", "src/shaping-subsetting.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -860,7 +860,7 @@
       "public_api": ["Shaping.Subsetting"],
       "implementation_packages": ["Shaping.Subsetting"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-subsetting.ads", "src/shaping-subsetting.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -880,7 +880,7 @@
       "public_api": ["Shaping.Subsetting"],
       "implementation_packages": ["Shaping.Subsetting"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-subsetting.ads", "src/shaping-subsetting.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -900,7 +900,7 @@
       "public_api": ["Shaping.Subsetting", "Shaping.Faces.Fingerprints"],
       "implementation_packages": ["Shaping.Subsetting", "Shaping.Faces.Fingerprints"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-subsetting.ads",
@@ -925,7 +925,7 @@
       "public_api": ["Shaping.Subsetting", "Shaping.Diagnostics"],
       "implementation_packages": ["Shaping.Subsetting", "Shaping.Diagnostics"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-subsetting.ads",
@@ -950,7 +950,7 @@
       "public_api": ["Shaping.Subsetting"],
       "implementation_packages": ["Shaping.Subsetting"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-subsetting.ads",
@@ -973,7 +973,7 @@
       "public_api": ["Shaping.Compatibility"],
       "implementation_packages": ["Shaping.Compatibility"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-compatibility.ads", "src/shaping-compatibility.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -993,7 +993,7 @@
       "public_api": ["Shaping.Compatibility"],
       "implementation_packages": ["Shaping.Compatibility", "shaping_tool"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-compatibility.ads",
@@ -1017,7 +1017,7 @@
         "shaping_tool"
       ],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-release_qualification.ads",
@@ -1041,7 +1041,7 @@
         "shaping_tool"
       ],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-release_qualification.ads",
@@ -1065,7 +1065,7 @@
         "shaping_tool"
       ],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-release_metadata.ads",
@@ -1086,7 +1086,7 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Definition_Lexer"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-definition_lexer.ads",
@@ -1106,7 +1106,7 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Definition_Parser"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-definition_parser.ads",
@@ -1126,7 +1126,7 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Definition_Semantics"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-definition_semantics.ads",
@@ -1146,7 +1146,7 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Definition_Sets"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-definition_sets.ads",
@@ -1166,7 +1166,7 @@
       "public_api": ["Shaping.Diagnostics"],
       "implementation_packages": ["Shaping.Internal.Definition_Diagnostics"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-diagnostics.ads",
@@ -1191,7 +1191,7 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Definition_Generation"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-definition_generation.ads",
@@ -1214,7 +1214,7 @@
         "Shaping.Internal.Definition_Parser"
       ],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-definition_formatter.ads",
@@ -1242,7 +1242,7 @@
         "Shaping.Internal.Definition_Parser"
       ],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-definition_migration.ads",
@@ -1268,7 +1268,7 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Definition_Ada_Generator"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-definition_ada_generator.ads",
@@ -1290,7 +1290,7 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Definition_Generated_Verifier"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-definition_generated_verifier.ads",
@@ -1313,7 +1313,7 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Definition_Numbers"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-definition_numbers.ads",
@@ -1333,7 +1333,7 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Definition_Schemas"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-internal-definition_schemas.ads"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -1355,7 +1355,7 @@
         "Shaping.Internal.Definition_Formatter"
       ],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-definition_parser.ads",
@@ -1385,7 +1385,7 @@
         "Shaping.Internal.OpenType_Schemas"
       ],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-definition_table_schemas.ads",
@@ -1415,7 +1415,7 @@
       ],
       "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "generated/shaping-generated-unicode_data.ads",
@@ -1448,7 +1448,7 @@
         "Shaping.Unicode"
       ],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "generated/shaping-generated-unicode_data.ads",
@@ -1482,7 +1482,7 @@
       ],
       "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-scripts.ads",
@@ -1504,7 +1504,7 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Unicode_Manifests"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-internal-unicode_manifests.ads", "src/shaping-internal-unicode_manifests.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -1522,7 +1522,7 @@
       "implementation_packages": ["Shaping.Internal.Unicode_Property_Importer"],
       "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-unicode_property_importer.ads",
@@ -1543,7 +1543,7 @@
       "implementation_packages": ["Shaping.Internal.Unicode_Data_Importer"],
       "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-unicode_data_importer.ads",
@@ -1564,7 +1564,7 @@
       "implementation_packages": ["Shaping.Internal.Unicode_Data_Generation"],
       "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-unicode_data_generation.ads",
@@ -1585,7 +1585,7 @@
       "implementation_packages": ["Shaping.Internal.Unicode_Data_Generation"],
       "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-unicode_data_generation.ads",
@@ -1606,7 +1606,7 @@
       "implementation_packages": ["Shaping.Internal.Unicode_Set_Importer"],
       "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-unicode_set_importer.ads",
@@ -1627,7 +1627,7 @@
       "implementation_packages": ["Shaping.Internal.Unicode_Composition_Generation"],
       "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-unicode_composition_generation.ads",
@@ -1648,7 +1648,7 @@
       "implementation_packages": ["Shaping.Internal.Unicode_Property_Generation"],
       "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-unicode_property_generation.ads",
@@ -1669,7 +1669,7 @@
       "implementation_packages": ["Shaping.Internal.Unicode_Ada_Generator"],
       "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-unicode_ada_generator.ads",
@@ -1690,7 +1690,7 @@
       "implementation_packages": ["Shaping.Internal.OpenType_Schemas"],
       "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-internal-opentype_schemas.ads", "src/shaping-internal-opentype_schemas.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -1708,7 +1708,7 @@
       "implementation_packages": ["Shaping.Generated.OpenType_Head"],
       "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "generated/shaping-generated-opentype_head.ads",
@@ -1728,7 +1728,7 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.OpenType_Manifests"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-opentype_manifests.ads",
@@ -1748,7 +1748,7 @@
       "public_api": ["Shaping.Fonts"],
       "implementation_packages": ["Shaping.Fonts"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-fonts.ads", "src/shaping-fonts.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -1769,7 +1769,7 @@
       "implementation_packages": ["Shaping.Fonts"],
       "generated_definitions": [],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-fonts.ads", "src/shaping-fonts.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -1790,7 +1790,7 @@
       "implementation_packages": ["Shaping.Fonts", "Shaping.Generated.OpenType_Head"],
       "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-fonts.ads",
@@ -1816,7 +1816,7 @@
       "implementation_packages": ["Shaping.Fonts"],
       "generated_definitions": [],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-fonts.ads", "src/shaping-fonts.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -1837,7 +1837,7 @@
       "implementation_packages": ["Shaping.Fonts"],
       "generated_definitions": [],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-fonts.ads", "src/shaping-fonts.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -1857,7 +1857,7 @@
       "public_api": ["Shaping.Fonts"],
       "implementation_packages": ["Shaping.Fonts"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-fonts.ads", "src/shaping-fonts.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -1878,7 +1878,7 @@
       "implementation_packages": ["Shaping.Fonts"],
       "generated_definitions": [],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-fonts.ads", "src/shaping-fonts.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -1899,7 +1899,7 @@
       "implementation_packages": ["Shaping.Fonts"],
       "generated_definitions": [],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-fonts.ads", "src/shaping-fonts.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -1920,7 +1920,7 @@
       "implementation_packages": ["Shaping.Fonts"],
       "generated_definitions": [],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-fonts.ads", "src/shaping-fonts.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -1941,7 +1941,7 @@
       "implementation_packages": ["Shaping.Fonts"],
       "generated_definitions": [],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-fonts.ads", "src/shaping-fonts.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -1962,7 +1962,7 @@
       "implementation_packages": ["Shaping.Fonts"],
       "generated_definitions": [],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-fonts.ads", "src/shaping-fonts.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -1983,7 +1983,7 @@
       "implementation_packages": ["Shaping.Fonts"],
       "generated_definitions": [],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-fonts.ads", "src/shaping-fonts.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -2004,7 +2004,7 @@
       "implementation_packages": ["Shaping.Fonts"],
       "generated_definitions": [],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-fonts.ads", "src/shaping-fonts.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -2025,7 +2025,7 @@
       "implementation_packages": ["Shaping.Fonts"],
       "generated_definitions": [],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-fonts.ads", "src/shaping-fonts.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -2046,7 +2046,7 @@
       "implementation_packages": ["Shaping.Fonts"],
       "generated_definitions": [],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-fonts.ads", "src/shaping-fonts.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -2067,7 +2067,7 @@
       "implementation_packages": ["Shaping.Fonts"],
       "generated_definitions": [],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-fonts.ads", "src/shaping-fonts.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -2087,7 +2087,7 @@
       "public_api": ["Shaping.Text"],
       "implementation_packages": ["Shaping.Text"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-text.ads", "src/shaping-text.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -2107,7 +2107,7 @@
       "public_api": ["Shaping.Text"],
       "implementation_packages": ["Shaping.Text"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-text.ads", "src/shaping-text.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -2127,7 +2127,7 @@
       "public_api": ["Shaping.Text"],
       "implementation_packages": ["Shaping.Text"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-text.ads", "src/shaping-text.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -2147,7 +2147,7 @@
       "public_api": ["Shaping.Text", "Shaping.Shaping"],
       "implementation_packages": ["Shaping.Text", "Shaping.Shaping"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-text.ads",
@@ -2172,7 +2172,7 @@
       "public_api": ["Shaping.Shaping"],
       "implementation_packages": ["Shaping.Shaping", "Shaping.Unicode"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-shaping.ads",
@@ -2197,7 +2197,7 @@
       "public_api": ["Shaping.Shaping", "Shaping.Glyphs"],
       "implementation_packages": ["Shaping.Shaping", "Shaping.Internal.Glyph_Buffers"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-shaping.ads",
@@ -2223,7 +2223,7 @@
       "public_api": ["Shaping.Text", "Shaping.Shaping"],
       "implementation_packages": ["Shaping.Text", "Shaping.Shaping"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-text.ads",
@@ -2248,7 +2248,7 @@
       "public_api": ["Shaping.Text", "Shaping.Shaping"],
       "implementation_packages": ["Shaping.Text", "Shaping.Shaping"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-text.ads",
@@ -2273,7 +2273,7 @@
       "public_api": ["Shaping.Text", "Shaping.Shaping"],
       "implementation_packages": ["Shaping.Text", "Shaping.Shaping"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-text.ads",
@@ -2298,7 +2298,7 @@
       "public_api": ["Shaping.Shape_Results", "Shaping.Glyphs"],
       "implementation_packages": ["Shaping.Shaping", "Shaping.Shape_Results"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-shaping.adb",
@@ -2323,7 +2323,7 @@
       "public_api": ["Shaping.Features"],
       "implementation_packages": ["Shaping.Features"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-features.ads", "src/shaping-features.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -2343,7 +2343,7 @@
       "public_api": ["Shaping.Features", "Shaping.Shaping"],
       "implementation_packages": ["Shaping.Features", "Shaping.Shaping"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-features.ads",
@@ -2368,7 +2368,7 @@
       "public_api": ["Shaping.Features", "Shaping.Shaping"],
       "implementation_packages": ["Shaping.Features", "Shaping.Shaping"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-features.ads",
@@ -2393,7 +2393,7 @@
       "public_api": ["Shaping.Shaping"],
       "implementation_packages": ["Shaping.Shaping", "Shaping.Internal.Operation_Budgets"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-shaping.ads",
@@ -2418,7 +2418,7 @@
       "public_api": ["Shaping.Shaping", "Shaping.Errors"],
       "implementation_packages": ["Shaping.Shaping"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-shaping.ads", "src/shaping-shaping.adb", "src/shaping-errors.ads"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -2438,7 +2438,7 @@
       "public_api": ["Shaping.Shape_Results"],
       "implementation_packages": ["Shaping.Shaping", "Shaping.Shape_Results"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-shaping.adb",
@@ -2462,7 +2462,7 @@
       "public_api": ["Shaping.Shape_Results"],
       "implementation_packages": ["Shaping.Shape_Results"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-shape_results.ads", "src/shaping-shape_results.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -2482,7 +2482,7 @@
       "public_api": ["Shaping.Shaping", "Shaping.Shape_Results", "Shaping.Tracing"],
       "implementation_packages": ["Shaping.Shaping", "Shaping.Shape_Results", "Shaping.Tracing"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-shaping.adb",
@@ -2513,7 +2513,7 @@
         "Shaping.Shape_Results"
       ],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-diagnostics.ads",
@@ -2541,7 +2541,7 @@
       "public_api": ["Shaping.Shape_Results", "Shaping.Serialization"],
       "implementation_packages": ["Shaping.Serialization", "Shaping.Shape_Results", "Shaping.Scripts"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-shape_results.ads",
@@ -2568,7 +2568,7 @@
       "public_api": ["Shaping.Shaping", "Shaping.Shape_Results"],
       "implementation_packages": ["Shaping.Shaping", "Shaping.Shape_Results"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-shaping.ads",
@@ -2593,7 +2593,7 @@
       "public_api": ["Shaping.Shaping"],
       "implementation_packages": ["Shaping.Shaping"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-shaping.ads", "src/shaping-shaping.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -2617,7 +2617,7 @@
         "Shaping.Faces.Fingerprints"
       ],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-shaping.adb",
@@ -2643,7 +2643,7 @@
       "public_api": ["Shaping.Shape_Results"],
       "implementation_packages": ["Shaping.Shaping", "Shaping.Shape_Results"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-shaping.adb",
@@ -2667,7 +2667,7 @@
       "public_api": ["Shaping.Shape_Results"],
       "implementation_packages": ["Shaping.Shaping", "Shaping.Shape_Results"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-shaping.adb",
@@ -2691,7 +2691,7 @@
       "public_api": ["Shaping.Serialization"],
       "implementation_packages": ["Shaping.Serialization", "Shaping.Shape_Results"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-serialization.ads",
@@ -2716,7 +2716,7 @@
       "public_api": ["Shaping.Serialization", "Shaping.Shape_Results"],
       "implementation_packages": ["Shaping.Serialization", "Shaping.Shape_Results"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-serialization.ads",
@@ -2741,7 +2741,7 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Glyph_Buffers", "Shaping.Buffers"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-glyph_buffers.ads",
@@ -2769,7 +2769,7 @@
         "Shaping.Internal.Operation_Budgets"
       ],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-lookup_kernel.ads",
@@ -2794,7 +2794,7 @@
       "public_api": ["Shaping.OpenType.Layout"],
       "implementation_packages": ["Shaping.OpenType.Layout"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-opentype-layout.ads", "src/shaping-opentype-layout.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -2811,7 +2811,7 @@
       "public_api": ["Shaping.OpenType"],
       "implementation_packages": ["Shaping.OpenType"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-opentype.ads", "src/shaping-opentype.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -2828,7 +2828,7 @@
       "public_api": ["Shaping.OpenType.Metrics"],
       "implementation_packages": ["Shaping.OpenType.Metrics"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-opentype-metrics.ads", "src/shaping-opentype-metrics.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -2845,7 +2845,7 @@
       "public_api": ["Shaping.OpenType.Names"],
       "implementation_packages": ["Shaping.OpenType.Names"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-opentype-names.ads", "src/shaping-opentype-names.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -2862,7 +2862,7 @@
       "public_api": [],
       "implementation_packages": ["Shaping.Internal.Attachments"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-internal-attachments.ads",
@@ -2882,7 +2882,7 @@
       "public_api": ["Shaping.Tracing"],
       "implementation_packages": ["Shaping.Tracing"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-tracing.ads", "src/shaping-tracing.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -2899,7 +2899,7 @@
       "public_api": ["Shaping.Plans"],
       "implementation_packages": ["Shaping.Plans"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-plans.ads", "src/shaping-plans.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -2916,7 +2916,7 @@
       "public_api": ["Shaping.Features"],
       "implementation_packages": ["Shaping.Features"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-features.ads", "src/shaping-features.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -2936,7 +2936,7 @@
       "public_api": ["Shaping.Shape_Results"],
       "implementation_packages": ["Shaping.Shape_Results"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-shape_results.ads", "src/shaping-shape_results.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -2962,7 +2962,7 @@
         "Shaping.Internal.Operation_Budgets"
       ],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-shaping.ads",
@@ -2994,7 +2994,7 @@
       "implementation_packages": ["Shaping.Shaping", "Shaping.Fonts"],
       "generated_definitions": [],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-shaping.adb", "src/shaping-fonts.ads", "src/shaping-fonts.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -3018,7 +3018,7 @@
       ],
       "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-scripts.ads",
@@ -3044,7 +3044,7 @@
       ],
       "generated_definitions": ["sources/upstream/unicode-17.0.0.manifest"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-scripts.ads",
@@ -3066,7 +3066,7 @@
       "public_api": ["Shaping.Complex"],
       "implementation_packages": ["Shaping.Complex", "Shaping.Unicode"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-complex.ads",
@@ -3091,7 +3091,7 @@
       "public_api": ["Shaping.OpenType.Variations"],
       "implementation_packages": ["Shaping.OpenType.Variations", "Shaping.Generated.OpenType_Avar"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-opentype-variations.ads",
@@ -3116,7 +3116,7 @@
       "public_api": ["Shaping.OpenType.Variations"],
       "implementation_packages": ["Shaping.OpenType.Variations"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-opentype-variations.ads",
@@ -3139,7 +3139,7 @@
       "public_api": ["Shaping.OpenType.Variations"],
       "implementation_packages": ["Shaping.OpenType.Variations"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-opentype-variations.ads",
@@ -3163,7 +3163,7 @@
       "implementation_packages": ["Shaping.Generated.OpenType_Avar"],
       "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "generated/shaping-generated-opentype_avar.ads",
@@ -3191,7 +3191,7 @@
       "implementation_packages": ["Shaping.Generated.OpenType_Fvar"],
       "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "generated/shaping-generated-opentype_fvar.ads",
@@ -3212,7 +3212,7 @@
       "implementation_packages": ["Shaping.Generated.OpenType_Mvar"],
       "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "generated/shaping-generated-opentype_mvar.ads",
@@ -3240,7 +3240,7 @@
       "public_api": ["Shaping.OpenType.Variations"],
       "implementation_packages": ["Shaping.OpenType.Variations"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-opentype-variations.ads",
@@ -3267,7 +3267,7 @@
       ],
       "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "generated/shaping-generated-opentype_hvar.ads",
@@ -3296,7 +3296,7 @@
       "implementation_packages": ["Shaping.Generated.OpenType_Gvar"],
       "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "generated/shaping-generated-opentype_gvar.ads",
@@ -3322,7 +3322,7 @@
       "public_api": ["Shaping.OpenType.Variations"],
       "implementation_packages": ["Shaping.OpenType.Variations"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-opentype-variations.ads",
@@ -3345,7 +3345,7 @@
       "public_api": ["Shaping.Fonts"],
       "implementation_packages": ["Shaping.Fonts"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-fonts.ads", "src/shaping-fonts.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -3369,7 +3369,7 @@
       "public_api": ["Shaping.Fonts"],
       "implementation_packages": ["Shaping.Fonts"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-fonts.ads", "src/shaping-fonts.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -3392,7 +3392,7 @@
       "public_api": ["Shaping.OpenType.Color"],
       "implementation_packages": ["Shaping.OpenType.Color"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-opentype-color.ads", "src/shaping-opentype-color.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -3409,7 +3409,7 @@
       "public_api": ["Shaping.OpenType.Color"],
       "implementation_packages": ["Shaping.OpenType.Color"],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-opentype-color.ads", "src/shaping-opentype-color.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -3430,7 +3430,7 @@
       "implementation_packages": ["Shaping.Generated.OpenType_CPAL"],
       "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "generated/shaping-generated-opentype_cpal.ads",
@@ -3451,7 +3451,7 @@
       "implementation_packages": ["Shaping.Generated.OpenType_COLR"],
       "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "generated/shaping-generated-opentype_colr.ads",
@@ -3472,7 +3472,7 @@
       "implementation_packages": ["Shaping.Generated.OpenType_COLR"],
       "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "generated/shaping-generated-opentype_colr.ads",
@@ -3493,7 +3493,7 @@
       "implementation_packages": ["Shaping.Generated.OpenType_SVG"],
       "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "generated/shaping-generated-opentype_svg.ads",
@@ -3514,7 +3514,7 @@
       "implementation_packages": ["Shaping.Generated.OpenType_CBLC"],
       "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "generated/shaping-generated-opentype_cblc.ads",
@@ -3542,7 +3542,7 @@
       "implementation_packages": ["Shaping.Generated.OpenType_Sbix"],
       "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "generated/shaping-generated-opentype_sbix.ads",
@@ -3570,7 +3570,7 @@
       "implementation_packages": ["Shaping.Generated.OpenType_CBDT"],
       "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "generated/shaping-generated-opentype_cbdt.ads",
@@ -3598,7 +3598,7 @@
       "implementation_packages": ["Shaping.Subsetting"],
       "generated_definitions": [],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-subsetting.ads", "src/shaping-subsetting.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -3619,7 +3619,7 @@
       "implementation_packages": ["Shaping.Subsetting"],
       "generated_definitions": [],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-subsetting.ads", "src/shaping-subsetting.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -3640,7 +3640,7 @@
       "implementation_packages": ["Shaping.Subsetting"],
       "generated_definitions": [],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-subsetting.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -3661,7 +3661,7 @@
       "implementation_packages": ["Shaping.Subsetting"],
       "generated_definitions": [],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-subsetting.ads", "src/shaping-subsetting.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -3682,7 +3682,7 @@
       "implementation_packages": ["Shaping.Subsetting"],
       "generated_definitions": [],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-subsetting.ads", "src/shaping-subsetting.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -3703,7 +3703,7 @@
       "implementation_packages": ["Shaping.Subsetting"],
       "generated_definitions": [],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-subsetting.ads", "src/shaping-subsetting.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -3724,7 +3724,7 @@
       "implementation_packages": ["Shaping.Subsetting"],
       "generated_definitions": [],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-subsetting.ads", "src/shaping-subsetting.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -3745,7 +3745,7 @@
       "implementation_packages": ["Shaping.Subsetting", "Shaping.Fonts"],
       "generated_definitions": [],
       "tests": ["shaping_tests"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-subsetting.ads",
@@ -3770,7 +3770,7 @@
       "implementation_packages": ["Shaping.Subsetting"],
       "generated_definitions": [],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-subsetting.ads", "src/shaping-subsetting.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -3791,7 +3791,7 @@
       "implementation_packages": ["Shaping.Subsetting"],
       "generated_definitions": [],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-subsetting.ads", "src/shaping-subsetting.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -3812,7 +3812,7 @@
       "implementation_packages": ["Shaping.Subsetting"],
       "generated_definitions": [],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-subsetting.ads", "src/shaping-subsetting.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -3833,7 +3833,7 @@
       "implementation_packages": ["Shaping.Shaping", "Shaping.Fonts"],
       "generated_definitions": [],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-shaping.adb",
@@ -3857,7 +3857,7 @@
       "implementation_packages": ["Shaping.Fonts"],
       "generated_definitions": [],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-fonts.ads", "src/shaping-fonts.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -3878,7 +3878,7 @@
       "implementation_packages": ["Shaping.Fonts"],
       "generated_definitions": [],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-fonts.ads", "src/shaping-fonts.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -3899,7 +3899,7 @@
       "implementation_packages": ["Shaping.Fonts", "Shaping.OpenType.Metrics"],
       "generated_definitions": [],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-fonts.ads",
@@ -3924,7 +3924,7 @@
       "implementation_packages": ["Shaping.Shaping"],
       "generated_definitions": [],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-shaping.adb", "src/shaping-fonts.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -3945,7 +3945,7 @@
       "implementation_packages": ["Shaping.Fonts"],
       "generated_definitions": [],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-fonts.ads", "src/shaping-fonts.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -3966,7 +3966,7 @@
       "implementation_packages": ["Shaping.Fonts"],
       "generated_definitions": [],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-fonts.ads", "src/shaping-fonts.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -3987,7 +3987,7 @@
       "implementation_packages": ["Shaping.Fonts"],
       "generated_definitions": [],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-fonts.ads", "src/shaping-fonts.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -4008,7 +4008,7 @@
       "implementation_packages": ["Shaping.Faces", "Shaping.Generated.OpenType_CPAL"],
       "generated_definitions": ["generated/shaping-generated-opentype_cpal.adb"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-faces.ads",
@@ -4033,7 +4033,7 @@
       "implementation_packages": ["Shaping.Faces", "Shaping.Generated.OpenType_COLR"],
       "generated_definitions": ["generated/shaping-generated-opentype_colr.adb"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-faces.ads",
@@ -4058,7 +4058,7 @@
       "implementation_packages": ["Shaping.Faces", "Shaping.Generated.OpenType_COLR"],
       "generated_definitions": ["generated/shaping-generated-opentype_colr.adb"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-faces.ads",
@@ -4083,7 +4083,7 @@
       "implementation_packages": ["Shaping.Faces", "Shaping.Generated.OpenType_SVG"],
       "generated_definitions": ["generated/shaping-generated-opentype_svg.adb"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-faces.ads",
@@ -4117,7 +4117,7 @@
         "generated/shaping-generated-opentype_sbix.adb"
       ],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["src/shaping-faces.ads", "src/shaping-faces.adb"],
         "aunit": ["tests/src/shaping_tests.adb"],
@@ -4138,7 +4138,7 @@
       "implementation_packages": ["Shaping.Faces", "Shaping.Generated.OpenType_Fvar"],
       "generated_definitions": ["generated/shaping-generated-opentype_fvar.adb"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-faces.ads",
@@ -4163,7 +4163,7 @@
       "implementation_packages": ["Shaping.Faces", "Shaping.Generated.OpenType_Avar"],
       "generated_definitions": ["generated/shaping-generated-opentype_avar.adb"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-faces.ads",
@@ -4188,7 +4188,7 @@
       "implementation_packages": ["Shaping.Faces", "Shaping.Generated.OpenType_Mvar"],
       "generated_definitions": ["generated/shaping-generated-opentype_mvar.adb"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-opentype-variations.ads",
@@ -4221,7 +4221,7 @@
         "generated/shaping-generated-opentype_vvar.adb"
       ],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-opentype-variations.ads",
@@ -4246,7 +4246,7 @@
       "implementation_packages": ["Shaping.Faces", "Shaping.Generated.OpenType_Gvar"],
       "generated_definitions": ["generated/shaping-generated-opentype_gvar.adb"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "src/shaping-opentype-variations.ads",
@@ -4271,7 +4271,7 @@
       "implementation_packages": ["shaping_examples"],
       "generated_definitions": [],
       "tests": ["alr build in examples", "examples/bin/color_inspection"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "examples/shaping_examples.gpr",
@@ -4292,7 +4292,7 @@
       "implementation_packages": ["shaping_examples"],
       "generated_definitions": [],
       "tests": ["alr build in examples", "examples/bin/variation_inspection"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": [
           "examples/shaping_examples.gpr",
@@ -4317,7 +4317,7 @@
       "implementation_packages": ["ai/api_manifest.json", "ai/contract_summary.json"],
       "generated_definitions": [],
       "tests": ["shaping_tool release-check", "jq empty"],
-      "v1_complete": true,
+      "v1_complete": false,
       "v1_evidence": {
         "implementation": ["ai/api_manifest.json", "ai/contract_summary.json"],
         "aunit": [],
