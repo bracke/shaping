@@ -992,6 +992,30 @@ begin
         (Shaping.OpenType.Layout.Pair_Adjustment),
       "layout pair adjustment is not extension");
    Assert
+     (Shaping.OpenType.Layout.Image (Shaping.OpenType.Layout.Single_Substitution) =
+      "single-substitution",
+      "layout single substitution image");
+   Assert
+     (Shaping.OpenType.Layout.Image (Shaping.OpenType.Layout.Ligature_Substitution) =
+      "ligature-substitution",
+      "layout ligature substitution image");
+   Assert
+     (Shaping.OpenType.Layout.Image (Shaping.OpenType.Layout.Reverse_Chaining_Substitution) =
+      "reverse-chaining-substitution",
+      "layout reverse chaining substitution image");
+   Assert
+     (Shaping.OpenType.Layout.Image (Shaping.OpenType.Layout.Pair_Adjustment) =
+      "pair-adjustment",
+      "layout pair adjustment image");
+   Assert
+     (Shaping.OpenType.Layout.Image (Shaping.OpenType.Layout.Mark_To_Ligature) =
+      "mark-to-ligature",
+      "layout mark to ligature image");
+   Assert
+     (Shaping.OpenType.Layout.Image (Shaping.OpenType.Layout.Chained_Contextual_Positioning) =
+      "chained-contextual-positioning",
+      "layout chained contextual positioning image");
+   Assert
      (not Shaping.OpenType.Is_Present (Shaping.OpenType.Absent),
       "absent OpenType table is not present");
    Assert

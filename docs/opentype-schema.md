@@ -18,7 +18,8 @@ a semantic table object instead of raw offsets.
 The public `Shaping.OpenType.Layout` package defines the V1 semantic GSUB and
 GPOS lookup taxonomy, including extension lookup kinds.  Helper predicates
 classify substitution, positioning, contextual, and extension lookup kinds
-without exposing generated table internals.
+without exposing generated table internals.  Lookup-kind images are canonical
+and locale-neutral for diagnostics, traces, and deterministic reports.
 
 The parent `Shaping.OpenType` package defines table-status predicates and
 canonical locale-neutral status images so callers can distinguish absent data,

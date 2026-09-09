@@ -39,4 +39,9 @@ is
    --  @param Kind Lookup kind to classify.
    --  @return True for extension lookup kinds.
    function Is_Extension (Kind : Lookup_Kind) return Boolean;
+
+   --  Return the canonical locale-neutral image for a layout lookup kind.
+   --  @param Kind Lookup kind to image.
+   --  @return Stable lookup kind name.
+   function Image (Kind : Lookup_Kind) return String;
 end Shaping.OpenType.Layout;

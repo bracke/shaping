@@ -380,6 +380,15 @@
       "failure_behavior": "compile-time enum coverage"
     },
     {
+      "id": "INV-OPENTYPE-LOOKUP-KIND-IMAGE-001",
+      "statement": "Public OpenType layout lookup images are canonical, locale-neutral, and stable.",
+      "enforcing_package": "Shaping.OpenType.Layout",
+      "aunit_coverage": ["OpenType_Schema_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "compile-time enum coverage"
+    },
+    {
       "id": "INV-FACE-CONTAINER-IMAGE-001",
       "statement": "Public face container images delegate to canonical container format images.",
       "enforcing_package": "Shaping.Faces",
