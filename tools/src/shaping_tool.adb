@@ -27,9 +27,15 @@ procedure Shaping_Tool is
 
    function Expected_Difference_Check return Boolean;
 
+   function Examples_Check return Boolean;
+
    function Find_Unit_Name (Source : String) return Shaping.Internal.Definition_Parser.Source_Span;
 
    function File_Contains
+     (Path   : String;
+      Needle : String) return Boolean;
+
+   function File_Does_Not_Contain
      (Path   : String;
       Needle : String) return Boolean;
 
@@ -233,6 +239,15 @@ procedure Shaping_Tool is
       return False;
    end File_Contains;
 
+   function File_Does_Not_Contain
+     (Path   : String;
+      Needle : String) return Boolean
+   is
+   begin
+      return Ada.Directories.Exists (Path)
+        and then not File_Contains (Path, Needle);
+   end File_Does_Not_Contain;
+
    function Read_File
      (Path   : String;
       Buffer : in out String;
@@ -367,6 +382,30 @@ procedure Shaping_Tool is
          return Shaping.Results.Is_Success (Status);
       end;
    end Expected_Difference_Check;
+
+   function Examples_Check return Boolean is
+   begin
+      return Ada.Directories.Exists ("examples/alire.toml")
+        and then Ada.Directories.Exists ("examples/shaping_examples.gpr")
+        and then Ada.Directories.Exists ("examples/src/basic_shaping.adb")
+        and then Ada.Directories.Exists ("examples/src/color_inspection.adb")
+        and then Ada.Directories.Exists ("examples/src/variation_inspection.adb")
+        and then File_Contains ("examples/alire.toml", "name = ""shaping_examples""")
+        and then File_Contains ("examples/alire.toml", "shaping = ""=0.1.0-dev""")
+        and then File_Contains ("examples/shaping_examples.gpr", """basic_shaping.adb""")
+        and then File_Contains ("examples/shaping_examples.gpr", """color_inspection.adb""")
+        and then File_Contains ("examples/shaping_examples.gpr", """variation_inspection.adb""")
+        and then File_Contains ("examples/src/color_inspection.adb", "with Shaping.Faces;")
+        and then File_Contains ("examples/src/color_inspection.adb", "with Shaping.OpenType.Color;")
+        and then File_Contains ("examples/src/variation_inspection.adb", "with Shaping.Faces;")
+        and then File_Contains ("examples/src/variation_inspection.adb", "with Shaping.OpenType.Variations;")
+        and then File_Does_Not_Contain ("examples/src/basic_shaping.adb", "Shaping.Internal")
+        and then File_Does_Not_Contain ("examples/src/basic_shaping.adb", "Shaping.Generated")
+        and then File_Does_Not_Contain ("examples/src/color_inspection.adb", "Shaping.Internal")
+        and then File_Does_Not_Contain ("examples/src/color_inspection.adb", "Shaping.Generated")
+        and then File_Does_Not_Contain ("examples/src/variation_inspection.adb", "Shaping.Internal")
+        and then File_Does_Not_Contain ("examples/src/variation_inspection.adb", "Shaping.Generated");
+   end Examples_Check;
 
    function Qualification_Check return Boolean is
       use type Shaping.Internal.Release_Qualification.Qualification_Status;
@@ -600,6 +639,7 @@ begin
            and then Definition_Check
            and then OpenType_Check
            and then Unicode_Check
+           and then Examples_Check
            and then Expected_Difference_Check
            and then Qualification_Check
            and then Release_Metadata_Check

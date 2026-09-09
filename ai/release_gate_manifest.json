@@ -23,7 +23,9 @@
       "source-data directory skeleton present",
       "documentation files present",
       "AI metadata files present",
-      "generated-source boundary present"
+      "generated-source boundary present",
+      "subordinate examples crate public API boundary",
+      "subordinate examples build and executable checks"
     ],
     "mandatory_v1_checks": [
       "clean repository verification",

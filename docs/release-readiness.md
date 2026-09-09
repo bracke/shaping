@@ -10,6 +10,7 @@ The Ada release-check path validates:
 * prohibited dependency declarations;
 * source and generated-output provenance metadata;
 * release-gate and V1 qualification metadata;
+* subordinate examples crate manifests, entry points, and public-API-only usage;
 * expected-difference registry policy.
 
 The current validator is intentionally structural.  It establishes an Ada-only

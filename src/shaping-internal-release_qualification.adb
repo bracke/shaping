@@ -77,6 +77,8 @@ is
         and then Contains (Source.all, """id"": ""REL-GATE-V1""")
         and then Contains (Source.all, """implemented_tool"": ""tools/bin/shaping_tool release-check""")
         and then Contains (Source.all, """status"": ""v1-qualified""")
+        and then Contains (Source.all, """subordinate examples crate public API boundary""")
+        and then Contains (Source.all, """subordinate examples build and executable checks""")
         and then Contains (Source.all, """expected-difference registry validation""")
         and then Contains (Source.all, """GNATprove""")
         and then Contains (Source.all, """mandatory V1 capability closure""")
