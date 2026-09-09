@@ -83,6 +83,24 @@
       "failure_behavior": "malformed-font failure with invalid face output"
     },
     {
+      "id": "INV-WOFF-PUBLIC-VALIDATION-001",
+      "statement": "Public WOFF byte validation delegates to the same checked container validator as face loading.",
+      "enforcing_package": "Shaping.Containers.WOFF",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "structured invalid WOFF status"
+    },
+    {
+      "id": "INV-WOFF2-PUBLIC-VALIDATION-001",
+      "statement": "Public WOFF2 byte validation delegates to the same checked container validator as face loading.",
+      "enforcing_package": "Shaping.Containers.WOFF2",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "structured invalid WOFF2 status"
+    },
+    {
       "id": "INV-SFNT-CHECKSUM-ADJUSTMENT-001",
       "statement": "Serialized head tables with a checkSumAdjustment field make the whole-font checksum canonical.",
       "enforcing_package": "Shaping.Internal.SFNT_Serialization",

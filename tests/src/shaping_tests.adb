@@ -627,6 +627,8 @@ procedure Shaping_Tests is
    Byte_Value : Shaping.Byte;
    U16_Value : Natural;
    U32_Value : Interfaces.Unsigned_32;
+   Public_WOFF_Status : Shaping.Containers.WOFF.WOFF_Status;
+   Public_WOFF2_Status : Shaping.Containers.WOFF2.WOFF2_Status;
    DSL_Number : Interfaces.Unsigned_32;
    Sum : Interfaces.Unsigned_32;
    Product : Interfaces.Unsigned_32;
@@ -8156,6 +8158,20 @@ begin
       Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 68, "woff fixture length");
    end;
 
+   Status :=
+     Shaping.Containers.WOFF.Validate_Bytes
+       (WOFF_Data'Unchecked_Access, Public_WOFF_Status);
+   Assert (Shaping.Results.Is_Success (Status), "public woff byte validation succeeds");
+   Assert (Public_WOFF_Status = Shaping.Containers.WOFF.Structurally_Valid,
+           "public woff byte validation status");
+   Status :=
+     Shaping.Containers.WOFF.Validate_Bytes
+       (Font_Data'Unchecked_Access, Public_WOFF_Status);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+           "public woff byte validation rejects sfnt");
+   Assert (Public_WOFF_Status = Shaping.Containers.WOFF.Structurally_Invalid,
+           "public woff mismatched format status");
+
    Status := Shaping.Faces.From_Owned_Bytes (WOFF_Data'Unchecked_Access, Face);
    Assert (Shaping.Results.Is_Success (Status), "woff face validation succeeds");
    Assert (Shaping.Faces.Container (Face) = Shaping.Containers.WOFF_Format,
@@ -8174,6 +8190,13 @@ begin
    Assert (U32_Value = 16#1234_5678#, "woff payload value");
    Broken_WOFF_Data := WOFF_Data;
    Broken_WOFF_Data (55) := 16#05#;
+   Status :=
+     Shaping.Containers.WOFF.Validate_Bytes
+       (Broken_WOFF_Data'Unchecked_Access, Public_WOFF_Status);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+           "public woff byte validation rejects bad lengths");
+   Assert (Public_WOFF_Status = Shaping.Containers.WOFF.Structurally_Invalid,
+           "public malformed woff status");
    Status := Shaping.Faces.From_Owned_Bytes (Broken_WOFF_Data'Unchecked_Access, Face);
    Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
            "woff comp length larger than original fails");
@@ -8220,6 +8243,20 @@ begin
       Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 54, "woff2 fixture length");
    end;
 
+   Status :=
+     Shaping.Containers.WOFF2.Validate_Bytes
+       (WOFF2_Data'Unchecked_Access, Public_WOFF2_Status);
+   Assert (Shaping.Results.Is_Success (Status), "public woff2 byte validation succeeds");
+   Assert (Public_WOFF2_Status = Shaping.Containers.WOFF2.Structurally_Valid,
+           "public woff2 byte validation status");
+   Status :=
+     Shaping.Containers.WOFF2.Validate_Bytes
+       (Font_Data'Unchecked_Access, Public_WOFF2_Status);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+           "public woff2 byte validation rejects sfnt");
+   Assert (Public_WOFF2_Status = Shaping.Containers.WOFF2.Structurally_Invalid,
+           "public woff2 mismatched format status");
+
    Status := Shaping.Faces.From_Owned_Bytes (WOFF2_Data'Unchecked_Access, Face);
    Assert (Shaping.Results.Is_Success (Status), "woff2 face validation succeeds");
    Assert (Shaping.Faces.Container (Face) = Shaping.Containers.WOFF2_Format,
@@ -8234,6 +8271,13 @@ begin
    Assert (Shaping.Faces.Length (Table_Info) = 4, "woff2 original table length");
    Broken_WOFF2_Data := WOFF2_Data;
    Broken_WOFF2_Data (50) := 0;
+   Status :=
+     Shaping.Containers.WOFF2.Validate_Bytes
+       (Broken_WOFF2_Data'Unchecked_Access, Public_WOFF2_Status);
+   Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+           "public woff2 byte validation rejects zero length");
+   Assert (Public_WOFF2_Status = Shaping.Containers.WOFF2.Structurally_Invalid,
+           "public malformed woff2 status");
    Status := Shaping.Faces.From_Owned_Bytes (Broken_WOFF2_Data'Unchecked_Access, Face);
    Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
            "woff2 zero original length fails");
