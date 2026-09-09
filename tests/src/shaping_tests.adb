@@ -8363,6 +8363,18 @@ begin
           (WOFF_With_Metadata'Unchecked_Access, Public_WOFF_Block, 1, Byte_Value);
       Assert (Shaping.Results.Is_Success (Status), "public woff metadata byte read succeeds");
       Assert (Byte_Value = 16#42#, "public woff metadata byte value");
+      declare
+         Original_WOFF_Block : constant Shaping.Containers.WOFF.Block_Info := Public_WOFF_Block;
+         WOFF_With_Changed_Metadata : aliased Shaping.Byte_Array := WOFF_With_Metadata;
+      begin
+         WOFF_With_Changed_Metadata (36) := 5;
+         Status :=
+           Shaping.Containers.WOFF.Read_Block_Byte
+             (WOFF_With_Changed_Metadata'Unchecked_Access, Original_WOFF_Block, 0, Byte_Value);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+                 "public woff metadata byte read rejects stale block metadata");
+         Assert (Byte_Value = 0, "public woff stale metadata byte read clears value");
+      end;
       Status :=
         Shaping.Containers.WOFF.Read_Block_Byte
           (WOFF_With_Metadata'Unchecked_Access, Public_WOFF_Block, 4, Byte_Value);
@@ -8763,6 +8775,18 @@ begin
           (WOFF2_With_Metadata'Unchecked_Access, Public_WOFF2_Block, 2, Byte_Value);
       Assert (Shaping.Results.Is_Success (Status), "public woff2 metadata byte read succeeds");
       Assert (Byte_Value = 16#43#, "public woff2 metadata byte value");
+      declare
+         Original_WOFF2_Block : constant Shaping.Containers.WOFF2.Block_Info := Public_WOFF2_Block;
+         WOFF2_With_Changed_Metadata : aliased Shaping.Byte_Array := WOFF2_With_Metadata;
+      begin
+         WOFF2_With_Changed_Metadata (40) := 5;
+         Status :=
+           Shaping.Containers.WOFF2.Read_Block_Byte
+             (WOFF2_With_Changed_Metadata'Unchecked_Access, Original_WOFF2_Block, 0, Byte_Value);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+                 "public woff2 metadata byte read rejects stale block metadata");
+         Assert (Byte_Value = 0, "public woff2 stale metadata byte read clears value");
+      end;
       Status :=
         Shaping.Containers.WOFF2.Read_Block_Byte
           (WOFF2_With_Metadata'Unchecked_Access, Public_WOFF2_Block, 4, Byte_Value);

@@ -26,6 +26,8 @@ is
    function To_Table_Info
      (Info : Shaping.Internal.SFNT.Table_Directory_Record) return Table_Info;
 
+   function Same_Block_Info (Left : Block_Info; Right : Block_Info) return Boolean;
+
    function Same_Table_Info (Left : Table_Info; Right : Table_Info) return Boolean;
 
    function Read_Block
@@ -109,6 +111,13 @@ is
          Stored_Transform_Version => Info.Transform_Version,
          Stored_Checksum => Info.Checksum);
    end To_Table_Info;
+
+   function Same_Block_Info (Left : Block_Info; Right : Block_Info) return Boolean is
+   begin
+      return Left.Stored_Offset = Right.Stored_Offset
+        and then Left.Stored_Length = Right.Stored_Length
+        and then Left.Stored_Original_Length = Right.Stored_Original_Length;
+   end Same_Block_Info;
 
    function Same_Table_Info (Left : Table_Info; Right : Table_Info) return Boolean is
    begin
@@ -548,6 +557,8 @@ is
       View : constant Shaping.Internal.Byte_Views.Byte_View :=
         Shaping.Internal.Byte_Views.Borrow (Data);
       Container_Status : WOFF2_Status;
+      Metadata_Info : Block_Info;
+      Private_Info : Block_Info;
       Table_Count : Natural;
       Absolute : Byte_Count;
       Result : Shaping.Results.Status;
@@ -556,6 +567,20 @@ is
       Result := Validate_Bytes (Data, Container_Status, Table_Count);
       if not Shaping.Results.Is_Success (Result) then
          return Result;
+      end if;
+
+      Result := Metadata_Block (Data, Metadata_Info);
+      if not Shaping.Results.Is_Success (Result) then
+         return Result;
+      end if;
+
+      Result := Private_Block (Data, Private_Info);
+      if not Shaping.Results.Is_Success (Result) then
+         return Result;
+      elsif not Same_Block_Info (Info, Metadata_Info)
+        and then not Same_Block_Info (Info, Private_Info)
+      then
+         return Shaping.Results.Failure (Shaping.Errors.Invalid_Argument);
       end if;
 
       Result := Absolute_Block_Offset (Info, Offset, Absolute);
