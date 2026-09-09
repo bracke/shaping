@@ -5563,6 +5563,7 @@ begin
          Metric_Face : Shaping.Faces.Face;
          Metric_Font : Shaping.Fonts.Font;
          Scaled_Metric_Font : Shaping.Fonts.Font;
+         Metrics : Shaping.OpenType.Metrics.Metric_Record;
       begin
          Cmap_Payload (4) := 1;
          Cmap_Payload (5) := 0;
@@ -5619,6 +5620,10 @@ begin
          Assert (One_Output (1).ID = 1, "generic shaping hmtx glyph");
          Assert (One_Output (1).X_Advance = 500, "generic shaping hmtx x advance");
          Assert (One_Output (1).Y_Advance = 0, "generic shaping hmtx y advance");
+         Status := Shaping.Fonts.Glyph_Metrics (Metric_Font, 1, Metrics);
+         Assert (Shaping.Results.Is_Success (Status), "font metrics with head but no glyf succeeds");
+         Assert (Metrics.X_Advance = 500, "font metrics with head but no glyf x advance");
+         Assert (Metrics.Width = 0, "font metrics with head but no glyf leaves extents zero");
          Scaled_Metric_Font := Shaping.Fonts.With_Scale (Metric_Font, 2_000, 2_000);
          Status :=
            Shaping.Shaping.Shape_Bounded

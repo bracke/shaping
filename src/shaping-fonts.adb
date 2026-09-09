@@ -1737,8 +1737,8 @@ package body Shaping.Fonts is
       end if;
 
       if Faces.Contains_Table (Item.Source_Face, Item.Source_Index, Head_Tag)
-        or else Faces.Contains_Table (Item.Source_Face, Item.Source_Index, Loca_Tag)
-        or else Faces.Contains_Table (Item.Source_Face, Item.Source_Index, Glyf_Tag)
+        and then Faces.Contains_Table (Item.Source_Face, Item.Source_Index, Loca_Tag)
+        and then Faces.Contains_Table (Item.Source_Face, Item.Source_Index, Glyf_Tag)
       then
          Status := Glyph_Extents (Item, Glyph, Extents);
          if not Results.Is_Success (Status) then
