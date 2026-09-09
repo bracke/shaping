@@ -1,6 +1,7 @@
 with Ada.Finalization;
 with Interfaces;
 with Shaping.Containers;
+with Shaping.OpenType.Color;
 with Shaping.Results;
 with Shaping.Tags;
 
@@ -188,6 +189,40 @@ package Shaping.Faces is
      (View   : Table_View;
       Offset : Table_Offset;
       Value  : out Interfaces.Unsigned_32) return Results.Status;
+
+   --  Return the number of palettes in the face CPAL table.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Count Palette count when successful.
+   --  @return Success when the CPAL table exists and validates.
+   function CPAL_Palette_Count
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Count       : out Natural) return Results.Status;
+
+   --  Return the number of color entries per palette in the face CPAL table.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Count Entry count when successful.
+   --  @return Success when the CPAL table exists and validates.
+   function CPAL_Entry_Count
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Count       : out Natural) return Results.Status;
+
+   --  Return one renderer-neutral CPAL color entry.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Palette One-based palette index.
+   --  @param Color_Entry One-based color entry index inside the palette.
+   --  @param Color Palette color when successful.
+   --  @return Success when the CPAL table and requested indexes validate.
+   function CPAL_Color
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Palette     : Positive;
+      Color_Entry : Positive;
+      Color       : out OpenType.Color.Palette_Color) return Results.Status;
 
    --  Validate and copy face bytes into an immutable owned face.
    --  @param Data Font bytes to copy.

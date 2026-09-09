@@ -17,6 +17,9 @@ data through checked byte views.  It validates:
 
 CPAL color records are exposed as renderer-neutral RGBA values even though the
 font table stores bytes in BGRA order.
+Stable face-level APIs expose the CPAL palette count, entry count, and
+individual colors without requiring public callers to depend on generated
+packages.
 
 ## COLR
 

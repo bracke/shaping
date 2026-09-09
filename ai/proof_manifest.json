@@ -347,7 +347,8 @@
       "package": "Shaping.Faces",
       "proof_level": "flow",
       "assumptions": [
-        "Faces use controlled owned/borrowed storage outside SPARK; AUnit covers metadata and views"
+        "Faces use controlled owned/borrowed storage outside SPARK; AUnit covers metadata and views",
+        "Public CPAL inspection copies bounded table bytes before generated validation"
       ],
       "unproved_checks": [],
       "justification": "Immutable public face container and table metadata target"

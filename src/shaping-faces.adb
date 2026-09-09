@@ -1,5 +1,6 @@
 with Shaping.Faces.Storage;
 with Shaping.Errors;
+with Shaping.Generated.OpenType_CPAL;
 with Shaping.Internal.Byte_Views;
 with Shaping.Internal.SFNT;
 
@@ -28,6 +29,11 @@ package body Shaping.Faces is
       Offset : Table_Offset;
       Count  : Table_Length;
       Value  : out Byte_Count) return Results.Status;
+
+   function Read_CPAL
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Table       : out Generated.OpenType_CPAL.CPAL_Table) return Results.Status;
 
    function Packed_Tag (Tag : Tags.Table_Tag) return Interfaces.Unsigned_32 is
    begin
@@ -131,6 +137,54 @@ package body Shaping.Faces is
       Value := Byte_Count (Absolute);
       return Results.Success;
    end Absolute_Offset;
+
+   function Read_CPAL
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Table       : out Generated.OpenType_CPAL.CPAL_Table) return Results.Status
+   is
+      CPAL_Tag : constant Tags.Table_Tag :=
+        [1 => 16#43#, 2 => 16#50#, 3 => 16#41#, 4 => 16#4C#];
+      Max_CPAL_Bytes : constant Table_Length :=
+        Table_Length (12 + Generated.OpenType_CPAL.Max_Palettes * 2
+                      + Generated.OpenType_CPAL.Max_Palettes
+                      * Generated.OpenType_CPAL.Max_Palette_Entries * 4);
+      Info : Table_Info;
+      Source : Table_View;
+      Status : Results.Status;
+   begin
+      Status := Find_Table (Item, Face_Number, CPAL_Tag, Info);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Info.Stored_Length = 0 then
+         return Results.Failure (Errors.Malformed_Font);
+      elsif Info.Stored_Length > Max_CPAL_Bytes then
+         return Results.Failure (Errors.Malformed_Font);
+      end if;
+
+      Status := Table_Data (Item, Info, Source);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      declare
+         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Length) => 0];
+         Byte_Value : Byte;
+         View : Internal.Byte_Views.Byte_View;
+      begin
+         for Index in Data'Range loop
+            Status := Read_Byte (Source, Table_Offset (Index - 1), Byte_Value);
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            Data (Index) := Byte_Value;
+         end loop;
+
+         View := Internal.Byte_Views.Borrow (Data'Unchecked_Access);
+         return Generated.OpenType_CPAL.Read (View, Table);
+      end;
+   end Read_CPAL;
 
    function Empty return Face is
    begin
@@ -489,6 +543,66 @@ package body Shaping.Faces is
       Source := Shaping.Faces.View (View.Source);
       return Internal.Byte_Views.Read_U32_BE (Source, Absolute, Value);
    end Read_U32_BE;
+
+   function CPAL_Palette_Count
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Count       : out Natural) return Results.Status
+   is
+      Table : Generated.OpenType_CPAL.CPAL_Table;
+      Status : Results.Status;
+   begin
+      Count := 0;
+      Status := Read_CPAL (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Count := Generated.OpenType_CPAL.Palette_Count (Table);
+      return Results.Success;
+   end CPAL_Palette_Count;
+
+   function CPAL_Entry_Count
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Count       : out Natural) return Results.Status
+   is
+      Table : Generated.OpenType_CPAL.CPAL_Table;
+      Status : Results.Status;
+   begin
+      Count := 0;
+      Status := Read_CPAL (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Count := Generated.OpenType_CPAL.Entry_Count (Table);
+      return Results.Success;
+   end CPAL_Entry_Count;
+
+   function CPAL_Color
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Palette     : Positive;
+      Color_Entry : Positive;
+      Color       : out OpenType.Color.Palette_Color) return Results.Status
+   is
+      Table : Generated.OpenType_CPAL.CPAL_Table;
+      Status : Results.Status;
+   begin
+      Color := (Red => 0, Green => 0, Blue => 0, Alpha => 0);
+      Status := Read_CPAL (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Palette > Generated.OpenType_CPAL.Palette_Count (Table)
+        or else Color_Entry > Generated.OpenType_CPAL.Entry_Count (Table)
+      then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Color := Generated.OpenType_CPAL.Color (Table, Palette, Color_Entry);
+      return Results.Success;
+   end CPAL_Color;
 
    function From_Owned_Bytes
      (Data : not null Byte_Array_Access;

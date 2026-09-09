@@ -1696,8 +1696,12 @@ begin
    declare
       CPAL_Data : aliased Shaping.Byte_Array := [1 .. 24 => 0];
       Broken_CPAL_Data : aliased Shaping.Byte_Array := [1 .. 24 => 0];
+      CPAL_Font_Data : aliased Shaping.Byte_Array := [1 .. 52 => 0];
       CPAL_Table : Shaping.Generated.OpenType_CPAL.CPAL_Table;
       Color : Shaping.OpenType.Color.Palette_Color;
+      CPAL_Face : Shaping.Faces.Face;
+      Palette_Count : Natural;
+      Palette_Entry_Count : Natural;
       COLR_Data : aliased Shaping.Byte_Array := [1 .. 28 => 0];
       Broken_COLR_Data : aliased Shaping.Byte_Array := [1 .. 28 => 0];
       COLR_V1_Data : aliased Shaping.Byte_Array := [1 .. 64 => 0];
@@ -1771,6 +1775,30 @@ begin
       Color := Shaping.Generated.OpenType_CPAL.Color (CPAL_Table, 1, 1);
       Assert (Color = (Red => 16#10#, Green => 16#20#, Blue => 16#30#, Alpha => 16#40#),
               "generated cpal bgra conversion");
+      Status :=
+        Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+          (Output => CPAL_Font_Data'Unchecked_Access,
+           Table_Tag => 16#4350_414C#,
+           Payload => CPAL_Data,
+           Written => Written);
+      Assert (Shaping.Results.Is_Success (Status), "public cpal sfnt builds");
+      Status := Shaping.Faces.From_Owned_Bytes (CPAL_Font_Data'Unchecked_Access, CPAL_Face);
+      Assert (Shaping.Results.Is_Success (Status), "public cpal face validates");
+      Status := Shaping.Faces.CPAL_Palette_Count (CPAL_Face, 0, Palette_Count);
+      Assert (Shaping.Results.Is_Success (Status), "public cpal palette count reads");
+      Assert (Palette_Count = 1, "public cpal palette count");
+      Status := Shaping.Faces.CPAL_Entry_Count (CPAL_Face, 0, Palette_Entry_Count);
+      Assert (Shaping.Results.Is_Success (Status), "public cpal entry count reads");
+      Assert (Palette_Entry_Count = 2, "public cpal entry count");
+      Status := Shaping.Faces.CPAL_Color (CPAL_Face, 0, 1, 2, Color);
+      Assert (Shaping.Results.Is_Success (Status), "public cpal color reads");
+      Assert (Color = (Red => 16#11#, Green => 16#22#, Blue => 16#33#, Alpha => 16#44#),
+              "public cpal color value");
+      Status := Shaping.Faces.CPAL_Color (CPAL_Face, 0, 2, 1, Color);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "public cpal rejects palette index");
+      Assert (Color = (Red => 0, Green => 0, Blue => 0, Alpha => 0),
+              "public cpal rejected color is cleared");
       Variable_Value := Shaping.OpenType.Color.Zero_Variable_Value;
       Assert (Variable_Value.Base_Value = 0, "zero variable color value base");
       Assert
