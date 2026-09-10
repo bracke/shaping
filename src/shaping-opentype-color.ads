@@ -35,6 +35,7 @@ is
       Paint_Scale,
       Paint_Rotate,
       Paint_Skew,
+      Paint_Composite,
       Paint_Glyph,
       Paint_Color_Glyph);
 
@@ -43,6 +44,8 @@ is
       Glyph : Glyph_ID := 0;
       Palette : Palette_Index := Foreground_Palette_Entry;
       Child : Paint_Node_Index := 0;
+      Backdrop : Paint_Node_Index := 0;
+      Composite_Mode : Natural := 0;
       First_Layer : Natural := 0;
       Layer_Count : Natural := 0;
       Alpha : Interfaces.Unsigned_16 := 0;

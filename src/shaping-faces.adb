@@ -1396,6 +1396,8 @@ package body Shaping.Faces is
                 Glyph => 0,
                 Palette => OpenType.Color.Foreground_Palette_Entry,
                 Child => 0,
+                Backdrop => 0,
+                Composite_Mode => 0,
                 First_Layer => 0,
                 Layer_Count => 0,
                 Alpha => 0,

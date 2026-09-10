@@ -277,6 +277,8 @@ is
                Glyph => 0,
                Palette => Shaping.OpenType.Color.Foreground_Palette_Entry,
                Child => 0,
+               Backdrop => 0,
+               Composite_Mode => 0,
                First_Layer => Raw + 1,
                Layer_Count => Natural (Format),
                Alpha => 0,
@@ -387,6 +389,8 @@ is
                Glyph => Glyph_ID (Raw),
                Palette => Shaping.OpenType.Color.Foreground_Palette_Entry,
                Child => Child,
+               Backdrop => 0,
+               Composite_Mode => 0,
                First_Layer => 0,
                Layer_Count => 0,
                Alpha => 0,
@@ -424,6 +428,8 @@ is
                Glyph => Glyph_ID (Raw),
                Palette => Shaping.OpenType.Color.Foreground_Palette_Entry,
                Child => 0,
+               Backdrop => 0,
+               Composite_Mode => 0,
                First_Layer => 0,
                Layer_Count => 0,
                Alpha => 0,
@@ -489,6 +495,8 @@ is
                Glyph => 0,
                Palette => Shaping.OpenType.Color.Foreground_Palette_Entry,
                Child => Child,
+               Backdrop => 0,
+               Composite_Mode => 0,
                First_Layer => 0,
                Layer_Count => 0,
                Alpha => 0,
@@ -611,6 +619,8 @@ is
                Glyph => 0,
                Palette => Shaping.OpenType.Color.Foreground_Palette_Entry,
                Child => Child,
+               Backdrop => 0,
+               Composite_Mode => 0,
                First_Layer => 0,
                Layer_Count => 0,
                Alpha => 0,
@@ -714,6 +724,8 @@ is
                Glyph => 0,
                Palette => Shaping.OpenType.Color.Foreground_Palette_Entry,
                Child => Child,
+               Backdrop => 0,
+               Composite_Mode => 0,
                First_Layer => 0,
                Layer_Count => 0,
                Alpha => 0,
@@ -802,6 +814,8 @@ is
                Glyph => 0,
                Palette => Shaping.OpenType.Color.Foreground_Palette_Entry,
                Child => Child,
+               Backdrop => 0,
+               Composite_Mode => 0,
                First_Layer => 0,
                Layer_Count => 0,
                Alpha => 0,
@@ -820,6 +834,70 @@ is
                Skew_Center_X => Scalar_Variation (Signed_Center_X, Var_Index_Base, 2),
                Skew_Center_Y => Scalar_Variation (Signed_Center_Y, Var_Index_Base, 3));
             Append_Paint_Checked (Parsed, Node, Index, Status);
+            return;
+
+         when 32 =>
+            if not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Paint_Offset), 8) then
+               Status := Failure;
+               return;
+            end if;
+
+            Read_U24_BE_Checked (View, Byte_Count (Paint_Offset + 1), Child_Raw, Status);
+            if not Shaping.Results.Is_Success (Status) then
+               return;
+            end if;
+
+            Shaping.Internal.Byte_Views.Read_Byte_Checked
+              (View, Byte_Count (Paint_Offset + 4), Format, Status);
+            if not Shaping.Results.Is_Success (Status) then
+               return;
+            end if;
+
+            Parse_Paint_Checked (View, Paint_Offset, Child_Raw, Depth + 1, Parsed, Child, Status);
+            if not Shaping.Results.Is_Success (Status) then
+               return;
+            end if;
+
+            Read_U24_BE_Checked (View, Byte_Count (Paint_Offset + 5), Child_Raw, Status);
+            if not Shaping.Results.Is_Success (Status) then
+               return;
+            end if;
+
+            declare
+               Backdrop : Paint_Node_Index;
+            begin
+               Parse_Paint_Checked
+                 (View, Paint_Offset, Child_Raw, Depth + 1, Parsed, Backdrop, Status);
+               if not Shaping.Results.Is_Success (Status) then
+                  return;
+               end if;
+
+               Node :=
+                 (Kind => Shaping.OpenType.Color.Paint_Composite,
+                  Glyph => 0,
+                  Palette => Shaping.OpenType.Color.Foreground_Palette_Entry,
+                  Child => Child,
+                  Backdrop => Backdrop,
+                  Composite_Mode => Natural (Format),
+                  First_Layer => 0,
+                  Layer_Count => 0,
+                  Alpha => 0,
+                  Alpha_Variation => Shaping.OpenType.Color.Zero_Variable_Value,
+                  Translate_X => Shaping.OpenType.Color.Zero_Variable_Value,
+                  Translate_Y => Shaping.OpenType.Color.Zero_Variable_Value,
+                  Scale_X => Shaping.OpenType.Color.Zero_Variable_Value,
+                  Scale_Y => Shaping.OpenType.Color.Zero_Variable_Value,
+                  Scale_Center_X => Shaping.OpenType.Color.Zero_Variable_Value,
+                  Scale_Center_Y => Shaping.OpenType.Color.Zero_Variable_Value,
+                  Rotate_Angle => Shaping.OpenType.Color.Zero_Variable_Value,
+                  Rotate_Center_X => Shaping.OpenType.Color.Zero_Variable_Value,
+                  Rotate_Center_Y => Shaping.OpenType.Color.Zero_Variable_Value,
+                  Skew_X_Angle => Shaping.OpenType.Color.Zero_Variable_Value,
+                  Skew_Y_Angle => Shaping.OpenType.Color.Zero_Variable_Value,
+                  Skew_Center_X => Shaping.OpenType.Color.Zero_Variable_Value,
+                  Skew_Center_Y => Shaping.OpenType.Color.Zero_Variable_Value);
+               Append_Paint_Checked (Parsed, Node, Index, Status);
+            end;
             return;
 
          when others =>
@@ -1188,6 +1266,8 @@ is
                  Glyph => 0,
                  Palette => Shaping.OpenType.Color.Foreground_Palette_Entry,
                  Child => 0,
+                 Backdrop => 0,
+                 Composite_Mode => 0,
                  First_Layer => 0,
                  Layer_Count => 0,
                  Alpha => 0,

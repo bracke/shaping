@@ -55,6 +55,8 @@ is
             return "rotate";
          when Paint_Skew =>
             return "skew";
+         when Paint_Composite =>
+            return "composite";
          when Paint_Glyph =>
             return "glyph";
          when Paint_Color_Glyph =>

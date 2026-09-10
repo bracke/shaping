@@ -2631,6 +2631,8 @@ begin
               "paint rotate image");
       Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Skew) = "skew",
               "paint skew image");
+      Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Composite) = "composite",
+              "paint composite image");
       Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Glyph) = "glyph",
               "paint glyph image");
       Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Color_Glyph) = "color-glyph",
@@ -3524,6 +3526,103 @@ begin
          Assert (Shaping.Results.Is_Success (Status), "public colr v1 skew node reads");
          Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_Skew,
                  "public colr v1 skew node kind");
+      end;
+
+      declare
+         COLR_V1_Composite_Data : aliased Shaping.Byte_Array := [1 .. 66 => 0];
+         COLR_V1_Composite_Font_Data : aliased Shaping.Byte_Array := [1 .. 100 => 0];
+         Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
+           Shaping.Internal.Byte_Writers.Create (COLR_V1_Composite_Data'Unchecked_Access);
+      begin
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 composite version");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 composite v0 base count");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 composite v0 base offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 composite v0 layer offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 composite v0 layer count");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 34);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 composite base list offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 44);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 composite layer list offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 composite clip offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 composite var map offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 composite var store offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 composite base paint count");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 110);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 composite base glyph");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 14);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 composite base paint offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 composite layer count");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 32);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 composite format");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 composite source high");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 composite source mid");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 8);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 composite source low");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 3);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 composite mode");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 composite backdrop high");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 composite backdrop mid");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 13);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 composite backdrop low");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 2);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 composite source solid format");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 11);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 composite source palette");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16#4000#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 composite source alpha");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 2);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 composite backdrop solid format");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 12);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 composite backdrop palette");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16#4000#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 composite backdrop alpha");
+         Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 66, "colr v1 composite fixture length");
+
+         Status :=
+           Shaping.Generated.OpenType_COLR.Read
+             (View => Shaping.Internal.Byte_Views.Borrow (COLR_V1_Composite_Data'Unchecked_Access),
+              Table => COLR_Table);
+         Assert (Shaping.Results.Is_Success (Status), "generated colr v1 composite reads");
+         Paint_Node :=
+           Shaping.Generated.OpenType_COLR.Paint
+             (COLR_Table, Positive (Shaping.Generated.OpenType_COLR.Base_Paint (COLR_Table, 1)));
+         Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_Composite,
+                 "generated colr v1 composite paint kind");
+         Assert (Paint_Node.Composite_Mode = 3, "generated colr v1 composite mode");
+         Assert (Paint_Node.Child /= 0, "generated colr v1 composite child set");
+         Assert (Paint_Node.Backdrop /= 0, "generated colr v1 composite backdrop set");
+         Status :=
+           Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+             (Output => COLR_V1_Composite_Font_Data'Unchecked_Access,
+              Table_Tag => 16#434F_4C52#,
+              Payload => COLR_V1_Composite_Data,
+              Written => Written);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 composite sfnt builds");
+         Status :=
+           Shaping.Faces.From_Owned_Bytes
+             (COLR_V1_Composite_Font_Data'Unchecked_Access, COLR_V1_Face);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 composite face validates");
+         Status := Shaping.Faces.COLR_V1_Base_Paint (COLR_V1_Face, 0, 110, Public_Paint_Index);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 composite base paint reads");
+         Status := Shaping.Faces.COLR_V1_Paint
+           (COLR_V1_Face, 0, Positive (Public_Paint_Index), Paint_Node);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 composite node reads");
+         Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_Composite,
+                 "public colr v1 composite node kind");
       end;
 
       Broken_COLR_V1_Data := COLR_V1_Data;
