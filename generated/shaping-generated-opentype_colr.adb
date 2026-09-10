@@ -28,6 +28,10 @@ is
       Index  : out Paint_Node_Index;
       Status : out Shaping.Results.Status);
 
+   function Alpha_Variation
+     (Alpha          : Natural;
+      Var_Index_Base : Interfaces.Unsigned_32) return Shaping.OpenType.Color.Variable_Value;
+
    procedure Parse_Paint_Checked
      (View   : Shaping.Internal.Byte_Views.Byte_View;
       Origin : Natural;
@@ -120,6 +124,32 @@ is
       Status := Shaping.Results.Success;
    end Append_Paint_Checked;
 
+   function Alpha_Variation
+     (Alpha          : Natural;
+      Var_Index_Base : Interfaces.Unsigned_32) return Shaping.OpenType.Color.Variable_Value
+   is
+      use type Interfaces.Unsigned_32;
+
+      Var_Index_Step : constant Interfaces.Unsigned_32 := 16#1_0000#;
+      No_Variation_Index : constant Interfaces.Unsigned_32 := 16#FFFF_FFFF#;
+      Outer : constant Natural := Natural (Var_Index_Base / Var_Index_Step);
+      Inner : constant Natural := Natural (Var_Index_Base mod Var_Index_Step);
+   begin
+      if Var_Index_Base = No_Variation_Index then
+         return
+           (Base_Value => Position_Value (Alpha),
+            Delta_Set_Outer_Index => 0,
+            Delta_Set_Inner_Index => 0,
+            Has_Variation => False);
+      end if;
+
+      return
+        (Base_Value => Position_Value (Alpha),
+         Delta_Set_Outer_Index => Outer,
+         Delta_Set_Inner_Index => Inner,
+         Has_Variation => True);
+   end Alpha_Variation;
+
    procedure Parse_Paint_Checked
      (View   : Shaping.Internal.Byte_Views.Byte_View;
       Origin : Natural;
@@ -133,6 +163,7 @@ is
       Raw : Natural;
       Child_Raw : Natural;
       First_Layer_Raw : Interfaces.Unsigned_32;
+      Var_Index_Base : Interfaces.Unsigned_32;
       Child : Paint_Node_Index;
       Paint_Offset : constant Natural := Origin + Offset;
       Node : Shaping.OpenType.Color.Paint_Node;
@@ -183,12 +214,20 @@ is
                Child => 0,
                First_Layer => Raw + 1,
                Layer_Count => Natural (Format),
-               Alpha => 0);
+               Alpha => 0,
+               Alpha_Variation => Shaping.OpenType.Color.Zero_Variable_Value);
             Append_Paint_Checked (Parsed, Node, Index, Status);
             return;
 
-         when 2 =>
-            if not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Paint_Offset), 5) then
+         when 2 | 3 =>
+            if Natural (Format) = 2
+              and then not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Paint_Offset), 5)
+            then
+               Status := Failure;
+               return;
+            elsif Natural (Format) = 3
+              and then not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Paint_Offset), 9)
+            then
                Status := Failure;
                return;
             end if;
@@ -213,6 +252,20 @@ is
 
             Node.Kind := Shaping.OpenType.Color.Paint_Solid;
             Node.Alpha := Interfaces.Unsigned_16 (Raw);
+            Node.Alpha_Variation :=
+              (Base_Value => Position_Value (Raw),
+               Delta_Set_Outer_Index => 0,
+               Delta_Set_Inner_Index => 0,
+               Has_Variation => False);
+            if Natural (Format) = 3 then
+               Shaping.Internal.Byte_Views.Read_U32_BE_Checked
+                 (View, Byte_Count (Paint_Offset + 5), Var_Index_Base, Status);
+               if not Shaping.Results.Is_Success (Status) then
+                  return;
+               end if;
+
+               Node.Alpha_Variation := Alpha_Variation (Raw, Var_Index_Base);
+            end if;
             Append_Paint_Checked (Parsed, Node, Index, Status);
             return;
 
@@ -245,7 +298,8 @@ is
                Child => Child,
                First_Layer => 0,
                Layer_Count => 0,
-               Alpha => 0);
+               Alpha => 0,
+               Alpha_Variation => Shaping.OpenType.Color.Zero_Variable_Value);
             Append_Paint_Checked (Parsed, Node, Index, Status);
             return;
 
@@ -268,7 +322,8 @@ is
                Child => 0,
                First_Layer => 0,
                Layer_Count => 0,
-               Alpha => 0);
+               Alpha => 0,
+               Alpha_Variation => Shaping.OpenType.Color.Zero_Variable_Value);
             Append_Paint_Checked (Parsed, Node, Index, Status);
             return;
 
@@ -640,7 +695,8 @@ is
                  Child => 0,
                  First_Layer => 0,
                  Layer_Count => 0,
-                 Alpha => 0);
+                 Alpha => 0,
+                 Alpha_Variation => Shaping.OpenType.Color.Zero_Variable_Value);
       end if;
 
       return Table.Paint_Records (Index);

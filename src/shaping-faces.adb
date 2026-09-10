@@ -1398,7 +1398,8 @@ package body Shaping.Faces is
                 Child => 0,
                 First_Layer => 0,
                 Layer_Count => 0,
-                Alpha => 0);
+                Alpha => 0,
+                Alpha_Variation => OpenType.Color.Zero_Variable_Value);
       Status := Read_COLR (Item, Face_Number, Table);
       if not Results.Is_Success (Status) then
          return Status;

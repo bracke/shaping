@@ -89,6 +89,7 @@ with Shaping.Unicode;
 procedure Shaping_Tests is
    use AUnit.Assertions;
    use type Ada.Directories.File_Size;
+   use type Interfaces.Unsigned_16;
    use type Interfaces.Unsigned_32;
    use type Shaping.Containers.Container_Format;
    use type Shaping.Containers.WOFF.Flavor_Kind;
@@ -2460,6 +2461,7 @@ begin
       Broken_COLR_Data : aliased Shaping.Byte_Array := [1 .. 28 => 0];
       COLR_Font_Data : aliased Shaping.Byte_Array := [1 .. 56 => 0];
       COLR_V1_Data : aliased Shaping.Byte_Array := [1 .. 64 => 0];
+      COLR_V1_Var_Data : aliased Shaping.Byte_Array := [1 .. 57 => 0];
       Broken_COLR_V1_Data : aliased Shaping.Byte_Array := [1 .. 64 => 0];
       COLR_Table : Shaping.Generated.OpenType_COLR.COLR_Table;
       Layer : Shaping.OpenType.Color.COLR_V0_Layer;
@@ -2855,6 +2857,71 @@ begin
               "public colr v1 rejects paint index");
       Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_None,
               "public colr v1 rejected paint clears");
+
+      declare
+         Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
+           Shaping.Internal.Byte_Writers.Create (COLR_V1_Var_Data'Unchecked_Access);
+      begin
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 varsolid version");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 varsolid v0 base count");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 varsolid v0 base offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 varsolid v0 layer offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 varsolid v0 layer count");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 34);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 varsolid base list offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 44);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 varsolid layer list offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 varsolid clip offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 varsolid var map offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 varsolid var store offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 varsolid base paint count");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 40);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 varsolid base glyph");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 14);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 varsolid base paint offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 varsolid layer count");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 3);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 varsolid format");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 5);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 varsolid palette");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16#2000#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 varsolid alpha");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#0002_0003#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 varsolid var index");
+         Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 57, "colr v1 varsolid fixture length");
+      end;
+
+      Status :=
+        Shaping.Generated.OpenType_COLR.Read
+          (View => Shaping.Internal.Byte_Views.Borrow (COLR_V1_Var_Data'Unchecked_Access),
+           Table => COLR_Table);
+      Assert (Shaping.Results.Is_Success (Status), "generated colr v1 varsolid reads");
+      Paint_Node :=
+        Shaping.Generated.OpenType_COLR.Paint
+          (COLR_Table, Positive (Shaping.Generated.OpenType_COLR.Base_Paint (COLR_Table, 1)));
+      Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_Solid,
+              "generated colr v1 varsolid paint kind");
+      Assert (Paint_Node.Palette = 5, "generated colr v1 varsolid palette");
+      Assert (Paint_Node.Alpha = 16#2000#, "generated colr v1 varsolid alpha");
+      Assert
+        (Shaping.OpenType.Color.Has_Variation_Index (Paint_Node.Alpha_Variation),
+         "generated colr v1 varsolid exposes variation");
+      Assert (Paint_Node.Alpha_Variation.Base_Value = 16#2000#,
+              "generated colr v1 varsolid variation base");
+      Assert (Paint_Node.Alpha_Variation.Delta_Set_Outer_Index = 2,
+              "generated colr v1 varsolid variation outer");
+      Assert (Paint_Node.Alpha_Variation.Delta_Set_Inner_Index = 3,
+              "generated colr v1 varsolid variation inner");
 
       Broken_COLR_V1_Data := COLR_V1_Data;
       Broken_COLR_V1_Data (63) := 2;

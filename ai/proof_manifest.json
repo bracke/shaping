@@ -365,6 +365,7 @@
         "Public CPAL inspection copies bounded table bytes before generated validation",
         "Public COLR v0 inspection copies bounded table bytes before generated validation",
         "Public COLR v1 paint inspection publishes only validated paint node indexes",
+        "Generated COLR v1 PaintVarSolid exposes alpha variation metadata after bounded reads",
         "Public SVG inspection publishes only validated document ranges",
         "Public bitmap color inspection publishes only validated strike and payload metadata",
         "Public fvar axis inspection publishes only generated-validated axis records",

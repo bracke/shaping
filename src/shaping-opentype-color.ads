@@ -42,6 +42,10 @@ is
       First_Layer : Natural := 0;
       Layer_Count : Natural := 0;
       Alpha : Interfaces.Unsigned_16 := 0;
+      Alpha_Variation : Variable_Value := (Base_Value => 0,
+                                           Delta_Set_Outer_Index => 0,
+                                           Delta_Set_Inner_Index => 0,
+                                           Has_Variation => False);
    end record;
 
    type SVG_Document_Range is record

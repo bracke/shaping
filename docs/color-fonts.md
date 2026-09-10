@@ -45,10 +45,11 @@ glyph without requiring public callers to depend on generated packages or raw
 base-record indexes.
 
 COLR v1 paint nodes are exposed as immutable semantic values.  The current
-generated reader supports solid paints, layer paints, glyph paints, and nested
-color glyph references without exposing raw paint offsets.  Stable face-level
-APIs expose paint node counts, base-glyph paint references, layer-list paint
-references, and immutable paint nodes without exposing generated packages.
+generated reader supports solid paints, variable-alpha solid paints, layer
+paints, glyph paints, and nested color glyph references without exposing raw
+paint offsets.  Stable face-level APIs expose paint node counts, base-glyph
+paint references, layer-list paint references, and immutable paint nodes
+without exposing generated packages.
 Face-level COLR inspection reconstructs original table bytes before generated
 validation, including compressed WOFF COLR records.
 
@@ -57,7 +58,9 @@ validation, including compressed WOFF COLR records.
 `Shaping.OpenType.Color` exposes variable-aware scalar values for COLR v1 paint
 parameters.  A value carries a deterministic base coordinate and, when present,
 a typed delta-set outer and inner index.  The value does not expose raw table
-offsets and does not depend on host floating-point behavior.
+offsets and does not depend on host floating-point behavior.  PaintVarSolid
+nodes publish the alpha value both as the raw F2DOT14 value and as a
+variable-aware alpha scalar.
 
 ## SVG
 
