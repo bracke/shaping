@@ -344,6 +344,15 @@
       "failure_behavior": "zero written bytes with structured failure status"
     },
     {
+      "id": "INV-WOFF2-BLOCK-RECONSTRUCTION-001",
+      "statement": "WOFF2 block reconstruction revalidates provenance and rejects compressed block payloads.",
+      "enforcing_package": "Shaping.Containers.WOFF2.Reconstruction",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "zero written bytes with structured failure status"
+    },
+    {
       "id": "INV-WOFF-PUBLIC-BLOCK-COMPRESSION-001",
       "statement": "Public WOFF auxiliary block compression state is derived only from validated lengths.",
       "enforcing_package": "Shaping.Containers.WOFF",

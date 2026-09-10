@@ -46,7 +46,7 @@
     },
     {
       "name": "Shaping.Containers.WOFF2.Reconstruction",
-      "role": "explicit WOFF2 untransformed table reconstruction into caller-owned storage"
+      "role": "explicit WOFF2 untransformed table and block reconstruction into caller-owned storage"
     },
     {"name": "Shaping.OpenType", "role": "OpenType table status classification and images"},
     {"name": "Shaping.OpenType.Layout", "role": "public GSUB and GPOS lookup taxonomy and images"},
