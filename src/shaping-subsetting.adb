@@ -1771,6 +1771,39 @@ package body Shaping.Subsetting is
       Status := Results.Success;
    end Include_Palette_Checked;
 
+   function Include_Color_Glyph
+     (Request : Subset_Request;
+      Glyph   : Glyph_ID;
+      Result  : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off
+   is
+      Status : Results.Status;
+   begin
+      Include_Color_Glyph_Checked (Request, Glyph, Result, Status);
+      return Status;
+   end Include_Color_Glyph;
+
+   procedure Include_Color_Glyph_Checked
+     (Request : Subset_Request;
+      Glyph   : Glyph_ID;
+      Result  : out Subset_Request;
+      Status  : out Results.Status)
+     with SPARK_Mode
+   is
+   begin
+      if Interfaces.Unsigned_32 (Glyph) > Interfaces.Unsigned_32 (Dependency_ID'Last) then
+         Result := Request;
+         Status := Results.Failure (Errors.Invalid_Argument);
+         return;
+      end if;
+
+      Include_Dependency_Checked
+        (Request,
+         (Kind => Color_Dependency, Identifier => Dependency_ID (Glyph)),
+         Result,
+         Status);
+   end Include_Color_Glyph_Checked;
+
    function Include_Feature
      (Request : Subset_Request;
       Tag     : Tags.Feature_Tag;

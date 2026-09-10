@@ -480,7 +480,7 @@
     },
     {
       "id": "CAP-SUBSETTING-EXPLICIT-DEPENDENCIES",
-      "description": "Bounded explicit dependency-root selection and result reporting for subsetting",
+      "description": "Bounded explicit dependency-root and typed color-glyph root selection for subsetting",
       "status": "foundation",
       "public_api": ["Shaping.Subsetting"],
       "implementation_packages": ["Shaping.Subsetting"],
@@ -633,7 +633,7 @@
     },
     {
       "id": "CAP-SUBSETTING-PALETTE-SELECTION",
-      "description": "Bounded color-palette selection and result reporting for subsetting",
+      "description": "Bounded color-palette and color-glyph selection and result reporting for subsetting",
       "status": "foundation",
       "public_api": ["Shaping.Subsetting"],
       "implementation_packages": ["Shaping.Subsetting"],

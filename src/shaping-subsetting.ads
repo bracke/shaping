@@ -404,6 +404,29 @@ package Shaping.Subsetting is
       Status  : out Results.Status)
      with SPARK_Mode;
 
+   --  Add one color glyph dependency to a subset request.
+   --  @param Request Existing request.
+   --  @param Glyph Color glyph ID to retain in color-font closure.
+   --  @param Result Updated request when successful.
+   --  @return Success unless the explicit dependency capacity is exhausted.
+   function Include_Color_Glyph
+     (Request : Subset_Request;
+      Glyph   : Glyph_ID;
+      Result  : out Subset_Request) return Results.Status
+     with SPARK_Mode => Off;
+
+   --  Add one color glyph dependency through a SPARK-compatible procedure profile.
+   --  @param Request Existing request.
+   --  @param Glyph Color glyph ID to retain in color-font closure.
+   --  @param Result Updated request when successful.
+   --  @param Status Success unless the explicit dependency capacity is exhausted.
+   procedure Include_Color_Glyph_Checked
+     (Request : Subset_Request;
+      Glyph   : Glyph_ID;
+      Result  : out Subset_Request;
+      Status  : out Results.Status)
+     with SPARK_Mode;
+
    --  Add or replace one whole-run feature to retain during subsetting.
    --  @param Request Existing request.
    --  @param Tag Feature tag to retain.

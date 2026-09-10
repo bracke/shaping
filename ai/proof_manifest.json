@@ -706,6 +706,7 @@
         "Unicode scalar ranges are bounded request metadata copied into successful results",
         "Glyph ranges are bounded request metadata copied into successful results",
         "OpenType name selections are bounded request metadata copied into successful results",
+        "Typed color glyph roots are bounded request metadata copied into successful results",
         "Explicit dependency roots are bounded request metadata copied into successful results",
         "Subset_To_WOFF writes uncompressed WOFF records and reopens output before publication",
         "Subset_To_WOFF2 writes untransformed WOFF2 records and reopens output before publication",

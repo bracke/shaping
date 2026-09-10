@@ -15,6 +15,7 @@ Stage 12 adds the first bounded public subsetting API.
 * requested named-instance retention;
 * requested axis pinning;
 * requested color-palette retention;
+* requested color-glyph retention;
 * requested feature retention, including cluster ranges;
 * requested script retention;
 * requested language-system retention;
@@ -127,7 +128,7 @@ graph nodes and edges, retained table lengths and OpenType checksums, explicit
 glyph IDs, glyph ranges, compact glyph-map entries, glyph and glyph-range
 reason arrays, and Unicode scalar ranges.  The same report includes retained
 axes, named instances, axis pins, palettes, feature records, scripts,
-language systems, names, explicit dependency roots, and structured diagnostics.
+language systems, names, color glyph roots, explicit dependency roots, and structured diagnostics.
 The
 serializer writes into caller-owned `String` storage and returns a structured
 capacity failure with `Written = 0` when the buffer is too small.
@@ -155,8 +156,11 @@ table checksums computed from reconstructed original source table bytes, with
 `head.checkSumAdjustment` treated consistently with SFNT checksum calculation.
 Current dependency rules cover common outline, metric, layout, color, bitmap,
 and CFF relationships such as `cmap -> maxp`, `glyf -> loca`, `GSUB -> GDEF`,
-`GPOS -> GDEF`, `COLR -> CPAL`, and `CBDT -> CBLC`.  Later closure passes can
-add compatibility-retained records without changing the public result model.
+`GPOS -> GDEF`, `COLR -> CPAL`, and `CBDT -> CBLC`.  Color glyph roots can be
+added through `Include_Color_Glyph`, which records a typed color dependency
+root for COLR, bitmap color, SVG, and later color-closure passes.  Later
+closure passes can add compatibility-retained records without changing the
+public result model.
 
 Successful results also expose deterministic glyph ID maps for retained glyph
 roots.  With `Dense_Renumbering`, individually requested glyphs are assigned
@@ -180,14 +184,14 @@ one-based accessors with deterministic sentinel values for out-of-range
 indexes.
 
 Unicode scalar ranges, variation axis selections, named-instance selections,
-glyph ranges, axis pins, color palette selections, feature selections, script
-selections, language-system selections, OpenType name selections, and explicit
-dependency roots are stored in the request and copied into successful results
-so later outline, layout, variable, color, and metadata subsetting closure can
-retain, drop, pin, or restrict characters, glyphs, axes, instances, palette
-data, feature records, script systems, language systems, name records, and
-caller-declared dependency roots without changing the public request/result
-ownership model.
+glyph ranges, axis pins, color palette selections, color glyph selections,
+feature selections, script selections, language-system selections, OpenType
+name selections, and explicit dependency roots are stored in the request and
+copied into successful results so later outline, layout, variable, color, and
+metadata subsetting closure can retain, drop, pin, or restrict characters,
+glyphs, axes, instances, palette data, color glyph data, feature records,
+script systems, language systems, name records, and caller-declared dependency
+roots without changing the public request/result ownership model.
 
 This stage establishes the ownership, bounded output, deterministic
 serialization, and result contracts.  Later passes will add full outline,

@@ -13384,6 +13384,13 @@ begin
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
               "subset palette capacity failure");
       Status :=
+        Shaping.Subsetting.Include_Color_Glyph
+          (Request => Request,
+           Glyph => 42,
+           Result => Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "subset color glyph include");
+      Request := Updated_Request;
+      Status :=
         Shaping.Subsetting.Include_Feature
           (Request => Request,
            Tag => Shaping.Tags.Feature_Liga,
@@ -13722,7 +13729,7 @@ begin
          "subset output length limit");
       Assert (Shaping.Subsetting.Output_Source_Face_Index (Subset_Result) = 0,
               "subset output source face index");
-      Assert (Shaping.Subsetting.Closure_Node_Count (Subset_Result) = 17,
+      Assert (Shaping.Subsetting.Closure_Node_Count (Subset_Result) = 18,
               "subset closure node count");
       Assert (Shaping.Subsetting.Closure_Edge_Count (Subset_Result) = 0,
               "subset closure edge count");
@@ -13894,14 +13901,19 @@ begin
         (Shaping.Subsetting.Retained_Name (Subset_Result, 2)
          = Shaping.OpenType.Names.Copyright_Notice,
          "subset out-of-range name is sentinel");
-      Assert (Shaping.Subsetting.Retained_Dependency_Count (Subset_Result) = 1,
+      Assert (Shaping.Subsetting.Retained_Dependency_Count (Subset_Result) = 2,
               "subset retained dependency count");
       Dependency_Result := Shaping.Subsetting.Retained_Dependency (Subset_Result, 1);
       Assert (Dependency_Result.Kind = Shaping.Subsetting.Color_Dependency,
               "subset retained dependency kind");
-      Assert (Dependency_Result.Identifier = 7,
-              "subset retained dependency identifier");
+      Assert (Dependency_Result.Identifier = 42,
+              "subset retained color glyph dependency identifier");
       Dependency_Result := Shaping.Subsetting.Retained_Dependency (Subset_Result, 2);
+      Assert (Dependency_Result.Kind = Shaping.Subsetting.Color_Dependency,
+              "subset retained explicit dependency kind");
+      Assert (Dependency_Result.Identifier = 7,
+              "subset retained explicit dependency identifier");
+      Dependency_Result := Shaping.Subsetting.Retained_Dependency (Subset_Result, 3);
       Assert (Dependency_Result.Kind = Shaping.Subsetting.Glyph_Dependency,
               "subset out-of-range dependency kind");
       Assert (Dependency_Result.Identifier = 0,
@@ -13994,7 +14006,7 @@ begin
         (Shaping.Subsetting.Output_Table_Retention_Policy (Subset_Result)
          = Shaping.Subsetting.Retain_Requested_Tables,
          "woff subset table retention policy");
-      Assert (Shaping.Subsetting.Closure_Node_Count (Subset_Result) = 17,
+      Assert (Shaping.Subsetting.Closure_Node_Count (Subset_Result) = 18,
               "woff subset closure node count");
       Assert (Shaping.Subsetting.Closure_Edge_Count (Subset_Result) = 0,
               "woff subset closure edge count");
@@ -14121,7 +14133,7 @@ begin
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """source_fingerprint"":"""),
          "subset result json source fingerprint");
       Assert
-        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """closure_node_count"":17"),
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """closure_node_count"":18"),
          "subset result json closure nodes");
       Assert
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """closure_edge_count"":0"),
@@ -14139,7 +14151,7 @@ begin
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """glyph_count"":1"),
          "subset result json glyph count");
       Assert
-        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """dependency_count"":1"),
+        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """dependency_count"":2"),
          "subset result json dependency count");
       Assert
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """tables"":[{""tag_bytes"":[104,101,97,100]"),
@@ -14204,7 +14216,9 @@ begin
         (Contains (Subset_JSON (1 .. Subset_JSON_Written), """names"":[4]"),
          "subset result json names");
       Assert
-        (Contains (Subset_JSON (1 .. Subset_JSON_Written), """dependencies"":[{""kind"":3,""identifier"":7}]"),
+        (Contains
+           (Subset_JSON (1 .. Subset_JSON_Written),
+            """dependencies"":[{""kind"":3,""identifier"":42},{""kind"":3,""identifier"":7}]"),
          "subset result json dependencies");
       Status :=
         Shaping.Subsetting.Serialize_Result
