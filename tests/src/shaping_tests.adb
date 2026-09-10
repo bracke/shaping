@@ -733,6 +733,13 @@ procedure Shaping_Tests is
      (Text    : String;
       Pattern : String) return Boolean;
 
+   procedure Build_Compressed_WOFF_Single_Table
+     (Output    : not null Shaping.Internal.Byte_Writers.Writable_Byte_Array_Access;
+      Table_Tag : Interfaces.Unsigned_32;
+      Payload   : Shaping.Byte_Array;
+      Written   : out Shaping.Byte_Count;
+      Status    : out Shaping.Results.Status);
+
    overriding
    function Write
      (Sink : in out Test_Output_Sink;
@@ -759,6 +766,105 @@ procedure Shaping_Tests is
 
       return False;
    end Contains;
+
+   procedure Build_Compressed_WOFF_Single_Table
+     (Output    : not null Shaping.Internal.Byte_Writers.Writable_Byte_Array_Access;
+      Table_Tag : Interfaces.Unsigned_32;
+      Payload   : Shaping.Byte_Array;
+      Written   : out Shaping.Byte_Count;
+      Status    : out Shaping.Results.Status)
+   is
+      Source : constant Zlib.Byte_Array (0 .. Payload'Length - 1) :=
+        [for Index in 0 .. Payload'Length - 1 => Zlib.Byte (Payload (Payload'First + Index))];
+      Compression_Status : Zlib.Status_Code;
+      Compressed : constant Zlib.Byte_Array := Zlib.Deflate (Source, Zlib.Auto, Compression_Status);
+      Padded_Length : constant Shaping.Byte_Count :=
+        Shaping.Byte_Count (((Compressed'Length + 3) / 4) * 4);
+      Writer : Shaping.Internal.Byte_Writers.Byte_Writer;
+      Minimal_WOFF_Length : constant Shaping.Byte_Count := 64 + Padded_Length;
+      WOFF_Length : constant Shaping.Byte_Count := Shaping.Byte_Count (Output.all'Length);
+      SFNT_Length : constant Shaping.Byte_Count :=
+        12 + 16 + Shaping.Byte_Count (((Payload'Length + 3) / 4) * 4);
+   begin
+      Written := 0;
+      if Compression_Status /= Zlib.Ok then
+         Status := Shaping.Results.Failure (Shaping.Errors.Malformed_Font);
+         return;
+      elsif Minimal_WOFF_Length > WOFF_Length then
+         Status := Shaping.Results.Failure (Shaping.Errors.Capacity_Exceeded);
+         return;
+      end if;
+
+      Writer := Shaping.Internal.Byte_Writers.Create (Output);
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#774F_4646#);
+      if Shaping.Results.Is_Success (Status) then
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#0001_0000#);
+      end if;
+      if Shaping.Results.Is_Success (Status) then
+         Status :=
+           Shaping.Internal.Byte_Writers.Write_U32_BE
+             (Writer, Interfaces.Unsigned_32 (WOFF_Length));
+      end if;
+      if Shaping.Results.Is_Success (Status) then
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+      end if;
+      if Shaping.Results.Is_Success (Status) then
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+      end if;
+      if Shaping.Results.Is_Success (Status) then
+         Status :=
+           Shaping.Internal.Byte_Writers.Write_U32_BE
+             (Writer, Interfaces.Unsigned_32 (SFNT_Length));
+      end if;
+      if Shaping.Results.Is_Success (Status) then
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+      end if;
+      if Shaping.Results.Is_Success (Status) then
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+      end if;
+      for Ignored in 1 .. 5 loop
+         if Shaping.Results.Is_Success (Status) then
+            Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         end if;
+      end loop;
+      if Shaping.Results.Is_Success (Status) then
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, Table_Tag);
+      end if;
+      if Shaping.Results.Is_Success (Status) then
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 64);
+      end if;
+      if Shaping.Results.Is_Success (Status) then
+         Status :=
+           Shaping.Internal.Byte_Writers.Write_U32_BE
+             (Writer, Interfaces.Unsigned_32 (Compressed'Length));
+      end if;
+      if Shaping.Results.Is_Success (Status) then
+         Status :=
+           Shaping.Internal.Byte_Writers.Write_U32_BE
+             (Writer, Interfaces.Unsigned_32 (Payload'Length));
+      end if;
+      if Shaping.Results.Is_Success (Status) then
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+      end if;
+      for Index in Compressed'Range loop
+         if Shaping.Results.Is_Success (Status) then
+            Status :=
+              Shaping.Internal.Byte_Writers.Write_Byte
+                (Writer, Shaping.Byte (Compressed (Index)));
+         end if;
+      end loop;
+      if Shaping.Results.Is_Success (Status) then
+         Status := Shaping.Internal.Byte_Writers.Pad_To (Writer, 4);
+      end if;
+      while Shaping.Results.Is_Success (Status)
+        and then Shaping.Internal.Byte_Writers.Length (Writer) < WOFF_Length
+      loop
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 0);
+      end loop;
+      if Shaping.Results.Is_Success (Status) then
+         Written := Shaping.Internal.Byte_Writers.Length (Writer);
+      end if;
+   end Build_Compressed_WOFF_Single_Table;
 
    overriding
    function Write
@@ -5012,6 +5118,24 @@ begin
       Status := Shaping.Fonts.Units_Per_Em (Font, Units);
       Assert (Shaping.Results.Is_Success (Status), "font unitsPerEm reads");
       Assert (Units = 1_000, "font unitsPerEm value");
+      declare
+         WOFF_Font_Data : aliased Shaping.Byte_Array := [1 .. 160 => 0];
+         WOFF_Font : Shaping.Fonts.Font;
+      begin
+         Build_Compressed_WOFF_Single_Table
+           (Output => WOFF_Font_Data'Unchecked_Access,
+            Table_Tag => 16#6865_6164#,
+            Payload => Head_Table_Data,
+            Written => Written,
+            Status => Status);
+         Assert (Shaping.Results.Is_Success (Status), "font head compressed WOFF builds");
+         Status := Shaping.Faces.From_Owned_Bytes (WOFF_Font_Data'Unchecked_Access, Face);
+         Assert (Shaping.Results.Is_Success (Status), "font head compressed WOFF face validates");
+         WOFF_Font := Shaping.Fonts.Create (Face);
+         Status := Shaping.Fonts.Units_Per_Em (WOFF_Font, Units);
+         Assert (Shaping.Results.Is_Success (Status), "font unitsPerEm reads compressed WOFF");
+         Assert (Units = 1_000, "font compressed WOFF unitsPerEm value");
+      end;
       Scaled_Font := Shaping.Fonts.With_Scale (Font, 2_048, 2_048);
       Assert (Shaping.Fonts.X_Scale (Font) = 0, "font scale update is functional");
       Assert (Shaping.Fonts.X_Scale (Scaled_Font) = 2_048, "font x scale updates");
@@ -5220,6 +5344,27 @@ begin
          Status := Shaping.Fonts.Glyph_Count (Maxp_Font, Glyph_Total);
          Assert (Shaping.Results.Is_Success (Status), "font maxp glyph count reads");
          Assert (Glyph_Total = 7, "font maxp glyph count value");
+         declare
+            Maxp_WOFF_Payload : aliased Shaping.Byte_Array := [1 .. 64 => 0];
+            WOFF_Font_Data : aliased Shaping.Byte_Array := [1 .. 160 => 0];
+            WOFF_Font : Shaping.Fonts.Font;
+         begin
+            Maxp_WOFF_Payload (2) := 1;
+            Maxp_WOFF_Payload (6) := 7;
+            Build_Compressed_WOFF_Single_Table
+              (Output => WOFF_Font_Data'Unchecked_Access,
+               Table_Tag => 16#6D61_7870#,
+               Payload => Maxp_WOFF_Payload,
+               Written => Written,
+               Status => Status);
+            Assert (Shaping.Results.Is_Success (Status), "font maxp compressed WOFF builds");
+            Status := Shaping.Faces.From_Owned_Bytes (WOFF_Font_Data'Unchecked_Access, Face);
+            Assert (Shaping.Results.Is_Success (Status), "font maxp compressed WOFF face validates");
+            WOFF_Font := Shaping.Fonts.Create (Face);
+            Status := Shaping.Fonts.Glyph_Count (WOFF_Font, Glyph_Total);
+            Assert (Shaping.Results.Is_Success (Status), "font maxp reads compressed WOFF");
+            Assert (Glyph_Total = 7, "font compressed WOFF maxp glyph count value");
+         end;
          Status := Shaping.Fonts.Horizontal_Origin (Maxp_Font, 6, Origin);
          Assert (Shaping.Results.Is_Success (Status), "font horizontal origin succeeds");
          Assert (Origin = 0, "font horizontal origin value");
@@ -5289,6 +5434,35 @@ begin
          Status := Shaping.Fonts.Vertical_Origin (VORG_Font, 3, Origin);
          Assert (Shaping.Results.Is_Success (Status), "font VORG negative origin reads");
          Assert (Origin = -40, "font VORG negative origin value");
+         declare
+            VORG_WOFF_Payload : aliased Shaping.Byte_Array := [1 .. 64 => 0];
+            WOFF_Font_Data : aliased Shaping.Byte_Array := [1 .. 160 => 0];
+            WOFF_Font : Shaping.Fonts.Font;
+         begin
+            VORG_WOFF_Payload (2) := 1;
+            VORG_WOFF_Payload (5) := 3;
+            VORG_WOFF_Payload (6) := 132;
+            VORG_WOFF_Payload (8) := 2;
+            VORG_WOFF_Payload (10) := 1;
+            VORG_WOFF_Payload (11) := 2;
+            VORG_WOFF_Payload (12) := 188;
+            VORG_WOFF_Payload (14) := 3;
+            VORG_WOFF_Payload (15) := 16#FF#;
+            VORG_WOFF_Payload (16) := 16#D8#;
+            Build_Compressed_WOFF_Single_Table
+              (Output => WOFF_Font_Data'Unchecked_Access,
+               Table_Tag => 16#564F_5247#,
+               Payload => VORG_WOFF_Payload,
+               Written => Written,
+               Status => Status);
+            Assert (Shaping.Results.Is_Success (Status), "font VORG compressed WOFF builds");
+            Status := Shaping.Faces.From_Owned_Bytes (WOFF_Font_Data'Unchecked_Access, Face);
+            Assert (Shaping.Results.Is_Success (Status), "font VORG compressed WOFF face validates");
+            WOFF_Font := Shaping.Fonts.Create (Face);
+            Status := Shaping.Fonts.Vertical_Origin (WOFF_Font, 1, Origin);
+            Assert (Shaping.Results.Is_Success (Status), "font VORG reads compressed WOFF");
+            Assert (Origin = 700, "font compressed WOFF VORG glyph origin value");
+         end;
       end;
       declare
          VORG_Payload : aliased Shaping.Byte_Array := [1 .. 8 => 0];
@@ -5442,6 +5616,24 @@ begin
          Status := Shaping.Fonts.Glyph_Name (Post_Font, 2, Name_Output, Name_Written);
          Assert (Shaping.Results.Is_Success (Status), "font post custom name reads");
          Assert (Name_Output (1 .. Name_Written) = "alpha", "font post custom name value");
+         declare
+            WOFF_Font_Data : aliased Shaping.Byte_Array := [1 .. 180 => 0];
+            WOFF_Font : Shaping.Fonts.Font;
+         begin
+            Build_Compressed_WOFF_Single_Table
+              (Output => WOFF_Font_Data'Unchecked_Access,
+               Table_Tag => 16#706F_7374#,
+               Payload => Post_Payload,
+               Written => Written,
+               Status => Status);
+            Assert (Shaping.Results.Is_Success (Status), "font post compressed WOFF builds");
+            Status := Shaping.Faces.From_Owned_Bytes (WOFF_Font_Data'Unchecked_Access, Face);
+            Assert (Shaping.Results.Is_Success (Status), "font post compressed WOFF face validates");
+            WOFF_Font := Shaping.Fonts.Create (Face);
+            Status := Shaping.Fonts.Glyph_Name (WOFF_Font, 2, Name_Output, Name_Written);
+            Assert (Shaping.Results.Is_Success (Status), "font post reads compressed WOFF");
+            Assert (Name_Output (1 .. Name_Written) = "alpha", "font compressed WOFF post name value");
+         end;
          declare
             Small_Name_Output : String (1 .. 4);
          begin

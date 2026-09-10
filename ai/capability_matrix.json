@@ -1813,7 +1813,7 @@
     },
     {
       "id": "CAP-FONT-HEAD-METRICS",
-      "description": "Units-per-em access through the generated OpenType head codec",
+      "description": "Units-per-em access through reconstructed bytes and the generated OpenType head codec",
       "status": "foundation",
       "public_api": ["Shaping.Fonts"],
       "implementation_packages": ["Shaping.Fonts", "Shaping.Generated.OpenType_Head"],
@@ -1839,7 +1839,7 @@
     },
     {
       "id": "CAP-FONT-HORIZONTAL-ADVANCE",
-      "description": "Horizontal glyph advance access through validated hhea and hmtx tables",
+      "description": "Horizontal glyph advance access through reconstructed hhea and hmtx table bytes",
       "status": "foundation",
       "public_api": ["Shaping.Fonts"],
       "implementation_packages": ["Shaping.Fonts"],
@@ -1860,7 +1860,7 @@
     },
     {
       "id": "CAP-FONT-VERTICAL-ADVANCE",
-      "description": "Vertical glyph advance access through validated vhea and vmtx tables",
+      "description": "Vertical glyph advance access through reconstructed vhea and vmtx table bytes",
       "status": "foundation",
       "public_api": ["Shaping.Fonts"],
       "implementation_packages": ["Shaping.Fonts"],
@@ -3880,7 +3880,7 @@
     },
     {
       "id": "CAP-FONT-GLYF-EXTENTS",
-      "description": "Bounded glyph extents from validated head, loca, and glyf table views",
+      "description": "Bounded glyph extents from reconstructed head, loca, and glyf table bytes",
       "status": "foundation",
       "public_api": ["Shaping.Fonts"],
       "implementation_packages": ["Shaping.Fonts"],
@@ -3901,7 +3901,7 @@
     },
     {
       "id": "CAP-FONT-VORG-VERTICAL-ORIGINS",
-      "description": "Bounded vertical origin lookup from validated VORG table records",
+      "description": "Bounded vertical origin lookup from reconstructed VORG table bytes",
       "status": "foundation",
       "public_api": ["Shaping.Fonts"],
       "implementation_packages": ["Shaping.Fonts"],
@@ -3922,7 +3922,7 @@
     },
     {
       "id": "CAP-FONT-GLYPH-METRICS",
-      "description": "Renderer-neutral combined glyph metric records from available validated tables",
+      "description": "Renderer-neutral combined glyph metric records from available reconstructed table bytes",
       "status": "foundation",
       "public_api": ["Shaping.Fonts", "Shaping.OpenType.Metrics"],
       "implementation_packages": ["Shaping.Fonts", "Shaping.OpenType.Metrics"],
@@ -3968,7 +3968,7 @@
     },
     {
       "id": "CAP-FONT-POST-GLYPH-NAMES",
-      "description": "Bounded glyph-name lookup from OpenType post format 2.0",
+      "description": "Bounded glyph-name lookup from reconstructed OpenType post format 2.0 bytes",
       "status": "foundation",
       "public_api": ["Shaping.Fonts", "Shaping.OpenType.Names"],
       "implementation_packages": ["Shaping.Fonts"],
@@ -3989,7 +3989,7 @@
     },
     {
       "id": "CAP-FONT-MAXP-GLYPH-COUNT",
-      "description": "Bounded glyph-count lookup from OpenType maxp",
+      "description": "Bounded glyph-count lookup from reconstructed OpenType maxp bytes",
       "status": "foundation",
       "public_api": ["Shaping.Fonts"],
       "implementation_packages": ["Shaping.Fonts"],

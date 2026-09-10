@@ -57,12 +57,14 @@ reported through a structured status without mutating the input set.
 
 ## Metrics
 
-`Units_Per_Em` reads the validated `head` table through the generated
-OpenType 1.9.1 head codec.  The public font package does not inspect raw font
-bytes directly and does not overlay Ada records on untrusted data.
+`Units_Per_Em` reconstructs the original validated `head` table bytes and reads
+them through the generated OpenType 1.9.1 head codec.  The public font package
+does not inspect compressed font bytes directly and does not overlay Ada
+records on untrusted data.
 
-`Glyph_Count` reads `maxp.numGlyphs` for version 0.5 and 1.0 tables and rejects
-unsupported versions or short data as malformed font input.
+`Glyph_Count` reconstructs `maxp` source bytes, reads `maxp.numGlyphs` for
+version 0.5 and 1.0 tables, and rejects unsupported versions or short data as
+malformed font input.
 When `maxp` is present, glyph-specific metric queries validate the requested
 glyph against `numGlyphs` before reading metric, outline, origin, or name data.
 
@@ -75,36 +77,38 @@ locale-neutral metric-kind images.  Later generated table accessors and custom
 font services can use that shared public vocabulary without exposing raw font
 offsets.
 
-`Horizontal_Advance` reads validated `hhea` and `hmtx` table views.  It uses
-`hhea.numberOfHMetrics` to select the long horizontal metric for a glyph, uses
-the final long metric for glyphs covered by trailing left-side bearings, and
-fails with a structured malformed-font status when `hmtx` does not bound the
-requested glyph.
+`Horizontal_Advance` reconstructs validated `hhea` and `hmtx` table bytes.  It
+uses `hhea.numberOfHMetrics` to select the long horizontal metric for a glyph,
+uses the final long metric for glyphs covered by trailing left-side bearings,
+and fails with a structured malformed-font status when `hmtx` does not bound
+the requested glyph.
 
-`Vertical_Advance` applies the same bounded model to `vhea` and `vmtx`, using
-`vhea.numberOfLongVerMetrics` and the final long vertical metric for glyphs
-covered by trailing top-side bearings.
+`Vertical_Advance` applies the same reconstructed-byte bounded model to `vhea`
+and `vmtx`, using `vhea.numberOfLongVerMetrics` and the final long vertical
+metric for glyphs covered by trailing top-side bearings.
 
 `Horizontal_Origin` returns the horizontal baseline origin for a bounded glyph.
 It is zero in design units and still observes `maxp` glyph bounds when present.
 
-`Vertical_Origin` reads validated `VORG` table views, returns glyph-specific
-origins when present, and falls back to the table default origin for other
-glyphs.  The reader rejects unsupported versions and unbounded origin records.
+`Vertical_Origin` reconstructs validated `VORG` table bytes, returns
+glyph-specific origins when present, and falls back to the table default origin
+for other glyphs.  The reader rejects unsupported versions and unbounded origin
+records.
 
-`Glyph_Extents` reads validated `head`, `loca`, and `glyf` table views.  It
-supports short and long `loca` formats, treats empty glyph ranges as successful
-zero extents, rejects unbounded or non-monotonic glyph offsets, and reports
-malformed glyph records instead of exposing partial metrics.
+`Glyph_Extents` reconstructs validated `head`, `loca`, and `glyf` table bytes.
+It supports short and long `loca` formats, treats empty glyph ranges as
+successful zero extents, rejects unbounded or non-monotonic glyph offsets, and
+reports malformed glyph records instead of exposing partial metrics.
 
 `Glyph_Metrics` returns one `Shaping.OpenType.Metrics.Metric_Record` populated
 from the metric tables available in the face.  Absent optional tables leave
 their fields at zero, while malformed present tables fail the whole query.
 
-`Glyph_Name` reads bounded `post` format 2.0 glyph-name data into caller-owned
-string storage.  It supports custom Pascal-string names and the initial standard
-name records used by the synthetic fixtures, reports capacity separately, and
-rejects malformed name storage without publishing partial output.
+`Glyph_Name` reconstructs bounded `post` format 2.0 glyph-name data into
+caller-owned string storage.  It supports custom Pascal-string names and the
+initial standard name records used by the synthetic fixtures, reports capacity
+separately, and rejects malformed name storage without publishing partial
+output.
 
 `Shaping.OpenType.Names` defines OpenType predefined name identifiers and
 classifies font-specific IDs without rejecting unknown future identifiers.

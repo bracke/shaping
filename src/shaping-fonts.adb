@@ -113,9 +113,14 @@ package body Shaping.Fonts is
       Value  : out Interfaces.Unsigned_32) return Results.Status;
 
    function Read_I16_BE
-     (View   : Faces.Table_View;
+     (View   : Internal.Byte_Views.Byte_View;
       Offset : Table_Offset;
       Value  : out Integer) return Results.Status;
+
+   function Reconstruct_Table
+     (Item : Font;
+      Info : Faces.Table_Info;
+      Data : in out Byte_Array) return Results.Status;
 
    function Read_Head_Loc_Format
      (Item  : Font;
@@ -216,7 +221,7 @@ package body Shaping.Fonts is
    end Read_U32_BE;
 
    function Read_I16_BE
-     (View   : Faces.Table_View;
+     (View   : Internal.Byte_Views.Byte_View;
       Offset : Table_Offset;
       Value  : out Integer) return Results.Status
    is
@@ -224,7 +229,7 @@ package body Shaping.Fonts is
       Status : Results.Status;
    begin
       Value := 0;
-      Status := Faces.Read_U16_BE (View, Offset, Raw);
+      Status := Read_U16_BE (View, Offset, Raw);
       if not Results.Is_Success (Status) then
          return Status;
       end if;
@@ -238,16 +243,30 @@ package body Shaping.Fonts is
       return Results.Success;
    end Read_I16_BE;
 
+   function Reconstruct_Table
+     (Item : Font;
+      Info : Faces.Table_Info;
+      Data : in out Byte_Array) return Results.Status
+   is
+      Status : Results.Status;
+      Written : Natural;
+   begin
+      Status := Faces.Reconstruct_Table_Data (Item.Source_Face, Info, Data, Written);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Written /= Data'Length then
+         return Results.Failure (Errors.Malformed_Font);
+      end if;
+
+      return Results.Success;
+   end Reconstruct_Table;
+
    function Read_Head_Loc_Format
      (Item  : Font;
       Value : out Integer) return Results.Status
    is
       Info : Faces.Table_Info;
-      View : Faces.Table_View;
-      Data : aliased Byte_Array := [1 .. 54 => 0];
-      Head_View : Internal.Byte_Views.Byte_View;
       Head : Generated.OpenType_Head.Head_Table;
-      Byte_Value : Byte;
       Status : Results.Status;
    begin
       Value := 0;
@@ -255,32 +274,28 @@ package body Shaping.Fonts is
       Status := Faces.Find_Table (Item.Source_Face, Item.Source_Index, Head_Tag, Info);
       if not Results.Is_Success (Status) then
          return Status;
-      end if;
-
-      Status := Faces.Table_Data (Item.Source_Face, Info, View);
-      if not Results.Is_Success (Status) then
-         return Status;
-      elsif Faces.Byte_Length (View) < 54 then
+      elsif Faces.Original_Length (Info) < 54 then
          return Results.Failure (Errors.Malformed_Font);
       end if;
 
-      for Index in Data'Range loop
-         Status := Faces.Read_Byte (View, Table_Offset (Index - 1), Byte_Value);
+      declare
+         Data : aliased Byte_Array := [1 .. Natural (Faces.Original_Length (Info)) => 0];
+         View : constant Internal.Byte_Views.Byte_View :=
+           Internal.Byte_Views.Borrow (Data'Unchecked_Access);
+      begin
+         Status := Reconstruct_Table (Item, Info, Data);
          if not Results.Is_Success (Status) then
             return Status;
          end if;
 
-         Data (Index) := Byte_Value;
-      end loop;
+         Status := Generated.OpenType_Head.Read (View, Head);
+         if not Results.Is_Success (Status) then
+            return Results.Failure (Errors.Malformed_Font);
+         end if;
 
-      Head_View := Internal.Byte_Views.Borrow (Data'Unchecked_Access);
-      Status := Generated.OpenType_Head.Read (Head_View, Head);
-      if not Results.Is_Success (Status) then
-         return Results.Failure (Errors.Malformed_Font);
-      end if;
-
-      Value := Generated.OpenType_Head.Index_To_Loc_Format (Head);
-      return Results.Success;
+         Value := Generated.OpenType_Head.Index_To_Loc_Format (Head);
+         return Results.Success;
+      end;
    end Read_Head_Loc_Format;
 
    function Copy_Name
@@ -1437,11 +1452,7 @@ package body Shaping.Fonts is
       Units : out Natural) return Results.Status
    is
       Info : Faces.Table_Info;
-      View : Faces.Table_View;
-      Data : aliased Byte_Array := [1 .. 54 => 0];
-      Table_View : Internal.Byte_Views.Byte_View;
       Head : Generated.OpenType_Head.Head_Table;
-      Byte_Value : Byte;
       Status : Results.Status;
    begin
       Units := 0;
@@ -1453,34 +1464,28 @@ package body Shaping.Fonts is
       Status := Faces.Find_Table (Item.Source_Face, Item.Source_Index, Head_Tag, Info);
       if not Results.Is_Success (Status) then
          return Status;
-      end if;
-
-      Status := Faces.Table_Data (Item.Source_Face, Info, View);
-      if not Results.Is_Success (Status) then
-         return Status;
-      end if;
-
-      if Faces.Byte_Length (View) < 54 then
+      elsif Faces.Original_Length (Info) < 54 then
          return Results.Failure (Errors.Malformed_Font);
       end if;
 
-      for Index in Data'Range loop
-         Status := Faces.Read_Byte (View, Table_Offset (Index - 1), Byte_Value);
+      declare
+         Data : aliased Byte_Array := [1 .. Natural (Faces.Original_Length (Info)) => 0];
+         View : constant Internal.Byte_Views.Byte_View :=
+           Internal.Byte_Views.Borrow (Data'Unchecked_Access);
+      begin
+         Status := Reconstruct_Table (Item, Info, Data);
          if not Results.Is_Success (Status) then
             return Status;
          end if;
 
-         Data (Index) := Byte_Value;
-      end loop;
+         Status := Generated.OpenType_Head.Read (View, Head);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
 
-      Table_View := Internal.Byte_Views.Borrow (Data'Unchecked_Access);
-      Status := Generated.OpenType_Head.Read (Table_View, Head);
-      if not Results.Is_Success (Status) then
-         return Status;
-      end if;
-
-      Units := Generated.OpenType_Head.Units_Per_Em (Head);
-      return Results.Success;
+         Units := Generated.OpenType_Head.Units_Per_Em (Head);
+         return Results.Success;
+      end;
    end Units_Per_Em;
 
    function Glyph_Count
@@ -1488,7 +1493,6 @@ package body Shaping.Fonts is
       Count : out Natural) return Results.Status
    is
       Info : Faces.Table_Info;
-      View : Faces.Table_View;
       Major : Natural;
       Minor : Natural;
       Status : Results.Status;
@@ -1502,31 +1506,37 @@ package body Shaping.Fonts is
       Status := Faces.Find_Table (Item.Source_Face, Item.Source_Index, Maxp_Tag, Info);
       if not Results.Is_Success (Status) then
          return Status;
-      end if;
-
-      Status := Faces.Table_Data (Item.Source_Face, Info, View);
-      if not Results.Is_Success (Status) then
-         return Status;
-      elsif Faces.Byte_Length (View) < 6 then
+      elsif Faces.Original_Length (Info) < 6 then
          return Results.Failure (Errors.Malformed_Font);
       end if;
 
-      Status := Faces.Read_U16_BE (View, 0, Major);
-      if Results.Is_Success (Status) then
-         Status := Faces.Read_U16_BE (View, 2, Minor);
-      end if;
-      if Results.Is_Success (Status) then
-         Status := Faces.Read_U16_BE (View, 4, Count);
-      end if;
-      if not Results.Is_Success (Status) then
-         Count := 0;
-         return Status;
-      elsif not ((Major = 0 and then Minor = 16#5000#) or else (Major = 1 and then Minor = 0)) then
-         Count := 0;
-         return Results.Failure (Errors.Malformed_Font);
-      end if;
+      declare
+         Data : aliased Byte_Array := [1 .. Natural (Faces.Original_Length (Info)) => 0];
+         View : constant Internal.Byte_Views.Byte_View :=
+           Internal.Byte_Views.Borrow (Data'Unchecked_Access);
+      begin
+         Status := Reconstruct_Table (Item, Info, Data);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
 
-      return Results.Success;
+         Status := Read_U16_BE (View, 0, Major);
+         if Results.Is_Success (Status) then
+            Status := Read_U16_BE (View, 2, Minor);
+         end if;
+         if Results.Is_Success (Status) then
+            Status := Read_U16_BE (View, 4, Count);
+         end if;
+         if not Results.Is_Success (Status) then
+            Count := 0;
+            return Status;
+         elsif not ((Major = 0 and then Minor = 16#5000#) or else (Major = 1 and then Minor = 0)) then
+            Count := 0;
+            return Results.Failure (Errors.Malformed_Font);
+         end if;
+
+         return Results.Success;
+      end;
    end Glyph_Count;
 
    function Horizontal_Advance
@@ -1538,8 +1548,6 @@ package body Shaping.Fonts is
 
       Hhea_Info : Faces.Table_Info;
       Hmtx_Info : Faces.Table_Info;
-      Hhea_View : Faces.Table_View;
-      Hmtx_View : Faces.Table_View;
       Metric_Count : Natural;
       Advance_Value : Natural;
       Glyph_Number : constant Interfaces.Unsigned_64 := Interfaces.Unsigned_64 (Glyph);
@@ -1565,51 +1573,60 @@ package body Shaping.Fonts is
       end if;
       if not Results.Is_Success (Status) then
          return Status;
-      end if;
-
-      Status := Faces.Table_Data (Item.Source_Face, Hhea_Info, Hhea_View);
-      if Results.Is_Success (Status) then
-         Status := Faces.Table_Data (Item.Source_Face, Hmtx_Info, Hmtx_View);
-      end if;
-      if not Results.Is_Success (Status) then
-         return Status;
-      elsif Faces.Byte_Length (Hhea_View) < 36 then
+      elsif Faces.Original_Length (Hhea_Info) < 36 then
          return Results.Failure (Errors.Malformed_Font);
       end if;
 
-      Status := Faces.Read_U16_BE (Hhea_View, 34, Metric_Count);
-      if not Results.Is_Success (Status) then
-         return Status;
-      elsif Metric_Count = 0 then
-         return Results.Failure (Errors.Malformed_Font);
-      end if;
+      declare
+         Hhea_Data : aliased Byte_Array := [1 .. Natural (Faces.Original_Length (Hhea_Info)) => 0];
+         Hmtx_Data : aliased Byte_Array := [1 .. Natural (Faces.Original_Length (Hmtx_Info)) => 0];
+         Hhea_View : constant Internal.Byte_Views.Byte_View :=
+           Internal.Byte_Views.Borrow (Hhea_Data'Unchecked_Access);
+         Hmtx_View : constant Internal.Byte_Views.Byte_View :=
+           Internal.Byte_Views.Borrow (Hmtx_Data'Unchecked_Access);
+      begin
+         Status := Reconstruct_Table (Item, Hhea_Info, Hhea_Data);
+         if Results.Is_Success (Status) then
+            Status := Reconstruct_Table (Item, Hmtx_Info, Hmtx_Data);
+         end if;
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
 
-      Metric_Total := Interfaces.Unsigned_64 (Metric_Count);
-      if Glyph_Number < Metric_Total then
-         Metric_Offset := Glyph_Number * 4;
-         Required_Length := Metric_Offset + 4;
-      else
-         Metric_Offset := (Metric_Total - 1) * 4;
-         Required_Length :=
-           Metric_Total * 4
-           + (Glyph_Number - Metric_Total + 1) * 2;
-      end if;
+         Status := Read_U16_BE (Hhea_View, 34, Metric_Count);
+         if not Results.Is_Success (Status) then
+            return Status;
+         elsif Metric_Count = 0 then
+            return Results.Failure (Errors.Malformed_Font);
+         end if;
 
-      if Required_Length > Interfaces.Unsigned_64 (Faces.Byte_Length (Hmtx_View)) then
-         return Results.Failure (Errors.Malformed_Font);
-      end if;
+         Metric_Total := Interfaces.Unsigned_64 (Metric_Count);
+         if Glyph_Number < Metric_Total then
+            Metric_Offset := Glyph_Number * 4;
+            Required_Length := Metric_Offset + 4;
+         else
+            Metric_Offset := (Metric_Total - 1) * 4;
+            Required_Length :=
+              Metric_Total * 4
+              + (Glyph_Number - Metric_Total + 1) * 2;
+         end if;
 
-      Status :=
-        Faces.Read_U16_BE
-          (View => Hmtx_View,
-           Offset => Table_Offset (Metric_Offset),
-           Value => Advance_Value);
-      if not Results.Is_Success (Status) then
-         return Status;
-      end if;
+         if Required_Length > Interfaces.Unsigned_64 (Byte_Length (Hmtx_View)) then
+            return Results.Failure (Errors.Malformed_Font);
+         end if;
 
-      Advance := Design_Units (Advance_Value);
-      return Results.Success;
+         Status :=
+           Read_U16_BE
+             (View => Hmtx_View,
+              Offset => Table_Offset (Metric_Offset),
+              Value => Advance_Value);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
+
+         Advance := Design_Units (Advance_Value);
+         return Results.Success;
+      end;
    end Horizontal_Advance;
 
    function Vertical_Advance
@@ -1621,8 +1638,6 @@ package body Shaping.Fonts is
 
       Vhea_Info : Faces.Table_Info;
       Vmtx_Info : Faces.Table_Info;
-      Vhea_View : Faces.Table_View;
-      Vmtx_View : Faces.Table_View;
       Metric_Count : Natural;
       Advance_Value : Natural;
       Glyph_Number : constant Interfaces.Unsigned_64 := Interfaces.Unsigned_64 (Glyph);
@@ -1648,51 +1663,60 @@ package body Shaping.Fonts is
       end if;
       if not Results.Is_Success (Status) then
          return Status;
-      end if;
-
-      Status := Faces.Table_Data (Item.Source_Face, Vhea_Info, Vhea_View);
-      if Results.Is_Success (Status) then
-         Status := Faces.Table_Data (Item.Source_Face, Vmtx_Info, Vmtx_View);
-      end if;
-      if not Results.Is_Success (Status) then
-         return Status;
-      elsif Faces.Byte_Length (Vhea_View) < 36 then
+      elsif Faces.Original_Length (Vhea_Info) < 36 then
          return Results.Failure (Errors.Malformed_Font);
       end if;
 
-      Status := Faces.Read_U16_BE (Vhea_View, 34, Metric_Count);
-      if not Results.Is_Success (Status) then
-         return Status;
-      elsif Metric_Count = 0 then
-         return Results.Failure (Errors.Malformed_Font);
-      end if;
+      declare
+         Vhea_Data : aliased Byte_Array := [1 .. Natural (Faces.Original_Length (Vhea_Info)) => 0];
+         Vmtx_Data : aliased Byte_Array := [1 .. Natural (Faces.Original_Length (Vmtx_Info)) => 0];
+         Vhea_View : constant Internal.Byte_Views.Byte_View :=
+           Internal.Byte_Views.Borrow (Vhea_Data'Unchecked_Access);
+         Vmtx_View : constant Internal.Byte_Views.Byte_View :=
+           Internal.Byte_Views.Borrow (Vmtx_Data'Unchecked_Access);
+      begin
+         Status := Reconstruct_Table (Item, Vhea_Info, Vhea_Data);
+         if Results.Is_Success (Status) then
+            Status := Reconstruct_Table (Item, Vmtx_Info, Vmtx_Data);
+         end if;
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
 
-      Metric_Total := Interfaces.Unsigned_64 (Metric_Count);
-      if Glyph_Number < Metric_Total then
-         Metric_Offset := Glyph_Number * 4;
-         Required_Length := Metric_Offset + 4;
-      else
-         Metric_Offset := (Metric_Total - 1) * 4;
-         Required_Length :=
-           Metric_Total * 4
-           + (Glyph_Number - Metric_Total + 1) * 2;
-      end if;
+         Status := Read_U16_BE (Vhea_View, 34, Metric_Count);
+         if not Results.Is_Success (Status) then
+            return Status;
+         elsif Metric_Count = 0 then
+            return Results.Failure (Errors.Malformed_Font);
+         end if;
 
-      if Required_Length > Interfaces.Unsigned_64 (Faces.Byte_Length (Vmtx_View)) then
-         return Results.Failure (Errors.Malformed_Font);
-      end if;
+         Metric_Total := Interfaces.Unsigned_64 (Metric_Count);
+         if Glyph_Number < Metric_Total then
+            Metric_Offset := Glyph_Number * 4;
+            Required_Length := Metric_Offset + 4;
+         else
+            Metric_Offset := (Metric_Total - 1) * 4;
+            Required_Length :=
+              Metric_Total * 4
+              + (Glyph_Number - Metric_Total + 1) * 2;
+         end if;
 
-      Status :=
-        Faces.Read_U16_BE
-          (View => Vmtx_View,
-           Offset => Table_Offset (Metric_Offset),
-           Value => Advance_Value);
-      if not Results.Is_Success (Status) then
-         return Status;
-      end if;
+         if Required_Length > Interfaces.Unsigned_64 (Byte_Length (Vmtx_View)) then
+            return Results.Failure (Errors.Malformed_Font);
+         end if;
 
-      Advance := Design_Units (Advance_Value);
-      return Results.Success;
+         Status :=
+           Read_U16_BE
+             (View => Vmtx_View,
+              Offset => Table_Offset (Metric_Offset),
+              Value => Advance_Value);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
+
+         Advance := Design_Units (Advance_Value);
+         return Results.Success;
+      end;
    end Vertical_Advance;
 
    function Horizontal_Origin
@@ -1724,7 +1748,6 @@ package body Shaping.Fonts is
       use type Interfaces.Unsigned_64;
 
       VORG_Info : Faces.Table_Info;
-      VORG_View : Faces.Table_View;
       Major : Natural;
       Minor : Natural;
       Default_Origin : Integer;
@@ -1749,50 +1772,56 @@ package body Shaping.Fonts is
       Status := Faces.Find_Table (Item.Source_Face, Item.Source_Index, VORG_Tag, VORG_Info);
       if not Results.Is_Success (Status) then
          return Status;
-      end if;
-
-      Status := Faces.Table_Data (Item.Source_Face, VORG_Info, VORG_View);
-      if not Results.Is_Success (Status) then
-         return Status;
-      elsif Faces.Byte_Length (VORG_View) < 8 then
+      elsif Faces.Original_Length (VORG_Info) < 8 then
          return Results.Failure (Errors.Malformed_Font);
       end if;
 
-      Status := Faces.Read_U16_BE (VORG_View, 0, Major);
-      if Results.Is_Success (Status) then
-         Status := Faces.Read_U16_BE (VORG_View, 2, Minor);
-      end if;
-      if Results.Is_Success (Status) then
-         Status := Read_I16_BE (VORG_View, 4, Default_Origin);
-      end if;
-      if Results.Is_Success (Status) then
-         Status := Faces.Read_U16_BE (VORG_View, 6, Record_Count);
-      end if;
-      if not Results.Is_Success (Status) then
-         return Status;
-      elsif Major /= 1 or else Minor /= 0 then
-         return Results.Failure (Errors.Malformed_Font);
-      elsif Interfaces.Unsigned_64 (8) + Interfaces.Unsigned_64 (Record_Count) * 4
-        > Interfaces.Unsigned_64 (Faces.Byte_Length (VORG_View))
-      then
-         return Results.Failure (Errors.Malformed_Font);
-      end if;
+      declare
+         VORG_Data : aliased Byte_Array := [1 .. Natural (Faces.Original_Length (VORG_Info)) => 0];
+         VORG_View : constant Internal.Byte_Views.Byte_View :=
+           Internal.Byte_Views.Borrow (VORG_Data'Unchecked_Access);
+      begin
+         Status := Reconstruct_Table (Item, VORG_Info, VORG_Data);
+         if not Results.Is_Success (Status) then
+            return Status;
+         end if;
 
-      if Record_Count > 0 then
-         for Index in 0 .. Record_Count - 1 loop
-            Record_Offset := Interfaces.Unsigned_64 (8) + Interfaces.Unsigned_64 (Index) * 4;
-            Status := Faces.Read_U16_BE (VORG_View, Table_Offset (Record_Offset), Record_Glyph);
-            if Results.Is_Success (Status) then
-               Status := Read_I16_BE (VORG_View, Table_Offset (Record_Offset + 2), Record_Origin);
-            end if;
-            if not Results.Is_Success (Status) then
-               return Status;
-            elsif Interfaces.Unsigned_64 (Record_Glyph) = Glyph_Number then
-               Origin := Design_Units (Record_Origin);
-               return Results.Success;
-            end if;
-         end loop;
-      end if;
+         Status := Read_U16_BE (VORG_View, 0, Major);
+         if Results.Is_Success (Status) then
+            Status := Read_U16_BE (VORG_View, 2, Minor);
+         end if;
+         if Results.Is_Success (Status) then
+            Status := Read_I16_BE (VORG_View, 4, Default_Origin);
+         end if;
+         if Results.Is_Success (Status) then
+            Status := Read_U16_BE (VORG_View, 6, Record_Count);
+         end if;
+         if not Results.Is_Success (Status) then
+            return Status;
+         elsif Major /= 1 or else Minor /= 0 then
+            return Results.Failure (Errors.Malformed_Font);
+         elsif Interfaces.Unsigned_64 (8) + Interfaces.Unsigned_64 (Record_Count) * 4
+           > Interfaces.Unsigned_64 (Byte_Length (VORG_View))
+         then
+            return Results.Failure (Errors.Malformed_Font);
+         end if;
+
+         if Record_Count > 0 then
+            for Index in 0 .. Record_Count - 1 loop
+               Record_Offset := Interfaces.Unsigned_64 (8) + Interfaces.Unsigned_64 (Index) * 4;
+               Status := Read_U16_BE (VORG_View, Table_Offset (Record_Offset), Record_Glyph);
+               if Results.Is_Success (Status) then
+                  Status := Read_I16_BE (VORG_View, Table_Offset (Record_Offset + 2), Record_Origin);
+               end if;
+               if not Results.Is_Success (Status) then
+                  return Status;
+               elsif Interfaces.Unsigned_64 (Record_Glyph) = Glyph_Number then
+                  Origin := Design_Units (Record_Origin);
+                  return Results.Success;
+               end if;
+            end loop;
+         end if;
+      end;
 
       Origin := Design_Units (Default_Origin);
       return Results.Success;
@@ -1807,8 +1836,6 @@ package body Shaping.Fonts is
 
       Loca_Info : Faces.Table_Info;
       Glyf_Info : Faces.Table_Info;
-      Loca_View : Faces.Table_View;
-      Glyf_View : Faces.Table_View;
       Loc_Format : Integer;
       Short_Start : Natural;
       Short_End : Natural;
@@ -1848,73 +1875,82 @@ package body Shaping.Fonts is
          return Status;
       end if;
 
-      Status := Faces.Table_Data (Item.Source_Face, Loca_Info, Loca_View);
-      if Results.Is_Success (Status) then
-         Status := Faces.Table_Data (Item.Source_Face, Glyf_Info, Glyf_View);
-      end if;
-      if not Results.Is_Success (Status) then
-         return Status;
-      end if;
-
-      if Loc_Format = 0 then
-         Loca_Entry_Offset := Glyph_Number * 2;
-         if Loca_Entry_Offset + 4 > Interfaces.Unsigned_64 (Faces.Byte_Length (Loca_View)) then
-            return Results.Failure (Errors.Malformed_Font);
-         end if;
-
-         Status := Faces.Read_U16_BE (Loca_View, Table_Offset (Loca_Entry_Offset), Short_Start);
+      declare
+         Loca_Data : aliased Byte_Array := [1 .. Natural (Faces.Original_Length (Loca_Info)) => 0];
+         Glyf_Data : aliased Byte_Array := [1 .. Natural (Faces.Original_Length (Glyf_Info)) => 0];
+         Loca_View : constant Internal.Byte_Views.Byte_View :=
+           Internal.Byte_Views.Borrow (Loca_Data'Unchecked_Access);
+         Glyf_View : constant Internal.Byte_Views.Byte_View :=
+           Internal.Byte_Views.Borrow (Glyf_Data'Unchecked_Access);
+      begin
+         Status := Reconstruct_Table (Item, Loca_Info, Loca_Data);
          if Results.Is_Success (Status) then
-            Status := Faces.Read_U16_BE (Loca_View, Table_Offset (Loca_Entry_Offset + 2), Short_End);
+            Status := Reconstruct_Table (Item, Glyf_Info, Glyf_Data);
          end if;
          if not Results.Is_Success (Status) then
             return Status;
          end if;
 
-         Glyph_Start := Interfaces.Unsigned_64 (Short_Start) * 2;
-         Glyph_End := Interfaces.Unsigned_64 (Short_End) * 2;
-      else
-         Loca_Entry_Offset := Glyph_Number * 4;
-         if Loca_Entry_Offset + 8 > Interfaces.Unsigned_64 (Faces.Byte_Length (Loca_View)) then
+         if Loc_Format = 0 then
+            Loca_Entry_Offset := Glyph_Number * 2;
+            if Loca_Entry_Offset + 4 > Interfaces.Unsigned_64 (Byte_Length (Loca_View)) then
+               return Results.Failure (Errors.Malformed_Font);
+            end if;
+
+            Status := Read_U16_BE (Loca_View, Table_Offset (Loca_Entry_Offset), Short_Start);
+            if Results.Is_Success (Status) then
+               Status := Read_U16_BE (Loca_View, Table_Offset (Loca_Entry_Offset + 2), Short_End);
+            end if;
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            Glyph_Start := Interfaces.Unsigned_64 (Short_Start) * 2;
+            Glyph_End := Interfaces.Unsigned_64 (Short_End) * 2;
+         else
+            Loca_Entry_Offset := Glyph_Number * 4;
+            if Loca_Entry_Offset + 8 > Interfaces.Unsigned_64 (Byte_Length (Loca_View)) then
+               return Results.Failure (Errors.Malformed_Font);
+            end if;
+
+            Status := Read_U32_BE (Loca_View, Table_Offset (Loca_Entry_Offset), Long_Start);
+            if Results.Is_Success (Status) then
+               Status := Read_U32_BE (Loca_View, Table_Offset (Loca_Entry_Offset + 4), Long_End);
+            end if;
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            Glyph_Start := Interfaces.Unsigned_64 (Long_Start);
+            Glyph_End := Interfaces.Unsigned_64 (Long_End);
+         end if;
+
+         if Glyph_Start > Glyph_End
+           or else Glyph_End > Interfaces.Unsigned_64 (Byte_Length (Glyf_View))
+         then
+            return Results.Failure (Errors.Malformed_Font);
+         elsif Glyph_Start = Glyph_End then
+            return Results.Success;
+         elsif Glyph_End - Glyph_Start < 10 then
             return Results.Failure (Errors.Malformed_Font);
          end if;
 
-         Status := Faces.Read_U32_BE (Loca_View, Table_Offset (Loca_Entry_Offset), Long_Start);
+         Status := Read_I16_BE (Glyf_View, Table_Offset (Glyph_Start + 2), X_Min);
          if Results.Is_Success (Status) then
-            Status := Faces.Read_U32_BE (Loca_View, Table_Offset (Loca_Entry_Offset + 4), Long_End);
+            Status := Read_I16_BE (Glyf_View, Table_Offset (Glyph_Start + 4), Y_Min);
+         end if;
+         if Results.Is_Success (Status) then
+            Status := Read_I16_BE (Glyf_View, Table_Offset (Glyph_Start + 6), X_Max);
+         end if;
+         if Results.Is_Success (Status) then
+            Status := Read_I16_BE (Glyf_View, Table_Offset (Glyph_Start + 8), Y_Max);
          end if;
          if not Results.Is_Success (Status) then
             return Status;
+         elsif X_Max < X_Min or else Y_Max < Y_Min then
+            return Results.Failure (Errors.Malformed_Font);
          end if;
-
-         Glyph_Start := Interfaces.Unsigned_64 (Long_Start);
-         Glyph_End := Interfaces.Unsigned_64 (Long_End);
-      end if;
-
-      if Glyph_Start > Glyph_End
-        or else Glyph_End > Interfaces.Unsigned_64 (Faces.Byte_Length (Glyf_View))
-      then
-         return Results.Failure (Errors.Malformed_Font);
-      elsif Glyph_Start = Glyph_End then
-         return Results.Success;
-      elsif Glyph_End - Glyph_Start < 10 then
-         return Results.Failure (Errors.Malformed_Font);
-      end if;
-
-      Status := Read_I16_BE (Glyf_View, Table_Offset (Glyph_Start + 2), X_Min);
-      if Results.Is_Success (Status) then
-         Status := Read_I16_BE (Glyf_View, Table_Offset (Glyph_Start + 4), Y_Min);
-      end if;
-      if Results.Is_Success (Status) then
-         Status := Read_I16_BE (Glyf_View, Table_Offset (Glyph_Start + 6), X_Max);
-      end if;
-      if Results.Is_Success (Status) then
-         Status := Read_I16_BE (Glyf_View, Table_Offset (Glyph_Start + 8), Y_Max);
-      end if;
-      if not Results.Is_Success (Status) then
-         return Status;
-      elsif X_Max < X_Min or else Y_Max < Y_Min then
-         return Results.Failure (Errors.Malformed_Font);
-      end if;
+      end;
 
       Metrics :=
         (X_Advance => 0,
@@ -2013,7 +2049,6 @@ package body Shaping.Fonts is
       use type Interfaces.Unsigned_64;
 
       Post_Info : Faces.Table_Info;
-      Post_View : Faces.Table_View;
       Format : Interfaces.Unsigned_32;
       Glyph_Count : Natural;
       Name_Index : Natural;
@@ -2039,84 +2074,90 @@ package body Shaping.Fonts is
       Status := Faces.Find_Table (Item.Source_Face, Item.Source_Index, Post_Tag, Post_Info);
       if not Results.Is_Success (Status) then
          return Status;
-      end if;
-
-      Status := Faces.Table_Data (Item.Source_Face, Post_Info, Post_View);
-      if not Results.Is_Success (Status) then
-         return Status;
-      elsif Faces.Byte_Length (Post_View) < 34 then
+      elsif Faces.Original_Length (Post_Info) < 34 then
          return Results.Failure (Errors.Malformed_Font);
       end if;
 
-      Status := Faces.Read_U32_BE (Post_View, 0, Format);
-      if not Results.Is_Success (Status) then
-         return Status;
-      elsif Format /= 16#0002_0000# then
-         return Results.Failure (Errors.Unsupported_Format);
-      end if;
-
-      Status := Faces.Read_U16_BE (Post_View, 32, Glyph_Count);
-      if not Results.Is_Success (Status) then
-         return Status;
-      elsif Glyph_Number >= Interfaces.Unsigned_64 (Glyph_Count) then
-         return Results.Failure (Errors.Malformed_Font);
-      elsif Interfaces.Unsigned_64 (34) + Interfaces.Unsigned_64 (Glyph_Count) * 2
-        > Interfaces.Unsigned_64 (Faces.Byte_Length (Post_View))
-      then
-         return Results.Failure (Errors.Malformed_Font);
-      end if;
-
-      Status :=
-        Faces.Read_U16_BE
-          (View => Post_View,
-           Offset => Table_Offset (Interfaces.Unsigned_64 (34) + Glyph_Number * 2),
-           Value => Name_Index);
-      if not Results.Is_Success (Status) then
-         return Status;
-      elsif Name_Index <= 257 then
-         return Standard_Glyph_Name (Name_Index, Output, Written);
-      end if;
-
-      Custom_Target := Name_Index - 258;
-      Cursor := Interfaces.Unsigned_64 (34) + Interfaces.Unsigned_64 (Glyph_Count) * 2;
-      loop
-         if Cursor >= Interfaces.Unsigned_64 (Faces.Byte_Length (Post_View)) then
-            return Results.Failure (Errors.Malformed_Font);
-         end if;
-
-         Status := Faces.Read_Byte (Post_View, Table_Offset (Cursor), Length);
+      declare
+         Post_Data : aliased Byte_Array := [1 .. Natural (Faces.Original_Length (Post_Info)) => 0];
+         Post_View : constant Internal.Byte_Views.Byte_View :=
+           Internal.Byte_Views.Borrow (Post_Data'Unchecked_Access);
+      begin
+         Status := Reconstruct_Table (Item, Post_Info, Post_Data);
          if not Results.Is_Success (Status) then
             return Status;
-         elsif Cursor + 1 + Interfaces.Unsigned_64 (Length)
-           > Interfaces.Unsigned_64 (Faces.Byte_Length (Post_View))
+         end if;
+
+         Status := Read_U32_BE (Post_View, 0, Format);
+         if not Results.Is_Success (Status) then
+            return Status;
+         elsif Format /= 16#0002_0000# then
+            return Results.Failure (Errors.Unsupported_Format);
+         end if;
+
+         Status := Read_U16_BE (Post_View, 32, Glyph_Count);
+         if not Results.Is_Success (Status) then
+            return Status;
+         elsif Glyph_Number >= Interfaces.Unsigned_64 (Glyph_Count) then
+            return Results.Failure (Errors.Malformed_Font);
+         elsif Interfaces.Unsigned_64 (34) + Interfaces.Unsigned_64 (Glyph_Count) * 2
+           > Interfaces.Unsigned_64 (Byte_Length (Post_View))
          then
             return Results.Failure (Errors.Malformed_Font);
          end if;
 
-         if Custom_Index = Custom_Target then
-            if Output'Length < Natural (Length) then
-               return Results.Failure (Errors.Capacity_Exceeded);
-            end if;
-
-            for Offset in 1 .. Natural (Length) loop
-               Status :=
-                 Faces.Read_Byte
-                   (Post_View, Table_Offset (Cursor + Interfaces.Unsigned_64 (Offset)), Byte_Value);
-               if not Results.Is_Success (Status) then
-                  Written := 0;
-                  return Status;
-               end if;
-
-               Output (Output'First + Offset - 1) := Character'Val (Byte_Value);
-            end loop;
-
-            Written := Natural (Length);
-            return Results.Success;
+         Status :=
+           Read_U16_BE
+             (View => Post_View,
+              Offset => Table_Offset (Interfaces.Unsigned_64 (34) + Glyph_Number * 2),
+              Value => Name_Index);
+         if not Results.Is_Success (Status) then
+            return Status;
+         elsif Name_Index <= 257 then
+            return Standard_Glyph_Name (Name_Index, Output, Written);
          end if;
 
-         Custom_Index := Custom_Index + 1;
-         Cursor := Cursor + 1 + Interfaces.Unsigned_64 (Length);
-      end loop;
+         Custom_Target := Name_Index - 258;
+         Cursor := Interfaces.Unsigned_64 (34) + Interfaces.Unsigned_64 (Glyph_Count) * 2;
+         loop
+            if Cursor >= Interfaces.Unsigned_64 (Byte_Length (Post_View)) then
+               return Results.Failure (Errors.Malformed_Font);
+            end if;
+
+            Status := Read_Byte (Post_View, Table_Offset (Cursor), Length);
+            if not Results.Is_Success (Status) then
+               return Status;
+            elsif Cursor + 1 + Interfaces.Unsigned_64 (Length)
+              > Interfaces.Unsigned_64 (Byte_Length (Post_View))
+            then
+               return Results.Failure (Errors.Malformed_Font);
+            end if;
+
+            if Custom_Index = Custom_Target then
+               if Output'Length < Natural (Length) then
+                  return Results.Failure (Errors.Capacity_Exceeded);
+               end if;
+
+               for Offset in 1 .. Natural (Length) loop
+                  Status :=
+                    Read_Byte
+                      (Post_View, Table_Offset (Cursor + Interfaces.Unsigned_64 (Offset)), Byte_Value);
+                  if not Results.Is_Success (Status) then
+                     Written := 0;
+                     return Status;
+                  end if;
+
+                  Output (Output'First + Offset - 1) := Character'Val (Byte_Value);
+               end loop;
+
+               Written := Natural (Length);
+               return Results.Success;
+            end if;
+
+            Custom_Index := Custom_Index + 1;
+            Cursor := Cursor + 1 + Interfaces.Unsigned_64 (Length);
+         end loop;
+      end;
    end Glyph_Name;
 
    function Map_Nominal_Glyph

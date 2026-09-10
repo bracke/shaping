@@ -948,7 +948,7 @@
     },
     {
       "id": "INV-FONT-METRICS-001",
-      "statement": "Units-per-em is read from a validated head table through the generated codec.",
+      "statement": "Units-per-em is read from reconstructed validated head bytes through the generated codec.",
       "enforcing_package": "Shaping.Fonts",
       "aunit_coverage": ["Font_Model_Tests"],
       "proof_coverage": "ai/proof_manifest.json",
@@ -999,6 +999,15 @@
       "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
       "failure_behavior": "unsupported mapping status with cleared glyph output"
+    },
+    {
+      "id": "INV-FONT-TABLE-RECONSTRUCTION-001",
+      "statement": "Built-in font metrics, origins, extents, names, and mappings parse reconstructed table bytes.",
+      "enforcing_package": "Shaping.Fonts",
+      "aunit_coverage": ["Font_Model_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "structured malformed-font or unsupported-format failure"
     },
     {
       "id": "INV-FONT-CMAP-FORMAT-0-001",
@@ -2109,7 +2118,7 @@
     },
     {
       "id": "INV-FONT-GLYF-EXTENTS-001",
-      "statement": "Glyph extents are read only from bounded loca and glyf ranges.",
+      "statement": "Glyph extents are read only from reconstructed bounded loca and glyf ranges.",
       "enforcing_package": "Shaping.Fonts",
       "aunit_coverage": ["Font_Model_Tests"],
       "proof_coverage": "ai/proof_manifest.json",
@@ -2118,7 +2127,7 @@
     },
     {
       "id": "INV-FONT-VORG-ORIGINS-001",
-      "statement": "Vertical origins are read only from bounded VORG records.",
+      "statement": "Vertical origins are read only from reconstructed bounded VORG records.",
       "enforcing_package": "Shaping.Fonts",
       "aunit_coverage": ["Font_Model_Tests"],
       "proof_coverage": "ai/proof_manifest.json",
@@ -2145,7 +2154,7 @@
     },
     {
       "id": "INV-FONT-POST-GLYPH-NAMES-001",
-      "statement": "Glyph names are copied only after post table bounds and output capacity are checked.",
+      "statement": "Glyph names are copied after reconstructed post bounds and output capacity are checked.",
       "enforcing_package": "Shaping.Fonts",
       "aunit_coverage": ["Font_Model_Tests"],
       "proof_coverage": "ai/proof_manifest.json",
@@ -2154,7 +2163,7 @@
     },
     {
       "id": "INV-FONT-MAXP-GLYPH-COUNT-001",
-      "statement": "Glyph count is read only from bounded maxp version 0.5 or 1.0 data.",
+      "statement": "Glyph count is read only from reconstructed bounded maxp version 0.5 or 1.0 data.",
       "enforcing_package": "Shaping.Fonts",
       "aunit_coverage": ["Font_Model_Tests"],
       "proof_coverage": "ai/proof_manifest.json",
