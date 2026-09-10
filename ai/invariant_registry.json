@@ -1632,12 +1632,12 @@
     },
     {
       "id": "INV-COLOR-FOREGROUND-001",
-      "statement": "COLR palette index 0xFFFF is represented as a typed foreground-color sentinel.",
+      "statement": "COLR palette index 0xFFFF is a typed foreground sentinel and not an override key.",
       "enforcing_package": "Shaping.OpenType.Color",
       "aunit_coverage": ["Color_Font_Tests"],
       "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
-      "failure_behavior": "typed sentinel"
+      "failure_behavior": "typed sentinel or invalid-argument failure for override insertion"
     },
     {
       "id": "INV-COLOR-VARIABLE-VALUE-001",

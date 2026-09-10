@@ -1,3 +1,5 @@
+with Shaping.Errors;
+
 package body Shaping.OpenType.Color
   with SPARK_Mode
 is
@@ -5,6 +7,100 @@ is
    begin
       return Palette = Foreground_Palette_Entry;
    end Is_Foreground;
+
+   function Default_Palette_Overrides return Palette_Overrides is
+   begin
+      return
+        (Foreground => Default_Foreground_Color,
+         Count => 0,
+         Entries => [others => <>]);
+   end Default_Palette_Overrides;
+
+   function With_Foreground
+     (Overrides : Palette_Overrides;
+      Color     : Palette_Color) return Palette_Overrides
+   is
+      Updated : Palette_Overrides := Overrides;
+   begin
+      Updated.Foreground := Color;
+      return Updated;
+   end With_Foreground;
+
+   function Foreground_Color (Overrides : Palette_Overrides) return Palette_Color is
+   begin
+      return Overrides.Foreground;
+   end Foreground_Color;
+
+   function With_Override
+     (Overrides : Palette_Overrides;
+      Palette   : Palette_Index;
+      Color     : Palette_Color;
+      Updated   : out Palette_Overrides) return Results.Status
+      with SPARK_Mode => Off
+   is
+   begin
+      Updated := Overrides;
+
+      if Is_Foreground (Palette) then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      for Index in 1 .. Overrides.Count loop
+         if Overrides.Entries (Index).Palette = Palette then
+            Updated.Entries (Index).Color := Color;
+            return Results.Success;
+         end if;
+      end loop;
+
+      if Overrides.Count = Max_Palette_Override_Entries then
+         return Results.Failure (Errors.Capacity_Exceeded);
+      end if;
+
+      Updated.Count := Overrides.Count + 1;
+      Updated.Entries (Updated.Count) := (Palette => Palette, Color => Color);
+      return Results.Success;
+   end With_Override;
+
+   function Has_Override
+     (Overrides : Palette_Overrides;
+      Palette   : Palette_Index) return Boolean
+   is
+   begin
+      if Is_Foreground (Palette) then
+         return False;
+      end if;
+
+      for Index in 1 .. Overrides.Count loop
+         if Overrides.Entries (Index).Palette = Palette then
+            return True;
+         end if;
+      end loop;
+
+      return False;
+   end Has_Override;
+
+   function Override_Color
+     (Overrides : Palette_Overrides;
+      Palette   : Palette_Index;
+      Color     : out Palette_Color) return Boolean
+      with SPARK_Mode => Off
+   is
+   begin
+      Color := (Red => 0, Green => 0, Blue => 0, Alpha => 0);
+
+      if Is_Foreground (Palette) then
+         return False;
+      end if;
+
+      for Index in 1 .. Overrides.Count loop
+         if Overrides.Entries (Index).Palette = Palette then
+            Color := Overrides.Entries (Index).Color;
+            return True;
+         end if;
+      end loop;
+
+      return False;
+   end Override_Color;
 
    function Zero_Variable_Value return Variable_Value is
    begin

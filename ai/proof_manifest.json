@@ -635,7 +635,7 @@
       "proof_level": "flow",
       "assumptions": [],
       "unproved_checks": [],
-      "justification": "Public color value and foreground sentinel target"
+      "justification": "Public color value, foreground sentinel, and bounded palette override target"
     },
     {
       "package": "Shaping.Generated.OpenType_CPAL",

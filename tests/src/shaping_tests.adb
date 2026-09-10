@@ -2457,6 +2457,11 @@ begin
       CPAL_V1_Font_Data : aliased Shaping.Byte_Array := [1 .. 72 => 0];
       CPAL_Table : Shaping.Generated.OpenType_CPAL.CPAL_Table;
       Color : Shaping.OpenType.Color.Palette_Color;
+      Override_Color_Value : Shaping.OpenType.Color.Palette_Color;
+      Overrides : Shaping.OpenType.Color.Palette_Overrides :=
+        Shaping.OpenType.Color.Default_Palette_Overrides;
+      Updated_Overrides : Shaping.OpenType.Color.Palette_Overrides :=
+        Shaping.OpenType.Color.Default_Palette_Overrides;
       Palette_Metadata : Shaping.OpenType.Color.Palette_Metadata;
       Palette_Label : Shaping.OpenType.Names.Name_ID;
       CPAL_Face : Shaping.Faces.Face;
@@ -2715,6 +2720,79 @@ begin
       Assert
         (Shaping.OpenType.Color.Has_Variation_Index (Variable_Value),
          "variable color value exposes variation index state");
+      Assert
+        (Shaping.OpenType.Color.Foreground_Color (Overrides)
+         = Shaping.OpenType.Color.Default_Foreground_Color,
+         "default palette overrides foreground");
+      Overrides :=
+        Shaping.OpenType.Color.With_Foreground
+          (Overrides,
+           (Red => 1, Green => 2, Blue => 3, Alpha => 4));
+      Assert
+        (Shaping.OpenType.Color.Foreground_Color (Overrides)
+         = (Red => 1, Green => 2, Blue => 3, Alpha => 4),
+         "palette overrides foreground updates");
+      Status :=
+        Shaping.OpenType.Color.With_Override
+          (Overrides,
+           5,
+           (Red => 10, Green => 20, Blue => 30, Alpha => 40),
+           Updated_Overrides);
+      Assert (Shaping.Results.Is_Success (Status), "palette override inserts");
+      Overrides := Updated_Overrides;
+      Assert (Shaping.OpenType.Color.Has_Override (Overrides, 5), "palette override present");
+      Assert
+        (Shaping.OpenType.Color.Override_Color (Overrides, 5, Override_Color_Value),
+         "palette override color reads");
+      Assert
+        (Override_Color_Value = (Red => 10, Green => 20, Blue => 30, Alpha => 40),
+         "palette override color value");
+      Status :=
+        Shaping.OpenType.Color.With_Override
+          (Overrides,
+           5,
+           (Red => 11, Green => 21, Blue => 31, Alpha => 41),
+           Updated_Overrides);
+      Assert (Shaping.Results.Is_Success (Status), "palette override replaces");
+      Overrides := Updated_Overrides;
+      Assert
+        (Shaping.OpenType.Color.Override_Color (Overrides, 5, Override_Color_Value),
+         "replaced palette override color reads");
+      Assert
+        (Override_Color_Value = (Red => 11, Green => 21, Blue => 31, Alpha => 41),
+         "replaced palette override color value");
+      Status :=
+        Shaping.OpenType.Color.With_Override
+          (Overrides,
+           Shaping.OpenType.Color.Foreground_Palette_Entry,
+           (Red => 0, Green => 0, Blue => 0, Alpha => 0),
+           Updated_Overrides);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "palette override rejects foreground sentinel");
+      declare
+         Full_Overrides : Shaping.OpenType.Color.Palette_Overrides :=
+           Shaping.OpenType.Color.Default_Palette_Overrides;
+      begin
+         for Palette_Number in 1 .. Shaping.OpenType.Color.Max_Palette_Override_Entries loop
+            Status :=
+              Shaping.OpenType.Color.With_Override
+                (Full_Overrides,
+                 Shaping.Palette_Index (Palette_Number),
+                 (Red => 1, Green => 2, Blue => 3, Alpha => 4),
+                 Updated_Overrides);
+            Assert (Shaping.Results.Is_Success (Status), "palette override fill succeeds");
+            Full_Overrides := Updated_Overrides;
+         end loop;
+
+         Status :=
+           Shaping.OpenType.Color.With_Override
+             (Full_Overrides,
+              Shaping.Palette_Index (Shaping.OpenType.Color.Max_Palette_Override_Entries + 1),
+              (Red => 1, Green => 2, Blue => 3, Alpha => 4),
+              Updated_Overrides);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+                 "palette override capacity failure");
+      end;
       Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.COLR_V0) = "COLR-v0",
               "color format colr v0 image");
       Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.COLR_V1) = "COLR-v1",

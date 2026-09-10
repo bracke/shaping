@@ -1,5 +1,6 @@
 with Interfaces;
 with Shaping.OpenType.Names;
+with Shaping.Results;
 with Shaping.Tags;
 
 package Shaping.OpenType.Color
@@ -11,6 +12,7 @@ is
    type Color_Extend_Mode is (Extend_Pad, Extend_Repeat, Extend_Reflect);
 
    Foreground_Palette_Entry : constant Palette_Index := Palette_Index'Last;
+   Max_Palette_Override_Entries : constant Positive := 256;
 
    type Palette_Color is record
       Red : Byte := 0;
@@ -18,6 +20,11 @@ is
       Blue : Byte := 0;
       Alpha : Byte := 0;
    end record;
+
+   Default_Foreground_Color : constant Palette_Color :=
+     (Red => 0, Green => 0, Blue => 0, Alpha => 16#FF#);
+
+   type Palette_Overrides is private;
 
    No_Palette_Label : constant Shaping.OpenType.Names.Name_ID := 16#FFFF#;
 
@@ -264,6 +271,55 @@ is
    --  @return True for the foreground sentinel.
    function Is_Foreground (Palette : Palette_Index) return Boolean;
 
+   --  Return an empty immutable palette override set with the default foreground.
+   --  @return Empty override set.
+   function Default_Palette_Overrides return Palette_Overrides;
+
+   --  Return a copy with a new application foreground color.
+   --  @param Overrides Source override set.
+   --  @param Color Application foreground color.
+   --  @return Updated override set.
+   function With_Foreground
+     (Overrides : Palette_Overrides;
+      Color     : Palette_Color) return Palette_Overrides;
+
+   --  Return the application foreground color for an override set.
+   --  @param Overrides Override set to inspect.
+   --  @return Application foreground color.
+   function Foreground_Color (Overrides : Palette_Overrides) return Palette_Color;
+
+   --  Return a copy with one palette-entry override.
+   --  @param Overrides Source override set.
+   --  @param Palette Palette entry to override. The foreground sentinel is invalid.
+   --  @param Color Replacement palette color.
+   --  @param Updated Updated override set when successful.
+   --  @return Success unless Palette is the foreground sentinel or capacity is exhausted.
+   function With_Override
+     (Overrides : Palette_Overrides;
+      Palette   : Palette_Index;
+      Color     : Palette_Color;
+      Updated   : out Palette_Overrides) return Results.Status
+      with SPARK_Mode => Off;
+
+   --  Return whether a palette entry has an override color.
+   --  @param Overrides Override set to inspect.
+   --  @param Palette Palette entry to inspect.
+   --  @return True when Palette has an explicit override.
+   function Has_Override
+     (Overrides : Palette_Overrides;
+      Palette   : Palette_Index) return Boolean;
+
+   --  Return a palette-entry override color.
+   --  @param Overrides Override set to inspect.
+   --  @param Palette Palette entry to inspect.
+   --  @param Color Override color when present.
+   --  @return True when Palette has an explicit override.
+   function Override_Color
+     (Overrides : Palette_Overrides;
+      Palette   : Palette_Index;
+      Color     : out Palette_Color) return Boolean
+      with SPARK_Mode => Off;
+
    --  Return a zero variable-aware value with no variation index.
    --  @return Zero variable value.
    function Zero_Variable_Value return Variable_Value;
@@ -287,4 +343,19 @@ is
    --  @param Mode Extend mode to image.
    --  @return Stable extend-mode name.
    function Image (Mode : Color_Extend_Mode) return String;
+
+private
+   type Palette_Override_Entry is record
+      Palette : Palette_Index := 0;
+      Color : Palette_Color := (Red => 0, Green => 0, Blue => 0, Alpha => 0);
+   end record;
+
+   type Palette_Override_Array is
+     array (Positive range 1 .. Max_Palette_Override_Entries) of Palette_Override_Entry;
+
+   type Palette_Overrides is record
+      Foreground : Palette_Color := Default_Foreground_Color;
+      Count : Natural range 0 .. Max_Palette_Override_Entries := 0;
+      Entries : Palette_Override_Array := [others => <>];
+   end record;
 end Shaping.OpenType.Color;

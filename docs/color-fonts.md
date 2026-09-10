@@ -25,6 +25,10 @@ colors, CPAL v1 palette type flags, palette label name IDs, and palette-entry
 label name IDs without requiring public callers to depend on generated
 packages.  Face-level inspection reconstructs original table bytes first, so
 compressed WOFF CPAL records use the same generated validator as SFNT records.
+`Shaping.OpenType.Color.Palette_Overrides` is an immutable bounded value for
+renderer-supplied palette-entry overrides and application foreground color.
+Override updates return explicit status values and reject the foreground
+sentinel as a normal palette-entry key.
 
 ## COLR
 

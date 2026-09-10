@@ -3416,7 +3416,7 @@
     },
     {
       "id": "CAP-COLOR-VALUES",
-      "description": "Renderer-neutral public color, paint, variable scalar, SVG, and bitmap metadata value types",
+      "description": "Renderer-neutral public color, palette override, paint, SVG, and bitmap value types",
       "status": "foundation",
       "public_api": ["Shaping.OpenType.Color"],
       "implementation_packages": ["Shaping.OpenType.Color"],
