@@ -7,6 +7,11 @@ is
    type Redaction_Policy is
      (Include_Content, Include_Fingerprints_Only, Redact_Content);
 
+   --  Return the canonical locale-neutral image for a redaction policy.
+   --  @param Policy Redaction policy to image.
+   --  @return Stable redaction-policy name.
+   function Image (Policy : Redaction_Policy) return String;
+
    --  Serialize a shape result as canonical JSON into caller-owned storage.
    --  @param Result Shape result to serialize.
    --  @param Policy Content redaction policy.

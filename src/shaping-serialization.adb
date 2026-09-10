@@ -12,6 +12,18 @@ package body Shaping.Serialization
 is
    use type Interfaces.Unsigned_64;
 
+   function Image (Policy : Redaction_Policy) return String is
+   begin
+      case Policy is
+         when Include_Content =>
+            return "include-content";
+         when Include_Fingerprints_Only =>
+            return "include-fingerprints-only";
+         when Redact_Content =>
+            return "redact-content";
+      end case;
+   end Image;
+
    function Serialize_Shape_Result
      (Result  : Shape_Results.Shape_Result;
       Policy  : Redaction_Policy;
@@ -38,6 +50,8 @@ is
         (Cursor <= Output'Length and then Length <= Output'Length - Cursor);
 
       procedure Put (Text : String; Status : in out Results.Status);
+
+      procedure Put_String (Text : String; Status : in out Results.Status);
 
       procedure Put_Boolean (Value : Boolean; Status : in out Results.Status);
 
@@ -77,6 +91,13 @@ is
             Output (Output'First + Cursor - 1) := Text (Index);
          end loop;
       end Put;
+
+      procedure Put_String (Text : String; Status : in out Results.Status) is
+      begin
+         Put ("""", Status);
+         Put (Text, Status);
+         Put ("""", Status);
+      end Put_String;
 
       procedure Put_Boolean (Value : Boolean; Status : in out Results.Status) is
       begin
@@ -152,10 +173,16 @@ is
          Put_U64 (Interfaces.Unsigned_64 (Diagnostics.ID (Item)), Status);
          Put (",""severity"":", Status);
          Put_U64 (Interfaces.Unsigned_64 (Errors.Severity'Pos (Diagnostics.Level (Item))), Status);
+         Put (",""severity_name"":", Status);
+         Put_String (Errors.Image (Diagnostics.Level (Item)), Status);
          Put (",""subsystem"":", Status);
          Put_U64 (Interfaces.Unsigned_64 (Diagnostics.Subsystem'Pos (Diagnostics.Area (Item))), Status);
+         Put (",""subsystem_name"":", Status);
+         Put_String (Diagnostics.Image (Diagnostics.Area (Item)), Status);
          Put (",""error_code"":", Status);
          Put_U64 (Interfaces.Unsigned_64 (Errors.Error_Code'Pos (Diagnostics.Code (Item))), Status);
+         Put (",""error_code_name"":", Status);
+         Put_String (Errors.Image (Diagnostics.Code (Item)), Status);
          Put (",""has_table_tag"":", Status);
          Put_Boolean (Diagnostics.Has_Table_Tag (Item), Status);
          Put (",""table_tag_bytes"":", Status);
@@ -205,6 +232,10 @@ is
         (Interfaces.Unsigned_64
            (Errors.Error_Code'Pos (Results.Code (Shape_Results.Status (Result)))),
          Status);
+      Put (",""error_code_name"":", Status);
+      Put_String (Errors.Image (Results.Code (Shape_Results.Status (Result))), Status);
+      Put (",""redaction"":", Status);
+      Put_String (Image (Policy), Status);
       Put (",""glyph_count"":", Status);
       Put_U64 (Interfaces.Unsigned_64 (Shape_Results.Glyph_Count (Result)), Status);
       Put (",""operation_count"":", Status);
@@ -224,15 +255,21 @@ is
         (Interfaces.Unsigned_64
            (Scripts.Pipeline_Kind'Pos (Shape_Results.Selected_Pipeline (Result))),
          Status);
+      Put (",""selected_pipeline_name"":", Status);
+      Put_String (Scripts.Image (Shape_Results.Selected_Pipeline (Result)), Status);
       Put (",""compatibility_profile"":", Status);
       Put_U64
         (Interfaces.Unsigned_64
            (Standard.Shaping.Compatibility_Profile'Pos
               (Shape_Results.Compatibility_Profile (Result))),
          Status);
+      Put (",""compatibility_profile_name"":", Status);
+      Put_String (Standard.Shaping.Image (Shape_Results.Compatibility_Profile (Result)), Status);
       Properties := Shape_Results.Properties (Result);
       Put (",""segment"":{""direction"":", Status);
       Put_U64 (Interfaces.Unsigned_64 (Standard.Shaping.Direction'Pos (Properties.Text_Direction)), Status);
+      Put (",""direction_name"":", Status);
+      Put_String (Standard.Shaping.Image (Properties.Text_Direction), Status);
       Put (",""script"":", Status);
       Put_U64 (Interfaces.Unsigned_64 (Properties.Script), Status);
       Put (",""language"":", Status);
@@ -297,6 +334,15 @@ is
                  (Tracing.Trace_Event_Family'Pos
                     (Shape_Results.Trace_Family_At (Result, Index))),
                Status);
+         end loop;
+         Put ("]", Status);
+         Put (",""trace_family_names"":[", Status);
+         for Index in 1 .. Shape_Results.Trace_Count (Result) loop
+            if Index > 1 then
+               Put (",", Status);
+            end if;
+
+            Put_String (Tracing.Image (Shape_Results.Trace_Family_At (Result, Index)), Status);
          end loop;
          Put ("]", Status);
          Put (",""trace_ids"":[", Status);

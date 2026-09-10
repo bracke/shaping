@@ -892,8 +892,19 @@ begin
            "warning severity image");
    Assert (Shaping.Errors.Image (Shaping.Errors.Error) = "error",
            "error severity image");
-   Assert (Shaping.Errors.Image (Shaping.Errors.Fatal) = "fatal",
-           "fatal severity image");
+      Assert (Shaping.Errors.Image (Shaping.Errors.Fatal) = "fatal",
+              "fatal severity image");
+   Assert
+     (Shaping.Serialization.Image (Shaping.Serialization.Include_Content)
+      = "include-content",
+      "include content redaction image");
+   Assert
+     (Shaping.Serialization.Image (Shaping.Serialization.Include_Fingerprints_Only)
+      = "include-fingerprints-only",
+      "include fingerprints only redaction image");
+   Assert
+     (Shaping.Serialization.Image (Shaping.Serialization.Redact_Content) = "redact-content",
+      "redact content image");
 
    Assert (Shaping.Tags.Try_Parse ("GSUB", Tag), "tag parses four characters");
    Assert (Shaping.Tags.Image (Tag) = "GSUB", "tag image is canonical");
@@ -7040,6 +7051,31 @@ begin
       Assert
         (Contains
            (JSON_Output (1 .. JSON_Written),
+            """error_code_name"":""ok"""),
+         "shape result json includes error name");
+      Assert
+        (Contains
+           (JSON_Output (1 .. JSON_Written),
+            """redaction"":""include-content"""),
+         "shape result json includes redaction name");
+      Assert
+        (Contains
+           (JSON_Output (1 .. JSON_Written),
+            """selected_pipeline_name"":""generic-opentype"""),
+         "shape result json includes pipeline name");
+      Assert
+        (Contains
+           (JSON_Output (1 .. JSON_Written),
+            """compatibility_profile_name"":""portable"""),
+         "shape result json includes compatibility name");
+      Assert
+        (Contains
+           (JSON_Output (1 .. JSON_Written),
+            """direction_name"":""left-to-right"""),
+         "shape result json includes direction name");
+      Assert
+        (Contains
+           (JSON_Output (1 .. JSON_Written),
             """features"":[{""tag_bytes"":[108,105,103,97],""value"":1"),
          "shape result json includes feature set");
       Assert
@@ -7052,6 +7088,11 @@ begin
            (JSON_Output (1 .. JSON_Written),
             """trace_ids"":[]"),
          "shape result json includes trace ids");
+      Assert
+        (Contains
+           (JSON_Output (1 .. JSON_Written),
+            """trace_family_names"":[]"),
+         "shape result json includes trace family names");
       Status :=
         Shaping.Serialization.Serialize_Shape_Result
           (Result => Shape_Result,
@@ -7087,6 +7128,11 @@ begin
            (Fingerprint_JSON_Output (1 .. Fingerprint_JSON_Written),
             """resource_usage"""),
          "shape result fingerprint json keeps resource usage");
+      Assert
+        (Contains
+           (Fingerprint_JSON_Output (1 .. Fingerprint_JSON_Written),
+            """redaction"":""include-fingerprints-only"""),
+         "shape result fingerprint json records redaction");
       Status :=
         Shaping.Serialization.Serialize_Shape_Result
           (Result => Shape_Result,
@@ -7111,6 +7157,11 @@ begin
            (Redacted_JSON_Output (1 .. Redacted_JSON_Written),
             """resource_usage"""),
          "shape result redacted json keeps resource usage");
+      Assert
+        (Contains
+           (Redacted_JSON_Output (1 .. Redacted_JSON_Written),
+            """redaction"":""redact-content"""),
+         "shape result redacted json records redaction");
       Status :=
         Shaping.Serialization.Serialize_Shape_Result
           (Result => Shape_Result,
@@ -7308,6 +7359,21 @@ begin
            (JSON_Output (1 .. JSON_Written),
             """diagnostics"":[{""id"":3001,""severity"":1,""subsystem"":4"),
          "missing glyph diagnostic json is structured");
+      Assert
+        (Contains
+           (JSON_Output (1 .. JSON_Written),
+            """severity_name"":""warning"""),
+         "missing glyph diagnostic json includes severity name");
+      Assert
+        (Contains
+           (JSON_Output (1 .. JSON_Written),
+            """subsystem_name"":""shaping-run"""),
+         "missing glyph diagnostic json includes subsystem name");
+      Assert
+        (Contains
+           (JSON_Output (1 .. JSON_Written),
+            """error_code_name"":""ok"""),
+         "missing glyph diagnostic json includes error name");
       Assert
         (Contains
            (JSON_Output (1 .. JSON_Written),

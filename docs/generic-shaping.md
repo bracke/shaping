@@ -148,11 +148,13 @@ subsystem names for deterministic diagnostic reports.
 caller-owned storage.  Field order is fixed, numeric values are locale-neutral,
 and resource usage plus diagnostic counts are always included.  In content mode,
 diagnostics are emitted as structured objects containing IDs, severity,
-subsystem, error code, optional table-tag bytes, and optional source ranges.
-Serialized results also include effective segment properties and normalized
-feature entries.  Redaction policies can include full content, include font,
-plan, and text fingerprints only, or redact both glyph content and fingerprints.
-Capacity failure clears the written count.
+subsystem, error code, canonical severity/subsystem/error names, optional
+table-tag bytes, and optional source ranges.  Serialized results also include
+effective segment properties, normalized feature entries, canonical selected
+pipeline, compatibility profile, direction, and redaction-policy names.
+Redaction policies can include full content, include font, plan, and text
+fingerprints only, or redact both glyph content and fingerprints.  Capacity
+failure clears the written count.
 
 ## Failure Model
 

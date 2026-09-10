@@ -1271,6 +1271,15 @@
       "failure_behavior": "structured capacity failure"
     },
     {
+      "id": "INV-SHAPE-JSON-NAMES-001",
+      "statement": "Shape-result JSON includes canonical locale-neutral names for public classifications.",
+      "enforcing_package": "Shaping.Serialization",
+      "aunit_coverage": ["Generic_Shaping_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "structured capacity failure"
+    },
+    {
       "id": "INV-GLYPH-BUFFER-ATOMIC-001",
       "statement": "Range-changing glyph-buffer mutations preflight bounds and capacity before publishing.",
       "enforcing_package": "Shaping.Internal.Glyph_Buffers",

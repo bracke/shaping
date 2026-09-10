@@ -27,7 +27,7 @@
     {"name": "Shaping.Buffers", "role": "shape workspace, cluster-level images, and mutation accounting"},
     {"name": "Shaping.Shape_Results", "role": "immutable shape results, diagnostics, usage, and missing data"},
     {"name": "Shaping.Shaping", "role": "public generic shaping operations, shaping policies, and images"},
-    {"name": "Shaping.Serialization", "role": "canonical shape-result JSON serialization"},
+    {"name": "Shaping.Serialization", "role": "canonical named shape-result JSON serialization"},
     {"name": "Shaping.Tracing", "role": "bounded locale-neutral trace events and images"},
     {"name": "Shaping.Plans", "role": "immutable shaping plan identity foundation"},
     {"name": "Shaping.Text", "role": "text views, encoding images, decoded scalar runs, and clusters"},
