@@ -1141,6 +1141,20 @@ package body Shaping.Fonts is
       return Missing_Glyph;
    end Map_Cmap_Format_14;
 
+   function Image (Status : Mapping_Status) return String is
+   begin
+      case Status is
+         when Mapped =>
+            return "mapped";
+         when Missing_Glyph =>
+            return "missing-glyph";
+         when Font_Invalid =>
+            return "font-invalid";
+         when Unsupported_Mapping =>
+            return "unsupported-mapping";
+      end case;
+   end Image;
+
    function Create (Source : Faces.Face) return Font is
    begin
       return Create (Source, 0);

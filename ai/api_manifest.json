@@ -22,7 +22,7 @@
     {"name": "Shaping.Faces.Fingerprints", "role": "cryptolib-backed face fingerprints"},
     {
       "name": "Shaping.Fonts",
-      "role": "immutable font values, source face, scale, instances, variations, cmap, metrics, and service"
+      "role": "immutable font values, mapping images, scale, variations, cmap, metrics, and service"
     },
     {"name": "Shaping.Buffers", "role": "shape workspace, cluster-level images, and mutation accounting"},
     {"name": "Shaping.Shape_Results", "role": "immutable shape results, diagnostics, usage, and missing data"},

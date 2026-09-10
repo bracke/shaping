@@ -5050,6 +5050,16 @@ begin
          = Shaping.Fonts.Unsupported_Mapping,
          "font nominal mapping status is structured");
       Assert (Glyph = 0, "unsupported nominal mapping clears glyph");
+      Assert (Shaping.Fonts.Image (Shaping.Fonts.Mapped) = "mapped",
+              "font mapped status image");
+      Assert (Shaping.Fonts.Image (Shaping.Fonts.Missing_Glyph) = "missing-glyph",
+              "font missing glyph status image");
+      Assert (Shaping.Fonts.Image (Shaping.Fonts.Font_Invalid) = "font-invalid",
+              "font invalid status image");
+      Assert
+        (Shaping.Fonts.Image (Shaping.Fonts.Unsupported_Mapping)
+         = "unsupported-mapping",
+         "font unsupported mapping status image");
       declare
          Hhea_Payload : aliased Shaping.Byte_Array := [1 .. 36 => 0];
          Hmtx_Payload : aliased Shaping.Byte_Array := [1 .. 12 => 0];

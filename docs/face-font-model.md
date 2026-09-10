@@ -113,7 +113,8 @@ non-default variation-selector mappings and default-UVS fallback to nominal
 glyph mapping.  Unsupported cmap formats continue to report
 `Unsupported_Mapping` until their generated codecs are added.  Nominal glyph
 mapping returns a `Mapping_Status` rather than using glyph zero as the sole
-missing-glyph signal.
+missing-glyph signal.  `Shaping.Fonts.Image` provides canonical
+locale-neutral names for mapping statuses.
 When multiple supported `cmap` subtables are present, a mapped glyph is
 returned immediately; a missing result from one supported subtable does not
 prevent a later supported subtable from mapping the scalar.

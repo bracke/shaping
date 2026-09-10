@@ -22,6 +22,11 @@ is
    type Font_Service_Access is access all Font_Service'Class
      with Storage_Size => 0;
 
+   --  Return the canonical locale-neutral image for a mapping status.
+   --  @param Status Mapping status to image.
+   --  @return Stable mapping-status name.
+   function Image (Status : Mapping_Status) return String;
+
    --  Map one Unicode scalar through a custom font service.
    --  @param Service Font service implementation.
    --  @param Value Unicode scalar value.
