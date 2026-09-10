@@ -462,7 +462,7 @@ is
             Append_Paint_Checked (Parsed, Node, Index, Status);
             return;
 
-         when 16 | 17 =>
+         when 16 | 17 | 18 | 19 =>
             if Natural (Format) = 16
               and then not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Paint_Offset), 8)
             then
@@ -470,6 +470,16 @@ is
                return;
             elsif Natural (Format) = 17
               and then not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Paint_Offset), 12)
+            then
+               Status := Failure;
+               return;
+            elsif Natural (Format) = 18
+              and then not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Paint_Offset), 6)
+            then
+               Status := Failure;
+               return;
+            elsif Natural (Format) = 19
+              and then not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Paint_Offset), 10)
             then
                Status := Failure;
                return;
@@ -481,17 +491,20 @@ is
             end if;
 
             Read_I16_Checked (View, Byte_Count (Paint_Offset + 4), Signed_X, Status);
-            if Shaping.Results.Is_Success (Status) then
+            if Shaping.Results.Is_Success (Status) and then Natural (Format) in 16 | 17 then
                Read_I16_Checked (View, Byte_Count (Paint_Offset + 6), Signed_Y, Status);
+            elsif Shaping.Results.Is_Success (Status) then
+               Signed_Y := Signed_X;
             end if;
             if not Shaping.Results.Is_Success (Status) then
                return;
             end if;
 
             Var_Index_Base := 16#FFFF_FFFF#;
-            if Natural (Format) = 17 then
+            if Natural (Format) in 17 | 19 then
                Shaping.Internal.Byte_Views.Read_U32_BE_Checked
-                 (View, Byte_Count (Paint_Offset + 8), Var_Index_Base, Status);
+                 (View, Byte_Count (Paint_Offset + (if Natural (Format) = 19 then 6 else 8)),
+                  Var_Index_Base, Status);
                if not Shaping.Results.Is_Success (Status) then
                   return;
                end if;
@@ -514,7 +527,11 @@ is
                Translate_X => Shaping.OpenType.Color.Zero_Variable_Value,
                Translate_Y => Shaping.OpenType.Color.Zero_Variable_Value,
                Scale_X => Scalar_Variation (Signed_X, Var_Index_Base, 0),
-               Scale_Y => Scalar_Variation (Signed_Y, Var_Index_Base, 1));
+               Scale_Y =>
+                 Scalar_Variation
+                   (Signed_Y,
+                    Var_Index_Base,
+                    (if Natural (Format) in 18 | 19 then 0 else 1)));
             Append_Paint_Checked (Parsed, Node, Index, Status);
             return;
 
