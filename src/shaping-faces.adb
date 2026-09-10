@@ -256,6 +256,10 @@ package body Shaping.Faces is
         [1 => 16#43#, 2 => 16#50#, 3 => 16#41#, 4 => 16#4C#];
       Max_CPAL_Bytes : constant Table_Length :=
         Table_Length (12 + Generated.OpenType_CPAL.Max_Palettes * 2
+                      + 12
+                      + Generated.OpenType_CPAL.Max_Palettes * 4
+                      + Generated.OpenType_CPAL.Max_Palettes * 2
+                      + Generated.OpenType_CPAL.Max_Palette_Entries * 2
                       + Generated.OpenType_CPAL.Max_Palettes
                       * Generated.OpenType_CPAL.Max_Palette_Entries * 4);
       Info : Table_Info;
@@ -1247,6 +1251,48 @@ package body Shaping.Faces is
       Color := Generated.OpenType_CPAL.Color (Table, Palette, Color_Entry);
       return Results.Success;
    end CPAL_Color;
+
+   function CPAL_Palette_Metadata
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Palette     : Positive;
+      Metadata    : out OpenType.Color.Palette_Metadata) return Results.Status
+   is
+      Table : Generated.OpenType_CPAL.CPAL_Table;
+      Status : Results.Status;
+   begin
+      Metadata := (others => <>);
+      Status := Read_CPAL (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Palette > Generated.OpenType_CPAL.Palette_Count (Table) then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Metadata := Generated.OpenType_CPAL.Palette_Metadata (Table, Palette);
+      return Results.Success;
+   end CPAL_Palette_Metadata;
+
+   function CPAL_Palette_Entry_Label
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Color_Entry : Positive;
+      Label       : out OpenType.Names.Name_ID) return Results.Status
+   is
+      Table : Generated.OpenType_CPAL.CPAL_Table;
+      Status : Results.Status;
+   begin
+      Label := OpenType.Color.No_Palette_Label;
+      Status := Read_CPAL (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Color_Entry > Generated.OpenType_CPAL.Entry_Count (Table) then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Label := Generated.OpenType_CPAL.Palette_Entry_Label (Table, Color_Entry);
+      return Results.Success;
+   end CPAL_Palette_Entry_Label;
 
    function COLR_V0_Layer_Count
      (Item        : Face;

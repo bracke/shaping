@@ -363,6 +363,7 @@
       "assumptions": [
         "Faces use controlled owned/borrowed storage outside SPARK; AUnit covers metadata and views",
         "Public CPAL inspection copies bounded table bytes before generated validation",
+        "Generated CPAL v1 metadata arrays are bounded before labels and palette flags are read",
         "Public COLR v0 inspection copies bounded table bytes before generated validation",
         "Public COLR v1 paint inspection publishes only validated paint node indexes",
         "Generated COLR v1 ClipList exposes sorted non-overlapping validated clip boxes",

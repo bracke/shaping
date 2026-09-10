@@ -1,4 +1,5 @@
 with Interfaces;
+with Shaping.OpenType.Names;
 
 package Shaping.OpenType.Color
   with Pure, SPARK_Mode
@@ -15,6 +16,13 @@ is
       Green : Byte := 0;
       Blue : Byte := 0;
       Alpha : Byte := 0;
+   end record;
+
+   No_Palette_Label : constant Shaping.OpenType.Names.Name_ID := 16#FFFF#;
+
+   type Palette_Metadata is record
+      Type_Flags : Interfaces.Unsigned_32 := 0;
+      Label : Shaping.OpenType.Names.Name_ID := No_Palette_Label;
    end record;
 
    type Variable_Value is record

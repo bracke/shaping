@@ -10,12 +10,27 @@ with Interfaces;
 package body Shaping.Generated.OpenType_CPAL
   with SPARK_Mode
 is
+   use type Interfaces.Unsigned_32;
+
    function Failure return Shaping.Results.Status;
+
+   function Empty_Table return CPAL_Table;
 
    function Failure return Shaping.Results.Status is
    begin
       return Shaping.Results.Failure (Shaping.Errors.Malformed_Font);
    end Failure;
+
+   function Empty_Table return CPAL_Table is
+   begin
+      return
+        (Table_Version => 0,
+         Palettes => 0,
+         Entries => 0,
+         Colors => [others => <>],
+         Metadata => [others => <>],
+         Entry_Labels => [others => Shaping.OpenType.Color.No_Palette_Label]);
+   end Empty_Table;
 
    function Read
      (View  : Shaping.Internal.Byte_Views.Byte_View;
@@ -39,15 +54,21 @@ is
       Color_Record_Count : Natural;
       Color_Records_Offset : Natural;
       Color_Records_Offset_Raw : Interfaces.Unsigned_32;
+      Metadata_Offset : Natural;
+      Palette_Type_Array_Offset_Raw : Interfaces.Unsigned_32 := 0;
+      Palette_Label_Array_Offset_Raw : Interfaces.Unsigned_32 := 0;
+      Entry_Label_Array_Offset_Raw : Interfaces.Unsigned_32 := 0;
+      Palette_Type_Raw : Interfaces.Unsigned_32;
+      Label_Raw : Natural;
       First_Color_Index : Natural;
       Color_Offset : Natural;
       Blue : Byte;
       Green : Byte;
       Red : Byte;
       Alpha : Byte;
-      Parsed : CPAL_Table := (Palettes => 0, Entries => 0, Colors => [others => <>]);
+      Parsed : CPAL_Table := Empty_Table;
    begin
-      Table := (Palettes => 0, Entries => 0, Colors => [others => <>]);
+      Table := Empty_Table;
       if not Shaping.Internal.Byte_Views.Has_Bytes (View, 0, 12) then
          Status := Failure;
          return;
@@ -80,7 +101,7 @@ is
       end if;
       Color_Records_Offset := Natural (Color_Records_Offset_Raw);
 
-      if Version /= 0
+      if Version > 1
         or else Entry_Count_Value = 0
         or else Entry_Count_Value > Max_Palette_Entries
         or else Palette_Count_Value = 0
@@ -98,6 +119,44 @@ is
          return;
       end if;
 
+      Metadata_Offset := 12 + Palette_Count_Value * 2;
+      if Version = 1 then
+         if not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Metadata_Offset), 12) then
+            Status := Failure;
+            return;
+         end if;
+
+         Shaping.Internal.Byte_Views.Read_U32_BE_Checked
+           (View, Byte_Count (Metadata_Offset), Palette_Type_Array_Offset_Raw, Status);
+         if Shaping.Results.Is_Success (Status) then
+            Shaping.Internal.Byte_Views.Read_U32_BE_Checked
+              (View, Byte_Count (Metadata_Offset + 4), Palette_Label_Array_Offset_Raw, Status);
+         end if;
+         if Shaping.Results.Is_Success (Status) then
+            Shaping.Internal.Byte_Views.Read_U32_BE_Checked
+              (View, Byte_Count (Metadata_Offset + 8), Entry_Label_Array_Offset_Raw, Status);
+         end if;
+         if not Shaping.Results.Is_Success (Status) then
+            return;
+         end if;
+
+         if (Palette_Type_Array_Offset_Raw /= 0
+              and then not Shaping.Internal.Byte_Views.Has_Bytes
+                (View, Byte_Count (Palette_Type_Array_Offset_Raw), Byte_Count (Palette_Count_Value * 4)))
+           or else (Palette_Label_Array_Offset_Raw /= 0
+                     and then not Shaping.Internal.Byte_Views.Has_Bytes
+                       (View, Byte_Count (Palette_Label_Array_Offset_Raw),
+                        Byte_Count (Palette_Count_Value * 2)))
+           or else (Entry_Label_Array_Offset_Raw /= 0
+                     and then not Shaping.Internal.Byte_Views.Has_Bytes
+                       (View, Byte_Count (Entry_Label_Array_Offset_Raw),
+                        Byte_Count (Entry_Count_Value * 2)))
+         then
+            Status := Failure;
+            return;
+         end if;
+      end if;
+
       if not Shaping.Internal.Byte_Views.Has_Bytes
         (View, Byte_Count (Color_Records_Offset), Byte_Count (Color_Record_Count * 4))
       then
@@ -105,6 +164,7 @@ is
          return;
       end if;
 
+      Parsed.Table_Version := Version;
       Parsed.Palettes := Palette_Count_Value;
       Parsed.Entries := Entry_Count_Value;
       for Palette in 1 .. Palette_Count_Value loop
@@ -148,11 +208,54 @@ is
             Parsed.Colors ((Palette - 1) * Entry_Count_Value + Color_Index) :=
               (Red => Red, Green => Green, Blue => Blue, Alpha => Alpha);
          end loop;
+
+         if Palette_Type_Array_Offset_Raw /= 0 then
+            Shaping.Internal.Byte_Views.Read_U32_BE_Checked
+              (View,
+               Byte_Count (Natural (Palette_Type_Array_Offset_Raw) + (Palette - 1) * 4),
+               Palette_Type_Raw,
+               Status);
+            if not Shaping.Results.Is_Success (Status) then
+               return;
+            end if;
+            Parsed.Metadata (Palette).Type_Flags := Palette_Type_Raw;
+         end if;
+
+         if Palette_Label_Array_Offset_Raw /= 0 then
+            Shaping.Internal.Byte_Views.Read_U16_BE_Checked
+              (View,
+               Byte_Count (Natural (Palette_Label_Array_Offset_Raw) + (Palette - 1) * 2),
+               Label_Raw,
+               Status);
+            if not Shaping.Results.Is_Success (Status) then
+               return;
+            end if;
+            Parsed.Metadata (Palette).Label := Shaping.OpenType.Names.Name_ID (Label_Raw);
+         end if;
       end loop;
+
+      if Entry_Label_Array_Offset_Raw /= 0 then
+         for Color_Index in 1 .. Entry_Count_Value loop
+            Shaping.Internal.Byte_Views.Read_U16_BE_Checked
+              (View,
+               Byte_Count (Natural (Entry_Label_Array_Offset_Raw) + (Color_Index - 1) * 2),
+               Label_Raw,
+               Status);
+            if not Shaping.Results.Is_Success (Status) then
+               return;
+            end if;
+            Parsed.Entry_Labels (Color_Index) := Shaping.OpenType.Names.Name_ID (Label_Raw);
+         end loop;
+      end if;
 
       Table := Parsed;
       Status := Shaping.Results.Success;
    end Read_Checked;
+
+   function Version (Table : CPAL_Table) return Natural is
+   begin
+      return Table.Table_Version;
+   end Version;
 
    function Palette_Count (Table : CPAL_Table) return Natural is
    begin
@@ -176,4 +279,28 @@ is
 
       return Table.Colors ((Palette - 1) * Table.Entries + Color_Entry);
    end Color;
+
+   function Palette_Metadata
+     (Table   : CPAL_Table;
+      Palette : Positive) return Shaping.OpenType.Color.Palette_Metadata
+   is
+   begin
+      if Palette > Table.Palettes then
+         return (others => <>);
+      end if;
+
+      return Table.Metadata (Palette);
+   end Palette_Metadata;
+
+   function Palette_Entry_Label
+     (Table       : CPAL_Table;
+      Color_Entry : Positive) return Shaping.OpenType.Names.Name_ID
+   is
+   begin
+      if Color_Entry > Table.Entries then
+         return Shaping.OpenType.Color.No_Palette_Label;
+      end if;
+
+      return Table.Entry_Labels (Color_Entry);
+   end Palette_Entry_Label;
 end Shaping.Generated.OpenType_CPAL;

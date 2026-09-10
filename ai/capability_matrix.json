@@ -3453,7 +3453,7 @@
     },
     {
       "id": "CAP-OPENTYPE-CPAL-CODEC",
-      "description": "Generated OpenType 1.9.1 CPAL v0 reader and palette validator",
+      "description": "Generated OpenType 1.9.1 CPAL v0/v1 reader and palette metadata validator",
       "status": "foundation",
       "public_api": [],
       "implementation_packages": ["Shaping.Generated.OpenType_CPAL"],

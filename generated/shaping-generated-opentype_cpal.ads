@@ -6,6 +6,7 @@
 
 with Shaping.Internal.Byte_Views;
 with Shaping.OpenType.Color;
+with Shaping.OpenType.Names;
 with Shaping.Results;
 
 package Shaping.Generated.OpenType_CPAL
@@ -39,6 +40,11 @@ is
    --  @return Palette count.
    function Palette_Count (Table : CPAL_Table) return Natural;
 
+   --  Return the parsed CPAL version.
+   --  @param Table Parsed CPAL table.
+   --  @return CPAL version.
+   function Version (Table : CPAL_Table) return Natural;
+
    --  Return the number of entries in each palette.
    --  @param Table Parsed CPAL table.
    --  @return Entry count.
@@ -54,13 +60,34 @@ is
       Palette     : Positive;
       Color_Entry : Positive) return Shaping.OpenType.Color.Palette_Color;
 
+   --  Return CPAL v1 palette metadata.
+   --  @param Table Parsed CPAL table.
+   --  @param Palette One-based palette index.
+   --  @return Palette metadata, or zero/default metadata when unavailable.
+   function Palette_Metadata
+     (Table   : CPAL_Table;
+      Palette : Positive) return Shaping.OpenType.Color.Palette_Metadata;
+
+   --  Return a CPAL v1 palette-entry label.
+   --  @param Table Parsed CPAL table.
+   --  @param Color_Entry One-based palette entry index.
+   --  @return Name ID, or No_Palette_Label when unavailable.
+   function Palette_Entry_Label
+     (Table       : CPAL_Table;
+      Color_Entry : Positive) return Shaping.OpenType.Names.Name_ID;
+
 private
    type Color_Array is array (Positive range 1 .. Max_Palette_Entries * Max_Palettes)
      of Shaping.OpenType.Color.Palette_Color;
+   type Metadata_Array is array (Positive range 1 .. Max_Palettes) of Shaping.OpenType.Color.Palette_Metadata;
+   type Label_Array is array (Positive range 1 .. Max_Palette_Entries) of Shaping.OpenType.Names.Name_ID;
 
    type CPAL_Table is record
+      Table_Version : Natural range 0 .. 1 := 0;
       Palettes : Natural range 0 .. Max_Palettes := 0;
       Entries : Natural range 0 .. Max_Palette_Entries := 0;
       Colors : Color_Array := [others => <>];
+      Metadata : Metadata_Array := [others => <>];
+      Entry_Labels : Label_Array := [others => Shaping.OpenType.Color.No_Palette_Label];
    end record;
 end Shaping.Generated.OpenType_CPAL;

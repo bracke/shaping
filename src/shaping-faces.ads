@@ -2,6 +2,7 @@ with Ada.Finalization;
 with Interfaces;
 with Shaping.Containers;
 with Shaping.OpenType.Color;
+with Shaping.OpenType.Names;
 with Shaping.OpenType.Variations;
 with Shaping.Results;
 with Shaping.Tags;
@@ -266,6 +267,30 @@ package Shaping.Faces is
       Palette     : Positive;
       Color_Entry : Positive;
       Color       : out OpenType.Color.Palette_Color) return Results.Status;
+
+   --  Return CPAL v1 metadata for one palette.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Palette One-based palette index.
+   --  @param Metadata Palette metadata when successful.
+   --  @return Success when the CPAL table and palette index validate.
+   function CPAL_Palette_Metadata
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Palette     : Positive;
+      Metadata    : out OpenType.Color.Palette_Metadata) return Results.Status;
+
+   --  Return a CPAL v1 palette-entry label name ID.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Color_Entry One-based color entry index.
+   --  @param Label Palette-entry label name ID when successful.
+   --  @return Success when the CPAL table and color-entry index validate.
+   function CPAL_Palette_Entry_Label
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Color_Entry : Positive;
+      Label       : out OpenType.Names.Name_ID) return Results.Status;
 
    --  Return the number of layers for a COLR v0 base glyph.
    --  @param Item Face to inspect.

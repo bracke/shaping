@@ -2451,10 +2451,14 @@ begin
 
    declare
       CPAL_Data : aliased Shaping.Byte_Array := [1 .. 24 => 0];
+      CPAL_V1_Data : aliased Shaping.Byte_Array := [1 .. 44 => 0];
       Broken_CPAL_Data : aliased Shaping.Byte_Array := [1 .. 24 => 0];
       CPAL_Font_Data : aliased Shaping.Byte_Array := [1 .. 52 => 0];
+      CPAL_V1_Font_Data : aliased Shaping.Byte_Array := [1 .. 72 => 0];
       CPAL_Table : Shaping.Generated.OpenType_CPAL.CPAL_Table;
       Color : Shaping.OpenType.Color.Palette_Color;
+      Palette_Metadata : Shaping.OpenType.Color.Palette_Metadata;
+      Palette_Label : Shaping.OpenType.Names.Name_ID;
       CPAL_Face : Shaping.Faces.Face;
       Palette_Count : Natural;
       Palette_Entry_Count : Natural;
@@ -2577,6 +2581,98 @@ begin
       Assert (Shaping.Results.Is_Success (Status), "public cpal color reads");
       Assert (Color = (Red => 16#11#, Green => 16#22#, Blue => 16#33#, Alpha => 16#44#),
               "public cpal color value");
+      declare
+         Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
+           Shaping.Internal.Byte_Writers.Create (CPAL_V1_Data'Unchecked_Access);
+      begin
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "cpal v1 version");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 2);
+         Assert (Shaping.Results.Is_Success (Status), "cpal v1 entries");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "cpal v1 palettes");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 2);
+         Assert (Shaping.Results.Is_Success (Status), "cpal v1 color records");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 26);
+         Assert (Shaping.Results.Is_Success (Status), "cpal v1 color offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "cpal v1 first index");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 34);
+         Assert (Shaping.Results.Is_Success (Status), "cpal v1 type offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 38);
+         Assert (Shaping.Results.Is_Success (Status), "cpal v1 palette label offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 40);
+         Assert (Shaping.Results.Is_Success (Status), "cpal v1 entry label offset");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 16#60#);
+         Assert (Shaping.Results.Is_Success (Status), "cpal v1 blue");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 16#50#);
+         Assert (Shaping.Results.Is_Success (Status), "cpal v1 green");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 16#40#);
+         Assert (Shaping.Results.Is_Success (Status), "cpal v1 red");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 16#70#);
+         Assert (Shaping.Results.Is_Success (Status), "cpal v1 alpha");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 16#66#);
+         Assert (Shaping.Results.Is_Success (Status), "cpal v1 blue second");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 16#55#);
+         Assert (Shaping.Results.Is_Success (Status), "cpal v1 green second");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 16#44#);
+         Assert (Shaping.Results.Is_Success (Status), "cpal v1 red second");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 16#77#);
+         Assert (Shaping.Results.Is_Success (Status), "cpal v1 alpha second");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 3);
+         Assert (Shaping.Results.Is_Success (Status), "cpal v1 palette type");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 300);
+         Assert (Shaping.Results.Is_Success (Status), "cpal v1 palette label");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 301);
+         Assert (Shaping.Results.Is_Success (Status), "cpal v1 entry label one");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 302);
+         Assert (Shaping.Results.Is_Success (Status), "cpal v1 entry label two");
+         Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 44, "cpal v1 fixture length");
+      end;
+
+      Status :=
+        Shaping.Generated.OpenType_CPAL.Read
+          (View => Shaping.Internal.Byte_Views.Borrow (CPAL_V1_Data'Unchecked_Access),
+           Table => CPAL_Table);
+      Assert (Shaping.Results.Is_Success (Status), "generated cpal v1 reads");
+      Assert (Shaping.Generated.OpenType_CPAL.Version (CPAL_Table) = 1,
+              "generated cpal v1 version");
+      Palette_Metadata := Shaping.Generated.OpenType_CPAL.Palette_Metadata (CPAL_Table, 1);
+      Assert (Palette_Metadata.Type_Flags = 3, "generated cpal v1 palette type");
+      Assert (Palette_Metadata.Label = 300, "generated cpal v1 palette label");
+      Palette_Label := Shaping.Generated.OpenType_CPAL.Palette_Entry_Label (CPAL_Table, 2);
+      Assert (Palette_Label = 302, "generated cpal v1 entry label");
+      Status :=
+        Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+          (Output => CPAL_V1_Font_Data'Unchecked_Access,
+           Table_Tag => 16#4350_414C#,
+           Payload => CPAL_V1_Data,
+           Written => Written);
+      Assert (Shaping.Results.Is_Success (Status), "public cpal v1 sfnt builds");
+      Status := Shaping.Faces.From_Owned_Bytes (CPAL_V1_Font_Data'Unchecked_Access, CPAL_Face);
+      Assert (Shaping.Results.Is_Success (Status), "public cpal v1 face validates");
+      Status := Shaping.Faces.CPAL_Palette_Metadata (CPAL_Face, 0, 1, Palette_Metadata);
+      Assert (Shaping.Results.Is_Success (Status), "public cpal v1 metadata reads");
+      Assert (Palette_Metadata.Type_Flags = 3, "public cpal v1 palette type");
+      Assert (Palette_Metadata.Label = 300, "public cpal v1 palette label");
+      Status := Shaping.Faces.CPAL_Palette_Entry_Label (CPAL_Face, 0, 2, Palette_Label);
+      Assert (Shaping.Results.Is_Success (Status), "public cpal v1 entry label reads");
+      Assert (Palette_Label = 302, "public cpal v1 entry label");
+      declare
+         Broken_CPAL_V1_Data : aliased Shaping.Byte_Array := CPAL_V1_Data;
+      begin
+         Broken_CPAL_V1_Data (23) := 16#00#;
+         Broken_CPAL_V1_Data (24) := 16#00#;
+         Broken_CPAL_V1_Data (25) := 16#00#;
+         Broken_CPAL_V1_Data (26) := 16#40#;
+         Status :=
+           Shaping.Generated.OpenType_CPAL.Read
+             (View => Shaping.Internal.Byte_Views.Borrow (Broken_CPAL_V1_Data'Unchecked_Access),
+              Table => CPAL_Table);
+         Assert
+           (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+            "generated cpal v1 rejects bad entry label offset");
+      end;
       declare
          CPAL_WOFF_Payload : aliased Shaping.Byte_Array := [1 .. 64 => 0];
          CPAL_WOFF_Data : aliased Shaping.Byte_Array := [1 .. 160 => 0];

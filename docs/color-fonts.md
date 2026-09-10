@@ -6,19 +6,23 @@ through validated semantic table models and renderer-neutral value records.
 
 ## CPAL
 
-`Shaping.Generated.OpenType_CPAL` reads OpenType 1.9.1 CPAL version 0 palette
-data through checked byte views.  It validates:
+`Shaping.Generated.OpenType_CPAL` reads OpenType 1.9.1 CPAL version 0 and 1
+palette data through checked byte views.  It validates:
 
 * table version;
 * palette count;
 * entries per palette;
 * color-record count;
-* palette-to-color-record bounds.
+* palette-to-color-record bounds;
+* CPAL v1 palette type array bounds;
+* CPAL v1 palette label array bounds;
+* CPAL v1 palette-entry label array bounds.
 
 CPAL color records are exposed as renderer-neutral RGBA values even though the
 font table stores bytes in BGRA order.
-Stable face-level APIs expose the CPAL palette count, entry count, and
-individual colors without requiring public callers to depend on generated
+Stable face-level APIs expose the CPAL palette count, entry count, individual
+colors, CPAL v1 palette type flags, palette label name IDs, and palette-entry
+label name IDs without requiring public callers to depend on generated
 packages.  Face-level inspection reconstructs original table bytes first, so
 compressed WOFF CPAL records use the same generated validator as SFNT records.
 

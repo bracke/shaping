@@ -184,14 +184,14 @@
       "id": "PROV-GEN-OPENTYPE-CPAL",
       "path": "generated/shaping-generated-opentype_cpal.ads",
       "role": "Generated OpenType 1.9.1 CPAL declarations",
-      "sha256": "b2b30dc1253256604b04b1993d0f2a04ba997ed9159d2887821f2785dba9b626",
+      "sha256": "d36cd1c6e0209decd79518167b3288808be185cc327ce92c268958b0fbd86329",
       "digest_status": "verified-by-release-check"
     },
     {
       "id": "PROV-GEN-OPENTYPE-CPAL-BODY",
       "path": "generated/shaping-generated-opentype_cpal.adb",
       "role": "Generated OpenType 1.9.1 CPAL implementation",
-      "sha256": "1644c596d43c974c2998817a4fdfe18179cdc77059dfb8961a7600ffd30412b1",
+      "sha256": "3b9d2d274328a6e3e3076bd94da11acb6ceee0ca243e369be9f056f287603c1e",
       "digest_status": "verified-by-release-check"
     },
     {
