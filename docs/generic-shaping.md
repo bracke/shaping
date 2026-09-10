@@ -139,7 +139,8 @@ glyph mappings are nonfatal, but emit a warning diagnostic with stable ID 3001
 in the `Shaping_Run` subsystem so callers can distinguish clean shaping from a
 successful run that still needs fallback coordination.  Diagnostic records can
 also carry an optional table tag and source range for malformed-font and
-definition validation paths.
+definition validation paths.  `Shaping.Diagnostics.Image` provides canonical
+subsystem names for deterministic diagnostic reports.
 
 ## Serialization
 

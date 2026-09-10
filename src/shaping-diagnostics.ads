@@ -138,6 +138,11 @@ is
    --  @return Last source offset, or zero when unavailable.
    function Source_Last_Of (Item : Diagnostic) return Source_Index;
 
+   --  Return the canonical locale-neutral image for a diagnostic subsystem.
+   --  @param Area Subsystem to image.
+   --  @return Stable subsystem name.
+   function Image (Area : Subsystem) return String;
+
 private
    type Diagnostic is record
       Stored_ID : Diagnostic_ID := 0;

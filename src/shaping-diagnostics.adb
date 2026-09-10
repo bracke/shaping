@@ -148,4 +148,28 @@ is
       return Item.Stored_Source_Last;
    end Source_Last_Of;
 
+   function Image (Area : Subsystem) return String is
+   begin
+      case Area is
+         when Core =>
+            return "core";
+         when Unicode =>
+            return "unicode";
+         when Containers =>
+            return "containers";
+         when OpenType =>
+            return "opentype";
+         when Shaping_Run =>
+            return "shaping-run";
+         when Subsetting =>
+            return "subsetting";
+         when Definitions =>
+            return "definitions";
+         when Generation =>
+            return "generation";
+         when Release =>
+            return "release";
+      end case;
+   end Image;
+
 end Shaping.Diagnostics;

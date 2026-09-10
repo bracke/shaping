@@ -14,7 +14,7 @@
     {"name": "Shaping.Unicode", "role": "Unicode scalar properties, images, and normalization primitives"},
     {"name": "Shaping.Scripts", "role": "Unicode script support and pipeline classification images"},
     {"name": "Shaping.Complex", "role": "complex-script category classification and images"},
-    {"name": "Shaping.Diagnostics", "role": "locale-neutral structured diagnostics and bounded buffers"},
+    {"name": "Shaping.Diagnostics", "role": "locale-neutral structured diagnostics, subsystem images, and buffers"},
     {
       "name": "Shaping.Faces",
       "role": "validated immutable face, container image, table metadata, color, and variation inspection"

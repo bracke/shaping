@@ -8373,6 +8373,24 @@ begin
               "diagnostic source first is retained");
       Assert (Shaping.Diagnostics.Source_Last_Of (Context_Diagnostic) = 31,
               "diagnostic source last is retained");
+      Assert (Shaping.Diagnostics.Image (Shaping.Diagnostics.Core) = "core",
+              "core subsystem image");
+      Assert (Shaping.Diagnostics.Image (Shaping.Diagnostics.Unicode) = "unicode",
+              "unicode subsystem image");
+      Assert (Shaping.Diagnostics.Image (Shaping.Diagnostics.Containers) = "containers",
+              "containers subsystem image");
+      Assert (Shaping.Diagnostics.Image (Shaping.Diagnostics.OpenType) = "opentype",
+              "opentype subsystem image");
+      Assert (Shaping.Diagnostics.Image (Shaping.Diagnostics.Shaping_Run) = "shaping-run",
+              "shaping run subsystem image");
+      Assert (Shaping.Diagnostics.Image (Shaping.Diagnostics.Subsetting) = "subsetting",
+              "subsetting subsystem image");
+      Assert (Shaping.Diagnostics.Image (Shaping.Diagnostics.Definitions) = "definitions",
+              "definitions subsystem image");
+      Assert (Shaping.Diagnostics.Image (Shaping.Diagnostics.Generation) = "generation",
+              "generation subsystem image");
+      Assert (Shaping.Diagnostics.Image (Shaping.Diagnostics.Release) = "release",
+              "release subsystem image");
       Shaping.Diagnostics.Reset (Diagnostics);
       for Diagnostic_Index in 1 .. Shaping.Diagnostics.Max_Diagnostics loop
          Status :=
