@@ -43,6 +43,10 @@ is
       Var_Index_Base : Interfaces.Unsigned_32;
       Element        : Interfaces.Unsigned_32) return Shaping.OpenType.Color.Variable_Value;
 
+   function Variable_Index_Base_Valid
+     (Var_Index_Base : Interfaces.Unsigned_32;
+      Last_Element   : Interfaces.Unsigned_32) return Boolean;
+
    procedure Parse_Paint_Checked
      (View   : Shaping.Internal.Byte_Views.Byte_View;
       Origin : Natural;
@@ -210,6 +214,18 @@ is
             Has_Variation => True);
       end;
    end Scalar_Variation;
+
+   function Variable_Index_Base_Valid
+     (Var_Index_Base : Interfaces.Unsigned_32;
+      Last_Element   : Interfaces.Unsigned_32) return Boolean
+   is
+      use type Interfaces.Unsigned_32;
+
+      No_Variation_Index : constant Interfaces.Unsigned_32 := 16#FFFF_FFFF#;
+   begin
+      return Var_Index_Base = No_Variation_Index
+        or else Var_Index_Base <= Interfaces.Unsigned_32'Last - Last_Element;
+   end Variable_Index_Base_Valid;
 
    procedure Parse_Paint_Checked
      (View   : Shaping.Internal.Byte_Views.Byte_View;
@@ -482,6 +498,9 @@ is
                  (View, Byte_Count (Paint_Offset + 8), Var_Index_Base, Status);
                if not Shaping.Results.Is_Success (Status) then
                   return;
+               elsif not Variable_Index_Base_Valid (Var_Index_Base, 1) then
+                  Status := Failure;
+                  return;
                end if;
             end if;
 
@@ -606,6 +625,17 @@ is
                   Var_Index_Base, Status);
                if not Shaping.Results.Is_Success (Status) then
                   return;
+               elsif not Variable_Index_Base_Valid
+                 (Var_Index_Base,
+                  (case Natural (Format) is
+                      when 17 => 1,
+                      when 19 => 0,
+                      when 21 => 3,
+                      when 23 => 2,
+                      when others => 0))
+               then
+                  Status := Failure;
+                  return;
                end if;
             end if;
 
@@ -711,6 +741,11 @@ is
                   Status);
                if not Shaping.Results.Is_Success (Status) then
                   return;
+               elsif not Variable_Index_Base_Valid
+                 (Var_Index_Base, (if Natural (Format) = 27 then 2 else 0))
+               then
+                  Status := Failure;
+                  return;
                end if;
             end if;
 
@@ -800,6 +835,11 @@ is
                   Var_Index_Base,
                   Status);
                if not Shaping.Results.Is_Success (Status) then
+                  return;
+               elsif not Variable_Index_Base_Valid
+                 (Var_Index_Base, (if Natural (Format) = 31 then 3 else 1))
+               then
+                  Status := Failure;
                   return;
                end if;
             end if;

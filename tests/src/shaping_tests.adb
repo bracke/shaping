@@ -3526,6 +3526,21 @@ begin
          Assert (Shaping.Results.Is_Success (Status), "public colr v1 skew node reads");
          Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_Skew,
                  "public colr v1 skew node kind");
+         declare
+            Broken_Skew_Data : aliased Shaping.Byte_Array := COLR_V1_Skew_Data;
+         begin
+            Broken_Skew_Data (61) := 16#FF#;
+            Broken_Skew_Data (62) := 16#FF#;
+            Broken_Skew_Data (63) := 16#FF#;
+            Broken_Skew_Data (64) := 16#FE#;
+            Status :=
+              Shaping.Generated.OpenType_COLR.Read
+                (View => Shaping.Internal.Byte_Views.Borrow (Broken_Skew_Data'Unchecked_Access),
+                 Table => COLR_Table);
+            Assert
+              (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+               "generated colr v1 skew rejects wrapped variation index");
+         end;
       end;
 
       declare

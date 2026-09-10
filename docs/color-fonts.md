@@ -72,8 +72,9 @@ Centered scale nodes additionally publish variable-aware center X and Y
 coordinates.  PaintVarRotateAroundCenter nodes publish variable-aware F2DOT14
 angles plus variable-aware center coordinates.  PaintVarSkewAroundCenter nodes
 publish variable-aware X and Y skew angles plus center coordinates.
-Composite paint nodes publish source and backdrop paint references plus a
-bounded composite-mode value.
+Variable paint records reject malformed variation-index bases that would wrap
+while deriving per-parameter delta-set indexes.  Composite paint nodes publish
+source and backdrop paint references plus a bounded composite-mode value.
 
 ## SVG
 
