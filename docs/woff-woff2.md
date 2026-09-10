@@ -103,6 +103,11 @@ order and validated against the declared compressed stream bounds.
 `Read_Table_Byte` exposes bounded reads from validated untransformed table
 stream payloads and returns `Unsupported_Format` for transformed records until
 WOFF2 reconstruction is implemented behind the validated face boundary.
+`Shaping.Containers.WOFF2.Reconstruction.Reconstruct_Table` publishes complete
+untransformed table bytes into caller-owned storage after revalidating table
+provenance and capacity.  Transformed records return `Unsupported_Format`
+until the project-owned WOFF2 transform and Brotli path is implemented through
+the Ada `zlib` crate.
 `Has_Readable_Table_Data` reports the same readable-table condition without
 performing a byte read.  Table byte reads reject metadata that no longer
 matches the validated container.

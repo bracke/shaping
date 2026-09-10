@@ -14,9 +14,9 @@ return explicit `Shaping.Results.Status` values.  For WOFF, table views are
 available only for records whose stored and original lengths match; compressed
 records fail with `Unsupported_Format` on the direct table-view path and are
 reconstructed explicitly through `Shaping.Containers.WOFF.Reconstruction`.
-WOFF2 table views are available for untransformed records and fail with
-`Unsupported_Format` for transformed records until the transformed stream
-reconstruction path publishes validated table bytes.
+WOFF2 table views and explicit reconstruction are available for untransformed
+records and fail with `Unsupported_Format` for transformed records until the
+transformed stream reconstruction path publishes validated table bytes.
 Generic face table metadata exposes stored length, original length, transformed
 length, transform version, and predicates for compressed and transformed
 records.  Faces also expose canonical locale-neutral container images for

@@ -24,6 +24,7 @@ with Shaping.Containers;
 with Shaping.Containers.WOFF;
 with Shaping.Containers.WOFF.Reconstruction;
 with Shaping.Containers.WOFF2;
+with Shaping.Containers.WOFF2.Reconstruction;
 with Shaping.Diagnostics;
 with Shaping.Errors;
 with Shaping.Faces;
@@ -9399,8 +9400,49 @@ begin
            "public woff2 table byte read rejects range");
    Assert (Byte_Value = 0, "public woff2 table byte failure clears value");
    declare
+      Reconstructed_Table : Shaping.Byte_Array (1 .. 4) := [others => 0];
+      Short_Reconstructed_Table : Shaping.Byte_Array (1 .. 3) := [others => 0];
+      Written : Natural;
+   begin
+      Status :=
+        Shaping.Containers.WOFF2.Reconstruction.Reconstruct_Table
+          (WOFF2_Data'Unchecked_Access,
+           Public_WOFF2_Table,
+           Reconstructed_Table,
+           Written);
+      Assert (Shaping.Results.Is_Success (Status), "woff2 untransformed table reconstructs");
+      Assert (Written = 4, "woff2 untransformed reconstructed length");
+      Assert (Reconstructed_Table = Payload, "woff2 untransformed reconstructed payload");
+      Status :=
+        Shaping.Containers.WOFF2.Reconstruction.Reconstruct_Table
+          (WOFF2_Data'Unchecked_Access,
+           Public_WOFF2_Table,
+           Short_Reconstructed_Table,
+           Written);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "woff2 untransformed reconstruct rejects short output");
+      Assert (Written = 0, "woff2 untransformed short output clears written");
+
+      declare
+         Original_WOFF2_Table : constant Shaping.Containers.WOFF2.Table_Info := Public_WOFF2_Table;
+         Mutated_WOFF2 : aliased Shaping.Byte_Array := WOFF2_Data;
+      begin
+         Mutated_WOFF2 (49) := 0;
+         Status :=
+           Shaping.Containers.WOFF2.Reconstruction.Reconstruct_Table
+             (Mutated_WOFF2'Unchecked_Access,
+              Original_WOFF2_Table,
+              Reconstructed_Table,
+              Written);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+                 "woff2 untransformed reconstruct rejects stale metadata");
+      end;
+   end;
+   declare
       Original_WOFF2_Table : constant Shaping.Containers.WOFF2.Table_Info := Public_WOFF2_Table;
       WOFF2_With_Transform : aliased Shaping.Byte_Array := WOFF2_Data;
+      Reconstructed_Table : Shaping.Byte_Array (1 .. 4) := [others => 0];
+      Written : Natural;
    begin
       WOFF2_With_Transform (24) := 3;
       WOFF2_With_Transform (49) := 16#41#;
@@ -9431,6 +9473,14 @@ begin
           (WOFF2_With_Transform'Unchecked_Access, Public_WOFF2_Table, 0, Byte_Value);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Unsupported_Format,
               "public woff2 table byte read rejects transformed table");
+      Status :=
+        Shaping.Containers.WOFF2.Reconstruction.Reconstruct_Table
+          (WOFF2_With_Transform'Unchecked_Access,
+           Public_WOFF2_Table,
+           Reconstructed_Table,
+           Written);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Unsupported_Format,
+              "woff2 reconstruction rejects transformed table");
    end;
    Status :=
      Shaping.Containers.WOFF2.Find_Table

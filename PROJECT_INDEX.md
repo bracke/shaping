@@ -73,5 +73,5 @@
   status.
 * `docs/variable-fonts.md`: variable axis, `fvar`, and font coordinate
   foundation.
-* `docs/woff-woff2.md`: WOFF and WOFF2 container validation plus WOFF
-  table reconstruction foundation.
+* `docs/woff-woff2.md`: WOFF and WOFF2 container validation and
+  reconstruction foundation.

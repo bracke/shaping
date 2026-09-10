@@ -97,6 +97,13 @@
       "justification": "WOFF2 public signature and status helper target"
     },
     {
+      "package": "Shaping.Containers.WOFF2.Reconstruction",
+      "proof_level": "flow",
+      "assumptions": [],
+      "unproved_checks": [],
+      "justification": "WOFF2 untransformed reconstruction provenance and result-flow target"
+    },
+    {
       "package": "Shaping.Diagnostics",
       "proof_level": "flow",
       "assumptions": [

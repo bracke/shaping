@@ -32,6 +32,7 @@
     "Shaping.Containers.WOFF",
     "Shaping.Containers.WOFF.Reconstruction",
     "Shaping.Containers.WOFF2",
+    "Shaping.Containers.WOFF2.Reconstruction",
     "Shaping.Subsetting",
     "Shaping.Serialization"
   ]
