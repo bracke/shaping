@@ -1535,6 +1535,32 @@ package body Shaping.Faces is
       return Results.Success;
    end COLR_V1_Delta_Set_Index;
 
+   function COLR_V1_Item_Variation_Store_Counts
+     (Item         : Face;
+      Face_Number  : Face_Index;
+      Axis_Count   : out Natural;
+      Region_Count : out Natural;
+      Data_Count   : out Natural) return Results.Status
+   is
+      Table : Generated.OpenType_COLR.COLR_Table;
+      Status : Results.Status;
+   begin
+      Axis_Count := 0;
+      Region_Count := 0;
+      Data_Count := 0;
+      Status := Read_COLR (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Generated.OpenType_COLR.Version (Table) /= 1 then
+         return Results.Failure (Errors.Unsupported_Format);
+      end if;
+
+      Axis_Count := Generated.OpenType_COLR.Item_Variation_Axis_Count (Table);
+      Region_Count := Generated.OpenType_COLR.Item_Variation_Region_Count (Table);
+      Data_Count := Generated.OpenType_COLR.Item_Variation_Data_Count (Table);
+      return Results.Success;
+   end COLR_V1_Item_Variation_Store_Counts;
+
    function COLR_V1_Clip_Count
      (Item        : Face;
       Face_Number : Face_Index;

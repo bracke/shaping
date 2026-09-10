@@ -17,6 +17,8 @@ is
    Max_Paints : constant Positive := 256;
    Max_Color_Stops : constant Positive := 256;
    Max_Clips : constant Positive := 128;
+   Max_Item_Variation_Data : constant Positive := 16;
+   Max_Item_Variation_Items : constant Positive := 64;
 
    type COLR_Table is private;
 
@@ -146,6 +148,21 @@ is
      (Table : COLR_Table;
       Index : Positive) return Shaping.OpenType.Variations.Delta_Set_Index;
 
+   --  Return the validated COLR v1 ItemVariationStore axis count.
+   --  @param Table Parsed COLR table.
+   --  @return Axis count, or zero when no store is present.
+   function Item_Variation_Axis_Count (Table : COLR_Table) return Natural;
+
+   --  Return the validated COLR v1 ItemVariationStore region count.
+   --  @param Table Parsed COLR table.
+   --  @return Region count, or zero when no store is present.
+   function Item_Variation_Region_Count (Table : COLR_Table) return Natural;
+
+   --  Return the validated COLR v1 ItemVariationData subtable count.
+   --  @param Table Parsed COLR table.
+   --  @return ItemVariationData subtable count, or zero when no store is present.
+   function Item_Variation_Data_Count (Table : COLR_Table) return Natural;
+
    --  Return the number of parsed COLR v1 clip boxes.
    --  @param Table Parsed COLR table.
    --  @return Clip box count.
@@ -184,6 +201,9 @@ private
       Variation_Directory_Record : Shaping.OpenType.Color.COLR_V1_Variation_Directory := (others => <>);
       Delta_Map : Shaping.OpenType.Variations.Delta_Set_Index_Map :=
         Shaping.OpenType.Variations.Empty_Delta_Set_Index_Map;
+      Item_Variation_Axes : Natural range 0 .. Shaping.OpenType.Variations.Max_Variation_Regions := 0;
+      Item_Variation_Regions : Natural range 0 .. Shaping.OpenType.Variations.Max_Variation_Regions := 0;
+      Item_Variation_Data : Natural range 0 .. Max_Item_Variation_Data := 0;
       Base_Records : Base_Array := [others => <>];
       Layer_Records : Layer_Array := [others => <>];
       Layer_Paints : Paint_Index_Array := [others => 0];

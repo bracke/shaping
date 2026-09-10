@@ -38,6 +38,7 @@ validates:
 * COLR v1 clip lists and clip boxes;
 * COLR v1 variation directory offsets;
 * COLR v1 DeltaSetIndexMap format 0 and 1 entries;
+* COLR v1 ItemVariationStore structure;
 * COLR v1 paint node bounds;
 * COLR v1 paint traversal depth.
 
@@ -93,6 +94,9 @@ The COLR v1 variation directory is exposed separately as validated table
 offsets to the DeltaSetIndexMap and ItemVariationStore structures.  When a
 DeltaSetIndexMap is present, formats 0 and 1 are decoded into typed outer and
 inner delta-set indexes with bounded entry counts and reserved-bit validation.
+COLR v1 ItemVariationStore validation covers the store format, region-list
+offset, bounded axis, region, and ItemVariationData counts, F2DOT14 coordinate
+bounds, subtable offsets, and computed delta-row sizes.
 
 ## SVG
 

@@ -393,6 +393,20 @@ package Shaping.Faces is
       Map_Index   : Positive;
       Delta_Set   : out OpenType.Variations.Delta_Set_Index) return Results.Status;
 
+   --  Return validated COLR v1 ItemVariationStore structural counts.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Axis_Count VariationRegionList axis count when successful.
+   --  @param Region_Count VariationRegionList region count when successful.
+   --  @param Data_Count ItemVariationData subtable count when successful.
+   --  @return Success when the COLR v1 table exists and validates.
+   function COLR_V1_Item_Variation_Store_Counts
+     (Item         : Face;
+      Face_Number  : Face_Index;
+      Axis_Count   : out Natural;
+      Region_Count : out Natural;
+      Data_Count   : out Natural) return Results.Status;
+
    --  Return the number of validated COLR v1 clip boxes.
    --  @param Item Face to inspect.
    --  @param Face_Number Zero-based face index.

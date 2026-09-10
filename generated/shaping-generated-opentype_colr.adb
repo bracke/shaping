@@ -91,6 +91,12 @@ is
       Parsed : in out COLR_Table;
       Status : out Shaping.Results.Status);
 
+   procedure Read_Item_Variation_Store_Checked
+     (View   : Shaping.Internal.Byte_Views.Byte_View;
+      Offset : Natural;
+      Parsed : in out COLR_Table;
+      Status : out Shaping.Results.Status);
+
    procedure Read_V0_Checked
      (View        : Shaping.Internal.Byte_Views.Byte_View;
       Base_Count  : Natural;
@@ -121,6 +127,9 @@ is
          Clips => 0,
          Variation_Directory_Record => (others => <>),
          Delta_Map => Shaping.OpenType.Variations.Empty_Delta_Set_Index_Map,
+         Item_Variation_Axes => 0,
+         Item_Variation_Regions => 0,
+         Item_Variation_Data => 0,
          Base_Records => [others => <>],
          Layer_Records => [others => <>],
          Layer_Paints => [others => 0],
@@ -1697,6 +1706,163 @@ is
       Status := Shaping.Results.Success;
    end Read_Delta_Set_Index_Map_Checked;
 
+   procedure Read_Item_Variation_Store_Checked
+     (View   : Shaping.Internal.Byte_Views.Byte_View;
+      Offset : Natural;
+      Parsed : in out COLR_Table;
+      Status : out Shaping.Results.Status)
+   is
+      Format : Natural;
+      Region_List_Offset_Raw : Interfaces.Unsigned_32;
+      Region_List_Offset : Natural;
+      Data_Count : Natural := 0;
+      Axis_Count : Natural;
+      Region_Count : Natural := 0;
+      Data_Offset_Raw : Interfaces.Unsigned_32;
+      Data_Offset : Natural;
+      Item_Count : Natural;
+      Word_Delta_Count_Raw : Natural := 0;
+      Word_Delta_Count : Natural;
+      Region_Index_Count : Natural := 0;
+      Row_Size : Natural;
+      Coordinate : Integer;
+   begin
+      if Offset = 0 then
+         Status := Shaping.Results.Success;
+         return;
+      elsif not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Offset), 8) then
+         Status := Failure;
+         return;
+      end if;
+
+      Shaping.Internal.Byte_Views.Read_U16_BE_Checked (View, Byte_Count (Offset), Format, Status);
+      if not Shaping.Results.Is_Success (Status) then
+         return;
+      elsif Format /= 1 then
+         Status := Failure;
+         return;
+      end if;
+
+      Shaping.Internal.Byte_Views.Read_U32_BE_Checked
+        (View, Byte_Count (Offset + 2), Region_List_Offset_Raw, Status);
+      if Shaping.Results.Is_Success (Status) then
+         Shaping.Internal.Byte_Views.Read_U16_BE_Checked
+           (View, Byte_Count (Offset + 6), Data_Count, Status);
+      end if;
+      if not Shaping.Results.Is_Success (Status) then
+         return;
+      elsif Data_Count > Max_Item_Variation_Data then
+         Status := Failure;
+         return;
+      end if;
+
+      Region_List_Offset := Natural (Region_List_Offset_Raw);
+      if Region_List_Offset = 0
+        or else not Shaping.Internal.Byte_Views.Has_Bytes
+          (View, Byte_Count (Offset + Region_List_Offset), 4)
+        or else not Shaping.Internal.Byte_Views.Has_Bytes
+          (View, Byte_Count (Offset + 8), Byte_Count (Data_Count * 4))
+      then
+         Status := Failure;
+         return;
+      end if;
+
+      Shaping.Internal.Byte_Views.Read_U16_BE_Checked
+        (View, Byte_Count (Offset + Region_List_Offset), Axis_Count, Status);
+      if Shaping.Results.Is_Success (Status) then
+         Shaping.Internal.Byte_Views.Read_U16_BE_Checked
+           (View, Byte_Count (Offset + Region_List_Offset + 2), Region_Count, Status);
+      end if;
+      if not Shaping.Results.Is_Success (Status) then
+         return;
+      elsif Axis_Count > Shaping.OpenType.Variations.Max_Variation_Regions
+        or else Region_Count > Shaping.OpenType.Variations.Max_Variation_Regions
+        or else not Shaping.Internal.Byte_Views.Has_Bytes
+          (View,
+           Byte_Count (Offset + Region_List_Offset + 4),
+           Byte_Count (Axis_Count * Region_Count * 6))
+      then
+         Status := Failure;
+         return;
+      end if;
+
+      if Axis_Count * Region_Count > 0 then
+         for Coordinate_Index in 0 .. Axis_Count * Region_Count * 3 - 1 loop
+            Read_I16_Checked
+              (View,
+               Byte_Count (Offset + Region_List_Offset + 4 + Coordinate_Index * 2),
+               Coordinate,
+               Status);
+            if not Shaping.Results.Is_Success (Status) then
+               return;
+            elsif Coordinate < -16#4000# or else Coordinate > 16#4000# then
+               Status := Failure;
+               return;
+            end if;
+         end loop;
+      end if;
+
+      for Index in 1 .. Data_Count loop
+         Shaping.Internal.Byte_Views.Read_U32_BE_Checked
+           (View, Byte_Count (Offset + 8 + (Index - 1) * 4), Data_Offset_Raw, Status);
+         if not Shaping.Results.Is_Success (Status) then
+            return;
+         end if;
+
+         Data_Offset := Natural (Data_Offset_Raw);
+         if Data_Offset = 0
+           or else not Shaping.Internal.Byte_Views.Has_Bytes
+             (View, Byte_Count (Offset + Data_Offset), 6)
+         then
+            Status := Failure;
+            return;
+         end if;
+
+         Shaping.Internal.Byte_Views.Read_U16_BE_Checked
+           (View, Byte_Count (Offset + Data_Offset), Item_Count, Status);
+         if Shaping.Results.Is_Success (Status) then
+            Shaping.Internal.Byte_Views.Read_U16_BE_Checked
+              (View, Byte_Count (Offset + Data_Offset + 2), Word_Delta_Count_Raw, Status);
+         end if;
+         if Shaping.Results.Is_Success (Status) then
+            Shaping.Internal.Byte_Views.Read_U16_BE_Checked
+              (View, Byte_Count (Offset + Data_Offset + 4), Region_Index_Count, Status);
+         end if;
+         if not Shaping.Results.Is_Success (Status) then
+            return;
+         end if;
+
+         Word_Delta_Count := Word_Delta_Count_Raw mod 16#8000#;
+         if Item_Count > Max_Item_Variation_Items
+           or else Region_Index_Count > Shaping.OpenType.Variations.Max_Variation_Regions
+           or else Word_Delta_Count > Region_Index_Count
+         then
+            Status := Failure;
+            return;
+         end if;
+
+         if Word_Delta_Count_Raw >= 16#8000# then
+            Row_Size := 2 * (Region_Index_Count + Word_Delta_Count);
+         else
+            Row_Size := Region_Index_Count + Word_Delta_Count;
+         end if;
+
+         if not Shaping.Internal.Byte_Views.Has_Bytes
+           (View,
+            Byte_Count (Offset + Data_Offset + 6),
+            Byte_Count (Region_Index_Count * 2 + Item_Count * Row_Size))
+         then
+            Status := Failure;
+            return;
+         end if;
+      end loop;
+
+      Parsed.Item_Variation_Axes := Axis_Count;
+      Parsed.Item_Variation_Regions := Region_Count;
+      Parsed.Item_Variation_Data := Data_Count;
+      Status := Shaping.Results.Success;
+   end Read_Item_Variation_Store_Checked;
+
    procedure Read_V0_Checked
      (View        : Shaping.Internal.Byte_Views.Byte_View;
       Base_Count  : Natural;
@@ -1926,6 +2092,12 @@ is
 
       Read_Delta_Set_Index_Map_Checked
         (View, Natural (Var_Index_Map_Offset_Raw), Parsed, Status);
+      if not Shaping.Results.Is_Success (Status) then
+         return;
+      end if;
+
+      Read_Item_Variation_Store_Checked
+        (View, Natural (Var_Store_Offset_Raw), Parsed, Status);
       if not Shaping.Results.Is_Success (Status) then
          return;
       end if;
@@ -2161,6 +2333,21 @@ is
    begin
       return Shaping.OpenType.Variations.Delta_Set_Index_At (Table.Delta_Map, Index);
    end Delta_Set_Index;
+
+   function Item_Variation_Axis_Count (Table : COLR_Table) return Natural is
+   begin
+      return Table.Item_Variation_Axes;
+   end Item_Variation_Axis_Count;
+
+   function Item_Variation_Region_Count (Table : COLR_Table) return Natural is
+   begin
+      return Table.Item_Variation_Regions;
+   end Item_Variation_Region_Count;
+
+   function Item_Variation_Data_Count (Table : COLR_Table) return Natural is
+   begin
+      return Table.Item_Variation_Data;
+   end Item_Variation_Data_Count;
 
    function Clip_Count (Table : COLR_Table) return Natural is
    begin
