@@ -3968,7 +3968,7 @@
     },
     {
       "id": "CAP-FONT-POST-GLYPH-NAMES",
-      "description": "Bounded post 2.0 glyph-name lookup with custom and standard ASCII names",
+      "description": "Bounded post 1.0 and 2.0 glyph-name lookup",
       "status": "foundation",
       "public_api": ["Shaping.Fonts", "Shaping.OpenType.Names"],
       "implementation_packages": ["Shaping.Fonts"],

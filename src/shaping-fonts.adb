@@ -520,6 +520,326 @@ package body Shaping.Fonts is
             return Copy_Name ("braceright", Output, Written);
          when 97 =>
             return Copy_Name ("asciitilde", Output, Written);
+         when 98 =>
+            return Copy_Name ("Adieresis", Output, Written);
+         when 99 =>
+            return Copy_Name ("Aring", Output, Written);
+         when 100 =>
+            return Copy_Name ("Ccedilla", Output, Written);
+         when 101 =>
+            return Copy_Name ("Eacute", Output, Written);
+         when 102 =>
+            return Copy_Name ("Ntilde", Output, Written);
+         when 103 =>
+            return Copy_Name ("Odieresis", Output, Written);
+         when 104 =>
+            return Copy_Name ("Udieresis", Output, Written);
+         when 105 =>
+            return Copy_Name ("aacute", Output, Written);
+         when 106 =>
+            return Copy_Name ("agrave", Output, Written);
+         when 107 =>
+            return Copy_Name ("acircumflex", Output, Written);
+         when 108 =>
+            return Copy_Name ("adieresis", Output, Written);
+         when 109 =>
+            return Copy_Name ("atilde", Output, Written);
+         when 110 =>
+            return Copy_Name ("aring", Output, Written);
+         when 111 =>
+            return Copy_Name ("ccedilla", Output, Written);
+         when 112 =>
+            return Copy_Name ("eacute", Output, Written);
+         when 113 =>
+            return Copy_Name ("egrave", Output, Written);
+         when 114 =>
+            return Copy_Name ("ecircumflex", Output, Written);
+         when 115 =>
+            return Copy_Name ("edieresis", Output, Written);
+         when 116 =>
+            return Copy_Name ("iacute", Output, Written);
+         when 117 =>
+            return Copy_Name ("igrave", Output, Written);
+         when 118 =>
+            return Copy_Name ("icircumflex", Output, Written);
+         when 119 =>
+            return Copy_Name ("idieresis", Output, Written);
+         when 120 =>
+            return Copy_Name ("ntilde", Output, Written);
+         when 121 =>
+            return Copy_Name ("oacute", Output, Written);
+         when 122 =>
+            return Copy_Name ("ograve", Output, Written);
+         when 123 =>
+            return Copy_Name ("ocircumflex", Output, Written);
+         when 124 =>
+            return Copy_Name ("odieresis", Output, Written);
+         when 125 =>
+            return Copy_Name ("otilde", Output, Written);
+         when 126 =>
+            return Copy_Name ("uacute", Output, Written);
+         when 127 =>
+            return Copy_Name ("ugrave", Output, Written);
+         when 128 =>
+            return Copy_Name ("ucircumflex", Output, Written);
+         when 129 =>
+            return Copy_Name ("udieresis", Output, Written);
+         when 130 =>
+            return Copy_Name ("dagger", Output, Written);
+         when 131 =>
+            return Copy_Name ("degree", Output, Written);
+         when 132 =>
+            return Copy_Name ("cent", Output, Written);
+         when 133 =>
+            return Copy_Name ("sterling", Output, Written);
+         when 134 =>
+            return Copy_Name ("section", Output, Written);
+         when 135 =>
+            return Copy_Name ("bullet", Output, Written);
+         when 136 =>
+            return Copy_Name ("paragraph", Output, Written);
+         when 137 =>
+            return Copy_Name ("germandbls", Output, Written);
+         when 138 =>
+            return Copy_Name ("registered", Output, Written);
+         when 139 =>
+            return Copy_Name ("copyright", Output, Written);
+         when 140 =>
+            return Copy_Name ("trademark", Output, Written);
+         when 141 =>
+            return Copy_Name ("acute", Output, Written);
+         when 142 =>
+            return Copy_Name ("dieresis", Output, Written);
+         when 143 =>
+            return Copy_Name ("notequal", Output, Written);
+         when 144 =>
+            return Copy_Name ("AE", Output, Written);
+         when 145 =>
+            return Copy_Name ("Oslash", Output, Written);
+         when 146 =>
+            return Copy_Name ("infinity", Output, Written);
+         when 147 =>
+            return Copy_Name ("plusminus", Output, Written);
+         when 148 =>
+            return Copy_Name ("lessequal", Output, Written);
+         when 149 =>
+            return Copy_Name ("greaterequal", Output, Written);
+         when 150 =>
+            return Copy_Name ("yen", Output, Written);
+         when 151 =>
+            return Copy_Name ("mu", Output, Written);
+         when 152 =>
+            return Copy_Name ("partialdiff", Output, Written);
+         when 153 =>
+            return Copy_Name ("summation", Output, Written);
+         when 154 =>
+            return Copy_Name ("product", Output, Written);
+         when 155 =>
+            return Copy_Name ("pi", Output, Written);
+         when 156 =>
+            return Copy_Name ("integral", Output, Written);
+         when 157 =>
+            return Copy_Name ("ordfeminine", Output, Written);
+         when 158 =>
+            return Copy_Name ("ordmasculine", Output, Written);
+         when 159 =>
+            return Copy_Name ("Omega", Output, Written);
+         when 160 =>
+            return Copy_Name ("ae", Output, Written);
+         when 161 =>
+            return Copy_Name ("oslash", Output, Written);
+         when 162 =>
+            return Copy_Name ("questiondown", Output, Written);
+         when 163 =>
+            return Copy_Name ("exclamdown", Output, Written);
+         when 164 =>
+            return Copy_Name ("logicalnot", Output, Written);
+         when 165 =>
+            return Copy_Name ("radical", Output, Written);
+         when 166 =>
+            return Copy_Name ("florin", Output, Written);
+         when 167 =>
+            return Copy_Name ("approxequal", Output, Written);
+         when 168 =>
+            return Copy_Name ("Delta", Output, Written);
+         when 169 =>
+            return Copy_Name ("guillemotleft", Output, Written);
+         when 170 =>
+            return Copy_Name ("guillemotright", Output, Written);
+         when 171 =>
+            return Copy_Name ("ellipsis", Output, Written);
+         when 172 =>
+            return Copy_Name ("nonbreakingspace", Output, Written);
+         when 173 =>
+            return Copy_Name ("Agrave", Output, Written);
+         when 174 =>
+            return Copy_Name ("Atilde", Output, Written);
+         when 175 =>
+            return Copy_Name ("Otilde", Output, Written);
+         when 176 =>
+            return Copy_Name ("OE", Output, Written);
+         when 177 =>
+            return Copy_Name ("oe", Output, Written);
+         when 178 =>
+            return Copy_Name ("endash", Output, Written);
+         when 179 =>
+            return Copy_Name ("emdash", Output, Written);
+         when 180 =>
+            return Copy_Name ("quotedblleft", Output, Written);
+         when 181 =>
+            return Copy_Name ("quotedblright", Output, Written);
+         when 182 =>
+            return Copy_Name ("quoteleft", Output, Written);
+         when 183 =>
+            return Copy_Name ("quoteright", Output, Written);
+         when 184 =>
+            return Copy_Name ("divide", Output, Written);
+         when 185 =>
+            return Copy_Name ("lozenge", Output, Written);
+         when 186 =>
+            return Copy_Name ("ydieresis", Output, Written);
+         when 187 =>
+            return Copy_Name ("Ydieresis", Output, Written);
+         when 188 =>
+            return Copy_Name ("fraction", Output, Written);
+         when 189 =>
+            return Copy_Name ("currency", Output, Written);
+         when 190 =>
+            return Copy_Name ("guilsinglleft", Output, Written);
+         when 191 =>
+            return Copy_Name ("guilsinglright", Output, Written);
+         when 192 =>
+            return Copy_Name ("fi", Output, Written);
+         when 193 =>
+            return Copy_Name ("fl", Output, Written);
+         when 194 =>
+            return Copy_Name ("daggerdbl", Output, Written);
+         when 195 =>
+            return Copy_Name ("periodcentered", Output, Written);
+         when 196 =>
+            return Copy_Name ("quotesinglbase", Output, Written);
+         when 197 =>
+            return Copy_Name ("quotedblbase", Output, Written);
+         when 198 =>
+            return Copy_Name ("perthousand", Output, Written);
+         when 199 =>
+            return Copy_Name ("Acircumflex", Output, Written);
+         when 200 =>
+            return Copy_Name ("Ecircumflex", Output, Written);
+         when 201 =>
+            return Copy_Name ("Aacute", Output, Written);
+         when 202 =>
+            return Copy_Name ("Edieresis", Output, Written);
+         when 203 =>
+            return Copy_Name ("Egrave", Output, Written);
+         when 204 =>
+            return Copy_Name ("Iacute", Output, Written);
+         when 205 =>
+            return Copy_Name ("Icircumflex", Output, Written);
+         when 206 =>
+            return Copy_Name ("Idieresis", Output, Written);
+         when 207 =>
+            return Copy_Name ("Igrave", Output, Written);
+         when 208 =>
+            return Copy_Name ("Oacute", Output, Written);
+         when 209 =>
+            return Copy_Name ("Ocircumflex", Output, Written);
+         when 210 =>
+            return Copy_Name ("apple", Output, Written);
+         when 211 =>
+            return Copy_Name ("Ograve", Output, Written);
+         when 212 =>
+            return Copy_Name ("Uacute", Output, Written);
+         when 213 =>
+            return Copy_Name ("Ucircumflex", Output, Written);
+         when 214 =>
+            return Copy_Name ("Ugrave", Output, Written);
+         when 215 =>
+            return Copy_Name ("dotlessi", Output, Written);
+         when 216 =>
+            return Copy_Name ("circumflex", Output, Written);
+         when 217 =>
+            return Copy_Name ("tilde", Output, Written);
+         when 218 =>
+            return Copy_Name ("macron", Output, Written);
+         when 219 =>
+            return Copy_Name ("breve", Output, Written);
+         when 220 =>
+            return Copy_Name ("dotaccent", Output, Written);
+         when 221 =>
+            return Copy_Name ("ring", Output, Written);
+         when 222 =>
+            return Copy_Name ("cedilla", Output, Written);
+         when 223 =>
+            return Copy_Name ("hungarumlaut", Output, Written);
+         when 224 =>
+            return Copy_Name ("ogonek", Output, Written);
+         when 225 =>
+            return Copy_Name ("caron", Output, Written);
+         when 226 =>
+            return Copy_Name ("Lslash", Output, Written);
+         when 227 =>
+            return Copy_Name ("lslash", Output, Written);
+         when 228 =>
+            return Copy_Name ("Scaron", Output, Written);
+         when 229 =>
+            return Copy_Name ("scaron", Output, Written);
+         when 230 =>
+            return Copy_Name ("Zcaron", Output, Written);
+         when 231 =>
+            return Copy_Name ("zcaron", Output, Written);
+         when 232 =>
+            return Copy_Name ("brokenbar", Output, Written);
+         when 233 =>
+            return Copy_Name ("Eth", Output, Written);
+         when 234 =>
+            return Copy_Name ("eth", Output, Written);
+         when 235 =>
+            return Copy_Name ("Yacute", Output, Written);
+         when 236 =>
+            return Copy_Name ("yacute", Output, Written);
+         when 237 =>
+            return Copy_Name ("Thorn", Output, Written);
+         when 238 =>
+            return Copy_Name ("thorn", Output, Written);
+         when 239 =>
+            return Copy_Name ("minus", Output, Written);
+         when 240 =>
+            return Copy_Name ("multiply", Output, Written);
+         when 241 =>
+            return Copy_Name ("onesuperior", Output, Written);
+         when 242 =>
+            return Copy_Name ("twosuperior", Output, Written);
+         when 243 =>
+            return Copy_Name ("threesuperior", Output, Written);
+         when 244 =>
+            return Copy_Name ("onehalf", Output, Written);
+         when 245 =>
+            return Copy_Name ("onequarter", Output, Written);
+         when 246 =>
+            return Copy_Name ("threequarters", Output, Written);
+         when 247 =>
+            return Copy_Name ("franc", Output, Written);
+         when 248 =>
+            return Copy_Name ("Gbreve", Output, Written);
+         when 249 =>
+            return Copy_Name ("gbreve", Output, Written);
+         when 250 =>
+            return Copy_Name ("Idotaccent", Output, Written);
+         when 251 =>
+            return Copy_Name ("Scedilla", Output, Written);
+         when 252 =>
+            return Copy_Name ("scedilla", Output, Written);
+         when 253 =>
+            return Copy_Name ("Cacute", Output, Written);
+         when 254 =>
+            return Copy_Name ("cacute", Output, Written);
+         when 255 =>
+            return Copy_Name ("Ccaron", Output, Written);
+         when 256 =>
+            return Copy_Name ("ccaron", Output, Written);
+         when 257 =>
+            return Copy_Name ("dcroat", Output, Written);
          when others =>
             Written := 0;
             return Results.Failure (Errors.Unsupported_Format);
@@ -2258,7 +2578,7 @@ package body Shaping.Fonts is
       Status := Faces.Find_Table (Item.Source_Face, Item.Source_Index, Post_Tag, Post_Info);
       if not Results.Is_Success (Status) then
          return Status;
-      elsif Faces.Original_Length (Post_Info) < 34 then
+      elsif Faces.Original_Length (Post_Info) < 32 then
          return Results.Failure (Errors.Malformed_Font);
       end if;
 
@@ -2275,8 +2595,16 @@ package body Shaping.Fonts is
          Status := Read_U32_BE (Post_View, 0, Format);
          if not Results.Is_Success (Status) then
             return Status;
+         elsif Format = 16#0001_0000# then
+            if Glyph_Number > 257 then
+               return Results.Failure (Errors.Malformed_Font);
+            end if;
+
+            return Standard_Glyph_Name (Natural (Glyph), Output, Written);
          elsif Format /= 16#0002_0000# then
             return Results.Failure (Errors.Unsupported_Format);
+         elsif Faces.Original_Length (Post_Info) < 34 then
+            return Results.Failure (Errors.Malformed_Font);
          end if;
 
          Status := Read_U16_BE (Post_View, 32, Glyph_Count);

@@ -6161,16 +6161,19 @@ begin
          end;
       end;
       declare
-         Standard_Post_Payload : aliased Shaping.Byte_Array := [1 .. 38 => 0];
-         Standard_Post_Font_Data : aliased Shaping.Byte_Array := [1 .. 68 => 0];
+         Standard_Post_Payload : aliased Shaping.Byte_Array := [1 .. 42 => 0];
+         Standard_Post_Font_Data : aliased Shaping.Byte_Array := [1 .. 72 => 0];
          Standard_Post_Font : Shaping.Fonts.Font;
          Name_Output : String (1 .. 16);
          Name_Written : Natural;
       begin
          Standard_Post_Payload (2) := 2;
-         Standard_Post_Payload (34) := 2;
+         Standard_Post_Payload (34) := 4;
          Standard_Post_Payload (36) := 19;
          Standard_Post_Payload (38) := 97;
+         Standard_Post_Payload (40) := 16#CD#;
+         Standard_Post_Payload (41) := 1;
+         Standard_Post_Payload (42) := 1;
          Status :=
            Shaping.Internal.Synthetic_SFNT.Build_Single_Table
              (Output => Standard_Post_Font_Data'Unchecked_Access,
@@ -6187,6 +6190,38 @@ begin
          Status := Shaping.Fonts.Glyph_Name (Standard_Post_Font, 1, Name_Output, Name_Written);
          Assert (Shaping.Results.Is_Success (Status), "font post asciitilde standard name reads");
          Assert (Name_Output (1 .. Name_Written) = "asciitilde", "font post asciitilde standard name");
+         Status := Shaping.Fonts.Glyph_Name (Standard_Post_Font, 2, Name_Output, Name_Written);
+         Assert (Shaping.Results.Is_Success (Status), "font post icircumflex standard name reads");
+         Assert (Name_Output (1 .. Name_Written) = "Icircumflex", "font post icircumflex standard name");
+         Status := Shaping.Fonts.Glyph_Name (Standard_Post_Font, 3, Name_Output, Name_Written);
+         Assert (Shaping.Results.Is_Success (Status), "font post dcroat standard name reads");
+         Assert (Name_Output (1 .. Name_Written) = "dcroat", "font post dcroat standard name");
+      end;
+      declare
+         Format_One_Post_Payload : aliased Shaping.Byte_Array := [1 .. 32 => 0];
+         Format_One_Post_Font_Data : aliased Shaping.Byte_Array := [1 .. 60 => 0];
+         Format_One_Post_Font : Shaping.Fonts.Font;
+         Name_Output : String (1 .. 16);
+         Name_Written : Natural;
+      begin
+         Format_One_Post_Payload (2) := 1;
+         Status :=
+           Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+             (Output => Format_One_Post_Font_Data'Unchecked_Access,
+              Table_Tag => 16#706F_7374#,
+              Payload => Format_One_Post_Payload,
+              Written => Written);
+         Assert (Shaping.Results.Is_Success (Status), "font post format 1 sfnt builds");
+         Status := Shaping.Faces.From_Owned_Bytes (Format_One_Post_Font_Data'Unchecked_Access, Face);
+         Assert (Shaping.Results.Is_Success (Status), "font post format 1 face validates");
+         Format_One_Post_Font := Shaping.Fonts.Create (Face);
+         Status := Shaping.Fonts.Glyph_Name (Format_One_Post_Font, 257, Name_Output, Name_Written);
+         Assert (Shaping.Results.Is_Success (Status), "font post format 1 standard name reads");
+         Assert (Name_Output (1 .. Name_Written) = "dcroat", "font post format 1 standard name");
+         Status := Shaping.Fonts.Glyph_Name (Format_One_Post_Font, 258, Name_Output, Name_Written);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+                 "font post format 1 rejects glyph beyond standard set");
+         Assert (Name_Written = 0, "font post format 1 rejected name clears written");
       end;
       declare
          Post_Payload : aliased Shaping.Byte_Array := [1 .. 41 => 0];
