@@ -254,6 +254,15 @@
       "failure_behavior": "zero written bytes with structured failure status"
     },
     {
+      "id": "INV-SUBSETTING-TABLE-RECONSTRUCTION-001",
+      "statement": "Subset output estimates, checksums, and payloads use reconstructed original table bytes.",
+      "enforcing_package": "Shaping.Subsetting",
+      "aunit_coverage": ["Subset_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "structured failure before publishing a successful subset result"
+    },
+    {
       "id": "INV-FACE-TABLE-METADATA-001",
       "statement": "Face table metadata preserves stored, original, transformed, and transform-version values.",
       "enforcing_package": "Shaping.Faces",

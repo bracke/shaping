@@ -690,25 +690,18 @@ package body Shaping.Subsetting is
       Value  : out Interfaces.Unsigned_32) return Results.Status
      with SPARK_Mode => Off
    is
-      View : Faces.Table_View;
-      Length_Value : constant Table_Length := Faces.Length (Info);
+      Length_Value : constant Table_Length := Faces.Original_Length (Info);
       Buffer : Byte_Array (1 .. Natural (Length_Value));
       Status : Results.Status;
-      Byte_Value : Byte;
+      Written : Natural;
    begin
       Value := 0;
-      Status := Faces.Table_Data (Source, Info, View);
+      Status := Faces.Reconstruct_Table_Data (Source, Info, Buffer, Written);
       if not Results.Is_Success (Status) then
          return Status;
+      elsif Written /= Buffer'Length then
+         return Results.Failure (Errors.Malformed_Font);
       end if;
-
-      for Offset in 0 .. Natural (Length_Value) - 1 loop
-         Status := Faces.Read_Byte (View, Table_Offset (Offset), Byte_Value);
-         if not Results.Is_Success (Status) then
-            return Status;
-         end if;
-         Buffer (Buffer'First + Offset) := Byte_Value;
-      end loop;
 
       if Faces.Tag (Info) = Tag_Head and then Buffer'Length >= 12 then
          Buffer (Buffer'First + 8) := 0;
@@ -744,28 +737,19 @@ package body Shaping.Subsetting is
       Writer : in out Internal.Byte_Writers.Byte_Writer) return Results.Status
      with SPARK_Mode => Off
    is
-      View : Faces.Table_View;
+      Length_Value : constant Table_Length := Faces.Original_Length (Info);
+      Buffer : Byte_Array (1 .. Natural (Length_Value));
       Status : Results.Status;
-      Byte_Value : Byte;
+      Written : Natural;
    begin
-      Status := Faces.Table_Data (Source, Info, View);
+      Status := Faces.Reconstruct_Table_Data (Source, Info, Buffer, Written);
       if not Results.Is_Success (Status) then
          return Status;
+      elsif Written /= Buffer'Length then
+         return Results.Failure (Errors.Malformed_Font);
       end if;
 
-      for Offset in 0 .. Natural (Faces.Length (Info)) - 1 loop
-         Status := Faces.Read_Byte (View, Table_Offset (Offset), Byte_Value);
-         if not Results.Is_Success (Status) then
-            return Status;
-         end if;
-
-         Status := Internal.Byte_Writers.Write_Byte (Writer, Byte_Value);
-         if not Results.Is_Success (Status) then
-            return Status;
-         end if;
-      end loop;
-
-      return Results.Success;
+      return Internal.Byte_Writers.Write_Bytes (Writer, Buffer);
    end Write_Table;
 
    function Write_Base_128
@@ -1057,7 +1041,7 @@ package body Shaping.Subsetting is
 
             Result.Table_Tags (Rank) := Faces.Tag (Info);
             Result.Table_Reasons (Rank) := Tables (Index).Reason;
-            Result.Table_Lengths (Rank) := Faces.Length (Info);
+            Result.Table_Lengths (Rank) := Faces.Original_Length (Info);
             Result.Table_Checksums (Rank) := Table_Checksum_Value (Checksum);
          end;
       end loop;
@@ -2125,7 +2109,7 @@ package body Shaping.Subsetting is
             Total :=
               Total
               + Interfaces.Unsigned_64 (Record_Size)
-              + Interfaces.Unsigned_64 (Aligned_Length (Byte_Count (Faces.Length (Info))));
+              + Interfaces.Unsigned_64 (Aligned_Length (Byte_Count (Faces.Original_Length (Info))));
          end;
       end loop;
 
@@ -2163,7 +2147,7 @@ package body Shaping.Subsetting is
             Total :=
               Total
               + Interfaces.Unsigned_64 (WOFF_Record_Size)
-              + Interfaces.Unsigned_64 (Aligned_Length (Byte_Count (Faces.Length (Info))));
+              + Interfaces.Unsigned_64 (Aligned_Length (Byte_Count (Faces.Original_Length (Info))));
          end;
       end loop;
 
@@ -2198,7 +2182,7 @@ package body Shaping.Subsetting is
          declare
             Index : constant Positive := Rank_Index (Tables, Retained_Count, Rank);
             Info : constant Faces.Table_Info := Tables (Index).Info;
-            Length : constant Byte_Count := Byte_Count (Faces.Length (Info));
+            Length : constant Byte_Count := Byte_Count (Faces.Original_Length (Info));
          begin
             if Length = 0 then
                return Results.Failure (Errors.Invalid_Argument);
@@ -2354,12 +2338,12 @@ package body Shaping.Subsetting is
 
             Status :=
               Internal.Byte_Writers.Write_U32_BE
-                (Writer, Interfaces.Unsigned_32 (Faces.Length (Info)));
+                (Writer, Interfaces.Unsigned_32 (Faces.Original_Length (Info)));
             if not Results.Is_Success (Status) then
                return Status;
             end if;
 
-            Cursor := Cursor + Aligned_Length (Byte_Count (Faces.Length (Info)));
+            Cursor := Cursor + Aligned_Length (Byte_Count (Faces.Original_Length (Info)));
          end;
       end loop;
 
@@ -2375,7 +2359,7 @@ package body Shaping.Subsetting is
                return Status;
             end if;
 
-            if Faces.Tag (Info) = Tag_Head and then Faces.Length (Info) >= 12 then
+            if Faces.Tag (Info) = Tag_Head and then Faces.Original_Length (Info) >= 12 then
                Head_Adjustment_Offset := Start + 8;
                Has_Head_Adjustment := True;
                Status := Internal.Byte_Writers.Write_U32_BE_At (Writer, Head_Adjustment_Offset, 0);
@@ -2499,8 +2483,8 @@ package body Shaping.Subsetting is
             Index : constant Positive := Rank_Index (Tables, Retained_Count, Rank);
             Info : constant Faces.Table_Info := Tables (Index).Info;
          begin
-            Total_SFNT_Size := Total_SFNT_Size + Aligned_Length (Byte_Count (Faces.Length (Info)));
-            Cursor := Cursor + Aligned_Length (Byte_Count (Faces.Length (Info)));
+            Total_SFNT_Size := Total_SFNT_Size + Aligned_Length (Byte_Count (Faces.Original_Length (Info)));
+            Cursor := Cursor + Aligned_Length (Byte_Count (Faces.Original_Length (Info)));
          end;
       end loop;
 
@@ -2556,7 +2540,7 @@ package body Shaping.Subsetting is
          declare
             Index : constant Positive := Rank_Index (Tables, Retained_Count, Rank);
             Info : constant Faces.Table_Info := Tables (Index).Info;
-            Length : constant Byte_Count := Byte_Count (Faces.Length (Info));
+            Length : constant Byte_Count := Byte_Count (Faces.Original_Length (Info));
          begin
             Status := Table_Checksum (Source, Info, Stored_Checksum);
             if not Results.Is_Success (Status) then
@@ -2695,7 +2679,7 @@ package body Shaping.Subsetting is
       for Rank in 1 .. Retained_Count loop
          declare
             Index : constant Positive := Rank_Index (Tables, Retained_Count, Rank);
-            Length : constant Byte_Count := Byte_Count (Faces.Length (Tables (Index).Info));
+            Length : constant Byte_Count := Byte_Count (Faces.Original_Length (Tables (Index).Info));
          begin
             Total_SFNT_Size := Total_SFNT_Size + Interfaces.Unsigned_32 (Aligned_Length (Length));
             Total_Payload_Size := Total_Payload_Size + Interfaces.Unsigned_32 (Length);
@@ -2758,7 +2742,7 @@ package body Shaping.Subsetting is
          declare
             Index : constant Positive := Rank_Index (Tables, Retained_Count, Rank);
             Info : constant Faces.Table_Info := Tables (Index).Info;
-            Length : constant Byte_Count := Byte_Count (Faces.Length (Info));
+            Length : constant Byte_Count := Byte_Count (Faces.Original_Length (Info));
          begin
             if WOFF2_Known_Tag_Index (Faces.Tag (Info), Tag_Index) then
                Status := Internal.Byte_Writers.Write_Byte (Writer, Byte (Tag_Index));

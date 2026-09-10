@@ -9370,6 +9370,85 @@ begin
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
               "face compressed woff reconstruction rejects short output");
       Assert (Written = 0, "face compressed woff reconstruction clears written");
+
+      declare
+         Head_Tag : constant Shaping.Tags.Table_Tag :=
+           Shaping.Tags.Table_Tag (Shaping.Tags.Make ('h', 'e', 'a', 'd'));
+         Request : Shaping.Subsetting.Subset_Request :=
+           Shaping.Subsetting.With_Table_Retention
+             (Shaping.Subsetting.Defaults,
+              Shaping.Subsetting.Retain_Requested_Tables);
+         Updated_Request : Shaping.Subsetting.Subset_Request;
+         Workspace : Shaping.Subsetting.Subset_Workspace;
+         Result : Shaping.Subsetting.Subset_Result;
+         Reopened_Subset : Shaping.Faces.Face;
+         Required : Shaping.Byte_Count;
+         SFNT_Output : aliased Shaping.Byte_Array := [1 .. 92 => 0];
+         WOFF_Output : aliased Shaping.Byte_Array := [1 .. 128 => 0];
+         WOFF2_Output : aliased Shaping.Byte_Array := [1 .. 114 => 0];
+      begin
+         Status := Shaping.Subsetting.Include_Table (Request, Head_Tag, Updated_Request);
+         Assert (Shaping.Results.Is_Success (Status), "compressed woff subset includes head");
+         Request := Updated_Request;
+
+         Status :=
+           Shaping.Subsetting.Estimate_SFNT_Output_Length
+             (Compressed_WOFF_Face, Request, Required);
+         Assert (Shaping.Results.Is_Success (Status), "compressed woff sfnt subset estimate");
+         Assert (Required = SFNT_Output'Length, "compressed woff sfnt subset size");
+         Status :=
+           Shaping.Subsetting.Subset_To_SFNT
+             (Source => Compressed_WOFF_Face,
+              Request => Request,
+              Workspace => Workspace,
+              Output => SFNT_Output'Unchecked_Access,
+              Result => Result);
+         Assert (Shaping.Results.Is_Success (Status), "compressed woff subsets to sfnt");
+         Reopened_Subset := Shaping.Subsetting.Reopened_Face (Result);
+         Assert (Shaping.Faces.Is_Valid (Reopened_Subset), "compressed woff sfnt subset reopens");
+
+         Status :=
+           Shaping.Subsetting.Set_Output_Format
+             (Request, Shaping.Containers.WOFF_Format, Updated_Request);
+         Assert (Shaping.Results.Is_Success (Status), "compressed woff selects woff output");
+         Request := Updated_Request;
+         Status :=
+           Shaping.Subsetting.Estimate_WOFF_Output_Length
+             (Compressed_WOFF_Face, Request, Required);
+         Assert (Shaping.Results.Is_Success (Status), "compressed woff woff subset estimate");
+         Assert (Required = WOFF_Output'Length, "compressed woff woff subset size");
+         Status :=
+           Shaping.Subsetting.Subset_To_WOFF
+             (Source => Compressed_WOFF_Face,
+              Request => Request,
+              Workspace => Workspace,
+              Output => WOFF_Output'Unchecked_Access,
+              Result => Result);
+         Assert (Shaping.Results.Is_Success (Status), "compressed woff subsets to woff");
+         Reopened_Subset := Shaping.Subsetting.Reopened_Face (Result);
+         Assert (Shaping.Faces.Is_Valid (Reopened_Subset), "compressed woff woff subset reopens");
+
+         Status :=
+           Shaping.Subsetting.Set_Output_Format
+             (Request, Shaping.Containers.WOFF2_Format, Updated_Request);
+         Assert (Shaping.Results.Is_Success (Status), "compressed woff selects woff2 output");
+         Request := Updated_Request;
+         Status :=
+           Shaping.Subsetting.Estimate_WOFF2_Output_Length
+             (Compressed_WOFF_Face, Request, Required);
+         Assert (Shaping.Results.Is_Success (Status), "compressed woff woff2 subset estimate");
+         Assert (Required = WOFF2_Output'Length, "compressed woff woff2 subset size");
+         Status :=
+           Shaping.Subsetting.Subset_To_WOFF2
+             (Source => Compressed_WOFF_Face,
+              Request => Request,
+              Workspace => Workspace,
+              Output => WOFF2_Output'Unchecked_Access,
+              Result => Result);
+         Assert (Shaping.Results.Is_Success (Status), "compressed woff subsets to woff2");
+         Reopened_Subset := Shaping.Subsetting.Reopened_Face (Result);
+         Assert (Shaping.Faces.Is_Valid (Reopened_Subset), "compressed woff woff2 subset reopens");
+      end;
    end;
    Broken_WOFF_Data := WOFF_Data;
    Broken_WOFF_Data (55) := 16#05#;

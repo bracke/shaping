@@ -727,7 +727,7 @@
     },
     {
       "id": "CAP-SUBSETTING-SFNT-OUTPUT",
-      "description": "Deterministic bounded SFNT subset output with reopening validation",
+      "description": "Deterministic bounded SFNT subset output with reconstructed source tables",
       "status": "foundation",
       "public_api": ["Shaping.Subsetting"],
       "implementation_packages": ["Shaping.Subsetting", "Shaping.Faces"],
@@ -754,7 +754,7 @@
     },
     {
       "id": "CAP-SUBSETTING-WOFF-OUTPUT",
-      "description": "Deterministic bounded uncompressed WOFF subset output with reopening validation",
+      "description": "Deterministic bounded uncompressed WOFF subset output with reconstructed source tables",
       "status": "foundation",
       "public_api": ["Shaping.Subsetting", "Shaping.Containers.WOFF"],
       "implementation_packages": ["Shaping.Subsetting", "Shaping.Faces"],
@@ -779,7 +779,7 @@
     },
     {
       "id": "CAP-SUBSETTING-WOFF2-OUTPUT",
-      "description": "Deterministic bounded untransformed WOFF2 output with canonical Base128 lengths",
+      "description": "Deterministic bounded untransformed WOFF2 output with reconstructed source tables",
       "status": "foundation",
       "public_api": ["Shaping.Subsetting", "Shaping.Containers.WOFF2"],
       "implementation_packages": ["Shaping.Subsetting", "Shaping.Faces"],
@@ -3726,7 +3726,7 @@
     },
     {
       "id": "CAP-SUBSETTING-TABLE-METADATA",
-      "description": "Retained subset table payload lengths and OpenType checksums in result reports",
+      "description": "Retained subset table original payload lengths and reconstructed OpenType checksums",
       "status": "foundation",
       "public_api": ["Shaping.Subsetting"],
       "implementation_packages": ["Shaping.Subsetting"],

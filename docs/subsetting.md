@@ -62,13 +62,15 @@ objects.  It retains all validated tables by default, or only explicitly
 requested tables when `Retain_Requested_Tables` is selected.  Output is
 serialized deterministically as SFNT, uncompressed WOFF, or untransformed
 WOFF2, sorted by table tag, with table checksums handled by the same checked
-byte primitives used elsewhere in the font container layer.  SFNT output
-writes `head.checkSumAdjustment`; WOFF output records uncompressed table
-payloads; WOFF2 output records untransformed table payloads with canonical
-Base128 lengths.  Web-font outputs validate by reopening through the same face
-path.  In this foundation pass the WOFF and WOFF2 output buffers are validated
-as whole borrowed containers, so callers provide exact-size web-font storage
-for successful reopening.
+byte primitives used elsewhere in the font container layer.  The writers use
+validated face reconstruction, so compressed WOFF source tables are expanded
+into original table bytes before checksum calculation, size estimation, and
+payload serialization.  SFNT output writes `head.checkSumAdjustment`; WOFF
+output records uncompressed table payloads; WOFF2 output records untransformed
+table payloads with canonical Base128 lengths.  Web-font outputs validate by
+reopening through the same face path.  In this foundation pass the WOFF and
+WOFF2 output buffers are validated as whole borrowed containers, so callers
+provide exact-size web-font storage for successful reopening.
 
 Requests default to SFNT output.  `Set_Output_Format` accepts SFNT, WOFF, and
 WOFF2 output targets and rejects collection formats with a structured
@@ -149,7 +151,7 @@ retain-all subsets mark selected tables as `Policy_Retained`.  Requested-table
 subsets also apply a bounded table-dependency closure for known structural
 relationships and mark added companion tables as `Transitively_Required`.
 Successful results also expose retained table payload lengths and OpenType
-table checksums computed from the original source table bytes, with
+table checksums computed from reconstructed original source table bytes, with
 `head.checkSumAdjustment` treated consistently with SFNT checksum calculation.
 Current dependency rules cover common outline, metric, layout, color, bitmap,
 and CFF relationships such as `cmap -> maxp`, `glyf -> loca`, `GSUB -> GDEF`,
