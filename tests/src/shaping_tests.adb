@@ -2931,6 +2931,25 @@ begin
       Assert (Shaping.Results.Is_Success (Status), "public cblc strike reads");
       Assert (Strike.First_Glyph = 40 and then Strike.Last_Glyph = 42,
               "public cblc glyph range");
+      declare
+         CBLC_WOFF_Payload : aliased Shaping.Byte_Array := [1 .. 64 => 0];
+         CBLC_WOFF_Data : aliased Shaping.Byte_Array := [1 .. 160 => 0];
+      begin
+         CBLC_WOFF_Payload (1 .. CBLC_Data'Length) := CBLC_Data;
+         Build_Compressed_WOFF_Single_Table
+           (Output => CBLC_WOFF_Data'Unchecked_Access,
+            Table_Tag => 16#4342_4C43#,
+            Payload => CBLC_WOFF_Payload,
+            Written => Written,
+            Status => Status);
+         Assert (Shaping.Results.Is_Success (Status), "public cblc compressed WOFF builds");
+         Status := Shaping.Faces.From_Owned_Bytes (CBLC_WOFF_Data'Unchecked_Access, CBLC_Face);
+         Assert (Shaping.Results.Is_Success (Status), "public cblc compressed WOFF face validates");
+         Status := Shaping.Faces.CBLC_Strike (CBLC_Face, 0, 1, Strike);
+         Assert (Shaping.Results.Is_Success (Status), "public cblc reads compressed WOFF");
+         Assert (Strike.First_Glyph = 40 and then Strike.Last_Glyph = 42,
+                 "public cblc compressed WOFF glyph range");
+      end;
       Status := Shaping.Faces.CBLC_Strike (CBLC_Face, 0, 2, Strike);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
               "public cblc rejects strike index");
@@ -2994,6 +3013,25 @@ begin
       Assert (Shaping.Results.Is_Success (Status), "public sbix strike reads");
       Assert (Strike.Pixels_Per_Em_X = 16 and then Strike.Pixels_Per_Inch = 72,
               "public sbix strike metadata");
+      declare
+         Sbix_WOFF_Payload : aliased Shaping.Byte_Array := [1 .. 64 => 0];
+         Sbix_WOFF_Data : aliased Shaping.Byte_Array := [1 .. 160 => 0];
+      begin
+         Sbix_WOFF_Payload (1 .. Sbix_Data'Length) := Sbix_Data;
+         Build_Compressed_WOFF_Single_Table
+           (Output => Sbix_WOFF_Data'Unchecked_Access,
+            Table_Tag => 16#7362_6978#,
+            Payload => Sbix_WOFF_Payload,
+            Written => Written,
+            Status => Status);
+         Assert (Shaping.Results.Is_Success (Status), "public sbix compressed WOFF builds");
+         Status := Shaping.Faces.From_Owned_Bytes (Sbix_WOFF_Data'Unchecked_Access, Sbix_Face);
+         Assert (Shaping.Results.Is_Success (Status), "public sbix compressed WOFF face validates");
+         Status := Shaping.Faces.Sbix_Strike (Sbix_Face, 0, 1, Strike);
+         Assert (Shaping.Results.Is_Success (Status), "public sbix reads compressed WOFF");
+         Assert (Strike.Pixels_Per_Em_X = 16 and then Strike.Pixels_Per_Inch = 72,
+                 "public sbix compressed WOFF metadata");
+      end;
       Status := Shaping.Faces.Sbix_Strike (Sbix_Face, 0, 2, Strike);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
               "public sbix rejects strike index");
@@ -3043,6 +3081,25 @@ begin
       Assert (Shaping.Results.Is_Success (Status), "public cbdt payload reads");
       Assert (Payload_Range.Offset = 4, "public cbdt payload offset");
       Assert (Payload_Range.Length = 4, "public cbdt payload length");
+      declare
+         CBDT_WOFF_Payload : aliased Shaping.Byte_Array := [1 .. 64 => 0];
+         CBDT_WOFF_Data : aliased Shaping.Byte_Array := [1 .. 160 => 0];
+      begin
+         CBDT_WOFF_Payload (1 .. CBDT_Data'Length) := CBDT_Data;
+         Build_Compressed_WOFF_Single_Table
+           (Output => CBDT_WOFF_Data'Unchecked_Access,
+            Table_Tag => 16#4342_4454#,
+            Payload => CBDT_WOFF_Payload,
+            Written => Written,
+            Status => Status);
+         Assert (Shaping.Results.Is_Success (Status), "public cbdt compressed WOFF builds");
+         Status := Shaping.Faces.From_Owned_Bytes (CBDT_WOFF_Data'Unchecked_Access, CBDT_Face);
+         Assert (Shaping.Results.Is_Success (Status), "public cbdt compressed WOFF face validates");
+         Status := Shaping.Faces.CBDT_Payload (CBDT_Face, 0, Payload_Range);
+         Assert (Shaping.Results.Is_Success (Status), "public cbdt reads compressed WOFF");
+         Assert (Payload_Range.Offset = 4, "public cbdt compressed WOFF payload offset");
+         Assert (Payload_Range.Length = 60, "public cbdt compressed WOFF payload length");
+      end;
       Broken_CBDT_Data := CBDT_Data;
       Broken_CBDT_Data (1) := 0;
       Broken_CBDT_Data (2) := 2;
@@ -3116,6 +3173,27 @@ begin
               "public svg glyph range");
       Assert (SVG_Range.Offset = 24 and then SVG_Range.Length = 4,
               "public svg document byte range");
+      declare
+         SVG_WOFF_Payload : aliased Shaping.Byte_Array := [1 .. 64 => 0];
+         SVG_WOFF_Data : aliased Shaping.Byte_Array := [1 .. 160 => 0];
+      begin
+         SVG_WOFF_Payload (1 .. SVG_Data'Length) := SVG_Data;
+         Build_Compressed_WOFF_Single_Table
+           (Output => SVG_WOFF_Data'Unchecked_Access,
+            Table_Tag => 16#5356_4720#,
+            Payload => SVG_WOFF_Payload,
+            Written => Written,
+            Status => Status);
+         Assert (Shaping.Results.Is_Success (Status), "public svg compressed WOFF builds");
+         Status := Shaping.Faces.From_Owned_Bytes (SVG_WOFF_Data'Unchecked_Access, SVG_Face);
+         Assert (Shaping.Results.Is_Success (Status), "public svg compressed WOFF face validates");
+         Status := Shaping.Faces.SVG_Document (SVG_Face, 0, 1, SVG_Range);
+         Assert (Shaping.Results.Is_Success (Status), "public svg reads compressed WOFF");
+         Assert (SVG_Range.First_Glyph = 40 and then SVG_Range.Last_Glyph = 42,
+                 "public svg compressed WOFF glyph range");
+         Assert (SVG_Range.Offset = 24 and then SVG_Range.Length = 4,
+                 "public svg compressed WOFF byte range");
+      end;
       Status := Shaping.Faces.SVG_Document (SVG_Face, 0, 2, SVG_Range);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
               "public svg rejects document index");
