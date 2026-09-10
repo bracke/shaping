@@ -2473,6 +2473,8 @@ begin
       Public_Paint_Count : Natural;
       Public_Paint_Index : Shaping.Paint_Node_Index;
       Paint_Node : Shaping.OpenType.Color.Paint_Node;
+      Public_Clip_Count : Natural;
+      Clip_Box : Shaping.OpenType.Color.Clip_Box;
       Variable_Value : Shaping.OpenType.Color.Variable_Value;
       CBLC_Data : aliased Shaping.Byte_Array := [1 .. 56 => 0];
       Broken_CBLC_Data : aliased Shaping.Byte_Array := [1 .. 56 => 0];
@@ -2885,6 +2887,120 @@ begin
               "public colr v1 rejects paint index");
       Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_None,
               "public colr v1 rejected paint clears");
+
+      declare
+         COLR_V1_Clip_Data : aliased Shaping.Byte_Array := [1 .. 78 => 0];
+         COLR_V1_Clip_Font_Data : aliased Shaping.Byte_Array := [1 .. 112 => 0];
+         Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
+           Shaping.Internal.Byte_Writers.Create (COLR_V1_Clip_Data'Unchecked_Access);
+      begin
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 cliplist version");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 cliplist v0 base count");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 cliplist v0 base offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 cliplist v0 layer offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 cliplist v0 layer count");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 34);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 cliplist base list offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 44);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 cliplist layer list offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 48);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 cliplist clip offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 cliplist var map offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 cliplist var store offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 cliplist base paint count");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 120);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 cliplist base glyph");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 39);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 cliplist base paint offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 cliplist layer count");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 cliplist format");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 cliplist clip count");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 120);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 cliplist start glyph");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 122);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 cliplist end glyph");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 cliplist box high");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 cliplist box mid");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 12);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 cliplist box low");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 2);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 clipbox format");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16#FFFB#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 clipbox x min");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16#FFFA#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 clipbox y min");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 70);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 clipbox x max");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 80);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 clipbox y max");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#0004_0005#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 clipbox var index");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 2);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 cliplist paint format");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 8);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 cliplist paint palette");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16#4000#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 cliplist paint alpha");
+         Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 78, "colr v1 cliplist fixture length");
+
+         Status :=
+           Shaping.Generated.OpenType_COLR.Read
+             (View => Shaping.Internal.Byte_Views.Borrow (COLR_V1_Clip_Data'Unchecked_Access),
+              Table => COLR_Table);
+         Assert (Shaping.Results.Is_Success (Status), "generated colr v1 cliplist reads");
+         Assert (Shaping.Generated.OpenType_COLR.Clip_Count (COLR_Table) = 1,
+                 "generated colr v1 cliplist count");
+         Clip_Box := Shaping.Generated.OpenType_COLR.Clip_Box (COLR_Table, 1);
+         Assert (Clip_Box.First_Glyph = 120, "generated colr v1 clip first glyph");
+         Assert (Clip_Box.Last_Glyph = 122, "generated colr v1 clip last glyph");
+         Assert (Clip_Box.X_Min.Base_Value = -5, "generated colr v1 clip x min");
+         Assert (Clip_Box.Y_Max.Delta_Set_Inner_Index = 8, "generated colr v1 clip y max inner");
+         Status :=
+           Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+             (Output => COLR_V1_Clip_Font_Data'Unchecked_Access,
+              Table_Tag => 16#434F_4C52#,
+              Payload => COLR_V1_Clip_Data,
+              Written => Written);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 cliplist sfnt builds");
+         Status := Shaping.Faces.From_Owned_Bytes (COLR_V1_Clip_Font_Data'Unchecked_Access, COLR_V1_Face);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 cliplist face validates");
+         Status := Shaping.Faces.COLR_V1_Clip_Count (COLR_V1_Face, 0, Public_Clip_Count);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 cliplist count reads");
+         Assert (Public_Clip_Count = 1, "public colr v1 cliplist count");
+         Status := Shaping.Faces.COLR_V1_Clip_Box (COLR_V1_Face, 0, 1, Clip_Box);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 cliplist box reads");
+         Assert (Clip_Box.X_Max.Base_Value = 70, "public colr v1 cliplist x max");
+         Status := Shaping.Faces.COLR_V1_Clip_Box (COLR_V1_Face, 0, 2, Clip_Box);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+                 "public colr v1 rejects clip index");
+         Assert (Clip_Box.Last_Glyph = 0, "public colr v1 rejected clip clears output");
+         declare
+            Broken_Clip_Data : aliased Shaping.Byte_Array := COLR_V1_Clip_Data;
+         begin
+            Broken_Clip_Data (56) := 16#00#;
+            Broken_Clip_Data (57) := 16#77#;
+            Status :=
+              Shaping.Generated.OpenType_COLR.Read
+                (View => Shaping.Internal.Byte_Views.Borrow (Broken_Clip_Data'Unchecked_Access),
+                 Table => COLR_Table);
+            Assert
+              (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+               "generated colr v1 cliplist rejects inverted range");
+         end;
+      end;
 
       declare
          Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=

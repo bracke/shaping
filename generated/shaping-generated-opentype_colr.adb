@@ -77,6 +77,12 @@ is
       Extend_Mode : out Shaping.OpenType.Color.Color_Extend_Mode;
       Status      : out Shaping.Results.Status);
 
+   procedure Read_Clip_List_Checked
+     (View   : Shaping.Internal.Byte_Views.Byte_View;
+      Offset : Natural;
+      Parsed : in out COLR_Table;
+      Status : out Shaping.Results.Status);
+
    procedure Read_V0_Checked
      (View        : Shaping.Internal.Byte_Views.Byte_View;
       Base_Count  : Natural;
@@ -104,11 +110,13 @@ is
          Layers => 0,
          Paints => 0,
          Stops => 0,
+         Clips => 0,
          Base_Records => [others => <>],
          Layer_Records => [others => <>],
          Layer_Paints => [others => 0],
          Paint_Records => [others => <>],
-         Color_Stops => [others => <>]);
+         Color_Stops => [others => <>],
+         Clip_Records => [others => <>]);
    end Empty_Table;
 
    procedure Read_U24_BE_Checked
@@ -1448,6 +1456,136 @@ is
       end case;
    end Parse_Paint_Checked;
 
+   procedure Read_Clip_List_Checked
+     (View   : Shaping.Internal.Byte_Views.Byte_View;
+      Offset : Natural;
+      Parsed : in out COLR_Table;
+      Status : out Shaping.Results.Status)
+   is
+      Format : Byte;
+      Count_Raw : Interfaces.Unsigned_32;
+      Clip_Raw : Natural;
+      First_Raw : Natural;
+      Last_Raw : Natural := 0;
+      Box_Raw : Natural := 0;
+      Box_Format : Byte;
+      X_Min : Integer;
+      Y_Min : Integer := 0;
+      X_Max : Integer := 0;
+      Y_Max : Integer := 0;
+      Var_Index_Base : Interfaces.Unsigned_32;
+      Previous_End : Glyph_ID := 0;
+   begin
+      if Offset = 0 then
+         Status := Shaping.Results.Success;
+         return;
+      elsif not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Offset), 5) then
+         Status := Failure;
+         return;
+      end if;
+
+      Shaping.Internal.Byte_Views.Read_Byte_Checked (View, Byte_Count (Offset), Format, Status);
+      if not Shaping.Results.Is_Success (Status) then
+         return;
+      elsif Natural (Format) /= 1 then
+         Status := Failure;
+         return;
+      end if;
+
+      Shaping.Internal.Byte_Views.Read_U32_BE_Checked (View, Byte_Count (Offset + 1), Count_Raw, Status);
+      if not Shaping.Results.Is_Success (Status) then
+         return;
+      elsif Natural (Count_Raw) > Max_Clips
+        or else not Shaping.Internal.Byte_Views.Has_Bytes
+          (View, Byte_Count (Offset + 5), Byte_Count (Natural (Count_Raw) * 7))
+      then
+         Status := Failure;
+         return;
+      end if;
+
+      Parsed.Clips := Natural (Count_Raw);
+      for Index in 1 .. Parsed.Clips loop
+         Clip_Raw := Offset + 5 + (Index - 1) * 7;
+         Shaping.Internal.Byte_Views.Read_U16_BE_Checked
+           (View, Byte_Count (Clip_Raw), First_Raw, Status);
+         if Shaping.Results.Is_Success (Status) then
+            Shaping.Internal.Byte_Views.Read_U16_BE_Checked
+              (View, Byte_Count (Clip_Raw + 2), Last_Raw, Status);
+         end if;
+         if Shaping.Results.Is_Success (Status) then
+            Read_U24_BE_Checked (View, Byte_Count (Clip_Raw + 4), Box_Raw, Status);
+         end if;
+         if not Shaping.Results.Is_Success (Status) then
+            return;
+         elsif First_Raw > Last_Raw then
+            Status := Failure;
+            return;
+         elsif Index > 1 and then Glyph_ID (First_Raw) <= Previous_End then
+            Status := Failure;
+            return;
+         end if;
+
+         if not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Offset + Box_Raw), 9) then
+            Status := Failure;
+            return;
+         end if;
+
+         Shaping.Internal.Byte_Views.Read_Byte_Checked
+           (View, Byte_Count (Offset + Box_Raw), Box_Format, Status);
+         if not Shaping.Results.Is_Success (Status) then
+            return;
+         elsif Natural (Box_Format) not in 1 | 2 then
+            Status := Failure;
+            return;
+         elsif Natural (Box_Format) = 2
+           and then not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Offset + Box_Raw), 13)
+         then
+            Status := Failure;
+            return;
+         end if;
+
+         Read_I16_Checked (View, Byte_Count (Offset + Box_Raw + 1), X_Min, Status);
+         if Shaping.Results.Is_Success (Status) then
+            Read_I16_Checked (View, Byte_Count (Offset + Box_Raw + 3), Y_Min, Status);
+         end if;
+         if Shaping.Results.Is_Success (Status) then
+            Read_I16_Checked (View, Byte_Count (Offset + Box_Raw + 5), X_Max, Status);
+         end if;
+         if Shaping.Results.Is_Success (Status) then
+            Read_I16_Checked (View, Byte_Count (Offset + Box_Raw + 7), Y_Max, Status);
+         end if;
+         if not Shaping.Results.Is_Success (Status) then
+            return;
+         elsif X_Min > X_Max or else Y_Min > Y_Max then
+            Status := Failure;
+            return;
+         end if;
+
+         Var_Index_Base := 16#FFFF_FFFF#;
+         if Natural (Box_Format) = 2 then
+            Shaping.Internal.Byte_Views.Read_U32_BE_Checked
+              (View, Byte_Count (Offset + Box_Raw + 9), Var_Index_Base, Status);
+            if not Shaping.Results.Is_Success (Status) then
+               return;
+            elsif not Variable_Index_Base_Valid (Var_Index_Base, 3) then
+               Status := Failure;
+               return;
+            end if;
+         end if;
+
+         Parsed.Clip_Records (Index) :=
+           (First_Glyph => Glyph_ID (First_Raw),
+            Last_Glyph => Glyph_ID (Last_Raw),
+            X_Min => Scalar_Variation (X_Min, Var_Index_Base, 0),
+            Y_Min => Scalar_Variation (Y_Min, Var_Index_Base, 1),
+            X_Max => Scalar_Variation (X_Max, Var_Index_Base, 2),
+            Y_Max => Scalar_Variation (Y_Max, Var_Index_Base, 3));
+         Previous_End := Glyph_ID (Last_Raw);
+      end loop;
+
+      Status := Shaping.Results.Success;
+   end Read_Clip_List_Checked;
+
    procedure Read_V0_Checked
      (View        : Shaping.Internal.Byte_Views.Byte_View;
       Base_Count  : Natural;
@@ -1536,8 +1674,10 @@ is
    is
       Base_List_Offset_Raw : Interfaces.Unsigned_32;
       Layer_List_Offset_Raw : Interfaces.Unsigned_32;
+      Clip_List_Offset_Raw : Interfaces.Unsigned_32;
       Base_List_Offset : Natural;
       Layer_List_Offset : Natural;
+      Clip_List_Offset : Natural;
       Base_Count : Interfaces.Unsigned_32;
       Layer_Count_Value : Interfaces.Unsigned_32;
       Raw : Natural;
@@ -1563,8 +1703,15 @@ is
          return;
       end if;
 
+      Shaping.Internal.Byte_Views.Read_U32_BE_Checked
+        (View, 22, Clip_List_Offset_Raw, Status);
+      if not Shaping.Results.Is_Success (Status) then
+         return;
+      end if;
+
       Base_List_Offset := Natural (Base_List_Offset_Raw);
       Layer_List_Offset := Natural (Layer_List_Offset_Raw);
+      Clip_List_Offset := Natural (Clip_List_Offset_Raw);
       if not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Base_List_Offset), 4)
         or else not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Layer_List_Offset), 4)
       then
@@ -1637,6 +1784,11 @@ is
          end if;
          Parsed.Base_Records (Index).Paint := Parsed_Paint;
       end loop;
+
+      Read_Clip_List_Checked (View, Clip_List_Offset, Parsed, Status);
+      if not Shaping.Results.Is_Success (Status) then
+         return;
+      end if;
 
       Table := Parsed;
       Status := Shaping.Results.Success;
@@ -1849,4 +2001,21 @@ is
 
       return Table.Color_Stops (Index);
    end Color_Stop;
+
+   function Clip_Count (Table : COLR_Table) return Natural is
+   begin
+      return Table.Clips;
+   end Clip_Count;
+
+   function Clip_Box
+     (Table : COLR_Table;
+      Index : Positive) return Shaping.OpenType.Color.Clip_Box
+   is
+   begin
+      if Index > Table.Clips then
+         return (others => <>);
+      end if;
+
+      return Table.Clip_Records (Index);
+   end Clip_Box;
 end Shaping.Generated.OpenType_COLR;

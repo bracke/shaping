@@ -361,6 +361,28 @@ package Shaping.Faces is
       Stop_Index  : Positive;
       Stop        : out OpenType.Color.Color_Stop) return Results.Status;
 
+   --  Return the number of validated COLR v1 clip boxes.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Count Clip box count when successful.
+   --  @return Success when the COLR v1 table exists and validates.
+   function COLR_V1_Clip_Count
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Count       : out Natural) return Results.Status;
+
+   --  Return one validated COLR v1 clip box.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Clip_Index One-based clip box index.
+   --  @param Clip Clip box when successful.
+   --  @return Success when the COLR v1 table and clip index validate.
+   function COLR_V1_Clip_Box
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Clip_Index  : Positive;
+      Clip        : out OpenType.Color.Clip_Box) return Results.Status;
+
    --  Return the number of validated OpenType SVG document records.
    --  @param Item Face to inspect.
    --  @param Face_Number Zero-based face index.

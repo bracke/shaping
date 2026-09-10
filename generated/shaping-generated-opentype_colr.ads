@@ -15,6 +15,7 @@ is
    Max_Layers : constant Positive := 256;
    Max_Paints : constant Positive := 256;
    Max_Color_Stops : constant Positive := 256;
+   Max_Clips : constant Positive := 128;
 
    type COLR_Table is private;
 
@@ -125,6 +126,19 @@ is
      (Table : COLR_Table;
       Index : Positive) return Shaping.OpenType.Color.Color_Stop;
 
+   --  Return the number of parsed COLR v1 clip boxes.
+   --  @param Table Parsed COLR table.
+   --  @return Clip box count.
+   function Clip_Count (Table : COLR_Table) return Natural;
+
+   --  Return one COLR v1 clip box.
+   --  @param Table Parsed COLR table.
+   --  @param Index One-based clip box index.
+   --  @return Clip box, or a default empty clip box when out of range.
+   function Clip_Box
+     (Table : COLR_Table;
+      Index : Positive) return Shaping.OpenType.Color.Clip_Box;
+
 private
    type Base_Record is record
       Glyph : Glyph_ID := 0;
@@ -138,6 +152,7 @@ private
    type Paint_Index_Array is array (Positive range 1 .. Max_Layers) of Paint_Node_Index;
    type Paint_Array is array (Positive range 1 .. Max_Paints) of Shaping.OpenType.Color.Paint_Node;
    type Color_Stop_Array is array (Positive range 1 .. Max_Color_Stops) of Shaping.OpenType.Color.Color_Stop;
+   type Clip_Array is array (Positive range 1 .. Max_Clips) of Shaping.OpenType.Color.Clip_Box;
 
    type COLR_Table is record
       Table_Version : Natural range 0 .. 1 := 0;
@@ -145,10 +160,12 @@ private
       Layers : Natural range 0 .. Max_Layers := 0;
       Paints : Natural range 0 .. Max_Paints := 0;
       Stops : Natural range 0 .. Max_Color_Stops := 0;
+      Clips : Natural range 0 .. Max_Clips := 0;
       Base_Records : Base_Array := [others => <>];
       Layer_Records : Layer_Array := [others => <>];
       Layer_Paints : Paint_Index_Array := [others => 0];
       Paint_Records : Paint_Array := [others => <>];
       Color_Stops : Color_Stop_Array := [others => <>];
+      Clip_Records : Clip_Array := [others => <>];
    end record;
 end Shaping.Generated.OpenType_COLR;

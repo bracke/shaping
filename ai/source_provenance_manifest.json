@@ -170,14 +170,14 @@
       "id": "PROV-GEN-OPENTYPE-COLR",
       "path": "generated/shaping-generated-opentype_colr.ads",
       "role": "Generated OpenType 1.9.1 COLR declarations",
-      "sha256": "4054da713b4533398d5e06edf2a9a79a57592bfd8803a986dfcee2ac246952ea",
+      "sha256": "ebeb6568d87a36cd5763b493c747ed1790f5c76be40ad7accfd51d8e98b2cf85",
       "digest_status": "verified-by-release-check"
     },
     {
       "id": "PROV-GEN-OPENTYPE-COLR-BODY",
       "path": "generated/shaping-generated-opentype_colr.adb",
       "role": "Generated OpenType 1.9.1 COLR implementation",
-      "sha256": "ed3fbd1a33fc853292ea8bc0b96f5693870a409bd53246459882bef7c2404db0",
+      "sha256": "415af0fe8e4dad7a3ca7e2cd0c0e2e0180519ece1be59ee5509ce4f29fd76a36",
       "digest_status": "verified-by-release-check"
     },
     {

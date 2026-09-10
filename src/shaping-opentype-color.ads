@@ -42,6 +42,27 @@ is
                                            Has_Variation => False);
    end record;
 
+   type Clip_Box is record
+      First_Glyph : Glyph_ID := 0;
+      Last_Glyph : Glyph_ID := 0;
+      X_Min : Variable_Value := (Base_Value => 0,
+                                 Delta_Set_Outer_Index => 0,
+                                 Delta_Set_Inner_Index => 0,
+                                 Has_Variation => False);
+      Y_Min : Variable_Value := (Base_Value => 0,
+                                 Delta_Set_Outer_Index => 0,
+                                 Delta_Set_Inner_Index => 0,
+                                 Has_Variation => False);
+      X_Max : Variable_Value := (Base_Value => 0,
+                                 Delta_Set_Outer_Index => 0,
+                                 Delta_Set_Inner_Index => 0,
+                                 Has_Variation => False);
+      Y_Max : Variable_Value := (Base_Value => 0,
+                                 Delta_Set_Outer_Index => 0,
+                                 Delta_Set_Inner_Index => 0,
+                                 Has_Variation => False);
+   end record;
+
    type Paint_Kind is
      (Paint_None,
       Paint_Layers,

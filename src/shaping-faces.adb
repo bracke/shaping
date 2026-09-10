@@ -1472,6 +1472,49 @@ package body Shaping.Faces is
       return Results.Success;
    end COLR_V1_Color_Stop;
 
+   function COLR_V1_Clip_Count
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Count       : out Natural) return Results.Status
+   is
+      Table : Generated.OpenType_COLR.COLR_Table;
+      Status : Results.Status;
+   begin
+      Count := 0;
+      Status := Read_COLR (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Generated.OpenType_COLR.Version (Table) /= 1 then
+         return Results.Failure (Errors.Unsupported_Format);
+      end if;
+
+      Count := Generated.OpenType_COLR.Clip_Count (Table);
+      return Results.Success;
+   end COLR_V1_Clip_Count;
+
+   function COLR_V1_Clip_Box
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Clip_Index  : Positive;
+      Clip        : out OpenType.Color.Clip_Box) return Results.Status
+   is
+      Table : Generated.OpenType_COLR.COLR_Table;
+      Status : Results.Status;
+   begin
+      Clip := (others => <>);
+      Status := Read_COLR (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Generated.OpenType_COLR.Version (Table) /= 1 then
+         return Results.Failure (Errors.Unsupported_Format);
+      elsif Clip_Index > Generated.OpenType_COLR.Clip_Count (Table) then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Clip := Generated.OpenType_COLR.Clip_Box (Table, Clip_Index);
+      return Results.Success;
+   end COLR_V1_Clip_Box;
+
    function SVG_Document_Count
      (Item        : Face;
       Face_Number : Face_Index;
