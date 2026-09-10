@@ -6161,6 +6161,34 @@ begin
          end;
       end;
       declare
+         Standard_Post_Payload : aliased Shaping.Byte_Array := [1 .. 38 => 0];
+         Standard_Post_Font_Data : aliased Shaping.Byte_Array := [1 .. 68 => 0];
+         Standard_Post_Font : Shaping.Fonts.Font;
+         Name_Output : String (1 .. 16);
+         Name_Written : Natural;
+      begin
+         Standard_Post_Payload (2) := 2;
+         Standard_Post_Payload (34) := 2;
+         Standard_Post_Payload (36) := 19;
+         Standard_Post_Payload (38) := 97;
+         Status :=
+           Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+             (Output => Standard_Post_Font_Data'Unchecked_Access,
+              Table_Tag => 16#706F_7374#,
+              Payload => Standard_Post_Payload,
+              Written => Written);
+         Assert (Shaping.Results.Is_Success (Status), "font standard post sfnt builds");
+         Status := Shaping.Faces.From_Owned_Bytes (Standard_Post_Font_Data'Unchecked_Access, Face);
+         Assert (Shaping.Results.Is_Success (Status), "font standard post face validates");
+         Standard_Post_Font := Shaping.Fonts.Create (Face);
+         Status := Shaping.Fonts.Glyph_Name (Standard_Post_Font, 0, Name_Output, Name_Written);
+         Assert (Shaping.Results.Is_Success (Status), "font post zero standard name reads");
+         Assert (Name_Output (1 .. Name_Written) = "zero", "font post zero standard name");
+         Status := Shaping.Fonts.Glyph_Name (Standard_Post_Font, 1, Name_Output, Name_Written);
+         Assert (Shaping.Results.Is_Success (Status), "font post asciitilde standard name reads");
+         Assert (Name_Output (1 .. Name_Written) = "asciitilde", "font post asciitilde standard name");
+      end;
+      declare
          Post_Payload : aliased Shaping.Byte_Array := [1 .. 41 => 0];
          Post_Font_Data : aliased Shaping.Byte_Array := [1 .. 72 => 0];
          Post_Font : Shaping.Fonts.Font;

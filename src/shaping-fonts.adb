@@ -330,12 +330,196 @@ package body Shaping.Fonts is
             return Copy_Name (".null", Output, Written);
          when 2 =>
             return Copy_Name ("nonmarkingreturn", Output, Written);
+         when 3 =>
+            return Copy_Name ("space", Output, Written);
+         when 4 =>
+            return Copy_Name ("exclam", Output, Written);
+         when 5 =>
+            return Copy_Name ("quotedbl", Output, Written);
+         when 6 =>
+            return Copy_Name ("numbersign", Output, Written);
+         when 7 =>
+            return Copy_Name ("dollar", Output, Written);
+         when 8 =>
+            return Copy_Name ("percent", Output, Written);
+         when 9 =>
+            return Copy_Name ("ampersand", Output, Written);
+         when 10 =>
+            return Copy_Name ("quotesingle", Output, Written);
+         when 11 =>
+            return Copy_Name ("parenleft", Output, Written);
+         when 12 =>
+            return Copy_Name ("parenright", Output, Written);
+         when 13 =>
+            return Copy_Name ("asterisk", Output, Written);
+         when 14 =>
+            return Copy_Name ("plus", Output, Written);
+         when 15 =>
+            return Copy_Name ("comma", Output, Written);
+         when 16 =>
+            return Copy_Name ("hyphen", Output, Written);
+         when 17 =>
+            return Copy_Name ("period", Output, Written);
+         when 18 =>
+            return Copy_Name ("slash", Output, Written);
+         when 19 =>
+            return Copy_Name ("zero", Output, Written);
+         when 20 =>
+            return Copy_Name ("one", Output, Written);
+         when 21 =>
+            return Copy_Name ("two", Output, Written);
+         when 22 =>
+            return Copy_Name ("three", Output, Written);
+         when 23 =>
+            return Copy_Name ("four", Output, Written);
+         when 24 =>
+            return Copy_Name ("five", Output, Written);
+         when 25 =>
+            return Copy_Name ("six", Output, Written);
+         when 26 =>
+            return Copy_Name ("seven", Output, Written);
+         when 27 =>
+            return Copy_Name ("eight", Output, Written);
+         when 28 =>
+            return Copy_Name ("nine", Output, Written);
+         when 29 =>
+            return Copy_Name ("colon", Output, Written);
+         when 30 =>
+            return Copy_Name ("semicolon", Output, Written);
+         when 31 =>
+            return Copy_Name ("less", Output, Written);
+         when 32 =>
+            return Copy_Name ("equal", Output, Written);
+         when 33 =>
+            return Copy_Name ("greater", Output, Written);
+         when 34 =>
+            return Copy_Name ("question", Output, Written);
+         when 35 =>
+            return Copy_Name ("at", Output, Written);
          when 36 =>
             return Copy_Name ("A", Output, Written);
          when 37 =>
             return Copy_Name ("B", Output, Written);
          when 38 =>
             return Copy_Name ("C", Output, Written);
+         when 39 =>
+            return Copy_Name ("D", Output, Written);
+         when 40 =>
+            return Copy_Name ("E", Output, Written);
+         when 41 =>
+            return Copy_Name ("F", Output, Written);
+         when 42 =>
+            return Copy_Name ("G", Output, Written);
+         when 43 =>
+            return Copy_Name ("H", Output, Written);
+         when 44 =>
+            return Copy_Name ("I", Output, Written);
+         when 45 =>
+            return Copy_Name ("J", Output, Written);
+         when 46 =>
+            return Copy_Name ("K", Output, Written);
+         when 47 =>
+            return Copy_Name ("L", Output, Written);
+         when 48 =>
+            return Copy_Name ("M", Output, Written);
+         when 49 =>
+            return Copy_Name ("N", Output, Written);
+         when 50 =>
+            return Copy_Name ("O", Output, Written);
+         when 51 =>
+            return Copy_Name ("P", Output, Written);
+         when 52 =>
+            return Copy_Name ("Q", Output, Written);
+         when 53 =>
+            return Copy_Name ("R", Output, Written);
+         when 54 =>
+            return Copy_Name ("S", Output, Written);
+         when 55 =>
+            return Copy_Name ("T", Output, Written);
+         when 56 =>
+            return Copy_Name ("U", Output, Written);
+         when 57 =>
+            return Copy_Name ("V", Output, Written);
+         when 58 =>
+            return Copy_Name ("W", Output, Written);
+         when 59 =>
+            return Copy_Name ("X", Output, Written);
+         when 60 =>
+            return Copy_Name ("Y", Output, Written);
+         when 61 =>
+            return Copy_Name ("Z", Output, Written);
+         when 62 =>
+            return Copy_Name ("bracketleft", Output, Written);
+         when 63 =>
+            return Copy_Name ("backslash", Output, Written);
+         when 64 =>
+            return Copy_Name ("bracketright", Output, Written);
+         when 65 =>
+            return Copy_Name ("asciicircum", Output, Written);
+         when 66 =>
+            return Copy_Name ("underscore", Output, Written);
+         when 67 =>
+            return Copy_Name ("grave", Output, Written);
+         when 68 =>
+            return Copy_Name ("a", Output, Written);
+         when 69 =>
+            return Copy_Name ("b", Output, Written);
+         when 70 =>
+            return Copy_Name ("c", Output, Written);
+         when 71 =>
+            return Copy_Name ("d", Output, Written);
+         when 72 =>
+            return Copy_Name ("e", Output, Written);
+         when 73 =>
+            return Copy_Name ("f", Output, Written);
+         when 74 =>
+            return Copy_Name ("g", Output, Written);
+         when 75 =>
+            return Copy_Name ("h", Output, Written);
+         when 76 =>
+            return Copy_Name ("i", Output, Written);
+         when 77 =>
+            return Copy_Name ("j", Output, Written);
+         when 78 =>
+            return Copy_Name ("k", Output, Written);
+         when 79 =>
+            return Copy_Name ("l", Output, Written);
+         when 80 =>
+            return Copy_Name ("m", Output, Written);
+         when 81 =>
+            return Copy_Name ("n", Output, Written);
+         when 82 =>
+            return Copy_Name ("o", Output, Written);
+         when 83 =>
+            return Copy_Name ("p", Output, Written);
+         when 84 =>
+            return Copy_Name ("q", Output, Written);
+         when 85 =>
+            return Copy_Name ("r", Output, Written);
+         when 86 =>
+            return Copy_Name ("s", Output, Written);
+         when 87 =>
+            return Copy_Name ("t", Output, Written);
+         when 88 =>
+            return Copy_Name ("u", Output, Written);
+         when 89 =>
+            return Copy_Name ("v", Output, Written);
+         when 90 =>
+            return Copy_Name ("w", Output, Written);
+         when 91 =>
+            return Copy_Name ("x", Output, Written);
+         when 92 =>
+            return Copy_Name ("y", Output, Written);
+         when 93 =>
+            return Copy_Name ("z", Output, Written);
+         when 94 =>
+            return Copy_Name ("braceleft", Output, Written);
+         when 95 =>
+            return Copy_Name ("bar", Output, Written);
+         when 96 =>
+            return Copy_Name ("braceright", Output, Written);
+         when 97 =>
+            return Copy_Name ("asciitilde", Output, Written);
          when others =>
             Written := 0;
             return Results.Failure (Errors.Unsupported_Format);
