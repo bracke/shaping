@@ -851,6 +851,9 @@ is
               (View, Byte_Count (Paint_Offset + 4), Format, Status);
             if not Shaping.Results.Is_Success (Status) then
                return;
+            elsif Natural (Format) > 27 then
+               Status := Failure;
+               return;
             end if;
 
             Parse_Paint_Checked (View, Paint_Offset, Child_Raw, Depth + 1, Parsed, Child, Status);

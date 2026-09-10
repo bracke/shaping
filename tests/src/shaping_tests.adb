@@ -3623,6 +3623,17 @@ begin
          Assert (Shaping.Results.Is_Success (Status), "public colr v1 composite node reads");
          Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_Composite,
                  "public colr v1 composite node kind");
+         declare
+            Broken_Composite_Data : aliased Shaping.Byte_Array := COLR_V1_Composite_Data;
+         begin
+            Broken_Composite_Data (53) := 255;
+            Status :=
+              Shaping.Generated.OpenType_COLR.Read
+                (View => Shaping.Internal.Byte_Views.Borrow (Broken_Composite_Data'Unchecked_Access),
+                 Table => COLR_Table);
+            Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+                    "generated colr v1 composite rejects invalid mode");
+         end;
       end;
 
       Broken_COLR_V1_Data := COLR_V1_Data;
