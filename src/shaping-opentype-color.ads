@@ -266,6 +266,19 @@ is
       Payload : Bitmap_Payload_Range := (Offset => 0, Length => 0);
    end record;
 
+   type Paint_Visitor is limited interface;
+
+   --  Visit one validated COLR v1 paint node.
+   --  @param Visitor Visitor object receiving paint nodes.
+   --  @param Paint_Index One-based paint node index.
+   --  @param Paint Validated paint node.
+   --  @param Continue Set False by the visitor to stop traversal successfully.
+   procedure Visit
+     (Visitor     : in out Paint_Visitor;
+      Paint_Index : Paint_Node_Index;
+      Paint       : Paint_Node;
+      Continue    : in out Boolean) is abstract;
+
    --  Return whether a palette index denotes application foreground color.
    --  @param Palette Palette index to inspect.
    --  @return True for the foreground sentinel.

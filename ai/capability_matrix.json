@@ -4081,7 +4081,7 @@
     },
     {
       "id": "CAP-FACE-COLR-V1-PAINT-INSPECTION",
-      "description": "Stable public face-level COLR v1 paint inspection from reconstructed table bytes",
+      "description": "Stable public face-level COLR v1 paint inspection and deterministic visitor traversal",
       "status": "foundation",
       "public_api": ["Shaping.Faces", "Shaping.OpenType.Color"],
       "implementation_packages": ["Shaping.Faces", "Shaping.Generated.OpenType_COLR"],

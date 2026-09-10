@@ -2198,6 +2198,15 @@
       "failure_behavior": "malformed CPAL data or out-of-range palette indexes return structured failure"
     },
     {
+      "id": "INV-FACE-COLR-VISITOR-001",
+      "statement": "Public COLR v1 paint visitors traverse generated-validated paint nodes in index order.",
+      "enforcing_package": "Shaping.Faces",
+      "aunit_coverage": ["Color_Font_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "malformed COLR data returns structured failure before visitor calls"
+    },
+    {
       "id": "INV-FACE-COLR-V0-INSPECTION-001",
       "statement": "Public COLR v0 inspection reconstructs bounded table bytes before generated validation.",
       "enforcing_package": "Shaping.Faces",

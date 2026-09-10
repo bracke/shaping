@@ -364,6 +364,18 @@ package Shaping.Faces is
       Paint_Index : Positive;
       Paint       : out OpenType.Color.Paint_Node) return Results.Status;
 
+   --  Visit each validated COLR v1 paint node in deterministic index order.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Visitor Ada visitor receiving immutable paint-node values.
+   --  @param Visited Number of paint nodes visited before completion or stop.
+   --  @return Success when the COLR v1 table validates and traversal completes or is stopped.
+   function COLR_V1_Visit_Paints
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Visitor     : in out OpenType.Color.Paint_Visitor'Class;
+      Visited     : out Natural) return Results.Status;
+
    --  Return the number of validated COLR v1 color stops.
    --  @param Item Face to inspect.
    --  @param Face_Number Zero-based face index.

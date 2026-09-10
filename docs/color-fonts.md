@@ -68,8 +68,9 @@ color glyph references, and composite paint nodes without exposing raw paint
 offsets.
 Stable face-level APIs expose paint node counts, base-glyph paint references,
 layer-list paint references, color-stop records, clip boxes, variation
-directory offsets, delta-set index map entries, and immutable paint nodes
-without exposing generated packages.
+directory offsets, delta-set index map entries, immutable paint nodes, and a
+renderer-neutral visitor that traverses validated paint nodes in deterministic
+index order without exposing generated packages.
 Face-level COLR inspection reconstructs original table bytes before generated
 validation, including compressed WOFF COLR records.
 

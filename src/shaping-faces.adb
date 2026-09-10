@@ -1524,6 +1524,39 @@ package body Shaping.Faces is
       return Results.Success;
    end COLR_V1_Paint;
 
+   function COLR_V1_Visit_Paints
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Visitor     : in out OpenType.Color.Paint_Visitor'Class;
+      Visited     : out Natural) return Results.Status
+   is
+      Table : Generated.OpenType_COLR.COLR_Table;
+      Status : Results.Status;
+      Continue : Boolean := True;
+      Paint : OpenType.Color.Paint_Node;
+   begin
+      Visited := 0;
+      Status := Read_COLR (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Generated.OpenType_COLR.Version (Table) /= 1 then
+         return Results.Failure (Errors.Unsupported_Format);
+      end if;
+
+      for Paint_Index in 1 .. Generated.OpenType_COLR.Paint_Count (Table) loop
+         Paint := Generated.OpenType_COLR.Paint (Table, Paint_Index);
+         OpenType.Color.Visit
+           (Visitor,
+            Paint_Node_Index (Paint_Index),
+            Paint,
+            Continue);
+         Visited := Visited + 1;
+         exit when not Continue;
+      end loop;
+
+      return Results.Success;
+   end COLR_V1_Visit_Paints;
+
    function COLR_V1_Color_Stop_Count
      (Item        : Face;
       Face_Number : Face_Index;

@@ -168,6 +168,20 @@ procedure Shaping_Tests is
    use type Shaping.Tags.Tag_Value;
    use type Shaping.Text.Text_Encoding;
    use type Shaping.Tracing.Trace_Event_ID;
+
+   type Counting_Paint_Visitor is new Shaping.OpenType.Color.Paint_Visitor with record
+      Count : Natural := 0;
+      First_Index : Shaping.Paint_Node_Index := 0;
+      Last_Kind : Shaping.OpenType.Color.Paint_Kind := Shaping.OpenType.Color.Paint_None;
+      Stop_After_First : Boolean := False;
+   end record;
+
+   overriding
+   procedure Visit
+     (Visitor     : in out Counting_Paint_Visitor;
+      Paint_Index : Shaping.Paint_Node_Index;
+      Paint       : Shaping.OpenType.Color.Paint_Node;
+      Continue    : in out Boolean);
    use type Shaping.Tracing.Trace_Event_Family;
    use type Shaping.Unicode.General_Category_Kind;
    use type Shaping.Unicode.Joining_Group_Kind;
@@ -757,6 +771,23 @@ procedure Shaping_Tests is
    function Write
      (Sink : in out Test_Output_Sink;
       Data : Shaping.Byte_Array) return Shaping.Results.Status;
+
+   overriding
+   procedure Visit
+     (Visitor     : in out Counting_Paint_Visitor;
+      Paint_Index : Shaping.Paint_Node_Index;
+      Paint       : Shaping.OpenType.Color.Paint_Node;
+      Continue    : in out Boolean)
+   is
+   begin
+      if Visitor.Count = 0 then
+         Visitor.First_Index := Paint_Index;
+      end if;
+
+      Visitor.Count := Visitor.Count + 1;
+      Visitor.Last_Kind := Paint.Kind;
+      Continue := not Visitor.Stop_After_First;
+   end Visit;
 
    function Contains
      (Text    : String;
@@ -2482,6 +2513,9 @@ begin
       Public_Paint_Count : Natural;
       Public_Paint_Index : Shaping.Paint_Node_Index;
       Paint_Node : Shaping.OpenType.Color.Paint_Node;
+      Paint_Visitor : Counting_Paint_Visitor;
+      Stopping_Paint_Visitor : Counting_Paint_Visitor;
+      Visited_Paints : Natural;
       Public_Clip_Count : Natural;
       Clip_Box : Shaping.OpenType.Color.Clip_Box;
       Variation_Directory : Shaping.OpenType.Color.COLR_V1_Variation_Directory;
@@ -3041,6 +3075,28 @@ begin
       Assert (Shaping.Results.Is_Success (Status), "public colr v1 base node reads");
       Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_Layers,
               "public colr v1 base node kind");
+      Status :=
+        Shaping.Faces.COLR_V1_Visit_Paints
+          (COLR_V1_Face,
+           0,
+           Paint_Visitor,
+           Visited_Paints);
+      Assert (Shaping.Results.Is_Success (Status), "public colr v1 paint visitor succeeds");
+      Assert (Visited_Paints = 2 and then Paint_Visitor.Count = 2,
+              "public colr v1 paint visitor count");
+      Assert (Paint_Visitor.First_Index = 1, "public colr v1 paint visitor order");
+      Assert (Paint_Visitor.Last_Kind = Shaping.OpenType.Color.Paint_Layers,
+              "public colr v1 paint visitor last kind");
+      Stopping_Paint_Visitor.Stop_After_First := True;
+      Status :=
+        Shaping.Faces.COLR_V1_Visit_Paints
+          (COLR_V1_Face,
+           0,
+           Stopping_Paint_Visitor,
+           Visited_Paints);
+      Assert (Shaping.Results.Is_Success (Status), "public colr v1 stopping visitor succeeds");
+      Assert (Visited_Paints = 1 and then Stopping_Paint_Visitor.Count = 1,
+              "public colr v1 stopping visitor count");
       Status := Shaping.Faces.COLR_V1_Variation_Directory
         (COLR_V1_Face, 0, Variation_Directory);
       Assert (Shaping.Results.Is_Success (Status), "public colr v1 variation directory reads");
@@ -8752,6 +8808,7 @@ begin
            (Shaping.Fonts.Map_Variation_Glyph (Cmap_Font, 16#2764#, 16#FE0E#, Glyph)
             = Shaping.Fonts.Missing_Glyph,
             "font cmap format 14 reports missing selector");
+         Assert (Glyph = 0, "font cmap format 14 missing selector clears glyph");
       end;
       declare
          Cmap_Payload : aliased Shaping.Byte_Array := [1 .. 81 => 0];
