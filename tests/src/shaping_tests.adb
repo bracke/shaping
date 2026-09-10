@@ -9943,6 +9943,18 @@ begin
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Unsupported_Format,
               "public woff compressed metadata byte read rejects compressed block");
       Assert (Byte_Value = 0, "public woff compressed metadata byte read clears value");
+      declare
+         Original_WOFF_Block : constant Shaping.Containers.WOFF.Block_Info := Public_WOFF_Block;
+         Mutated_WOFF : aliased Shaping.Byte_Array := WOFF_With_Compressed_Metadata;
+      begin
+         Mutated_WOFF (36) := Shaping.Byte (Source_Metadata'Length - 1);
+         Status :=
+           Shaping.Containers.WOFF.Read_Block_Byte
+             (Mutated_WOFF'Unchecked_Access, Original_WOFF_Block, 0, Byte_Value);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+                 "public woff compressed metadata byte read rejects stale block");
+         Assert (Byte_Value = 0, "public woff compressed stale byte read clears value");
+      end;
       Status :=
         Shaping.Containers.WOFF.Reconstruction.Reconstruct_Block
           (WOFF_With_Compressed_Metadata'Unchecked_Access,
@@ -10693,6 +10705,18 @@ begin
          Assert (Shaping.Results.Code (Status) = Shaping.Errors.Unsupported_Format,
                  "public woff2 compressed metadata byte read rejects compressed block");
          Assert (Byte_Value = 0, "public woff2 compressed metadata byte read clears value");
+         declare
+            Original_WOFF2_Block : constant Shaping.Containers.WOFF2.Block_Info := Public_WOFF2_Block;
+            Mutated_WOFF2 : aliased Shaping.Byte_Array := WOFF2_With_Compressed_Metadata;
+         begin
+            Mutated_WOFF2 (40) := 5;
+            Status :=
+              Shaping.Containers.WOFF2.Read_Block_Byte
+                (Mutated_WOFF2'Unchecked_Access, Original_WOFF2_Block, 0, Byte_Value);
+            Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+                    "public woff2 compressed metadata byte read rejects stale block");
+            Assert (Byte_Value = 0, "public woff2 compressed stale byte read clears value");
+         end;
          Status :=
            Shaping.Containers.WOFF2.Reconstruction.Reconstruct_Block
              (WOFF2_With_Compressed_Metadata'Unchecked_Access,

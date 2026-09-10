@@ -546,8 +546,6 @@ is
       Result := Validate_Bytes (Data, Container_Status, Table_Count);
       if not Shaping.Results.Is_Success (Result) then
          return Result;
-      elsif Is_Compressed (Info) then
-         return Shaping.Results.Failure (Shaping.Errors.Unsupported_Format);
       end if;
 
       Result := Metadata_Block (Data, Metadata_Info);
@@ -562,6 +560,8 @@ is
         and then not Same_Block_Info (Info, Private_Info)
       then
          return Shaping.Results.Failure (Shaping.Errors.Invalid_Argument);
+      elsif Is_Compressed (Info) then
+         return Shaping.Results.Failure (Shaping.Errors.Unsupported_Format);
       end if;
 
       Result := Absolute_Block_Offset (Info, Offset, Absolute);
