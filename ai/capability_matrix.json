@@ -3565,9 +3565,9 @@
     },
     {
       "id": "CAP-OPENTYPE-SBIX-CODEC",
-      "description": "Generated OpenType 1.9.1 sbix strike metadata reader",
+      "description": "Generated OpenType 1.9.1 sbix strike and glyph image metadata reader",
       "status": "foundation",
-      "public_api": [],
+      "public_api": ["Shaping.Faces", "Shaping.OpenType.Color"],
       "implementation_packages": ["Shaping.Generated.OpenType_Sbix"],
       "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
@@ -4131,7 +4131,7 @@
     },
     {
       "id": "CAP-FACE-BITMAP-COLOR-INSPECTION",
-      "description": "Stable public face-level bitmap color inspection and CBDT payload byte views",
+      "description": "Stable public face-level bitmap color inspection with bitmap payload byte views",
       "status": "foundation",
       "public_api": ["Shaping.Faces", "Shaping.OpenType.Color"],
       "implementation_packages": [

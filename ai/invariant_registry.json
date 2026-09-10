@@ -1677,7 +1677,7 @@
     },
     {
       "id": "INV-SBIX-STRIKE-BOUNDS-001",
-      "statement": "sbix strike parsing validates strike offsets before publishing strike metadata.",
+      "statement": "sbix parsing validates strike and glyph-image offsets before publishing bitmap metadata.",
       "enforcing_package": "Shaping.Generated.OpenType_Sbix",
       "aunit_coverage": ["Color_Font_Tests"],
       "proof_coverage": "ai/proof_manifest.json",

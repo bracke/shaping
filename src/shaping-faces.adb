@@ -110,6 +110,11 @@ package body Shaping.Faces is
       Face_Number : Face_Index;
       Table       : out Generated.OpenType_Sbix.Sbix_Table) return Results.Status;
 
+   function Read_Maxp_Glyph_Count
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Count       : out Natural) return Results.Status;
+
    function Read_SVG
      (Item        : Face;
       Face_Number : Face_Index;
@@ -643,8 +648,14 @@ package body Shaping.Faces is
       Max_Sbix_Bytes : constant Table_Length :=
         Table_Length (4_096);
       Info : Table_Info;
+      Glyph_Count : Natural;
       Status : Results.Status;
    begin
+      Status := Read_Maxp_Glyph_Count (Item, Face_Number, Glyph_Count);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
       Status := Find_Table (Item, Face_Number, Sbix_Tag, Info);
       if not Results.Is_Success (Status) then
          return Status;
@@ -667,9 +678,47 @@ package body Shaping.Faces is
          end if;
 
          View := Internal.Byte_Views.Borrow (Data'Unchecked_Access);
-         return Generated.OpenType_Sbix.Read (View, Table);
+         return Generated.OpenType_Sbix.Read (View, Glyph_Count, Table);
       end;
    end Read_Sbix;
+
+   function Read_Maxp_Glyph_Count
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Count       : out Natural) return Results.Status
+   is
+      Maxp_Tag : constant Tags.Table_Tag :=
+        [1 => 16#6D#, 2 => 16#61#, 3 => 16#78#, 4 => 16#70#];
+      Max_Maxp_Bytes : constant Table_Length := Table_Length (4_096);
+      Info : Table_Info;
+      Status : Results.Status;
+   begin
+      Count := 0;
+      Status := Find_Table (Item, Face_Number, Maxp_Tag, Info);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Info.Stored_Original_Length < 6 then
+         return Results.Failure (Errors.Malformed_Font);
+      elsif Info.Stored_Original_Length > Max_Maxp_Bytes then
+         return Results.Failure (Errors.Malformed_Font);
+      end if;
+
+      declare
+         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Original_Length) => 0];
+         Written : Natural;
+         View : Internal.Byte_Views.Byte_View;
+      begin
+         Status := Reconstruct_Table_Data (Item, Info, Data, Written);
+         if not Results.Is_Success (Status) then
+            return Status;
+         elsif Written /= Data'Length then
+            return Results.Failure (Errors.Malformed_Font);
+         end if;
+
+         View := Internal.Byte_Views.Borrow (Data'Unchecked_Access);
+         return Internal.Byte_Views.Read_U16_BE (View, 4, Count);
+      end;
+   end Read_Maxp_Glyph_Count;
 
    function Read_SVG
      (Item        : Face;
@@ -1842,6 +1891,86 @@ package body Shaping.Faces is
       Strike := Generated.OpenType_Sbix.Strike (Table, Strike_Index);
       return Results.Success;
    end Sbix_Strike;
+
+   function Sbix_Glyph_Record
+     (Item         : Face;
+      Face_Number  : Face_Index;
+      Record_Index : Positive;
+      Glyph_Record : out OpenType.Color.Bitmap_Glyph_Record) return Results.Status
+   is
+      Table : Generated.OpenType_Sbix.Sbix_Table;
+      Status : Results.Status;
+   begin
+      Glyph_Record := (others => <>);
+      Status := Read_Sbix (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Record_Index > Generated.OpenType_Sbix.Glyph_Record_Count (Table) then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Glyph_Record := Generated.OpenType_Sbix.Glyph_Record (Table, Record_Index);
+      return Results.Success;
+   end Sbix_Glyph_Record;
+
+   function Sbix_Glyph_Data
+     (Item         : Face;
+      Face_Number  : Face_Index;
+      Record_Index : Positive;
+      View         : out Table_View) return Results.Status
+   is
+      Sbix_Tag : constant Tags.Table_Tag :=
+        [1 => 16#73#, 2 => 16#62#, 3 => 16#69#, 4 => 16#78#];
+      Info : Table_Info;
+      Table : Generated.OpenType_Sbix.Sbix_Table;
+      Glyph_Record : OpenType.Color.Bitmap_Glyph_Record;
+      Status : Results.Status;
+      Absolute : Interfaces.Unsigned_64;
+   begin
+      View :=
+        (Valid => False,
+         Source => Empty,
+         Stored_Offset => 0,
+         Stored_Length => 0);
+
+      Status := Read_Sbix (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Record_Index > Generated.OpenType_Sbix.Glyph_Record_Count (Table) then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Status := Find_Table (Item, Face_Number, Sbix_Tag, Info);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif (Item.Format = Containers.WOFF2_Format and then Info.Stored_Transform_Version /= 0)
+        or else (Item.Format = Containers.WOFF_Format
+                 and then Info.Stored_Length < Info.Stored_Original_Length)
+      then
+         return Results.Failure (Errors.Unsupported_Format);
+      end if;
+
+      Glyph_Record := Generated.OpenType_Sbix.Glyph_Record (Table, Record_Index);
+      if Interfaces.Unsigned_64 (Glyph_Record.Payload.Offset)
+        + Interfaces.Unsigned_64 (Glyph_Record.Payload.Length)
+        > Interfaces.Unsigned_64 (Info.Stored_Length)
+      then
+         return Results.Failure (Errors.Malformed_Font);
+      end if;
+
+      Absolute := Interfaces.Unsigned_64 (Info.Stored_Offset)
+        + Interfaces.Unsigned_64 (Glyph_Record.Payload.Offset);
+      if Absolute > Interfaces.Unsigned_64 (Table_Offset'Last) then
+         return Results.Failure (Errors.Malformed_Font);
+      end if;
+
+      View :=
+        (Valid => True,
+         Source => Item,
+         Stored_Offset => Table_Offset (Absolute),
+         Stored_Length => Glyph_Record.Payload.Length);
+      return Results.Success;
+   end Sbix_Glyph_Data;
 
    function Fvar_Axis_Count
      (Item        : Face;

@@ -254,14 +254,14 @@
       "id": "PROV-GEN-OPENTYPE-SBIX",
       "path": "generated/shaping-generated-opentype_sbix.ads",
       "role": "Generated OpenType 1.9.1 sbix declarations",
-      "sha256": "a1ea1f32990d8650129268f1a22bc9c663ece1aaa1108af540ae85a8702d2134",
+      "sha256": "f55a2914086af67015456b1847534290b03ae32b7a3d57e1a20ab7d154bd8c65",
       "digest_status": "verified-by-release-check"
     },
     {
       "id": "PROV-GEN-OPENTYPE-SBIX-BODY",
       "path": "generated/shaping-generated-opentype_sbix.adb",
       "role": "Generated OpenType 1.9.1 sbix implementation",
-      "sha256": "1286aa27f83c0a53e6c1f27582a04acceb870dbf3f6fe43819ee0eaaf2d8cf5b",
+      "sha256": "a2eceeb9618620ffedb550b279e9e74a898d107262c8096f7f86ca0534cde9e1",
       "digest_status": "verified-by-release-check"
     },
     {

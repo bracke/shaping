@@ -6,17 +6,23 @@
 
 with Interfaces;
 with Shaping.Errors;
+with Shaping.Tags;
 
 package body Shaping.Generated.OpenType_Sbix
   with SPARK_Mode
 is
    use type Interfaces.Unsigned_32;
+   use type Interfaces.Unsigned_64;
 
    function Failure return Shaping.Results.Status;
 
    function Empty_Strike return Shaping.OpenType.Color.Bitmap_Strike;
 
+   function Empty_Glyph_Record return Shaping.OpenType.Color.Bitmap_Glyph_Record;
+
    function Empty_Table return Sbix_Table;
+
+   function To_Signed_16 (Value : Natural) return Shaping.Position_Value;
 
    function Failure return Shaping.Results.Status is
    begin
@@ -36,24 +42,50 @@ is
          Flags => 0);
    end Empty_Strike;
 
+   function Empty_Glyph_Record return Shaping.OpenType.Color.Bitmap_Glyph_Record is
+   begin
+      return
+        (Glyph => 0,
+         X_Offset => 0,
+         Y_Offset => 0,
+         Graphic_Type =>
+           Shaping.Tags.Table_Tag (Shaping.Tags.Make (' ', ' ', ' ', ' ')),
+         Payload => (Offset => 0, Length => 0));
+   end Empty_Glyph_Record;
+
    function Empty_Table return Sbix_Table is
    begin
-      return (Strikes => 0, Strike_Records => [others => Empty_Strike]);
+      return
+        (Strikes => 0,
+         Strike_Records => [others => Empty_Strike],
+         Glyph_Records => 0,
+         Glyph_Record_Items => [others => Empty_Glyph_Record]);
    end Empty_Table;
+
+   function To_Signed_16 (Value : Natural) return Shaping.Position_Value is
+   begin
+      if Value > 16#7FFF# then
+         return Shaping.Position_Value (Value) - 16#1_0000#;
+      end if;
+
+      return Shaping.Position_Value (Value);
+   end To_Signed_16;
 
    function Read
      (View  : Shaping.Internal.Byte_Views.Byte_View;
+      Glyph_Count : Natural;
       Table : out Sbix_Table) return Shaping.Results.Status
       with SPARK_Mode => Off
    is
       Status : Shaping.Results.Status;
    begin
-      Read_Checked (View, Table, Status);
+      Read_Checked (View, Glyph_Count, Table, Status);
       return Status;
    end Read;
 
    procedure Read_Checked
      (View   : Shaping.Internal.Byte_Views.Byte_View;
+      Glyph_Count : Natural;
       Table  : out Sbix_Table;
       Status : out Shaping.Results.Status)
    is
@@ -62,13 +94,27 @@ is
       Strike_Count_Raw : Interfaces.Unsigned_32;
       Strike_Count_Value : Natural;
       Strike_Offset_Raw : Interfaces.Unsigned_32;
+      Glyph_Start_Raw : Interfaces.Unsigned_32;
+      Glyph_End_Raw : Interfaces.Unsigned_32;
+      Data_Start : Interfaces.Unsigned_64;
+      Data_End : Interfaces.Unsigned_64;
+      Header_Size : constant Interfaces.Unsigned_64 := 8;
+      Strike_Array_Size : Interfaces.Unsigned_64;
+      Table_Length : constant Interfaces.Unsigned_64 :=
+        Interfaces.Unsigned_64 (Shaping.Internal.Byte_Views.Length (View));
       Raw : Natural;
       Strike : Shaping.OpenType.Color.Bitmap_Strike;
+      Glyph_Record : Shaping.OpenType.Color.Bitmap_Glyph_Record;
       Parsed : Sbix_Table := Empty_Table;
    begin
       Table := Empty_Table;
 
       if not Shaping.Internal.Byte_Views.Has_Bytes (View, 0, 8) then
+         Status := Failure;
+         return;
+      end if;
+
+      if Glyph_Count > Max_Glyph_Records then
          Status := Failure;
          return;
       end if;
@@ -99,6 +145,7 @@ is
          return;
       end if;
 
+      Strike_Array_Size := 4 + Interfaces.Unsigned_64 (Glyph_Count + 1) * 4;
       Parsed.Strikes := Strike_Count_Value;
       for Index in 1 .. Strike_Count_Value loop
          Shaping.Internal.Byte_Views.Read_U32_BE_Checked
@@ -107,7 +154,7 @@ is
             return;
          end if;
 
-         if not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Strike_Offset_Raw), 4) then
+         if Interfaces.Unsigned_64 (Strike_Offset_Raw) + Strike_Array_Size > Table_Length then
             Status := Failure;
             return;
          end if;
@@ -130,7 +177,90 @@ is
          end if;
 
          Strike.Pixels_Per_Inch := Raw;
+         Strike.Glyph_Count := Glyph_Count;
          Parsed.Strike_Records (Index) := Strike;
+
+         if Glyph_Count > 0 then
+            for Glyph_Index in 0 .. Glyph_Count - 1 loop
+               Shaping.Internal.Byte_Views.Read_U32_BE_Checked
+                 (View,
+                  Byte_Count (Interfaces.Unsigned_64 (Strike_Offset_Raw) + 4
+                              + Interfaces.Unsigned_64 (Glyph_Index) * 4),
+                  Glyph_Start_Raw,
+                  Status);
+               if not Shaping.Results.Is_Success (Status) then
+                  return;
+               end if;
+
+               Shaping.Internal.Byte_Views.Read_U32_BE_Checked
+                 (View,
+                  Byte_Count (Interfaces.Unsigned_64 (Strike_Offset_Raw) + 8
+                              + Interfaces.Unsigned_64 (Glyph_Index) * 4),
+                  Glyph_End_Raw,
+                  Status);
+               if not Shaping.Results.Is_Success (Status) then
+                  return;
+               end if;
+
+               if Glyph_End_Raw < Glyph_Start_Raw then
+                  Status := Failure;
+                  return;
+               elsif Glyph_Start_Raw /= Glyph_End_Raw then
+                  Data_Start :=
+                    Interfaces.Unsigned_64 (Strike_Offset_Raw) + Interfaces.Unsigned_64 (Glyph_Start_Raw);
+                  Data_End :=
+                    Interfaces.Unsigned_64 (Strike_Offset_Raw) + Interfaces.Unsigned_64 (Glyph_End_Raw);
+
+                  if Data_Start + Header_Size > Data_End or else Data_End > Table_Length then
+                     Status := Failure;
+                     return;
+                  elsif Parsed.Glyph_Records = Max_Glyph_Records then
+                     Status := Failure;
+                     return;
+                  end if;
+
+                  Shaping.Internal.Byte_Views.Read_U16_BE_Checked
+                    (View, Byte_Count (Data_Start), Raw, Status);
+                  if not Shaping.Results.Is_Success (Status) then
+                     return;
+                  end if;
+
+                  Glyph_Record := Empty_Glyph_Record;
+                  Glyph_Record.Glyph := Shaping.Glyph_ID (Glyph_Index);
+                  Glyph_Record.X_Offset := To_Signed_16 (Raw);
+
+                  Shaping.Internal.Byte_Views.Read_U16_BE_Checked
+                    (View, Byte_Count (Data_Start + 2), Raw, Status);
+                  if not Shaping.Results.Is_Success (Status) then
+                     return;
+                  end if;
+
+                  Glyph_Record.Y_Offset := To_Signed_16 (Raw);
+                  for Tag_Index in Shaping.Tags.Table_Tag'Range loop
+                     declare
+                        Tag_Byte : Shaping.Byte;
+                     begin
+                        Shaping.Internal.Byte_Views.Read_Byte_Checked
+                          (View,
+                           Byte_Count (Data_Start + Interfaces.Unsigned_64 (3 + Tag_Index)),
+                           Tag_Byte,
+                           Status);
+                        if not Shaping.Results.Is_Success (Status) then
+                           return;
+                        end if;
+
+                        Glyph_Record.Graphic_Type (Tag_Index) := Tag_Byte;
+                     end;
+                  end loop;
+
+                  Glyph_Record.Payload :=
+                    (Offset => Shaping.Table_Offset (Data_Start + Header_Size),
+                     Length => Shaping.Table_Length (Data_End - Data_Start - Header_Size));
+                  Parsed.Glyph_Records := Parsed.Glyph_Records + 1;
+                  Parsed.Glyph_Record_Items (Parsed.Glyph_Records) := Glyph_Record;
+               end if;
+            end loop;
+         end if;
       end loop;
 
       Table := Parsed;
@@ -153,4 +283,21 @@ is
 
       return Table.Strike_Records (Index);
    end Strike;
+
+   function Glyph_Record_Count (Table : Sbix_Table) return Natural is
+   begin
+      return Table.Glyph_Records;
+   end Glyph_Record_Count;
+
+   function Glyph_Record
+     (Table : Sbix_Table;
+      Index : Positive) return Shaping.OpenType.Color.Bitmap_Glyph_Record
+   is
+   begin
+      if Index > Table.Glyph_Records then
+         return Empty_Glyph_Record;
+      end if;
+
+      return Table.Glyph_Record_Items (Index);
+   end Glyph_Record;
 end Shaping.Generated.OpenType_Sbix;

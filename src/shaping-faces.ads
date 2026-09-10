@@ -540,6 +540,30 @@ package Shaping.Faces is
       Strike_Index : Positive;
       Strike       : out OpenType.Color.Bitmap_Strike) return Results.Status;
 
+   --  Return one validated sbix bitmap glyph record.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Record_Index One-based glyph image record index.
+   --  @param Glyph_Record Bitmap glyph record when successful.
+   --  @return Success when the sbix table and requested glyph record validate.
+   function Sbix_Glyph_Record
+     (Item         : Face;
+      Face_Number  : Face_Index;
+      Record_Index : Positive;
+      Glyph_Record : out OpenType.Color.Bitmap_Glyph_Record) return Results.Status;
+
+   --  Return an immutable validated view over one sbix bitmap glyph payload.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Record_Index One-based glyph image record index.
+   --  @param View Payload-only byte view when successful.
+   --  @return Success for directly viewable validated sbix glyph payload bytes.
+   function Sbix_Glyph_Data
+     (Item         : Face;
+      Face_Number  : Face_Index;
+      Record_Index : Positive;
+      View         : out Table_View) return Results.Status;
+
    --  Return the number of validated fvar axis records.
    --  @param Item Face to inspect.
    --  @param Face_Number Zero-based face index.

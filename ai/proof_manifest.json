@@ -670,7 +670,7 @@
       "proof_level": "flow",
       "assumptions": [],
       "unproved_checks": [],
-      "justification": "Generated sbix strike bounds and no-partial-output target"
+      "justification": "Generated sbix strike and glyph-image bounds with no-partial-output target"
     },
     {
       "package": "Shaping.Generated.OpenType_CBDT",

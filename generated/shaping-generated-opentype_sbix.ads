@@ -12,24 +12,29 @@ package Shaping.Generated.OpenType_Sbix
   with Pure, SPARK_Mode
 is
    Max_Strikes : constant Positive := 32;
+   Max_Glyph_Records : constant Positive := 256;
 
    type Sbix_Table is private;
 
    --  Read and validate an OpenType sbix strike directory.
    --  @param View Table bytes.
+   --  @param Glyph_Count Glyph count from the validated maxp table.
    --  @param Table Parsed table model returned on success.
    --  @return Success unless the sbix table is malformed.
    function Read
      (View  : Shaping.Internal.Byte_Views.Byte_View;
+      Glyph_Count : Natural;
       Table : out Sbix_Table) return Shaping.Results.Status
       with SPARK_Mode => Off;
 
    --  Checked procedure form of Read for SPARK flow analysis.
    --  @param View Table bytes.
+   --  @param Glyph_Count Glyph count from the validated maxp table.
    --  @param Table Parsed table model returned on success.
    --  @param Status Success unless the sbix table is malformed.
    procedure Read_Checked
      (View   : Shaping.Internal.Byte_Views.Byte_View;
+      Glyph_Count : Natural;
       Table  : out Sbix_Table;
       Status : out Shaping.Results.Status);
 
@@ -46,11 +51,28 @@ is
      (Table : Sbix_Table;
       Index : Positive) return Shaping.OpenType.Color.Bitmap_Strike;
 
+   --  Return the number of validated sbix glyph image records.
+   --  @param Table Parsed sbix table.
+   --  @return Glyph image record count.
+   function Glyph_Record_Count (Table : Sbix_Table) return Natural;
+
+   --  Return one validated sbix glyph image record.
+   --  @param Table Parsed sbix table.
+   --  @param Index One-based glyph image record index.
+   --  @return Bitmap glyph record, or an empty record when out of range.
+   function Glyph_Record
+     (Table : Sbix_Table;
+      Index : Positive) return Shaping.OpenType.Color.Bitmap_Glyph_Record;
+
 private
    type Strike_Array is array (Positive range 1 .. Max_Strikes) of Shaping.OpenType.Color.Bitmap_Strike;
+   type Glyph_Record_Array is
+     array (Positive range 1 .. Max_Glyph_Records) of Shaping.OpenType.Color.Bitmap_Glyph_Record;
 
    type Sbix_Table is record
       Strikes : Natural range 0 .. Max_Strikes := 0;
       Strike_Records : Strike_Array := [others => <>];
+      Glyph_Records : Natural range 0 .. Max_Glyph_Records := 0;
+      Glyph_Record_Items : Glyph_Record_Array := [others => <>];
    end record;
 end Shaping.Generated.OpenType_Sbix;

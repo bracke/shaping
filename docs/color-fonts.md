@@ -127,7 +127,9 @@ metadata through checked byte views.  It validates:
 `Shaping.Generated.OpenType_Sbix` reads OpenType 1.9.1 sbix strike metadata
 through the same checked byte-view boundary.  It validates table version,
 bounded strike count, strike offset array bounds, and every strike offset before
-publishing ppem, ppi, and table flags.
+publishing ppem, ppi, and table flags.  With a validated `maxp` glyph count,
+it also validates each glyph-data offset pair, signed glyph origins, graphic
+type tags, and opaque image payload ranges.
 
 `Shaping.Generated.OpenType_CBDT` validates the CBDT version and exposes the
 post-header bitmap data as an immutable opaque payload range.  The public
@@ -139,12 +141,12 @@ does not decode PNG, JPEG, TIFF, or raw bitmap payload bytes.
 CBDT/CBLC and sbix inspection APIs.  Bitmap payload decoding remains outside
 the shaping core; generated table readers expose immutable payload metadata
 through the same validated boundary.  Stable face-level APIs expose CBLC and
-sbix strike counts and records, plus CBDT opaque payload ranges and direct
-payload byte views where the container can safely borrow validated original
-bytes.  Face-level bitmap color inspection reconstructs original table bytes
-before generated validation; compressed WOFF payload byte views report an
-explicit unsupported-format status instead of publishing transient
-reconstruction storage.
+sbix strike counts and records, sbix glyph image records, plus CBDT opaque
+payload ranges and direct payload byte views where the container can safely
+borrow validated original bytes.  Face-level bitmap color inspection
+reconstructs original table bytes before generated validation; compressed WOFF
+payload byte views report an explicit unsupported-format status instead of
+publishing transient reconstruction storage.
 
 ## Public Color Values
 

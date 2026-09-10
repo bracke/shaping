@@ -1,5 +1,6 @@
 with Interfaces;
 with Shaping.OpenType.Names;
+with Shaping.Tags;
 
 package Shaping.OpenType.Color
   with Pure, SPARK_Mode
@@ -248,6 +249,14 @@ is
    type Bitmap_Payload_Range is record
       Offset : Table_Offset := 0;
       Length : Table_Length := 0;
+   end record;
+
+   type Bitmap_Glyph_Record is record
+      Glyph : Glyph_ID := 0;
+      X_Offset : Position_Value := 0;
+      Y_Offset : Position_Value := 0;
+      Graphic_Type : Tags.Table_Tag := Tags.Table_Tag (Tags.Make (' ', ' ', ' ', ' '));
+      Payload : Bitmap_Payload_Range := (Offset => 0, Length => 0);
    end record;
 
    --  Return whether a palette index denotes application foreground color.

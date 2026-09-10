@@ -2492,12 +2492,15 @@ begin
       CBLC_Table : Shaping.Generated.OpenType_CBLC.CBLC_Table;
       CBLC_Face : Shaping.Faces.Face;
       CBLC_Strike_Count : Natural;
-      Sbix_Data : aliased Shaping.Byte_Array := [1 .. 16 => 0];
-      Broken_Sbix_Data : aliased Shaping.Byte_Array := [1 .. 16 => 0];
-      Sbix_Font_Data : aliased Shaping.Byte_Array := [1 .. 44 => 0];
+      Maxp_Data : aliased Shaping.Byte_Array := [1 .. 8 => 0];
+      Dummy_Data : aliased Shaping.Byte_Array := [1 .. 64 => 0];
+      Sbix_Data : aliased Shaping.Byte_Array := [1 .. 40 => 0];
+      Broken_Sbix_Data : aliased Shaping.Byte_Array := [1 .. 40 => 0];
+      Sbix_Font_Data : aliased Shaping.Byte_Array := [1 .. 96 => 0];
       Sbix_Table : Shaping.Generated.OpenType_Sbix.Sbix_Table;
       Sbix_Face : Shaping.Faces.Face;
       Sbix_Strike_Count : Natural;
+      Sbix_Glyph_Record : Shaping.OpenType.Color.Bitmap_Glyph_Record;
       CBDT_Data : aliased Shaping.Byte_Array := [1 .. 8 => 0];
       Broken_CBDT_Data : aliased Shaping.Byte_Array := [1 .. 8 => 0];
       CBDT_Font_Data : aliased Shaping.Byte_Array := [1 .. 36 => 0];
@@ -4670,6 +4673,8 @@ begin
          Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
            Shaping.Internal.Byte_Writers.Create (Sbix_Data'Unchecked_Access);
       begin
+         Maxp_Data (2) := 1;
+         Maxp_Data (6) := 2;
          Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
          Assert (Shaping.Results.Is_Success (Status), "sbix version");
          Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
@@ -4682,26 +4687,61 @@ begin
          Assert (Shaping.Results.Is_Success (Status), "sbix ppem");
          Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 72);
          Assert (Shaping.Results.Is_Success (Status), "sbix ppi");
-         Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 16, "sbix fixture length");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16);
+         Assert (Shaping.Results.Is_Success (Status), "sbix glyph 0 offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 27);
+         Assert (Shaping.Results.Is_Success (Status), "sbix glyph 1 offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 27);
+         Assert (Shaping.Results.Is_Success (Status), "sbix glyph sentinel offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "sbix glyph x offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16#FFFE#);
+         Assert (Shaping.Results.Is_Success (Status), "sbix glyph y offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#706E_6720#);
+         Assert (Shaping.Results.Is_Success (Status), "sbix glyph graphic type");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 16#10#);
+         Assert (Shaping.Results.Is_Success (Status), "sbix glyph payload 1");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 16#20#);
+         Assert (Shaping.Results.Is_Success (Status), "sbix glyph payload 2");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 16#30#);
+         Assert (Shaping.Results.Is_Success (Status), "sbix glyph payload 3");
+         Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 39, "sbix fixture length");
       end;
 
       Status :=
         Shaping.Generated.OpenType_Sbix.Read
           (View => Shaping.Internal.Byte_Views.Borrow (Sbix_Data'Unchecked_Access),
+           Glyph_Count => 2,
            Table => Sbix_Table);
       Assert (Shaping.Results.Is_Success (Status), "generated sbix reads");
       Assert (Shaping.Generated.OpenType_Sbix.Strike_Count (Sbix_Table) = 1,
               "generated sbix strike count");
+      Assert (Shaping.Generated.OpenType_Sbix.Glyph_Record_Count (Sbix_Table) = 1,
+              "generated sbix glyph record count");
       Strike := Shaping.Generated.OpenType_Sbix.Strike (Sbix_Table, 1);
       Assert (Strike.Pixels_Per_Em_X = 16, "generated sbix ppem x");
       Assert (Strike.Pixels_Per_Em_Y = 16, "generated sbix ppem y");
       Assert (Strike.Pixels_Per_Inch = 72, "generated sbix ppi");
       Assert (Strike.Flags = 1, "generated sbix flags");
+      Assert (Strike.Glyph_Count = 2, "generated sbix glyph count");
+      Sbix_Glyph_Record := Shaping.Generated.OpenType_Sbix.Glyph_Record (Sbix_Table, 1);
+      Assert (Sbix_Glyph_Record.Glyph = 0, "generated sbix glyph id");
+      Assert (Sbix_Glyph_Record.X_Offset = 1, "generated sbix x offset");
+      Assert (Sbix_Glyph_Record.Y_Offset = -2, "generated sbix y offset");
+      Assert
+        (Sbix_Glyph_Record.Graphic_Type = Shaping.Tags.Table_Tag (Shaping.Tags.Make ('p', 'n', 'g', ' ')),
+         "generated sbix graphic type");
+      Assert (Sbix_Glyph_Record.Payload.Offset = 36, "generated sbix payload offset");
+      Assert (Sbix_Glyph_Record.Payload.Length = 3, "generated sbix payload length");
       Status :=
-        Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+        Shaping.Internal.Synthetic_SFNT.Build_Two_Tables
           (Output => Sbix_Font_Data'Unchecked_Access,
-           Table_Tag => 16#7362_6978#,
-           Payload => Sbix_Data,
+           First_Tag => 16#6D61_7870#,
+           First_Payload => Maxp_Data,
+           Second_Tag => 16#7362_6978#,
+           Second_Payload => Sbix_Data,
+           Duplicate_Tag => False,
+           Overlap_Tables => False,
            Written => Written);
       Assert (Shaping.Results.Is_Success (Status), "public sbix sfnt builds");
       Status := Shaping.Faces.From_Owned_Bytes (Sbix_Font_Data'Unchecked_Access, Sbix_Face);
@@ -4713,15 +4753,30 @@ begin
       Assert (Shaping.Results.Is_Success (Status), "public sbix strike reads");
       Assert (Strike.Pixels_Per_Em_X = 16 and then Strike.Pixels_Per_Inch = 72,
               "public sbix strike metadata");
+      Status := Shaping.Faces.Sbix_Glyph_Record (Sbix_Face, 0, 1, Sbix_Glyph_Record);
+      Assert (Shaping.Results.Is_Success (Status), "public sbix glyph record reads");
+      Assert (Sbix_Glyph_Record.Payload.Length = 3, "public sbix glyph payload length");
+      Status := Shaping.Faces.Sbix_Glyph_Data (Sbix_Face, 0, 1, Payload_View);
+      Assert (Shaping.Results.Is_Success (Status), "public sbix glyph payload view reads");
+      Assert (Shaping.Faces.Byte_Length (Payload_View) = 3, "public sbix glyph payload view length");
+      Status := Shaping.Faces.Read_Byte (Payload_View, 2, Payload_Byte);
+      Assert (Shaping.Results.Is_Success (Status), "public sbix glyph payload byte reads");
+      Assert (Payload_Byte = 16#30#, "public sbix glyph payload byte");
       declare
          Sbix_WOFF_Payload : aliased Shaping.Byte_Array := [1 .. 64 => 0];
-         Sbix_WOFF_Data : aliased Shaping.Byte_Array := [1 .. 160 => 0];
+         Maxp_WOFF_Payload : aliased Shaping.Byte_Array := [1 .. 64 => 0];
+         Sbix_WOFF_Data : aliased Shaping.Byte_Array := [1 .. 512 => 0];
       begin
          Sbix_WOFF_Payload (1 .. Sbix_Data'Length) := Sbix_Data;
-         Build_Compressed_WOFF_Single_Table
+         Maxp_WOFF_Payload (1 .. Maxp_Data'Length) := Maxp_Data;
+         Build_Compressed_WOFF_Three_Tables
            (Output => Sbix_WOFF_Data'Unchecked_Access,
-            Table_Tag => 16#7362_6978#,
-            Payload => Sbix_WOFF_Payload,
+            First_Tag => 16#6D61_7870#,
+            First_Payload => Maxp_WOFF_Payload,
+            Second_Tag => 16#7362_6978#,
+            Second_Payload => Sbix_WOFF_Payload,
+            Third_Tag => 16#4455_4D59#,
+            Third_Payload => Dummy_Data,
             Written => Written,
             Status => Status);
          Assert (Shaping.Results.Is_Success (Status), "public sbix compressed WOFF builds");
@@ -4731,6 +4786,13 @@ begin
          Assert (Shaping.Results.Is_Success (Status), "public sbix reads compressed WOFF");
          Assert (Strike.Pixels_Per_Em_X = 16 and then Strike.Pixels_Per_Inch = 72,
                  "public sbix compressed WOFF metadata");
+         Status := Shaping.Faces.Sbix_Glyph_Record (Sbix_Face, 0, 1, Sbix_Glyph_Record);
+         Assert (Shaping.Results.Is_Success (Status), "public sbix compressed WOFF glyph record");
+         Status := Shaping.Faces.Sbix_Glyph_Data (Sbix_Face, 0, 1, Payload_View);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Unsupported_Format,
+                 "public sbix compressed WOFF glyph payload view unsupported");
+         Assert (Shaping.Faces.Byte_Length (Payload_View) = 0,
+                 "public sbix compressed WOFF clears payload view");
       end;
       Status := Shaping.Faces.Sbix_Strike (Sbix_Face, 0, 2, Strike);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
@@ -4741,6 +4803,7 @@ begin
       Status :=
         Shaping.Generated.OpenType_Sbix.Read
           (View => Shaping.Internal.Byte_Views.Borrow (Broken_Sbix_Data'Unchecked_Access),
+           Glyph_Count => 2,
            Table => Sbix_Table);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
               "generated sbix rejects out-of-bounds strike offset");
