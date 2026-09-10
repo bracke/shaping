@@ -1,4 +1,4 @@
-with "../../cryptolib/cryptolib.gpr";
+with "../../zlib/zlib.gpr";
 with "aunit";
 
 project Shaping_Tests is

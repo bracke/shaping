@@ -30,6 +30,7 @@
     "Shaping.OpenType.Names",
     "Shaping.Containers",
     "Shaping.Containers.WOFF",
+    "Shaping.Containers.WOFF.Reconstruction",
     "Shaping.Containers.WOFF2",
     "Shaping.Subsetting",
     "Shaping.Serialization"

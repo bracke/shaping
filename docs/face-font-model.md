@@ -12,7 +12,8 @@ metadata is exposed.  Public callers cannot construct a validated table view
 directly.  Table payload access returns bounded immutable views and all reads
 return explicit `Shaping.Results.Status` values.  For WOFF, table views are
 available only for records whose stored and original lengths match; compressed
-records fail with `Unsupported_Format` until reconstruction is implemented.
+records fail with `Unsupported_Format` on the direct table-view path and are
+reconstructed explicitly through `Shaping.Containers.WOFF.Reconstruction`.
 WOFF2 table views are available for untransformed records and fail with
 `Unsupported_Format` for transformed records until the transformed stream
 reconstruction path publishes validated table bytes.

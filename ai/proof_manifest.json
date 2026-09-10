@@ -83,6 +83,13 @@
       "justification": "WOFF public signature and status helper target"
     },
     {
+      "package": "Shaping.Containers.WOFF.Reconstruction",
+      "proof_level": "flow",
+      "assumptions": ["zlib one-shot inflate reports deterministic status codes"],
+      "unproved_checks": [],
+      "justification": "WOFF zlib-backed table reconstruction provenance and result-flow target"
+    },
+    {
       "package": "Shaping.Containers.WOFF2",
       "proof_level": "flow",
       "assumptions": [],

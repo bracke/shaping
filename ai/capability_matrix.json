@@ -175,10 +175,18 @@
     },
     {
       "id": "CAP-WOFF-CONTAINER",
-      "description": "WOFF validation plus public flavor, metadata, and bounded byte inspection",
+      "description": "WOFF validation plus public flavor, metadata, bounded byte inspection, and table reconstruction",
       "status": "foundation",
-      "public_api": ["Shaping.Faces", "Shaping.Containers.WOFF"],
-      "implementation_packages": ["Shaping.Internal.SFNT", "Shaping.Containers.WOFF"],
+      "public_api": [
+        "Shaping.Faces",
+        "Shaping.Containers.WOFF",
+        "Shaping.Containers.WOFF.Reconstruction"
+      ],
+      "implementation_packages": [
+        "Shaping.Internal.SFNT",
+        "Shaping.Containers.WOFF",
+        "Shaping.Containers.WOFF.Reconstruction"
+      ],
       "tests": ["shaping_tests"],
       "v1_complete": false,
       "v1_evidence": {
@@ -187,6 +195,8 @@
           "src/shaping-internal-sfnt.adb",
           "src/shaping-containers-woff.ads",
           "src/shaping-containers-woff.adb",
+          "src/shaping-containers-woff-reconstruction.ads",
+          "src/shaping-containers-woff-reconstruction.adb",
           "src/shaping-faces.ads",
           "src/shaping-faces.adb"
         ],

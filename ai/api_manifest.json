@@ -37,6 +37,10 @@
       "role": "WOFF signature, status images, byte validation, flavor, metadata, and byte reads"
     },
     {
+      "name": "Shaping.Containers.WOFF.Reconstruction",
+      "role": "explicit zlib-backed WOFF table reconstruction into caller-owned storage"
+    },
+    {
       "name": "Shaping.Containers.WOFF2",
       "role": "WOFF2 signature, status images, byte validation, flavor, metadata, and byte reads"
     },

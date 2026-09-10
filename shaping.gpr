@@ -1,4 +1,4 @@
-with "../cryptolib/cryptolib.gpr";
+with "../zlib/zlib.gpr";
 
 library project Shaping is
    for Source_Dirs use ("src", "generated");
@@ -13,6 +13,7 @@ library project Shaping is
       "Shaping.Complex",
       "Shaping.Containers",
       "Shaping.Containers.WOFF",
+      "Shaping.Containers.WOFF.Reconstruction",
       "Shaping.Containers.WOFF2",
       "Shaping.Diagnostics",
       "Shaping.Errors",

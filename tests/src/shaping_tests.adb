@@ -3,6 +3,7 @@ with Ada.Text_IO;
 
 with AUnit.Assertions;
 with Interfaces;
+with Zlib;
 with Shaping.Generated.OpenType_Avar;
 with Shaping.Generated.OpenType_CBDT;
 with Shaping.Generated.OpenType_CBLC;
@@ -21,6 +22,7 @@ with Shaping.Compatibility;
 with Shaping.Complex;
 with Shaping.Containers;
 with Shaping.Containers.WOFF;
+with Shaping.Containers.WOFF.Reconstruction;
 with Shaping.Containers.WOFF2;
 with Shaping.Diagnostics;
 with Shaping.Errors;
@@ -170,6 +172,7 @@ procedure Shaping_Tests is
    use type Shaping.Unicode.Script_Property;
    use type Shaping.Unicode.Vertical_Orientation_Kind;
    use type Shaping.Variation_Coordinate;
+   use type Zlib.Status_Code;
 
    Head_Tag : constant Shaping.Tags.Table_Tag :=
      Shaping.Tags.Table_Tag (Shaping.Tags.Make ('h', 'e', 'a', 'd'));
@@ -8879,6 +8882,134 @@ begin
           (WOFF_With_Compressed_Table'Unchecked_Access, Public_WOFF_Table, 0, Byte_Value);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Unsupported_Format,
               "public woff table byte read rejects compressed table");
+   end;
+   declare
+      Source_Table : constant Zlib.Byte_Array (0 .. 63) := [others => 16#41#];
+      Compression_Status : Zlib.Status_Code;
+      Compressed_Table : constant Zlib.Byte_Array :=
+        Zlib.Deflate (Source_Table, Zlib.Auto, Compression_Status);
+      Padded_Length : constant Natural :=
+        ((Compressed_Table'Length + 3) / 4) * 4;
+      WOFF_With_Compressed_Table : aliased Shaping.Byte_Array :=
+        [1 .. 64 + Padded_Length => 0];
+      Reconstructed_Table : Shaping.Byte_Array (1 .. 64) := [others => 0];
+      Short_Reconstructed_Table : Shaping.Byte_Array (1 .. 63) := [others => 0];
+      Written : Natural;
+      Writer : Shaping.Internal.Byte_Writers.Byte_Writer;
+   begin
+      Assert (Compression_Status = Zlib.Ok, "woff compressed table fixture deflates");
+      Assert (Compressed_Table'Length < Source_Table'Length, "woff compressed table fixture is smaller");
+      Writer :=
+        Shaping.Internal.Byte_Writers.Create (WOFF_With_Compressed_Table'Unchecked_Access);
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#774F_4646#);
+      Assert (Shaping.Results.Is_Success (Status), "compressed woff signature writes");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#0001_0000#);
+      Assert (Shaping.Results.Is_Success (Status), "compressed woff flavor writes");
+      Status :=
+        Shaping.Internal.Byte_Writers.Write_U32_BE
+          (Writer, Interfaces.Unsigned_32 (WOFF_With_Compressed_Table'Length));
+      Assert (Shaping.Results.Is_Success (Status), "compressed woff length writes");
+      Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+      Assert (Shaping.Results.Is_Success (Status), "compressed woff table count writes");
+      Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "compressed woff reserved writes");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 92);
+      Assert (Shaping.Results.Is_Success (Status), "compressed woff sfnt length writes");
+      Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+      Assert (Shaping.Results.Is_Success (Status), "compressed woff major version writes");
+      Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "compressed woff minor version writes");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "compressed woff metadata offset writes");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "compressed woff metadata length writes");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "compressed woff metadata original length writes");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "compressed woff private offset writes");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "compressed woff private length writes");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#6865_6164#);
+      Assert (Shaping.Results.Is_Success (Status), "compressed woff table tag writes");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 64);
+      Assert (Shaping.Results.Is_Success (Status), "compressed woff table offset writes");
+      Status :=
+        Shaping.Internal.Byte_Writers.Write_U32_BE
+          (Writer, Interfaces.Unsigned_32 (Compressed_Table'Length));
+      Assert (Shaping.Results.Is_Success (Status), "compressed woff table length writes");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 64);
+      Assert (Shaping.Results.Is_Success (Status), "compressed woff table original length writes");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#4141_4141#);
+      Assert (Shaping.Results.Is_Success (Status), "compressed woff table checksum writes");
+
+      for Index in Compressed_Table'Range loop
+         WOFF_With_Compressed_Table (65 + Index - Compressed_Table'First) :=
+           Shaping.Byte (Compressed_Table (Index));
+      end loop;
+
+      Status :=
+        Shaping.Containers.WOFF.Table
+          (WOFF_With_Compressed_Table'Unchecked_Access, 1, Public_WOFF_Table);
+      Assert (Shaping.Results.Is_Success (Status), "public woff compressed table reads");
+      Assert (Shaping.Containers.WOFF.Is_Compressed (Public_WOFF_Table),
+              "public woff compressed table is compressed");
+      Status :=
+        Shaping.Containers.WOFF.Reconstruction.Reconstruct_Table
+          (WOFF_With_Compressed_Table'Unchecked_Access,
+           Public_WOFF_Table,
+           Reconstructed_Table,
+           Written);
+      Assert (Shaping.Results.Is_Success (Status), "woff compressed table reconstructs");
+      Assert (Written = Source_Table'Length, "woff compressed table reconstructed length");
+      for Index in Source_Table'Range loop
+         Assert (Reconstructed_Table (Reconstructed_Table'First + Index - Source_Table'First) =
+                 Shaping.Byte (Source_Table (Index)),
+                 "woff compressed table reconstructed byte");
+      end loop;
+
+      Status :=
+        Shaping.Containers.WOFF.Reconstruction.Reconstruct_Table
+          (WOFF_With_Compressed_Table'Unchecked_Access,
+           Public_WOFF_Table,
+           Short_Reconstructed_Table,
+           Written);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "woff compressed table reconstruct rejects short output");
+      Assert (Written = 0, "woff compressed table short output clears written");
+
+      declare
+         Original_WOFF_Table : constant Shaping.Containers.WOFF.Table_Info := Public_WOFF_Table;
+         Mutated_WOFF : aliased Shaping.Byte_Array := WOFF_With_Compressed_Table;
+      begin
+         Mutated_WOFF (57) := Shaping.Byte (Compressed_Table'Length + 1);
+         Status :=
+           Shaping.Containers.WOFF.Reconstruction.Reconstruct_Table
+             (Mutated_WOFF'Unchecked_Access,
+              Original_WOFF_Table,
+              Reconstructed_Table,
+              Written);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+                 "woff compressed table reconstruct rejects stale metadata");
+      end;
+
+      declare
+         Broken_WOFF : aliased Shaping.Byte_Array := WOFF_With_Compressed_Table;
+      begin
+         Broken_WOFF (64 + Compressed_Table'Length) :=
+           Broken_WOFF (64 + Compressed_Table'Length) xor 16#01#;
+         Status :=
+           Shaping.Containers.WOFF.Table
+             (Broken_WOFF'Unchecked_Access, 1, Public_WOFF_Table);
+         Assert (Shaping.Results.Is_Success (Status), "broken compressed woff still validates structurally");
+         Status :=
+           Shaping.Containers.WOFF.Reconstruction.Reconstruct_Table
+             (Broken_WOFF'Unchecked_Access,
+              Public_WOFF_Table,
+              Reconstructed_Table,
+              Written);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+                 "woff compressed table reconstruct rejects malformed stream");
+      end;
    end;
    Status :=
      Shaping.Containers.WOFF.Find_Table

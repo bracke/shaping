@@ -19,6 +19,9 @@ project_tools = "=0.1.0"
 i18n = "=1.1.0"
 
 [[pins]]
+zlib = { path = "../zlib" }
+
+[[pins]]
 cryptolib = { path = "../cryptolib" }
 
 [[pins]]

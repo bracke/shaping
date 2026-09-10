@@ -20,8 +20,9 @@ face path used by SFNT and TTC.
 
 Uncompressed WOFF table payloads are exposed through ordinary immutable
 `Shaping.Faces.Table_View` values.  Compressed payload bytes are not exposed as
-table views; callers receive `Unsupported_Format` until reconstruction support
-is added behind the same validated boundary.
+table views; callers receive `Unsupported_Format` from the direct table-view
+path and can explicitly reconstruct one validated table through
+`Shaping.Containers.WOFF.Reconstruction`.
 
 `Shaping.Subsetting.Subset_To_WOFF` emits deterministic uncompressed WOFF
 output from validated face tables into caller-owned storage.  The writer sorts
@@ -45,8 +46,14 @@ OpenType length and checksum, and clears the metadata on failure.
 `Is_Compressed` reports whether the stored payload is shorter than the
 reconstructed table.
 `Read_Table_Byte` exposes bounded reads from validated uncompressed table
-payloads and returns `Unsupported_Format` for compressed payloads until WOFF
-reconstruction is implemented behind the validated face boundary.
+payloads and returns `Unsupported_Format` for compressed payloads.
+`Shaping.Containers.WOFF.Reconstruction.Reconstruct_Table` revalidates the
+container, rejects stale table metadata, inflates the zlib-wrapped WOFF table
+payload through the Ada `zlib` crate, verifies that the reconstructed byte
+count exactly matches the directory original length, and writes only a complete
+table into caller-owned output storage.  Short output buffers return
+`Capacity_Exceeded`; malformed compressed streams return structured failures
+without publishing partial output.
 `Has_Readable_Table_Data` reports the same readable-table condition without
 performing a byte read.  Table byte reads reject metadata that no longer
 matches the validated container.
