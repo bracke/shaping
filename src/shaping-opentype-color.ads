@@ -31,6 +31,7 @@ is
      (Paint_None,
       Paint_Layers,
       Paint_Solid,
+      Paint_Translate,
       Paint_Glyph,
       Paint_Color_Glyph);
 
@@ -46,6 +47,14 @@ is
                                            Delta_Set_Outer_Index => 0,
                                            Delta_Set_Inner_Index => 0,
                                            Has_Variation => False);
+      Translate_X : Variable_Value := (Base_Value => 0,
+                                       Delta_Set_Outer_Index => 0,
+                                       Delta_Set_Inner_Index => 0,
+                                       Has_Variation => False);
+      Translate_Y : Variable_Value := (Base_Value => 0,
+                                       Delta_Set_Outer_Index => 0,
+                                       Delta_Set_Inner_Index => 0,
+                                       Has_Variation => False);
    end record;
 
    type SVG_Document_Range is record

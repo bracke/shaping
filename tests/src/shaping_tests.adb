@@ -2623,6 +2623,8 @@ begin
               "paint layers image");
       Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Solid) = "solid",
               "paint solid image");
+      Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Translate) = "translate",
+              "paint translate image");
       Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Glyph) = "glyph",
               "paint glyph image");
       Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Color_Glyph) = "color-glyph",
@@ -2939,6 +2941,103 @@ begin
       Assert
         (Shaping.OpenType.Color.Has_Variation_Index (Paint_Node.Alpha_Variation),
          "public colr v1 varsolid exposes variation");
+
+      declare
+         COLR_V1_Translate_Data : aliased Shaping.Byte_Array := [1 .. 65 => 0];
+         COLR_V1_Translate_Font_Data : aliased Shaping.Byte_Array := [1 .. 100 => 0];
+         Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
+           Shaping.Internal.Byte_Writers.Create (COLR_V1_Translate_Data'Unchecked_Access);
+      begin
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 translate version");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 translate v0 base count");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 translate v0 base offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 translate v0 layer offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 translate v0 layer count");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 34);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 translate base list offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 44);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 translate layer list offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 translate clip offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 translate var map offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 translate var store offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 translate base paint count");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 50);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 translate base glyph");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 14);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 translate base paint offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 translate layer count");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 15);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 translate format");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 translate child high");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 translate child mid");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 12);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 translate child low");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16#FFFE#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 translate x");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 5);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 translate y");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#0001_0002#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 translate var index");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 2);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 translate child solid format");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 4);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 translate child palette");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16#4000#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 translate child alpha");
+         Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 65, "colr v1 translate fixture length");
+
+         Status :=
+           Shaping.Generated.OpenType_COLR.Read
+             (View => Shaping.Internal.Byte_Views.Borrow (COLR_V1_Translate_Data'Unchecked_Access),
+              Table => COLR_Table);
+         Assert (Shaping.Results.Is_Success (Status), "generated colr v1 translate reads");
+         Paint_Node :=
+           Shaping.Generated.OpenType_COLR.Paint
+             (COLR_Table, Positive (Shaping.Generated.OpenType_COLR.Base_Paint (COLR_Table, 1)));
+         Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_Translate,
+                 "generated colr v1 translate paint kind");
+         Assert (Paint_Node.Translate_X.Base_Value = -2, "generated colr v1 translate x");
+         Assert (Paint_Node.Translate_Y.Base_Value = 5, "generated colr v1 translate y");
+         Assert (Paint_Node.Translate_X.Delta_Set_Outer_Index = 1,
+                 "generated colr v1 translate x outer");
+         Assert (Paint_Node.Translate_X.Delta_Set_Inner_Index = 2,
+                 "generated colr v1 translate x inner");
+         Assert (Paint_Node.Translate_Y.Delta_Set_Outer_Index = 1,
+                 "generated colr v1 translate y outer");
+         Assert (Paint_Node.Translate_Y.Delta_Set_Inner_Index = 3,
+                 "generated colr v1 translate y inner");
+         Paint_Node := Shaping.Generated.OpenType_COLR.Paint (COLR_Table, Positive (Paint_Node.Child));
+         Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_Solid,
+                 "generated colr v1 translate child solid");
+         Status :=
+           Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+             (Output => COLR_V1_Translate_Font_Data'Unchecked_Access,
+              Table_Tag => 16#434F_4C52#,
+              Payload => COLR_V1_Translate_Data,
+              Written => Written);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 translate sfnt builds");
+         Status := Shaping.Faces.From_Owned_Bytes (COLR_V1_Translate_Font_Data'Unchecked_Access, COLR_V1_Face);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 translate face validates");
+         Status := Shaping.Faces.COLR_V1_Base_Paint (COLR_V1_Face, 0, 50, Public_Paint_Index);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 translate base paint reads");
+         Status := Shaping.Faces.COLR_V1_Paint
+           (COLR_V1_Face, 0, Positive (Public_Paint_Index), Paint_Node);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 translate node reads");
+         Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_Translate,
+                 "public colr v1 translate node kind");
+      end;
 
       Broken_COLR_V1_Data := COLR_V1_Data;
       Broken_COLR_V1_Data (63) := 2;

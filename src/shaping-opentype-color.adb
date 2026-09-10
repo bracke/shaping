@@ -47,6 +47,8 @@ is
             return "layers";
          when Paint_Solid =>
             return "solid";
+         when Paint_Translate =>
+            return "translate";
          when Paint_Glyph =>
             return "glyph";
          when Paint_Color_Glyph =>
