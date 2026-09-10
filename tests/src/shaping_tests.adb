@@ -6252,6 +6252,64 @@ begin
          Assert (Name_Written = 0, "font post malformed name clears written");
       end;
       declare
+         Post_Payload : aliased Shaping.Byte_Array := [1 .. 38 => 0];
+         Post_Font_Data : aliased Shaping.Byte_Array := [1 .. 68 => 0];
+         Post_Font : Shaping.Fonts.Font;
+         Name_Output : String (1 .. 16);
+         Name_Written : Natural;
+      begin
+         Post_Payload (2) := 2;
+         Post_Payload (34) := 1;
+         Post_Payload (35) := 1;
+         Post_Payload (36) := 2;
+         Post_Payload (37) := 1;
+         Post_Payload (38) := 16#2D#;
+         Status :=
+           Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+             (Output => Post_Font_Data'Unchecked_Access,
+              Table_Tag => 16#706F_7374#,
+              Payload => Post_Payload,
+              Written => Written);
+         Assert (Shaping.Results.Is_Success (Status), "font invalid post name sfnt builds");
+         Status := Shaping.Faces.From_Owned_Bytes (Post_Font_Data'Unchecked_Access, Face);
+         Assert (Shaping.Results.Is_Success (Status), "font invalid post name face validates");
+         Post_Font := Shaping.Fonts.Create (Face);
+         Status := Shaping.Fonts.Glyph_Name (Post_Font, 0, Name_Output, Name_Written);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+                 "font post rejects invalid custom name character");
+         Assert (Name_Written = 0, "font post invalid custom name clears written");
+      end;
+      declare
+         Post_Payload : aliased Shaping.Byte_Array := [1 .. 101 => 0];
+         Post_Font_Data : aliased Shaping.Byte_Array := [1 .. 132 => 0];
+         Post_Font : Shaping.Fonts.Font;
+         Name_Output : String (1 .. 80);
+         Name_Written : Natural;
+      begin
+         Post_Payload (2) := 2;
+         Post_Payload (34) := 1;
+         Post_Payload (35) := 1;
+         Post_Payload (36) := 2;
+         Post_Payload (37) := 64;
+         for Index in 38 .. 101 loop
+            Post_Payload (Index) := 16#41#;
+         end loop;
+         Status :=
+           Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+             (Output => Post_Font_Data'Unchecked_Access,
+              Table_Tag => 16#706F_7374#,
+              Payload => Post_Payload,
+              Written => Written);
+         Assert (Shaping.Results.Is_Success (Status), "font overlength post name sfnt builds");
+         Status := Shaping.Faces.From_Owned_Bytes (Post_Font_Data'Unchecked_Access, Face);
+         Assert (Shaping.Results.Is_Success (Status), "font overlength post name face validates");
+         Post_Font := Shaping.Fonts.Create (Face);
+         Status := Shaping.Fonts.Glyph_Name (Post_Font, 0, Name_Output, Name_Written);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+                 "font post rejects overlength custom name");
+         Assert (Name_Written = 0, "font post overlength custom name clears written");
+      end;
+      declare
          Cmap_Payload : aliased Shaping.Byte_Array := [1 .. 274 => 0];
          Cmap_Font_Data : aliased Shaping.Byte_Array := [1 .. 304 => 0];
          Cmap_Font : Shaping.Fonts.Font;

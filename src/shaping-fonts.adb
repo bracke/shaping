@@ -136,6 +136,8 @@ package body Shaping.Fonts is
       Output  : in out String;
       Written : out Natural) return Results.Status;
 
+   function Valid_Post_Name_Byte (Value : Byte) return Boolean;
+
    function Validate_Glyph_When_Maxp_Present
      (Item  : Font;
       Glyph : Glyph_ID) return Results.Status;
@@ -845,6 +847,15 @@ package body Shaping.Fonts is
             return Results.Failure (Errors.Unsupported_Format);
       end case;
    end Standard_Glyph_Name;
+
+   function Valid_Post_Name_Byte (Value : Byte) return Boolean is
+   begin
+      return Value in Character'Pos ('A') .. Character'Pos ('Z')
+        or else Value in Character'Pos ('a') .. Character'Pos ('z')
+        or else Value in Character'Pos ('0') .. Character'Pos ('9')
+        or else Value = Character'Pos ('.')
+        or else Value = Character'Pos ('_');
+   end Valid_Post_Name_Byte;
 
    function Validate_Glyph_When_Maxp_Present
      (Item  : Font;
@@ -2639,6 +2650,8 @@ package body Shaping.Fonts is
             Status := Read_Byte (Post_View, Table_Offset (Cursor), Length);
             if not Results.Is_Success (Status) then
                return Status;
+            elsif Length > 63 then
+               return Results.Failure (Errors.Malformed_Font);
             elsif Cursor + 1 + Interfaces.Unsigned_64 (Length)
               > Interfaces.Unsigned_64 (Byte_Length (Post_View))
             then
@@ -2646,6 +2659,18 @@ package body Shaping.Fonts is
             end if;
 
             if Custom_Index = Custom_Target then
+               for Offset in 1 .. Natural (Length) loop
+                  Status :=
+                    Read_Byte
+                      (Post_View, Table_Offset (Cursor + Interfaces.Unsigned_64 (Offset)), Byte_Value);
+                  if not Results.Is_Success (Status) then
+                     Written := 0;
+                     return Status;
+                  elsif not Valid_Post_Name_Byte (Byte_Value) then
+                     return Results.Failure (Errors.Malformed_Font);
+                  end if;
+               end loop;
+
                if Output'Length < Natural (Length) then
                   return Results.Failure (Errors.Capacity_Exceeded);
                end if;
