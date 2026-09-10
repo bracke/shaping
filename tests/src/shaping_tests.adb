@@ -2504,6 +2504,8 @@ begin
       CBDT_Table : Shaping.Generated.OpenType_CBDT.CBDT_Table;
       CBDT_Face : Shaping.Faces.Face;
       Payload_Range : Shaping.OpenType.Color.Bitmap_Payload_Range;
+      Payload_View : Shaping.Faces.Table_View;
+      Payload_Byte : Shaping.Byte;
       Strike : Shaping.OpenType.Color.Bitmap_Strike;
       SVG_Data : aliased Shaping.Byte_Array := [1 .. 32 => 0];
       Broken_SVG_Data : aliased Shaping.Byte_Array := [1 .. 32 => 0];
@@ -4779,6 +4781,15 @@ begin
       Assert (Shaping.Results.Is_Success (Status), "public cbdt payload reads");
       Assert (Payload_Range.Offset = 4, "public cbdt payload offset");
       Assert (Payload_Range.Length = 4, "public cbdt payload length");
+      Status := Shaping.Faces.CBDT_Payload_Data (CBDT_Face, 0, Payload_View);
+      Assert (Shaping.Results.Is_Success (Status), "public cbdt payload view reads");
+      Assert (Shaping.Faces.Byte_Length (Payload_View) = 4, "public cbdt payload view length");
+      Status := Shaping.Faces.Read_Byte (Payload_View, 0, Payload_Byte);
+      Assert (Shaping.Results.Is_Success (Status), "public cbdt payload byte reads");
+      Assert (Payload_Byte = 16#01#, "public cbdt payload first byte");
+      Status := Shaping.Faces.Read_Byte (Payload_View, 4, Payload_Byte);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+              "public cbdt payload view rejects byte offset");
       declare
          CBDT_WOFF_Payload : aliased Shaping.Byte_Array := [1 .. 64 => 0];
          CBDT_WOFF_Data : aliased Shaping.Byte_Array := [1 .. 160 => 0];
@@ -4797,6 +4808,9 @@ begin
          Assert (Shaping.Results.Is_Success (Status), "public cbdt reads compressed WOFF");
          Assert (Payload_Range.Offset = 4, "public cbdt compressed WOFF payload offset");
          Assert (Payload_Range.Length = 60, "public cbdt compressed WOFF payload length");
+         Status := Shaping.Faces.CBDT_Payload_Data (CBDT_Face, 0, Payload_View);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Unsupported_Format,
+                 "public cbdt compressed WOFF payload view unsupported");
       end;
       Broken_CBDT_Data := CBDT_Data;
       Broken_CBDT_Data (1) := 0;

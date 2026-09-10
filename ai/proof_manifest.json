@@ -386,6 +386,7 @@
         "Generated COLR v1 PaintComposite rejects composite mode bytes outside the valid enum range",
         "Public SVG inspection publishes only validated document ranges",
         "Public bitmap color inspection publishes only validated strike and payload metadata",
+        "Public CBDT payload views are constructed only after generated validation and explicit range checks",
         "Public fvar axis inspection publishes only generated-validated axis records",
         "Public avar axis-map inspection publishes only generated-validated axis maps",
         "Public MVAR inspection publishes only generated-validated value records",

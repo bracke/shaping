@@ -508,6 +508,16 @@ package Shaping.Faces is
       Face_Number : Face_Index;
       Payload     : out OpenType.Color.Bitmap_Payload_Range) return Results.Status;
 
+   --  Return an immutable validated view over the opaque CBDT bitmap payload bytes.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param View Payload-only byte view when successful.
+   --  @return Success for directly viewable validated CBDT payload bytes.
+   function CBDT_Payload_Data
+     (Item        : Face;
+      Face_Number : Face_Index;
+      View        : out Table_View) return Results.Status;
+
    --  Return the number of validated sbix bitmap strikes.
    --  @param Item Face to inspect.
    --  @param Face_Number Zero-based face index.

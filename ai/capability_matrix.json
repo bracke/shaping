@@ -3593,9 +3593,9 @@
     },
     {
       "id": "CAP-OPENTYPE-CBDT-CODEC",
-      "description": "Generated OpenType 1.9.1 CBDT opaque payload range reader",
+      "description": "Generated OpenType 1.9.1 CBDT opaque payload range reader and validated payload byte view",
       "status": "foundation",
-      "public_api": [],
+      "public_api": ["Shaping.Faces"],
       "implementation_packages": ["Shaping.Generated.OpenType_CBDT"],
       "generated_definitions": ["sources/upstream/opentype-1.9.1.manifest"],
       "tests": ["shaping_tests", "shaping_tool release-check"],
@@ -4131,7 +4131,7 @@
     },
     {
       "id": "CAP-FACE-BITMAP-COLOR-INSPECTION",
-      "description": "Stable public face-level bitmap color inspection from reconstructed table bytes",
+      "description": "Stable public face-level bitmap color inspection and CBDT payload byte views",
       "status": "foundation",
       "public_api": ["Shaping.Faces", "Shaping.OpenType.Color"],
       "implementation_packages": [

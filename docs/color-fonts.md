@@ -130,16 +130,21 @@ bounded strike count, strike offset array bounds, and every strike offset before
 publishing ppem, ppi, and table flags.
 
 `Shaping.Generated.OpenType_CBDT` validates the CBDT version and exposes the
-post-header bitmap data as an immutable opaque payload range.  It does not
-decode PNG, JPEG, TIFF, or raw bitmap payload bytes.
+post-header bitmap data as an immutable opaque payload range.  The public
+face API can also expose directly stored CBDT payload bytes through an
+immutable payload-only `Table_View` after the same generated validation.  It
+does not decode PNG, JPEG, TIFF, or raw bitmap payload bytes.
 
 `Shaping.OpenType.Color` defines renderer-neutral bitmap strike metadata for
 CBDT/CBLC and sbix inspection APIs.  Bitmap payload decoding remains outside
 the shaping core; generated table readers expose immutable payload metadata
 through the same validated boundary.  Stable face-level APIs expose CBLC and
-sbix strike counts and records, plus CBDT opaque payload ranges.  Face-level
-bitmap color inspection reconstructs original table bytes before generated
-validation.
+sbix strike counts and records, plus CBDT opaque payload ranges and direct
+payload byte views where the container can safely borrow validated original
+bytes.  Face-level bitmap color inspection reconstructs original table bytes
+before generated validation; compressed WOFF payload byte views report an
+explicit unsupported-format status instead of publishing transient
+reconstruction storage.
 
 ## Public Color Values
 

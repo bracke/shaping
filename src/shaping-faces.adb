@@ -1750,6 +1750,60 @@ package body Shaping.Faces is
       return Results.Success;
    end CBDT_Payload;
 
+   function CBDT_Payload_Data
+     (Item        : Face;
+      Face_Number : Face_Index;
+      View        : out Table_View) return Results.Status
+   is
+      CBDT_Tag : constant Tags.Table_Tag :=
+        [1 => 16#43#, 2 => 16#42#, 3 => 16#44#, 4 => 16#54#];
+      Info : Table_Info;
+      Table : Generated.OpenType_CBDT.CBDT_Table;
+      Payload : OpenType.Color.Bitmap_Payload_Range;
+      Status : Results.Status;
+      Absolute : Interfaces.Unsigned_64;
+   begin
+      View :=
+        (Valid => False,
+         Source => Empty,
+         Stored_Offset => 0,
+         Stored_Length => 0);
+
+      Status := Read_CBDT (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      end if;
+
+      Status := Find_Table (Item, Face_Number, CBDT_Tag, Info);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif (Item.Format = Containers.WOFF2_Format and then Info.Stored_Transform_Version /= 0)
+        or else (Item.Format = Containers.WOFF_Format
+                 and then Info.Stored_Length < Info.Stored_Original_Length)
+      then
+         return Results.Failure (Errors.Unsupported_Format);
+      end if;
+
+      Payload := Generated.OpenType_CBDT.Payload (Table);
+      if Interfaces.Unsigned_64 (Payload.Offset) + Interfaces.Unsigned_64 (Payload.Length)
+        > Interfaces.Unsigned_64 (Info.Stored_Length)
+      then
+         return Results.Failure (Errors.Malformed_Font);
+      end if;
+
+      Absolute := Interfaces.Unsigned_64 (Info.Stored_Offset) + Interfaces.Unsigned_64 (Payload.Offset);
+      if Absolute > Interfaces.Unsigned_64 (Table_Offset'Last) then
+         return Results.Failure (Errors.Malformed_Font);
+      end if;
+
+      View :=
+        (Valid => True,
+         Source => Item,
+         Stored_Offset => Table_Offset (Absolute),
+         Stored_Length => Payload.Length);
+      return Results.Success;
+   end CBDT_Payload_Data;
+
    function Sbix_Strike_Count
      (Item        : Face;
       Face_Number : Face_Index;
