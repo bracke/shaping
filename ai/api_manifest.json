@@ -51,7 +51,7 @@
     },
     {
       "name": "Shaping.Subsetting",
-      "role": "bounded subset selectors, outputs, reports, and retained glyph maps"
+      "role": "bounded subset selectors, images, outputs, reports, and retained glyph maps"
     }
   ],
   "private_patterns": [

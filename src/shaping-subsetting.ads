@@ -92,6 +92,31 @@ package Shaping.Subsetting is
       Identifier : Dependency_ID := 0;
    end record;
 
+   --  Return the canonical locale-neutral image for a glyph-ID policy.
+   --  @param Policy Glyph-ID policy to image.
+   --  @return Stable glyph-ID policy name.
+   function Image (Policy : Glyph_ID_Policy) return String;
+
+   --  Return the canonical locale-neutral image for a table-retention policy.
+   --  @param Policy Table-retention policy to image.
+   --  @return Stable table-retention policy name.
+   function Image (Policy : Table_Retention_Policy) return String;
+
+   --  Return the canonical locale-neutral image for an unknown-table policy.
+   --  @param Policy Unknown-table policy to image.
+   --  @return Stable unknown-table policy name.
+   function Image (Policy : Unknown_Table_Policy) return String;
+
+   --  Return the canonical locale-neutral image for a retention reason.
+   --  @param Reason Retention reason to image.
+   --  @return Stable retention reason name.
+   function Image (Reason : Retention_Reason) return String;
+
+   --  Return the canonical locale-neutral image for a subset dependency kind.
+   --  @param Kind Dependency kind to image.
+   --  @return Stable dependency kind name.
+   function Image (Kind : Dependency_Kind) return String;
+
    type Closure_Edge is record
       From : Explicit_Dependency := (Kind => Glyph_Dependency, Identifier => 0);
       To : Explicit_Dependency := (Kind => Glyph_Dependency, Identifier => 0);

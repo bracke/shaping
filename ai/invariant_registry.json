@@ -1667,6 +1667,15 @@
       "failure_behavior": "unsuccessful result without retained table publication"
     },
     {
+      "id": "INV-SUBSET-IMAGE-001",
+      "statement": "Public subset policies, retention reasons, and dependency kinds have canonical images.",
+      "enforcing_package": "Shaping.Subsetting",
+      "aunit_coverage": ["Subsetting_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "stable string result"
+    },
+    {
       "id": "INV-SUBSET-CAPACITY-001",
       "statement": "Bounded subsetting reports capacity failure without publishing a successful partial result.",
       "enforcing_package": "Shaping.Subsetting",

@@ -24,6 +24,8 @@ Stage 12 adds the first bounded public subsetting API.
 * requested unknown-table retention policy;
 * requested maximum output length;
 * requested source face index;
+* canonical locale-neutral images for subset policies, retention reasons, and
+  dependency kinds;
 * typed internal subset dependency graphs;
 * reusable subset workspace accounting;
 * deterministic request-format output length estimation;

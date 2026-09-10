@@ -9540,6 +9540,61 @@ begin
         (Shaping.Subsetting.Requested_Output_Format (Request) = Shaping.Containers.SFNT_Format,
          "subset default output format");
       Assert
+        (Shaping.Subsetting.Image (Shaping.Subsetting.Retain_Original_Glyph_IDs)
+         = "retain-original-glyph-ids",
+         "subset retain original glyph ids image");
+      Assert
+        (Shaping.Subsetting.Image (Shaping.Subsetting.Dense_Renumbering) = "dense-renumbering",
+         "subset dense renumbering image");
+      Assert
+        (Shaping.Subsetting.Image (Shaping.Subsetting.Retain_All_Tables) = "retain-all-tables",
+         "subset retain all tables image");
+      Assert
+        (Shaping.Subsetting.Image (Shaping.Subsetting.Retain_Requested_Tables)
+         = "retain-requested-tables",
+         "subset retain requested tables image");
+      Assert
+        (Shaping.Subsetting.Image (Shaping.Subsetting.Drop_Unknown_Tables)
+         = "drop-unknown-tables",
+         "subset drop unknown tables image");
+      Assert
+        (Shaping.Subsetting.Image (Shaping.Subsetting.Preserve_Unknown_Tables_When_Glyph_IDs_Stable)
+         = "preserve-unknown-tables-when-glyph-ids-stable",
+         "subset preserve stable unknown tables image");
+      Assert
+        (Shaping.Subsetting.Image (Shaping.Subsetting.Preserve_Unknown_Tables_Unconditionally)
+         = "preserve-unknown-tables-unconditionally",
+         "subset preserve unknown tables image");
+      Assert
+        (Shaping.Subsetting.Image (Shaping.Subsetting.Directly_Requested)
+         = "directly-requested",
+         "subset directly requested reason image");
+      Assert
+        (Shaping.Subsetting.Image (Shaping.Subsetting.Transitively_Required)
+         = "transitively-required",
+         "subset transitively required reason image");
+      Assert
+        (Shaping.Subsetting.Image (Shaping.Subsetting.Policy_Retained) = "policy-retained",
+         "subset policy retained reason image");
+      Assert
+        (Shaping.Subsetting.Image (Shaping.Subsetting.Compatibility_Retained)
+         = "compatibility-retained",
+         "subset compatibility retained reason image");
+      Assert (Shaping.Subsetting.Image (Shaping.Subsetting.Unicode_Dependency) = "unicode",
+              "subset unicode dependency image");
+      Assert (Shaping.Subsetting.Image (Shaping.Subsetting.Glyph_Dependency) = "glyph",
+              "subset glyph dependency image");
+      Assert (Shaping.Subsetting.Image (Shaping.Subsetting.Layout_Dependency) = "layout",
+              "subset layout dependency image");
+      Assert (Shaping.Subsetting.Image (Shaping.Subsetting.Color_Dependency) = "color",
+              "subset color dependency image");
+      Assert (Shaping.Subsetting.Image (Shaping.Subsetting.Variation_Dependency) = "variation",
+              "subset variation dependency image");
+      Assert (Shaping.Subsetting.Image (Shaping.Subsetting.Metadata_Dependency) = "metadata",
+              "subset metadata dependency image");
+      Assert (Shaping.Subsetting.Image (Shaping.Subsetting.Table_Dependency) = "table",
+              "subset table dependency image");
+      Assert
         (Shaping.Subsetting.Requested_Unknown_Table_Policy (Request)
          = Shaping.Subsetting.Preserve_Unknown_Tables_When_Glyph_IDs_Stable,
          "subset default unknown table policy");

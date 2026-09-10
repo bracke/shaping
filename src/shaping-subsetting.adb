@@ -3007,6 +3007,72 @@ package body Shaping.Subsetting is
       return Result.Unknown_Policy;
    end Output_Unknown_Table_Policy;
 
+   function Image (Policy : Glyph_ID_Policy) return String is
+   begin
+      case Policy is
+         when Retain_Original_Glyph_IDs =>
+            return "retain-original-glyph-ids";
+         when Dense_Renumbering =>
+            return "dense-renumbering";
+      end case;
+   end Image;
+
+   function Image (Policy : Table_Retention_Policy) return String is
+   begin
+      case Policy is
+         when Retain_All_Tables =>
+            return "retain-all-tables";
+         when Retain_Requested_Tables =>
+            return "retain-requested-tables";
+      end case;
+   end Image;
+
+   function Image (Policy : Unknown_Table_Policy) return String is
+   begin
+      case Policy is
+         when Drop_Unknown_Tables =>
+            return "drop-unknown-tables";
+         when Preserve_Unknown_Tables_When_Glyph_IDs_Stable =>
+            return "preserve-unknown-tables-when-glyph-ids-stable";
+         when Preserve_Unknown_Tables_Unconditionally =>
+            return "preserve-unknown-tables-unconditionally";
+      end case;
+   end Image;
+
+   function Image (Reason : Retention_Reason) return String is
+   begin
+      case Reason is
+         when Directly_Requested =>
+            return "directly-requested";
+         when Transitively_Required =>
+            return "transitively-required";
+         when Policy_Retained =>
+            return "policy-retained";
+         when Compatibility_Retained =>
+            return "compatibility-retained";
+      end case;
+   end Image;
+
+   function Image (Kind : Dependency_Kind) return String is
+   begin
+      case Kind is
+         when Unicode_Dependency =>
+            return "unicode";
+         when Glyph_Dependency =>
+            return "glyph";
+         when Layout_Dependency =>
+            return "layout";
+         when Color_Dependency =>
+            return "color";
+         when Variation_Dependency =>
+            return "variation";
+         when Metadata_Dependency =>
+            return "metadata";
+         when Table_Dependency =>
+            return "table";
+      end case;
+   end Image;
+
    function Output_Length_Limit (Result : Subset_Result) return Byte_Count
      with SPARK_Mode
    is
