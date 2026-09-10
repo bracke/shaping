@@ -47,6 +47,7 @@ is
       Paint_Layers,
       Paint_Solid,
       Paint_Linear_Gradient,
+      Paint_Radial_Gradient,
       Paint_Transform,
       Paint_Translate,
       Paint_Scale,
@@ -118,6 +119,14 @@ is
                                        Delta_Set_Inner_Index => 0,
                                        Has_Variation => False);
       Gradient_Y2 : Variable_Value := (Base_Value => 0,
+                                       Delta_Set_Outer_Index => 0,
+                                       Delta_Set_Inner_Index => 0,
+                                       Has_Variation => False);
+      Gradient_R0 : Variable_Value := (Base_Value => 0,
+                                       Delta_Set_Outer_Index => 0,
+                                       Delta_Set_Inner_Index => 0,
+                                       Has_Variation => False);
+      Gradient_R1 : Variable_Value := (Base_Value => 0,
                                        Delta_Set_Outer_Index => 0,
                                        Delta_Set_Inner_Index => 0,
                                        Has_Variation => False);

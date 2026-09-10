@@ -2627,6 +2627,9 @@ begin
       Assert
         (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Linear_Gradient) = "linear-gradient",
          "paint linear gradient image");
+      Assert
+        (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Radial_Gradient) = "radial-gradient",
+         "paint radial gradient image");
       Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Transform) = "transform",
               "paint transform image");
       Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Translate) = "translate",
@@ -3102,6 +3105,117 @@ begin
               (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
                "generated colr v1 linear rejects bad extend mode");
          end;
+      end;
+
+      declare
+         COLR_V1_Radial_Data : aliased Shaping.Byte_Array := [1 .. 81 => 0];
+         COLR_V1_Radial_Font_Data : aliased Shaping.Byte_Array := [1 .. 116 => 0];
+         Stop : Shaping.OpenType.Color.Color_Stop;
+         Stop_Count : Natural;
+         Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
+           Shaping.Internal.Byte_Writers.Create (COLR_V1_Radial_Data'Unchecked_Access);
+      begin
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 radial version");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 radial v0 base count");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 radial v0 base offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 radial v0 layer offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 radial v0 layer count");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 34);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 radial base list offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 44);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 radial layer list offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 radial clip offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 radial var map offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 radial var store offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 radial base paint count");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 48);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 radial base glyph");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 14);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 radial base paint offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 radial layer count");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 7);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 radial format");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 radial line high");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 radial line mid");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 20);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 radial line low");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 radial x0");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 2);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 radial y0");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 3);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 radial r0");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 20);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 radial x1");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 21);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 radial y1");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 30);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 radial r1");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#000D_000E#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 radial var index");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 2);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 radial extend");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 radial stop count");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16#2000#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 radial stop offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 6);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 radial stop palette");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16#3000#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 radial stop alpha");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#0002_0003#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 radial stop var index");
+         Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 81, "colr v1 radial fixture length");
+
+         Status :=
+           Shaping.Generated.OpenType_COLR.Read
+             (View => Shaping.Internal.Byte_Views.Borrow (COLR_V1_Radial_Data'Unchecked_Access),
+              Table => COLR_Table);
+         Assert (Shaping.Results.Is_Success (Status), "generated colr v1 radial reads");
+         Paint_Node :=
+           Shaping.Generated.OpenType_COLR.Paint
+             (COLR_Table, Positive (Shaping.Generated.OpenType_COLR.Base_Paint (COLR_Table, 1)));
+         Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_Radial_Gradient,
+                 "generated colr v1 radial paint kind");
+         Assert (Paint_Node.Extend_Mode = Shaping.OpenType.Color.Extend_Reflect,
+                 "generated colr v1 radial extend");
+         Assert (Paint_Node.Gradient_R0.Base_Value = 3, "generated colr v1 radial r0");
+         Assert (Paint_Node.Gradient_R1.Delta_Set_Inner_Index = 19,
+                 "generated colr v1 radial r1 inner");
+         Status :=
+           Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+             (Output => COLR_V1_Radial_Font_Data'Unchecked_Access,
+              Table_Tag => 16#434F_4C52#,
+              Payload => COLR_V1_Radial_Data,
+              Written => Written);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 radial sfnt builds");
+         Status := Shaping.Faces.From_Owned_Bytes (COLR_V1_Radial_Font_Data'Unchecked_Access, COLR_V1_Face);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 radial face validates");
+         Status := Shaping.Faces.COLR_V1_Base_Paint (COLR_V1_Face, 0, 48, Public_Paint_Index);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 radial base paint reads");
+         Status := Shaping.Faces.COLR_V1_Paint
+           (COLR_V1_Face, 0, Positive (Public_Paint_Index), Paint_Node);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 radial node reads");
+         Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_Radial_Gradient,
+                 "public colr v1 radial node kind");
+         Status := Shaping.Faces.COLR_V1_Color_Stop_Count (COLR_V1_Face, 0, Stop_Count);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 radial stop count reads");
+         Assert (Stop_Count = 1, "public colr v1 radial stop count");
+         Status := Shaping.Faces.COLR_V1_Color_Stop (COLR_V1_Face, 0, 1, Stop);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 radial stop reads");
+         Assert (Stop.Palette = 6, "public colr v1 radial stop palette");
       end;
 
       declare
