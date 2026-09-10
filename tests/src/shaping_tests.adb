@@ -2630,6 +2630,9 @@ begin
       Assert
         (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Radial_Gradient) = "radial-gradient",
          "paint radial gradient image");
+      Assert
+        (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Sweep_Gradient) = "sweep-gradient",
+         "paint sweep gradient image");
       Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Transform) = "transform",
               "paint transform image");
       Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Translate) = "translate",
@@ -3216,6 +3219,88 @@ begin
          Status := Shaping.Faces.COLR_V1_Color_Stop (COLR_V1_Face, 0, 1, Stop);
          Assert (Shaping.Results.Is_Success (Status), "public colr v1 radial stop reads");
          Assert (Stop.Palette = 6, "public colr v1 radial stop palette");
+      end;
+
+      declare
+         COLR_V1_Sweep_Data : aliased Shaping.Byte_Array := [1 .. 77 => 0];
+         Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
+           Shaping.Internal.Byte_Writers.Create (COLR_V1_Sweep_Data'Unchecked_Access);
+      begin
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 sweep version");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 sweep v0 base count");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 sweep v0 base offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 sweep v0 layer offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 sweep v0 layer count");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 34);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 sweep base list offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 44);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 sweep layer list offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 sweep clip offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 sweep var map offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 sweep var store offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 sweep base paint count");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 49);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 sweep base glyph");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 14);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 sweep base paint offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 sweep layer count");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 9);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 sweep format");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 sweep line high");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 sweep line mid");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 16);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 sweep line low");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 11);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 sweep center x");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 12);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 sweep center y");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16#0800#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 sweep start");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16#1000#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 sweep end");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#000E_000F#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 sweep var index");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 sweep extend");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 sweep stop count");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16#3000#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 sweep stop offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 7);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 sweep stop palette");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16#2000#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 sweep stop alpha");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#0003_0004#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 sweep stop var index");
+         Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 77, "colr v1 sweep fixture length");
+
+         Status :=
+           Shaping.Generated.OpenType_COLR.Read
+             (View => Shaping.Internal.Byte_Views.Borrow (COLR_V1_Sweep_Data'Unchecked_Access),
+              Table => COLR_Table);
+         Assert (Shaping.Results.Is_Success (Status), "generated colr v1 sweep reads");
+         Paint_Node :=
+           Shaping.Generated.OpenType_COLR.Paint
+             (COLR_Table, Positive (Shaping.Generated.OpenType_COLR.Base_Paint (COLR_Table, 1)));
+         Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_Sweep_Gradient,
+                 "generated colr v1 sweep paint kind");
+         Assert (Paint_Node.Gradient_X0.Base_Value = 11, "generated colr v1 sweep center x");
+         Assert (Paint_Node.Gradient_Start_Angle.Base_Value = 16#0800#,
+                 "generated colr v1 sweep start");
+         Assert (Paint_Node.Gradient_End_Angle.Delta_Set_Inner_Index = 18,
+                 "generated colr v1 sweep end inner");
       end;
 
       declare

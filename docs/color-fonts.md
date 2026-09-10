@@ -46,7 +46,7 @@ base-record indexes.
 
 COLR v1 paint nodes are exposed as immutable semantic values.  The current
 generated reader supports solid paints, variable-alpha solid paints, layer
-paints, linear and radial gradient paints with bounded ColorLine and
+paints, linear, radial, and sweep gradient paints with bounded ColorLine and
 VarColorLine stop records, affine transform paints, variable affine transform
 paints, translate paints, variable translate paints, scale paints, uniform
 scale paints, centered scale paints, variable scale paints, variable uniform
@@ -69,9 +69,10 @@ offsets and does not depend on host floating-point behavior.  PaintVarSolid
 nodes publish the alpha value both as the raw F2DOT14 value and as a
 variable-aware alpha scalar.  PaintVarLinearGradient nodes publish all three
 gradient points as variable-aware scalars.  PaintVarRadialGradient nodes
-publish two centers and two radii as variable-aware scalars.  VarColorLine
-stops publish variable-aware stop offsets and alpha values.  PaintVarTransform
-nodes publish all six Fixed matrix components as variable-aware scalars.
+publish two centers and two radii as variable-aware scalars.
+PaintVarSweepGradient nodes publish the center and sweep angles as
+variable-aware scalars.  VarColorLine stops publish variable-aware stop offsets
+and alpha values.  PaintVarTransform nodes publish all six Fixed matrix components as variable-aware scalars.
 PaintVarTranslate nodes publish signed design-unit translations as
 variable-aware X and Y scalars.  PaintVarScale nodes publish F2DOT14 scale
 factors as variable-aware X and Y scalars.  PaintVarScaleUniform nodes publish

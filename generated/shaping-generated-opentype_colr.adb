@@ -432,6 +432,8 @@ is
       Gradient_Y2 : Integer := 0;
       Gradient_R0 : Integer := 0;
       Gradient_R1 : Integer := 0;
+      Gradient_Start_Angle : Integer := 0;
+      Gradient_End_Angle : Integer := 0;
       Color_Line_Raw : Natural;
       First_Stop : Natural;
       Stop_Count : Natural;
@@ -725,6 +727,75 @@ is
                Gradient_X1 => Scalar_Variation (Gradient_X1, Var_Index_Base, 3),
                Gradient_Y1 => Scalar_Variation (Gradient_Y1, Var_Index_Base, 4),
                Gradient_R1 => Scalar_Variation (Gradient_R1, Var_Index_Base, 5),
+               others => <>);
+            Append_Paint_Checked (Parsed, Node, Index, Status);
+            return;
+
+         when 8 | 9 =>
+            if Natural (Format) = 8
+              and then not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Paint_Offset), 12)
+            then
+               Status := Failure;
+               return;
+            elsif Natural (Format) = 9
+              and then not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Paint_Offset), 16)
+            then
+               Status := Failure;
+               return;
+            end if;
+
+            Read_U24_BE_Checked (View, Byte_Count (Paint_Offset + 1), Color_Line_Raw, Status);
+            if Shaping.Results.Is_Success (Status) then
+               Read_I16_Checked (View, Byte_Count (Paint_Offset + 4), Gradient_X0, Status);
+            end if;
+            if Shaping.Results.Is_Success (Status) then
+               Read_I16_Checked (View, Byte_Count (Paint_Offset + 6), Gradient_Y0, Status);
+            end if;
+            if Shaping.Results.Is_Success (Status) then
+               Read_I16_Checked (View, Byte_Count (Paint_Offset + 8), Gradient_Start_Angle, Status);
+            end if;
+            if Shaping.Results.Is_Success (Status) then
+               Read_I16_Checked (View, Byte_Count (Paint_Offset + 10), Gradient_End_Angle, Status);
+            end if;
+            if not Shaping.Results.Is_Success (Status) then
+               return;
+            end if;
+
+            Var_Index_Base := 16#FFFF_FFFF#;
+            if Natural (Format) = 9 then
+               Shaping.Internal.Byte_Views.Read_U32_BE_Checked
+                 (View, Byte_Count (Paint_Offset + 12), Var_Index_Base, Status);
+               if not Shaping.Results.Is_Success (Status) then
+                  return;
+               elsif not Variable_Index_Base_Valid (Var_Index_Base, 3) then
+                  Status := Failure;
+                  return;
+               end if;
+            end if;
+
+            Parse_Color_Line_Checked
+              (View => View,
+               Offset => Paint_Offset + Color_Line_Raw,
+               Is_Variable => Natural (Format) = 9,
+               Parsed => Parsed,
+               First_Stop => First_Stop,
+               Stop_Count => Stop_Count,
+               Extend_Mode => Extend_Mode,
+               Status => Status);
+            if not Shaping.Results.Is_Success (Status) then
+               return;
+            end if;
+
+            Node :=
+              (Kind => Shaping.OpenType.Color.Paint_Sweep_Gradient,
+               Extend_Mode => Extend_Mode,
+               First_Color_Stop => First_Stop,
+               Color_Stop_Count => Stop_Count,
+               Gradient_X0 => Scalar_Variation (Gradient_X0, Var_Index_Base, 0),
+               Gradient_Y0 => Scalar_Variation (Gradient_Y0, Var_Index_Base, 1),
+               Gradient_Start_Angle =>
+                 Scalar_Variation (Gradient_Start_Angle, Var_Index_Base, 2),
+               Gradient_End_Angle => Scalar_Variation (Gradient_End_Angle, Var_Index_Base, 3),
                others => <>);
             Append_Paint_Checked (Parsed, Node, Index, Status);
             return;

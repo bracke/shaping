@@ -51,6 +51,8 @@ is
             return "linear-gradient";
          when Paint_Radial_Gradient =>
             return "radial-gradient";
+         when Paint_Sweep_Gradient =>
+            return "sweep-gradient";
          when Paint_Transform =>
             return "transform";
          when Paint_Translate =>
