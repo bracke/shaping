@@ -992,6 +992,15 @@
       "failure_behavior": "stable string result"
     },
     {
+      "id": "INV-FONT-CMAP-RECONSTRUCTION-001",
+      "statement": "Built-in cmap mapping reconstructs source table bytes before parsing mappings.",
+      "enforcing_package": "Shaping.Fonts",
+      "aunit_coverage": ["Font_Model_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "unsupported mapping status with cleared glyph output"
+    },
+    {
       "id": "INV-FONT-CMAP-FORMAT-0-001",
       "statement": "Built-in cmap format 0 mapping reads only validated bounded table bytes.",
       "enforcing_package": "Shaping.Fonts",

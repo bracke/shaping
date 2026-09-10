@@ -5604,6 +5604,72 @@ begin
             = Shaping.Fonts.Missing_Glyph,
             "font cmap format 4 reports missing glyph");
          Assert (Glyph = 0, "font cmap format 4 missing glyph clears glyph");
+
+         declare
+            Source_Table : constant Zlib.Byte_Array (0 .. Cmap_Payload'Length - 1) :=
+              [for Index in 0 .. Cmap_Payload'Length - 1 =>
+                 Zlib.Byte (Cmap_Payload (Cmap_Payload'First + Index))];
+            Compression_Status : Zlib.Status_Code;
+            Compressed_Table : constant Zlib.Byte_Array :=
+              Zlib.Deflate (Source_Table, Zlib.Auto, Compression_Status);
+            Padded_Length : constant Natural := ((Compressed_Table'Length + 3) / 4) * 4;
+            WOFF_Cmap_Data : aliased Shaping.Byte_Array := [1 .. 64 + Padded_Length => 0];
+            WOFF_Cmap_Face : Shaping.Faces.Face;
+            WOFF_Cmap_Font : Shaping.Fonts.Font;
+            Writer : Shaping.Internal.Byte_Writers.Byte_Writer;
+         begin
+            Assert (Compression_Status = Zlib.Ok, "font compressed cmap fixture deflates");
+            Writer := Shaping.Internal.Byte_Writers.Create (WOFF_Cmap_Data'Unchecked_Access);
+            Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#774F_4646#);
+            Assert (Shaping.Results.Is_Success (Status), "font compressed cmap woff signature");
+            Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#0001_0000#);
+            Assert (Shaping.Results.Is_Success (Status), "font compressed cmap woff flavor");
+            Status :=
+              Shaping.Internal.Byte_Writers.Write_U32_BE
+                (Writer, Interfaces.Unsigned_32 (WOFF_Cmap_Data'Length));
+            Assert (Shaping.Results.Is_Success (Status), "font compressed cmap woff length");
+            Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+            Assert (Shaping.Results.Is_Success (Status), "font compressed cmap table count");
+            Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+            Assert (Shaping.Results.Is_Success (Status), "font compressed cmap reserved");
+            Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 72);
+            Assert (Shaping.Results.Is_Success (Status), "font compressed cmap sfnt length");
+            Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+            Assert (Shaping.Results.Is_Success (Status), "font compressed cmap major version");
+            Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+            Assert (Shaping.Results.Is_Success (Status), "font compressed cmap minor version");
+            for Ignored in 1 .. 5 loop
+               Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+               Assert (Shaping.Results.Is_Success (Status), "font compressed cmap block metadata");
+            end loop;
+            Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#636D_6170#);
+            Assert (Shaping.Results.Is_Success (Status), "font compressed cmap table tag");
+            Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 64);
+            Assert (Shaping.Results.Is_Success (Status), "font compressed cmap table offset");
+            Status :=
+              Shaping.Internal.Byte_Writers.Write_U32_BE
+                (Writer, Interfaces.Unsigned_32 (Compressed_Table'Length));
+            Assert (Shaping.Results.Is_Success (Status), "font compressed cmap table length");
+            Status :=
+              Shaping.Internal.Byte_Writers.Write_U32_BE
+                (Writer, Interfaces.Unsigned_32 (Cmap_Payload'Length));
+            Assert (Shaping.Results.Is_Success (Status), "font compressed cmap original length");
+            Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+            Assert (Shaping.Results.Is_Success (Status), "font compressed cmap checksum");
+            for Index in Compressed_Table'Range loop
+               WOFF_Cmap_Data (65 + Index - Compressed_Table'First) :=
+                 Shaping.Byte (Compressed_Table (Index));
+            end loop;
+
+            Status := Shaping.Faces.From_Owned_Bytes (WOFF_Cmap_Data'Unchecked_Access, WOFF_Cmap_Face);
+            Assert (Shaping.Results.Is_Success (Status), "font compressed cmap woff validates");
+            WOFF_Cmap_Font := Shaping.Fonts.Create (WOFF_Cmap_Face);
+            Assert
+              (Shaping.Fonts.Map_Nominal_Glyph (WOFF_Cmap_Font, 16#0041#, Glyph)
+               = Shaping.Fonts.Mapped,
+               "font compressed cmap maps glyph");
+            Assert (Glyph = 37, "font compressed cmap glyph value");
+         end;
       end;
       declare
          Cmap_Payload : aliased Shaping.Byte_Array := [1 .. 46 => 0];

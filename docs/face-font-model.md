@@ -111,12 +111,13 @@ classifies font-specific IDs without rejecting unknown future identifiers.
 
 ## Font Services
 
-The built-in mapping service reads validated `cmap` table data from the
-selected source face and supports bounded OpenType format 0, format 2, format
-4, format 6, format 8, format 10, format 12, and format 13 nominal glyph
-mapping.  It also exposes `Map_Variation_Glyph` for bounded cmap format 14
-non-default variation-selector mappings and default-UVS fallback to nominal
-glyph mapping.  Unsupported cmap formats continue to report
+The built-in mapping service reconstructs validated `cmap` table data from the
+selected source face before parsing, so compressed WOFF cmap records follow the
+same bounded parser path as direct SFNT tables.  It supports bounded OpenType
+format 0, format 2, format 4, format 6, format 8, format 10, format 12, and
+format 13 nominal glyph mapping.  It also exposes `Map_Variation_Glyph` for
+bounded cmap format 14 non-default variation-selector mappings and default-UVS
+fallback to nominal glyph mapping.  Unsupported cmap formats continue to report
 `Unsupported_Mapping` until their generated codecs are added.  Nominal glyph
 mapping returns a `Mapping_Status` rather than using glyph zero as the sole
 missing-glyph signal.  `Shaping.Fonts.Image` provides canonical

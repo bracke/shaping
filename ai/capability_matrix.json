@@ -1943,7 +1943,7 @@
     },
     {
       "id": "CAP-FONT-CMAP-FORMAT-4",
-      "description": "Built-in bounded cmap format 4 nominal glyph mapping",
+      "description": "Built-in bounded cmap format 4 nominal glyph mapping from reconstructed table bytes",
       "status": "foundation",
       "public_api": ["Shaping.Fonts"],
       "implementation_packages": ["Shaping.Fonts"],
