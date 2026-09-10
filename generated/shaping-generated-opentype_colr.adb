@@ -28,6 +28,12 @@ is
       Value  : out Integer;
       Status : out Shaping.Results.Status);
 
+   procedure Read_I32_Checked
+     (View   : Shaping.Internal.Byte_Views.Byte_View;
+      Offset : Byte_Count;
+      Value  : out Integer;
+      Status : out Shaping.Results.Status);
+
    procedure Append_Paint_Checked
      (Parsed : in out COLR_Table;
       Node   : Shaping.OpenType.Color.Paint_Node;
@@ -139,6 +145,39 @@ is
       end if;
    end Read_I16_Checked;
 
+   procedure Read_I32_Checked
+     (View   : Shaping.Internal.Byte_Views.Byte_View;
+      Offset : Byte_Count;
+      Value  : out Integer;
+      Status : out Shaping.Results.Status)
+   is
+      use type Interfaces.Unsigned_32;
+      use type Interfaces.Integer_64;
+
+      Signed_Wrap : constant Interfaces.Integer_64 := 16#1_0000_0000#;
+      Raw : Interfaces.Unsigned_32;
+      Signed : Interfaces.Integer_64;
+   begin
+      Value := 0;
+      Shaping.Internal.Byte_Views.Read_U32_BE_Checked (View, Offset, Raw, Status);
+      if not Shaping.Results.Is_Success (Status) then
+         return;
+      elsif Raw >= 16#8000_0000# then
+         Signed := Interfaces.Integer_64 (Raw) - Signed_Wrap;
+      else
+         Signed := Interfaces.Integer_64 (Raw);
+      end if;
+
+      if Signed < Interfaces.Integer_64 (Integer'First)
+        or else Signed > Interfaces.Integer_64 (Integer'Last)
+      then
+         Status := Failure;
+         return;
+      end if;
+
+      Value := Integer (Signed);
+   end Read_I32_Checked;
+
    procedure Append_Paint_Checked
      (Parsed : in out COLR_Table;
       Node   : Shaping.OpenType.Color.Paint_Node;
@@ -242,6 +281,13 @@ is
       Signed_Y : Integer := 0;
       Signed_Center_X : Integer := 0;
       Signed_Center_Y : Integer := 0;
+      Transform_XX : Integer;
+      Transform_YX : Integer := 0;
+      Transform_XY : Integer := 0;
+      Transform_YY : Integer := 0;
+      Transform_DX : Integer := 0;
+      Transform_DY : Integer := 0;
+      Transform_Raw : Natural := 0;
       Child_Raw : Natural;
       First_Layer_Raw : Interfaces.Unsigned_32;
       Var_Index_Base : Interfaces.Unsigned_32;
@@ -311,7 +357,8 @@ is
                Skew_X_Angle => Shaping.OpenType.Color.Zero_Variable_Value,
                Skew_Y_Angle => Shaping.OpenType.Color.Zero_Variable_Value,
                Skew_Center_X => Shaping.OpenType.Color.Zero_Variable_Value,
-               Skew_Center_Y => Shaping.OpenType.Color.Zero_Variable_Value);
+               Skew_Center_Y => Shaping.OpenType.Color.Zero_Variable_Value,
+               others => <>);
             Append_Paint_Checked (Parsed, Node, Index, Status);
             return;
 
@@ -423,7 +470,8 @@ is
                Skew_X_Angle => Shaping.OpenType.Color.Zero_Variable_Value,
                Skew_Y_Angle => Shaping.OpenType.Color.Zero_Variable_Value,
                Skew_Center_X => Shaping.OpenType.Color.Zero_Variable_Value,
-               Skew_Center_Y => Shaping.OpenType.Color.Zero_Variable_Value);
+               Skew_Center_Y => Shaping.OpenType.Color.Zero_Variable_Value,
+               others => <>);
             Append_Paint_Checked (Parsed, Node, Index, Status);
             return;
 
@@ -462,7 +510,78 @@ is
                Skew_X_Angle => Shaping.OpenType.Color.Zero_Variable_Value,
                Skew_Y_Angle => Shaping.OpenType.Color.Zero_Variable_Value,
                Skew_Center_X => Shaping.OpenType.Color.Zero_Variable_Value,
-               Skew_Center_Y => Shaping.OpenType.Color.Zero_Variable_Value);
+               Skew_Center_Y => Shaping.OpenType.Color.Zero_Variable_Value,
+               others => <>);
+            Append_Paint_Checked (Parsed, Node, Index, Status);
+            return;
+
+         when 12 | 13 =>
+            if not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Paint_Offset), 7) then
+               Status := Failure;
+               return;
+            end if;
+
+            Read_U24_BE_Checked (View, Byte_Count (Paint_Offset + 1), Child_Raw, Status);
+            if Shaping.Results.Is_Success (Status) then
+               Read_U24_BE_Checked (View, Byte_Count (Paint_Offset + 4), Transform_Raw, Status);
+            end if;
+            if not Shaping.Results.Is_Success (Status)
+              or else not Shaping.Internal.Byte_Views.Has_Bytes
+                (View,
+                 Byte_Count (Paint_Offset + Transform_Raw),
+                 (if Natural (Format) = 13 then 28 else 24))
+            then
+               Status := Failure;
+               return;
+            end if;
+
+            Read_I32_Checked (View, Byte_Count (Paint_Offset + Transform_Raw), Transform_XX, Status);
+            if Shaping.Results.Is_Success (Status) then
+               Read_I32_Checked (View, Byte_Count (Paint_Offset + Transform_Raw + 4), Transform_YX, Status);
+            end if;
+            if Shaping.Results.Is_Success (Status) then
+               Read_I32_Checked (View, Byte_Count (Paint_Offset + Transform_Raw + 8), Transform_XY, Status);
+            end if;
+            if Shaping.Results.Is_Success (Status) then
+               Read_I32_Checked (View, Byte_Count (Paint_Offset + Transform_Raw + 12), Transform_YY, Status);
+            end if;
+            if Shaping.Results.Is_Success (Status) then
+               Read_I32_Checked (View, Byte_Count (Paint_Offset + Transform_Raw + 16), Transform_DX, Status);
+            end if;
+            if Shaping.Results.Is_Success (Status) then
+               Read_I32_Checked (View, Byte_Count (Paint_Offset + Transform_Raw + 20), Transform_DY, Status);
+            end if;
+            if not Shaping.Results.Is_Success (Status) then
+               return;
+            end if;
+
+            Var_Index_Base := 16#FFFF_FFFF#;
+            if Natural (Format) = 13 then
+               Shaping.Internal.Byte_Views.Read_U32_BE_Checked
+                 (View, Byte_Count (Paint_Offset + Transform_Raw + 24), Var_Index_Base, Status);
+               if not Shaping.Results.Is_Success (Status) then
+                  return;
+               elsif not Variable_Index_Base_Valid (Var_Index_Base, 5) then
+                  Status := Failure;
+                  return;
+               end if;
+            end if;
+
+            Parse_Paint_Checked (View, Paint_Offset, Child_Raw, Depth + 1, Parsed, Child, Status);
+            if not Shaping.Results.Is_Success (Status) then
+               return;
+            end if;
+
+            Node :=
+              (Kind => Shaping.OpenType.Color.Paint_Transform,
+               Child => Child,
+               Transform_XX => Scalar_Variation (Transform_XX, Var_Index_Base, 0),
+               Transform_YX => Scalar_Variation (Transform_YX, Var_Index_Base, 1),
+               Transform_XY => Scalar_Variation (Transform_XY, Var_Index_Base, 2),
+               Transform_YY => Scalar_Variation (Transform_YY, Var_Index_Base, 3),
+               Transform_DX => Scalar_Variation (Transform_DX, Var_Index_Base, 4),
+               Transform_DY => Scalar_Variation (Transform_DY, Var_Index_Base, 5),
+               others => <>);
             Append_Paint_Checked (Parsed, Node, Index, Status);
             return;
 
@@ -532,7 +651,8 @@ is
                Skew_X_Angle => Shaping.OpenType.Color.Zero_Variable_Value,
                Skew_Y_Angle => Shaping.OpenType.Color.Zero_Variable_Value,
                Skew_Center_X => Shaping.OpenType.Color.Zero_Variable_Value,
-               Skew_Center_Y => Shaping.OpenType.Color.Zero_Variable_Value);
+               Skew_Center_Y => Shaping.OpenType.Color.Zero_Variable_Value,
+               others => <>);
             Append_Paint_Checked (Parsed, Node, Index, Status);
             return;
 
@@ -685,7 +805,8 @@ is
                Skew_X_Angle => Shaping.OpenType.Color.Zero_Variable_Value,
                Skew_Y_Angle => Shaping.OpenType.Color.Zero_Variable_Value,
                Skew_Center_X => Shaping.OpenType.Color.Zero_Variable_Value,
-               Skew_Center_Y => Shaping.OpenType.Color.Zero_Variable_Value);
+               Skew_Center_Y => Shaping.OpenType.Color.Zero_Variable_Value,
+               others => <>);
             Append_Paint_Checked (Parsed, Node, Index, Status);
             return;
 
@@ -777,7 +898,8 @@ is
                Skew_X_Angle => Shaping.OpenType.Color.Zero_Variable_Value,
                Skew_Y_Angle => Shaping.OpenType.Color.Zero_Variable_Value,
                Skew_Center_X => Shaping.OpenType.Color.Zero_Variable_Value,
-               Skew_Center_Y => Shaping.OpenType.Color.Zero_Variable_Value);
+               Skew_Center_Y => Shaping.OpenType.Color.Zero_Variable_Value,
+               others => <>);
             Append_Paint_Checked (Parsed, Node, Index, Status);
             return;
 
@@ -872,7 +994,8 @@ is
                Skew_X_Angle => Scalar_Variation (Signed_X, Var_Index_Base, 0),
                Skew_Y_Angle => Scalar_Variation (Signed_Y, Var_Index_Base, 1),
                Skew_Center_X => Scalar_Variation (Signed_Center_X, Var_Index_Base, 2),
-               Skew_Center_Y => Scalar_Variation (Signed_Center_Y, Var_Index_Base, 3));
+               Skew_Center_Y => Scalar_Variation (Signed_Center_Y, Var_Index_Base, 3),
+               others => <>);
             Append_Paint_Checked (Parsed, Node, Index, Status);
             return;
 
@@ -938,7 +1061,8 @@ is
                   Skew_X_Angle => Shaping.OpenType.Color.Zero_Variable_Value,
                   Skew_Y_Angle => Shaping.OpenType.Color.Zero_Variable_Value,
                   Skew_Center_X => Shaping.OpenType.Color.Zero_Variable_Value,
-                  Skew_Center_Y => Shaping.OpenType.Color.Zero_Variable_Value);
+                  Skew_Center_Y => Shaping.OpenType.Color.Zero_Variable_Value,
+               others => <>);
                Append_Paint_Checked (Parsed, Node, Index, Status);
             end;
             return;
@@ -1327,7 +1451,8 @@ is
                  Skew_X_Angle => Shaping.OpenType.Color.Zero_Variable_Value,
                  Skew_Y_Angle => Shaping.OpenType.Color.Zero_Variable_Value,
                  Skew_Center_X => Shaping.OpenType.Color.Zero_Variable_Value,
-                 Skew_Center_Y => Shaping.OpenType.Color.Zero_Variable_Value);
+                 Skew_Center_Y => Shaping.OpenType.Color.Zero_Variable_Value,
+               others => <>);
       end if;
 
       return Table.Paint_Records (Index);

@@ -1414,7 +1414,8 @@ package body Shaping.Faces is
                 Skew_X_Angle => OpenType.Color.Zero_Variable_Value,
                 Skew_Y_Angle => OpenType.Color.Zero_Variable_Value,
                 Skew_Center_X => OpenType.Color.Zero_Variable_Value,
-                Skew_Center_Y => OpenType.Color.Zero_Variable_Value);
+                Skew_Center_Y => OpenType.Color.Zero_Variable_Value,
+                others => <>);
       Status := Read_COLR (Item, Face_Number, Table);
       if not Results.Is_Success (Status) then
          return Status;

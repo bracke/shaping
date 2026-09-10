@@ -47,6 +47,8 @@ is
             return "layers";
          when Paint_Solid =>
             return "solid";
+         when Paint_Transform =>
+            return "transform";
          when Paint_Translate =>
             return "translate";
          when Paint_Scale =>

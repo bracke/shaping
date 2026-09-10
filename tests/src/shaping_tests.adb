@@ -2623,6 +2623,8 @@ begin
               "paint layers image");
       Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Solid) = "solid",
               "paint solid image");
+      Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Transform) = "transform",
+              "paint transform image");
       Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Translate) = "translate",
               "paint translate image");
       Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Scale) = "scale",
@@ -2949,6 +2951,212 @@ begin
       Assert
         (Shaping.OpenType.Color.Has_Variation_Index (Paint_Node.Alpha_Variation),
          "public colr v1 varsolid exposes variation");
+
+      declare
+         COLR_V1_Transform_Data : aliased Shaping.Byte_Array := [1 .. 88 => 0];
+         COLR_V1_Transform_Font_Data : aliased Shaping.Byte_Array := [1 .. 124 => 0];
+         Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
+           Shaping.Internal.Byte_Writers.Create (COLR_V1_Transform_Data'Unchecked_Access);
+      begin
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 transform version");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 transform v0 base count");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 transform v0 base offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 transform v0 layer offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 transform v0 layer count");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 34);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 transform base list offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 44);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 transform layer list offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 transform clip offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 transform var map offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 transform var store offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 transform base paint count");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 45);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 transform base glyph");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 14);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 transform base paint offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 transform layer count");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 13);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 transform format");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 transform child high");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 transform child mid");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 35);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 transform child low");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 transform matrix high");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 transform matrix mid");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 7);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 transform matrix low");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#0001_0000#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 transform xx");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 transform yx");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 transform xy");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#0001_0000#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 transform yy");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 transform dx");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#FFFF_FFF8#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 transform dy");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#000A_000B#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 transform var index");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 2);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 transform child solid format");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 13);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 transform child palette");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16#4000#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 transform child alpha");
+         Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 88, "colr v1 transform fixture length");
+
+         Status :=
+           Shaping.Generated.OpenType_COLR.Read
+             (View => Shaping.Internal.Byte_Views.Borrow (COLR_V1_Transform_Data'Unchecked_Access),
+              Table => COLR_Table);
+         Assert (Shaping.Results.Is_Success (Status), "generated colr v1 transform reads");
+         Paint_Node :=
+           Shaping.Generated.OpenType_COLR.Paint
+             (COLR_Table, Positive (Shaping.Generated.OpenType_COLR.Base_Paint (COLR_Table, 1)));
+         Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_Transform,
+                 "generated colr v1 transform paint kind");
+         Assert (Paint_Node.Transform_XX.Base_Value = 16#0001_0000#, "generated colr v1 transform xx");
+         Assert (Paint_Node.Transform_DY.Base_Value = -8, "generated colr v1 transform dy");
+         Assert (Paint_Node.Transform_YY.Delta_Set_Inner_Index = 14,
+                 "generated colr v1 transform yy inner");
+         Assert (Paint_Node.Transform_DY.Delta_Set_Inner_Index = 16,
+                 "generated colr v1 transform dy inner");
+         Status :=
+           Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+             (Output => COLR_V1_Transform_Font_Data'Unchecked_Access,
+              Table_Tag => 16#434F_4C52#,
+              Payload => COLR_V1_Transform_Data,
+              Written => Written);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 transform sfnt builds");
+         Status :=
+           Shaping.Faces.From_Owned_Bytes
+             (COLR_V1_Transform_Font_Data'Unchecked_Access, COLR_V1_Face);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 transform face validates");
+         Status := Shaping.Faces.COLR_V1_Base_Paint (COLR_V1_Face, 0, 45, Public_Paint_Index);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 transform base paint reads");
+         Status := Shaping.Faces.COLR_V1_Paint
+           (COLR_V1_Face, 0, Positive (Public_Paint_Index), Paint_Node);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 transform node reads");
+         Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_Transform,
+                 "public colr v1 transform node kind");
+         declare
+            Broken_Transform_Data : aliased Shaping.Byte_Array := COLR_V1_Transform_Data;
+         begin
+            Broken_Transform_Data (80) := 16#FF#;
+            Broken_Transform_Data (81) := 16#FF#;
+            Broken_Transform_Data (82) := 16#FF#;
+            Broken_Transform_Data (83) := 16#FB#;
+            Status :=
+              Shaping.Generated.OpenType_COLR.Read
+                (View => Shaping.Internal.Byte_Views.Borrow (Broken_Transform_Data'Unchecked_Access),
+                 Table => COLR_Table);
+            Assert
+              (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+               "generated colr v1 transform rejects wrapped variation index");
+         end;
+      end;
+
+      declare
+         COLR_V1_Fixed_Transform_Data : aliased Shaping.Byte_Array := [1 .. 84 => 0];
+         Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
+           Shaping.Internal.Byte_Writers.Create (COLR_V1_Fixed_Transform_Data'Unchecked_Access);
+      begin
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 fixed transform version");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 fixed transform v0 base count");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 fixed transform v0 base offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 fixed transform v0 layer offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 fixed transform v0 layer count");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 34);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 fixed transform base list offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 44);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 fixed transform layer list offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 fixed transform clip offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 fixed transform var map offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 fixed transform var store offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 fixed transform base paint count");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 46);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 fixed transform base glyph");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 14);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 fixed transform base paint offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 fixed transform layer count");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 12);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 fixed transform format");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 fixed transform child high");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 fixed transform child mid");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 31);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 fixed transform child low");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 fixed transform matrix high");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 fixed transform matrix mid");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 7);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 fixed transform matrix low");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#0001_0000#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 fixed transform xx");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 fixed transform yx");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 fixed transform xy");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#0001_0000#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 fixed transform yy");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 32);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 fixed transform dx");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 4);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 fixed transform dy");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 2);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 fixed transform child solid format");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 14);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 fixed transform child palette");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16#4000#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 fixed transform child alpha");
+         Assert
+           (Shaping.Internal.Byte_Writers.Length (Writer) = 84,
+            "colr v1 fixed transform fixture length");
+
+         Status :=
+           Shaping.Generated.OpenType_COLR.Read
+             (View => Shaping.Internal.Byte_Views.Borrow (COLR_V1_Fixed_Transform_Data'Unchecked_Access),
+              Table => COLR_Table);
+         Assert (Shaping.Results.Is_Success (Status), "generated colr v1 fixed transform reads");
+         Paint_Node :=
+           Shaping.Generated.OpenType_COLR.Paint
+             (COLR_Table, Positive (Shaping.Generated.OpenType_COLR.Base_Paint (COLR_Table, 1)));
+         Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_Transform,
+                 "generated colr v1 fixed transform paint kind");
+         Assert (Paint_Node.Transform_DX.Base_Value = 32, "generated colr v1 fixed transform dx");
+         Assert
+           (not Shaping.OpenType.Color.Has_Variation_Index (Paint_Node.Transform_DY),
+            "generated colr v1 fixed transform has no variation");
+      end;
 
       declare
          COLR_V1_Translate_Data : aliased Shaping.Byte_Array := [1 .. 65 => 0];

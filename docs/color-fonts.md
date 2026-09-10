@@ -46,14 +46,15 @@ base-record indexes.
 
 COLR v1 paint nodes are exposed as immutable semantic values.  The current
 generated reader supports solid paints, variable-alpha solid paints, layer
-paints, translate paints, variable translate paints, scale paints, uniform
-scale paints, centered scale paints, variable scale paints, variable uniform
-scale paints, variable centered scale paints, rotate paints, variable centered
-rotate paints, skew paints, variable centered skew paints, glyph paints, and
-nested color glyph references, and composite paint nodes without exposing raw
-paint offsets.  Stable face-level APIs expose paint node counts, base-glyph
-paint references, layer-list paint references, and immutable paint nodes
-without exposing generated packages.
+paints, affine transform paints, variable affine transform paints, translate
+paints, variable translate paints, scale paints, uniform scale paints,
+centered scale paints, variable scale paints, variable uniform scale paints,
+variable centered scale paints, rotate paints, variable centered rotate paints,
+skew paints, variable centered skew paints, glyph paints, nested color glyph
+references, and composite paint nodes without exposing raw paint offsets.
+Stable face-level APIs expose paint node counts, base-glyph paint references,
+layer-list paint references, and immutable paint nodes without exposing
+generated packages.
 Face-level COLR inspection reconstructs original table bytes before generated
 validation, including compressed WOFF COLR records.
 
@@ -64,14 +65,16 @@ parameters.  A value carries a deterministic base coordinate and, when present,
 a typed delta-set outer and inner index.  The value does not expose raw table
 offsets and does not depend on host floating-point behavior.  PaintVarSolid
 nodes publish the alpha value both as the raw F2DOT14 value and as a
-variable-aware alpha scalar.  PaintVarTranslate nodes publish signed design-unit
-translations as variable-aware X and Y scalars.  PaintVarScale nodes publish
-F2DOT14 scale factors as variable-aware X and Y scalars.  PaintVarScaleUniform
-nodes publish one variable-aware F2DOT14 scalar through both scale axes.
-Centered scale nodes additionally publish variable-aware center X and Y
-coordinates.  PaintVarRotateAroundCenter nodes publish variable-aware F2DOT14
-angles plus variable-aware center coordinates.  PaintVarSkewAroundCenter nodes
-publish variable-aware X and Y skew angles plus center coordinates.
+variable-aware alpha scalar.  PaintVarTransform nodes publish all six Fixed
+matrix components as variable-aware scalars.  PaintVarTranslate nodes publish
+signed design-unit translations as variable-aware X and Y scalars.
+PaintVarScale nodes publish F2DOT14 scale factors as variable-aware X and Y
+scalars.  PaintVarScaleUniform nodes publish one variable-aware F2DOT14 scalar
+through both scale axes.  Centered scale nodes additionally publish
+variable-aware center X and Y coordinates.  PaintVarRotateAroundCenter nodes
+publish variable-aware F2DOT14 angles plus variable-aware center coordinates.
+PaintVarSkewAroundCenter nodes publish variable-aware X and Y skew angles plus
+center coordinates.
 Variable paint records reject malformed variation-index bases that would wrap
 while deriving per-parameter delta-set indexes.  Composite paint nodes publish
 source and backdrop paint references plus a bounded composite-mode value.

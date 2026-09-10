@@ -31,6 +31,7 @@ is
      (Paint_None,
       Paint_Layers,
       Paint_Solid,
+      Paint_Transform,
       Paint_Translate,
       Paint_Scale,
       Paint_Rotate,
@@ -53,6 +54,30 @@ is
                                            Delta_Set_Outer_Index => 0,
                                            Delta_Set_Inner_Index => 0,
                                            Has_Variation => False);
+      Transform_XX : Variable_Value := (Base_Value => 0,
+                                        Delta_Set_Outer_Index => 0,
+                                        Delta_Set_Inner_Index => 0,
+                                        Has_Variation => False);
+      Transform_YX : Variable_Value := (Base_Value => 0,
+                                        Delta_Set_Outer_Index => 0,
+                                        Delta_Set_Inner_Index => 0,
+                                        Has_Variation => False);
+      Transform_XY : Variable_Value := (Base_Value => 0,
+                                        Delta_Set_Outer_Index => 0,
+                                        Delta_Set_Inner_Index => 0,
+                                        Has_Variation => False);
+      Transform_YY : Variable_Value := (Base_Value => 0,
+                                        Delta_Set_Outer_Index => 0,
+                                        Delta_Set_Inner_Index => 0,
+                                        Has_Variation => False);
+      Transform_DX : Variable_Value := (Base_Value => 0,
+                                        Delta_Set_Outer_Index => 0,
+                                        Delta_Set_Inner_Index => 0,
+                                        Has_Variation => False);
+      Transform_DY : Variable_Value := (Base_Value => 0,
+                                        Delta_Set_Outer_Index => 0,
+                                        Delta_Set_Inner_Index => 0,
+                                        Has_Variation => False);
       Translate_X : Variable_Value := (Base_Value => 0,
                                        Delta_Set_Outer_Index => 0,
                                        Delta_Set_Inner_Index => 0,
