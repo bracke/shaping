@@ -371,6 +371,28 @@ package Shaping.Faces is
       Face_Number : Face_Index;
       Directory   : out OpenType.Color.COLR_V1_Variation_Directory) return Results.Status;
 
+   --  Return the number of validated COLR v1 delta-set index map entries.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Count Delta-set index map entry count when successful.
+   --  @return Success when the COLR v1 table exists and validates.
+   function COLR_V1_Delta_Set_Index_Count
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Count       : out Natural) return Results.Status;
+
+   --  Return one validated COLR v1 delta-set index map entry.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Map_Index One-based delta-set map index.
+   --  @param Delta_Set Delta-set index when successful.
+   --  @return Success when the COLR v1 table and map index validate.
+   function COLR_V1_Delta_Set_Index
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Map_Index   : Positive;
+      Delta_Set   : out OpenType.Variations.Delta_Set_Index) return Results.Status;
+
    --  Return the number of validated COLR v1 clip boxes.
    --  @param Item Face to inspect.
    --  @param Face_Number Zero-based face index.

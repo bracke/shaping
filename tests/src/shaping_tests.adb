@@ -2462,7 +2462,7 @@ begin
       Broken_COLR_Data : aliased Shaping.Byte_Array := [1 .. 28 => 0];
       COLR_Font_Data : aliased Shaping.Byte_Array := [1 .. 56 => 0];
       COLR_V1_Data : aliased Shaping.Byte_Array := [1 .. 64 => 0];
-      COLR_V1_Var_Data : aliased Shaping.Byte_Array := [1 .. 57 => 0];
+      COLR_V1_Var_Data : aliased Shaping.Byte_Array := [1 .. 63 => 0];
       Broken_COLR_V1_Data : aliased Shaping.Byte_Array := [1 .. 64 => 0];
       COLR_Table : Shaping.Generated.OpenType_COLR.COLR_Table;
       Layer : Shaping.OpenType.Color.COLR_V0_Layer;
@@ -2476,6 +2476,8 @@ begin
       Public_Clip_Count : Natural;
       Clip_Box : Shaping.OpenType.Color.Clip_Box;
       Variation_Directory : Shaping.OpenType.Color.COLR_V1_Variation_Directory;
+      Delta_Set : Shaping.OpenType.Variations.Delta_Set_Index;
+      Delta_Set_Count : Natural;
       Variable_Value : Shaping.OpenType.Color.Variable_Value;
       CBLC_Data : aliased Shaping.Byte_Array := [1 .. 56 => 0];
       Broken_CBLC_Data : aliased Shaping.Byte_Array := [1 .. 56 => 0];
@@ -3035,7 +3037,7 @@ begin
          Assert (Shaping.Results.Is_Success (Status), "colr v1 varsolid clip offset");
          Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 57);
          Assert (Shaping.Results.Is_Success (Status), "colr v1 varsolid var map offset");
-         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 57);
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
          Assert (Shaping.Results.Is_Success (Status), "colr v1 varsolid var store offset");
          Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 1);
          Assert (Shaping.Results.Is_Success (Status), "colr v1 varsolid base paint count");
@@ -3053,7 +3055,18 @@ begin
          Assert (Shaping.Results.Is_Success (Status), "colr v1 varsolid alpha");
          Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#0002_0003#);
          Assert (Shaping.Results.Is_Success (Status), "colr v1 varsolid var index");
-         Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 57, "colr v1 varsolid fixture length");
+         Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 57, "colr v1 varsolid paint length");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 delta map format");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 delta map entry format");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 2);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 delta map count");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 9);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 delta map first entry");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 14);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 delta map second entry");
+         Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 63, "colr v1 varsolid fixture length");
       end;
 
       Status :=
@@ -3080,8 +3093,16 @@ begin
       Variation_Directory := Shaping.Generated.OpenType_COLR.Variation_Directory (COLR_Table);
       Assert (Variation_Directory.Delta_Set_Index_Map_Offset = 57,
               "generated colr v1 varsolid var map offset retained");
-      Assert (Variation_Directory.Item_Variation_Store_Offset = 57,
+      Assert (Variation_Directory.Item_Variation_Store_Offset = 0,
               "generated colr v1 varsolid var store offset retained");
+      Assert (Shaping.Generated.OpenType_COLR.Delta_Set_Index_Count (COLR_Table) = 2,
+              "generated colr v1 delta map count");
+      Delta_Set := Shaping.Generated.OpenType_COLR.Delta_Set_Index (COLR_Table, 1);
+      Assert (Delta_Set.Outer_Index = 2, "generated colr v1 delta first outer");
+      Assert (Delta_Set.Inner_Index = 1, "generated colr v1 delta first inner");
+      Delta_Set := Shaping.Generated.OpenType_COLR.Delta_Set_Index (COLR_Table, 2);
+      Assert (Delta_Set.Outer_Index = 3, "generated colr v1 delta second outer");
+      Assert (Delta_Set.Inner_Index = 2, "generated colr v1 delta second inner");
       Status :=
         Shaping.Internal.Synthetic_SFNT.Build_Single_Table
           (Output => COLR_V1_Font_Data'Unchecked_Access,
@@ -3104,16 +3125,30 @@ begin
       Assert (Shaping.Results.Is_Success (Status), "public colr v1 varsolid variation directory");
       Assert (Variation_Directory.Delta_Set_Index_Map_Offset = 57,
               "public colr v1 varsolid var map offset retained");
-      Assert (Variation_Directory.Item_Variation_Store_Offset = 57,
+      Assert (Variation_Directory.Item_Variation_Store_Offset = 0,
               "public colr v1 varsolid var store offset retained");
+      Status := Shaping.Faces.COLR_V1_Delta_Set_Index_Count
+        (COLR_V1_Face, 0, Delta_Set_Count);
+      Assert (Shaping.Results.Is_Success (Status), "public colr v1 delta map count reads");
+      Assert (Delta_Set_Count = 2, "public colr v1 delta map count");
+      Status := Shaping.Faces.COLR_V1_Delta_Set_Index
+        (COLR_V1_Face, 0, 2, Delta_Set);
+      Assert (Shaping.Results.Is_Success (Status), "public colr v1 delta map entry reads");
+      Assert (Delta_Set.Outer_Index = 3, "public colr v1 delta map outer");
+      Assert (Delta_Set.Inner_Index = 2, "public colr v1 delta map inner");
+      Status := Shaping.Faces.COLR_V1_Delta_Set_Index
+        (COLR_V1_Face, 0, 3, Delta_Set);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+              "public colr v1 rejects delta map index");
+      Assert (Delta_Set.Outer_Index = 0, "public colr v1 rejected delta clears");
 
       declare
          Broken_COLR_V1_Var_Offset_Data : aliased Shaping.Byte_Array := COLR_V1_Var_Data;
       begin
+         Broken_COLR_V1_Var_Offset_Data (27) := 16#00#;
+         Broken_COLR_V1_Var_Offset_Data (28) := 16#00#;
          Broken_COLR_V1_Var_Offset_Data (29) := 16#00#;
-         Broken_COLR_V1_Var_Offset_Data (30) := 16#00#;
-         Broken_COLR_V1_Var_Offset_Data (31) := 16#00#;
-         Broken_COLR_V1_Var_Offset_Data (32) := 16#58#;
+         Broken_COLR_V1_Var_Offset_Data (30) := 16#40#;
          Status :=
            Shaping.Generated.OpenType_COLR.Read
              (View => Shaping.Internal.Byte_Views.Borrow
@@ -3122,6 +3157,19 @@ begin
          Assert
            (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
             "generated colr v1 rejects out-of-bounds var map offset");
+      end;
+      declare
+         Broken_COLR_V1_Delta_Map_Data : aliased Shaping.Byte_Array := COLR_V1_Var_Data;
+      begin
+         Broken_COLR_V1_Delta_Map_Data (59) := 16#C0#;
+         Status :=
+           Shaping.Generated.OpenType_COLR.Read
+             (View => Shaping.Internal.Byte_Views.Borrow
+                (Broken_COLR_V1_Delta_Map_Data'Unchecked_Access),
+              Table => COLR_Table);
+         Assert
+           (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+            "generated colr v1 rejects reserved delta map entry bits");
       end;
 
       declare

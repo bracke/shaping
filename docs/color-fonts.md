@@ -37,6 +37,7 @@ validates:
 * COLR v1 layer lists;
 * COLR v1 clip lists and clip boxes;
 * COLR v1 variation directory offsets;
+* COLR v1 DeltaSetIndexMap format 0 and 1 entries;
 * COLR v1 paint node bounds;
 * COLR v1 paint traversal depth.
 
@@ -58,8 +59,8 @@ color glyph references, and composite paint nodes without exposing raw paint
 offsets.
 Stable face-level APIs expose paint node counts, base-glyph paint references,
 layer-list paint references, color-stop records, clip boxes, variation
-directory offsets, and immutable paint nodes without exposing generated
-packages.
+directory offsets, delta-set index map entries, and immutable paint nodes
+without exposing generated packages.
 Face-level COLR inspection reconstructs original table bytes before generated
 validation, including compressed WOFF COLR records.
 
@@ -89,7 +90,9 @@ Variable paint records reject malformed variation-index bases that would wrap
 while deriving per-parameter delta-set indexes.  Composite paint nodes publish
 source and backdrop paint references plus a bounded composite-mode value.
 The COLR v1 variation directory is exposed separately as validated table
-offsets to the DeltaSetIndexMap and ItemVariationStore structures.
+offsets to the DeltaSetIndexMap and ItemVariationStore structures.  When a
+DeltaSetIndexMap is present, formats 0 and 1 are decoded into typed outer and
+inner delta-set indexes with bounded entry counts and reserved-bit validation.
 
 ## SVG
 

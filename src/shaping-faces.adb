@@ -1492,6 +1492,49 @@ package body Shaping.Faces is
       return Results.Success;
    end COLR_V1_Variation_Directory;
 
+   function COLR_V1_Delta_Set_Index_Count
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Count       : out Natural) return Results.Status
+   is
+      Table : Generated.OpenType_COLR.COLR_Table;
+      Status : Results.Status;
+   begin
+      Count := 0;
+      Status := Read_COLR (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Generated.OpenType_COLR.Version (Table) /= 1 then
+         return Results.Failure (Errors.Unsupported_Format);
+      end if;
+
+      Count := Generated.OpenType_COLR.Delta_Set_Index_Count (Table);
+      return Results.Success;
+   end COLR_V1_Delta_Set_Index_Count;
+
+   function COLR_V1_Delta_Set_Index
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Map_Index   : Positive;
+      Delta_Set   : out OpenType.Variations.Delta_Set_Index) return Results.Status
+   is
+      Table : Generated.OpenType_COLR.COLR_Table;
+      Status : Results.Status;
+   begin
+      Delta_Set := (others => <>);
+      Status := Read_COLR (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Generated.OpenType_COLR.Version (Table) /= 1 then
+         return Results.Failure (Errors.Unsupported_Format);
+      elsif Map_Index > Generated.OpenType_COLR.Delta_Set_Index_Count (Table) then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Delta_Set := Generated.OpenType_COLR.Delta_Set_Index (Table, Map_Index);
+      return Results.Success;
+   end COLR_V1_Delta_Set_Index;
+
    function COLR_V1_Clip_Count
      (Item        : Face;
       Face_Number : Face_Index;

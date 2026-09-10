@@ -6,6 +6,7 @@
 
 with Shaping.Internal.Byte_Views;
 with Shaping.OpenType.Color;
+with Shaping.OpenType.Variations;
 with Shaping.Results;
 
 package Shaping.Generated.OpenType_COLR
@@ -132,6 +133,19 @@ is
    function Variation_Directory
      (Table : COLR_Table) return Shaping.OpenType.Color.COLR_V1_Variation_Directory;
 
+   --  Return the number of parsed COLR v1 delta-set index map entries.
+   --  @param Table Parsed COLR table.
+   --  @return Delta-set index map entry count.
+   function Delta_Set_Index_Count (Table : COLR_Table) return Natural;
+
+   --  Return one parsed COLR v1 delta-set index map entry.
+   --  @param Table Parsed COLR table.
+   --  @param Index One-based map entry index.
+   --  @return Delta-set index, or a zero index when out of range.
+   function Delta_Set_Index
+     (Table : COLR_Table;
+      Index : Positive) return Shaping.OpenType.Variations.Delta_Set_Index;
+
    --  Return the number of parsed COLR v1 clip boxes.
    --  @param Table Parsed COLR table.
    --  @return Clip box count.
@@ -168,6 +182,8 @@ private
       Stops : Natural range 0 .. Max_Color_Stops := 0;
       Clips : Natural range 0 .. Max_Clips := 0;
       Variation_Directory_Record : Shaping.OpenType.Color.COLR_V1_Variation_Directory := (others => <>);
+      Delta_Map : Shaping.OpenType.Variations.Delta_Set_Index_Map :=
+        Shaping.OpenType.Variations.Empty_Delta_Set_Index_Map;
       Base_Records : Base_Array := [others => <>];
       Layer_Records : Layer_Array := [others => <>];
       Layer_Paints : Paint_Index_Array := [others => 0];

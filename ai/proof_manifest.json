@@ -367,6 +367,7 @@
         "Public COLR v1 paint inspection publishes only validated paint node indexes",
         "Generated COLR v1 ClipList exposes sorted non-overlapping validated clip boxes",
         "Generated COLR v1 variation directory stores only zero or in-bounds table offsets",
+        "Generated COLR v1 DeltaSetIndexMap decoding rejects reserved bits and over-capacity maps",
         "Generated COLR v1 PaintVarSolid exposes alpha variation metadata after bounded reads",
         "Generated COLR v1 PaintVarLinearGradient exposes bounded ColorLine stops and geometry",
         "Generated COLR v1 PaintVarRadialGradient exposes bounded radii and centers",

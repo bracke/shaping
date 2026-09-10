@@ -85,6 +85,12 @@ is
       Parsed : in out COLR_Table;
       Status : out Shaping.Results.Status);
 
+   procedure Read_Delta_Set_Index_Map_Checked
+     (View   : Shaping.Internal.Byte_Views.Byte_View;
+      Offset : Natural;
+      Parsed : in out COLR_Table;
+      Status : out Shaping.Results.Status);
+
    procedure Read_V0_Checked
      (View        : Shaping.Internal.Byte_Views.Byte_View;
       Base_Count  : Natural;
@@ -114,6 +120,7 @@ is
          Stops => 0,
          Clips => 0,
          Variation_Directory_Record => (others => <>),
+         Delta_Map => Shaping.OpenType.Variations.Empty_Delta_Set_Index_Map,
          Base_Records => [others => <>],
          Layer_Records => [others => <>],
          Layer_Paints => [others => 0],
@@ -1582,6 +1589,114 @@ is
       Status := Shaping.Results.Success;
    end Read_Clip_List_Checked;
 
+   procedure Read_Delta_Set_Index_Map_Checked
+     (View   : Shaping.Internal.Byte_Views.Byte_View;
+      Offset : Natural;
+      Parsed : in out COLR_Table;
+      Status : out Shaping.Results.Status)
+   is
+      Format : Byte;
+      Entry_Format : Byte := 0;
+      Count_16 : Natural;
+      Count_32 : Interfaces.Unsigned_32;
+      Count : Natural;
+      Entry_Size : Natural;
+      Inner_Bit_Count : Natural;
+      Map_Data_Offset : Natural;
+      Entry_Value : Interfaces.Unsigned_32;
+      Entry_Byte : Byte;
+      Inner_Modulus : Interfaces.Unsigned_32;
+      Next_Map : Shaping.OpenType.Variations.Delta_Set_Index_Map;
+   begin
+      if Offset = 0 then
+         Status := Shaping.Results.Success;
+         return;
+      elsif not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Offset), 4) then
+         Status := Failure;
+         return;
+      end if;
+
+      Shaping.Internal.Byte_Views.Read_Byte_Checked (View, Byte_Count (Offset), Format, Status);
+      if Shaping.Results.Is_Success (Status) then
+         Shaping.Internal.Byte_Views.Read_Byte_Checked
+           (View, Byte_Count (Offset + 1), Entry_Format, Status);
+      end if;
+      if not Shaping.Results.Is_Success (Status) then
+         return;
+      elsif Natural (Entry_Format) >= 16#40# then
+         Status := Failure;
+         return;
+      end if;
+
+      Entry_Size := ((Natural (Entry_Format) / 16) mod 4) + 1;
+      Inner_Bit_Count := (Natural (Entry_Format) mod 16) + 1;
+      case Natural (Format) is
+         when 0 =>
+            Shaping.Internal.Byte_Views.Read_U16_BE_Checked
+              (View, Byte_Count (Offset + 2), Count_16, Status);
+            if not Shaping.Results.Is_Success (Status) then
+               return;
+            end if;
+            Count := Count_16;
+            Map_Data_Offset := Offset + 4;
+         when 1 =>
+            if not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Offset), 6) then
+               Status := Failure;
+               return;
+            end if;
+            Shaping.Internal.Byte_Views.Read_U32_BE_Checked
+              (View, Byte_Count (Offset + 2), Count_32, Status);
+            if not Shaping.Results.Is_Success (Status) then
+               return;
+            end if;
+            Count := Natural (Count_32);
+            Map_Data_Offset := Offset + 6;
+         when others =>
+            Status := Failure;
+            return;
+      end case;
+
+      if Count > Shaping.OpenType.Variations.Max_Delta_Set_Index_Map_Entries
+        or else not Shaping.Internal.Byte_Views.Has_Bytes
+          (View, Byte_Count (Map_Data_Offset), Byte_Count (Count * Entry_Size))
+      then
+         Status := Failure;
+         return;
+      end if;
+
+      Parsed.Delta_Map := Shaping.OpenType.Variations.Empty_Delta_Set_Index_Map;
+      Inner_Modulus := Interfaces.Shift_Left (Interfaces.Unsigned_32'(1), Inner_Bit_Count);
+      for Index in 1 .. Count loop
+         Entry_Value := 0;
+         for Byte_Index in 0 .. Entry_Size - 1 loop
+            Shaping.Internal.Byte_Views.Read_Byte_Checked
+              (View,
+               Byte_Count (Map_Data_Offset + (Index - 1) * Entry_Size + Byte_Index),
+               Entry_Byte,
+               Status);
+            if not Shaping.Results.Is_Success (Status) then
+               return;
+            end if;
+            Entry_Value := Entry_Value * 16#100# + Interfaces.Unsigned_32 (Entry_Byte);
+         end loop;
+
+         Shaping.OpenType.Variations.Include_Delta_Set_Index_Checked
+           (Map => Parsed.Delta_Map,
+            Value =>
+              (Outer_Index => Natural (Entry_Value / Inner_Modulus),
+               Inner_Index => Natural (Entry_Value mod Inner_Modulus)),
+            Result => Next_Map,
+            Status => Status);
+         if not Shaping.Results.Is_Success (Status) then
+            Status := Failure;
+            return;
+         end if;
+         Parsed.Delta_Map := Next_Map;
+      end loop;
+
+      Status := Shaping.Results.Success;
+   end Read_Delta_Set_Index_Map_Checked;
+
    procedure Read_V0_Checked
      (View        : Shaping.Internal.Byte_Views.Byte_View;
       Base_Count  : Natural;
@@ -1809,6 +1924,12 @@ is
          return;
       end if;
 
+      Read_Delta_Set_Index_Map_Checked
+        (View, Natural (Var_Index_Map_Offset_Raw), Parsed, Status);
+      if not Shaping.Results.Is_Success (Status) then
+         return;
+      end if;
+
       Table := Parsed;
       Status := Shaping.Results.Success;
    end Read_V1_Checked;
@@ -2027,6 +2148,19 @@ is
    begin
       return Table.Variation_Directory_Record;
    end Variation_Directory;
+
+   function Delta_Set_Index_Count (Table : COLR_Table) return Natural is
+   begin
+      return Shaping.OpenType.Variations.Delta_Set_Index_Count (Table.Delta_Map);
+   end Delta_Set_Index_Count;
+
+   function Delta_Set_Index
+     (Table : COLR_Table;
+      Index : Positive) return Shaping.OpenType.Variations.Delta_Set_Index
+   is
+   begin
+      return Shaping.OpenType.Variations.Delta_Set_Index_At (Table.Delta_Map, Index);
+   end Delta_Set_Index;
 
    function Clip_Count (Table : COLR_Table) return Natural is
    begin
