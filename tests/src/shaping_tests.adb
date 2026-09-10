@@ -1952,6 +1952,24 @@ begin
       Assert (Fvar_Axis.Tag = Shaping.Tags.Axis_Tag (Shaping.Tags.Make ('w', 'g', 'h', 't')),
               "public fvar axis tag");
       Assert (Fvar_Axis.Default = 400, "public fvar default");
+      declare
+         Fvar_WOFF_Payload : aliased Shaping.Byte_Array := [1 .. 64 => 0];
+         Fvar_WOFF_Data : aliased Shaping.Byte_Array := [1 .. 160 => 0];
+      begin
+         Fvar_WOFF_Payload (1 .. Fvar_Data'Length) := Fvar_Data;
+         Build_Compressed_WOFF_Single_Table
+           (Output => Fvar_WOFF_Data'Unchecked_Access,
+            Table_Tag => 16#6676_6172#,
+            Payload => Fvar_WOFF_Payload,
+            Written => Written,
+            Status => Status);
+         Assert (Shaping.Results.Is_Success (Status), "public fvar compressed WOFF builds");
+         Status := Shaping.Faces.From_Owned_Bytes (Fvar_WOFF_Data'Unchecked_Access, Fvar_Face);
+         Assert (Shaping.Results.Is_Success (Status), "public fvar compressed WOFF face validates");
+         Status := Shaping.Faces.Fvar_Axis (Fvar_Face, 0, 1, Fvar_Axis);
+         Assert (Shaping.Results.Is_Success (Status), "public fvar reads compressed WOFF");
+         Assert (Fvar_Axis.Default = 400, "public fvar compressed WOFF default");
+      end;
       Status := Shaping.Faces.Fvar_Axis (Fvar_Face, 0, 2, Fvar_Axis);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
               "public fvar rejects axis index");
@@ -2034,6 +2052,30 @@ begin
            Mapped => Mapped);
       Assert (Shaping.Results.Is_Success (Status), "public avar map evaluates");
       Assert (Mapped = 16#1000#, "public avar midpoint mapping");
+      declare
+         Avar_WOFF_Payload : aliased Shaping.Byte_Array := [1 .. 64 => 0];
+         Avar_WOFF_Data : aliased Shaping.Byte_Array := [1 .. 160 => 0];
+      begin
+         Avar_WOFF_Payload (1 .. Avar_Data'Length) := Avar_Data;
+         Build_Compressed_WOFF_Single_Table
+           (Output => Avar_WOFF_Data'Unchecked_Access,
+            Table_Tag => 16#6176_6172#,
+            Payload => Avar_WOFF_Payload,
+            Written => Written,
+            Status => Status);
+         Assert (Shaping.Results.Is_Success (Status), "public avar compressed WOFF builds");
+         Status := Shaping.Faces.From_Owned_Bytes (Avar_WOFF_Data'Unchecked_Access, Avar_Face);
+         Assert (Shaping.Results.Is_Success (Status), "public avar compressed WOFF face validates");
+         Status := Shaping.Faces.Avar_Axis_Map (Avar_Face, 0, 1, Axis_Map);
+         Assert (Shaping.Results.Is_Success (Status), "public avar reads compressed WOFF");
+         Status :=
+           Shaping.OpenType.Variations.Map_Coordinate
+             (Map => Axis_Map,
+              Coordinate => 16#2000#,
+              Mapped => Mapped);
+         Assert (Shaping.Results.Is_Success (Status), "public avar compressed WOFF evaluates");
+         Assert (Mapped = 16#1000#, "public avar compressed WOFF midpoint mapping");
+      end;
       Status := Shaping.Faces.Avar_Axis_Map (Avar_Face, 0, 2, Axis_Map);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
               "public avar rejects axis index");
@@ -2119,6 +2161,25 @@ begin
          "public mvar value tag");
       Assert (Public_Mvar_Record.Delta_Set_Outer_Index = 2,
               "public mvar outer index");
+      declare
+         Mvar_WOFF_Payload : aliased Shaping.Byte_Array := [1 .. 64 => 0];
+         Mvar_WOFF_Data : aliased Shaping.Byte_Array := [1 .. 160 => 0];
+      begin
+         Mvar_WOFF_Payload (1 .. Mvar_Data'Length) := Mvar_Data;
+         Build_Compressed_WOFF_Single_Table
+           (Output => Mvar_WOFF_Data'Unchecked_Access,
+            Table_Tag => 16#4D56_4152#,
+            Payload => Mvar_WOFF_Payload,
+            Written => Written,
+            Status => Status);
+         Assert (Shaping.Results.Is_Success (Status), "public mvar compressed WOFF builds");
+         Status := Shaping.Faces.From_Owned_Bytes (Mvar_WOFF_Data'Unchecked_Access, Mvar_Face);
+         Assert (Shaping.Results.Is_Success (Status), "public mvar compressed WOFF face validates");
+         Status := Shaping.Faces.MVAR_Value_Record (Mvar_Face, 0, 1, Public_Mvar_Record);
+         Assert (Shaping.Results.Is_Success (Status), "public mvar reads compressed WOFF");
+         Assert (Public_Mvar_Record.Delta_Set_Outer_Index = 2,
+                 "public mvar compressed WOFF outer index");
+      end;
       Status := Shaping.Faces.MVAR_Value_Record (Mvar_Face, 0, 2, Public_Mvar_Record);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
               "public mvar rejects value index");
@@ -2181,6 +2242,25 @@ begin
               "public hvar item store offset");
       Assert (Public_Hvar_Directory.Advance_Width_Mapping_Offset = 0,
               "public hvar advance width offset");
+      declare
+         Hvar_WOFF_Payload : aliased Shaping.Byte_Array := [1 .. 64 => 0];
+         Hvar_WOFF_Data : aliased Shaping.Byte_Array := [1 .. 160 => 0];
+      begin
+         Hvar_WOFF_Payload (1 .. Hvar_Data'Length) := Hvar_Data;
+         Build_Compressed_WOFF_Single_Table
+           (Output => Hvar_WOFF_Data'Unchecked_Access,
+            Table_Tag => 16#4856_4152#,
+            Payload => Hvar_WOFF_Payload,
+            Written => Written,
+            Status => Status);
+         Assert (Shaping.Results.Is_Success (Status), "public hvar compressed WOFF builds");
+         Status := Shaping.Faces.From_Owned_Bytes (Hvar_WOFF_Data'Unchecked_Access, Hvar_Face);
+         Assert (Shaping.Results.Is_Success (Status), "public hvar compressed WOFF face validates");
+         Status := Shaping.Faces.HVAR_Directory (Hvar_Face, 0, Public_Hvar_Directory);
+         Assert (Shaping.Results.Is_Success (Status), "public hvar reads compressed WOFF");
+         Assert (Public_Hvar_Directory.Item_Variation_Store_Offset = 20,
+                 "public hvar compressed WOFF item store offset");
+      end;
       Broken_Hvar_Data := Hvar_Data;
       Broken_Hvar_Data (8) := 21;
       Status :=
@@ -2240,6 +2320,25 @@ begin
               "public vvar item store offset");
       Assert (Public_Vvar_Directory.Vertical_Origin_Mapping_Offset = 0,
               "public vvar vertical origin offset");
+      declare
+         Vvar_WOFF_Payload : aliased Shaping.Byte_Array := [1 .. 64 => 0];
+         Vvar_WOFF_Data : aliased Shaping.Byte_Array := [1 .. 160 => 0];
+      begin
+         Vvar_WOFF_Payload (1 .. Vvar_Data'Length) := Vvar_Data;
+         Build_Compressed_WOFF_Single_Table
+           (Output => Vvar_WOFF_Data'Unchecked_Access,
+            Table_Tag => 16#5656_4152#,
+            Payload => Vvar_WOFF_Payload,
+            Written => Written,
+            Status => Status);
+         Assert (Shaping.Results.Is_Success (Status), "public vvar compressed WOFF builds");
+         Status := Shaping.Faces.From_Owned_Bytes (Vvar_WOFF_Data'Unchecked_Access, Vvar_Face);
+         Assert (Shaping.Results.Is_Success (Status), "public vvar compressed WOFF face validates");
+         Status := Shaping.Faces.VVAR_Directory (Vvar_Face, 0, Public_Vvar_Directory);
+         Assert (Shaping.Results.Is_Success (Status), "public vvar reads compressed WOFF");
+         Assert (Public_Vvar_Directory.Item_Variation_Store_Offset = 24,
+                 "public vvar compressed WOFF item store offset");
+      end;
       Broken_Vvar_Data := Vvar_Data;
       Broken_Vvar_Data (8) := 25;
       Status :=
@@ -2316,6 +2415,25 @@ begin
               "public gvar shared tuple offset");
       Assert (Public_Gvar_Directory.Glyph_Variation_Data_Offset = 24,
               "public gvar glyph variation offset");
+      declare
+         Gvar_WOFF_Payload : aliased Shaping.Byte_Array := [1 .. 64 => 0];
+         Gvar_WOFF_Data : aliased Shaping.Byte_Array := [1 .. 160 => 0];
+      begin
+         Gvar_WOFF_Payload (1 .. Gvar_Data'Length) := Gvar_Data;
+         Build_Compressed_WOFF_Single_Table
+           (Output => Gvar_WOFF_Data'Unchecked_Access,
+            Table_Tag => 16#6776_6172#,
+            Payload => Gvar_WOFF_Payload,
+            Written => Written,
+            Status => Status);
+         Assert (Shaping.Results.Is_Success (Status), "public gvar compressed WOFF builds");
+         Status := Shaping.Faces.From_Owned_Bytes (Gvar_WOFF_Data'Unchecked_Access, Gvar_Face);
+         Assert (Shaping.Results.Is_Success (Status), "public gvar compressed WOFF face validates");
+         Status := Shaping.Faces.GVAR_Directory (Gvar_Face, 0, Public_Gvar_Directory);
+         Assert (Shaping.Results.Is_Success (Status), "public gvar reads compressed WOFF");
+         Assert (Public_Gvar_Directory.Glyph_Variation_Data_Offset = 24,
+                 "public gvar compressed WOFF glyph variation offset");
+      end;
 
       Broken_Gvar_Data := Gvar_Data;
       Broken_Gvar_Data (12) := 0;
