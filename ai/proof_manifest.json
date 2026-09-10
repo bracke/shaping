@@ -384,7 +384,7 @@
         "Generated COLR v1 variable paint records reject derived variation-index wraparound",
         "Generated COLR v1 PaintComposite exposes source and backdrop indexes after bounded recursion",
         "Generated COLR v1 PaintComposite rejects composite mode bytes outside the valid enum range",
-        "Public SVG inspection publishes only validated document ranges",
+        "Public SVG inspection publishes only validated document ranges and direct payload views",
         "Public bitmap color inspection publishes only validated strike and payload metadata",
         "Public CBDT payload views are constructed only after generated validation and explicit range checks",
         "Public fvar axis inspection publishes only generated-validated axis records",

@@ -2217,12 +2217,12 @@
     },
     {
       "id": "INV-FACE-SVG-INSPECTION-001",
-      "statement": "Public SVG inspection reconstructs table bytes before publishing document ranges.",
+      "statement": "Public SVG inspection validates reconstructed table bytes before publishing ranges and views.",
       "enforcing_package": "Shaping.Faces",
       "aunit_coverage": ["Color_Font_Tests"],
       "proof_coverage": "ai/proof_manifest.json",
       "release_gate": true,
-      "failure_behavior": "malformed SVG data or out-of-range document indexes return structured failure"
+      "failure_behavior": "malformed SVG data, unsupported payload views, or out-of-range indexes return failure"
     },
     {
       "id": "INV-FACE-BITMAP-COLOR-INSPECTION-001",

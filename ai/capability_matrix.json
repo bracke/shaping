@@ -3516,7 +3516,7 @@
     },
     {
       "id": "CAP-OPENTYPE-SVG-CODEC",
-      "description": "Generated OpenType 1.9.1 SVG document index reader",
+      "description": "Generated OpenType 1.9.1 SVG document index reader with validated payload ranges",
       "status": "foundation",
       "public_api": [],
       "implementation_packages": ["Shaping.Generated.OpenType_SVG"],
@@ -4106,7 +4106,7 @@
     },
     {
       "id": "CAP-FACE-SVG-INSPECTION",
-      "description": "Stable public face-level SVG document inspection from reconstructed table bytes",
+      "description": "Stable public face-level SVG document inspection and payload byte views",
       "status": "foundation",
       "public_api": ["Shaping.Faces", "Shaping.OpenType.Color"],
       "implementation_packages": ["Shaping.Faces", "Shaping.Generated.OpenType_SVG"],

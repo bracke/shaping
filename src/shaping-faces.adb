@@ -1742,6 +1742,64 @@ package body Shaping.Faces is
       return Results.Success;
    end SVG_Document;
 
+   function SVG_Document_Data
+     (Item           : Face;
+      Face_Number    : Face_Index;
+      Document_Index : Positive;
+      View           : out Table_View) return Results.Status
+   is
+      SVG_Tag : constant Tags.Table_Tag :=
+        [1 => 16#53#, 2 => 16#56#, 3 => 16#47#, 4 => 16#20#];
+      Info : Table_Info;
+      Table : Generated.OpenType_SVG.SVG_Table;
+      Document_Range : OpenType.Color.SVG_Document_Range;
+      Status : Results.Status;
+      Absolute : Interfaces.Unsigned_64;
+   begin
+      View :=
+        (Valid => False,
+         Source => Empty,
+         Stored_Offset => 0,
+         Stored_Length => 0);
+
+      Status := Read_SVG (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Document_Index > Generated.OpenType_SVG.Document_Count (Table) then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Status := Find_Table (Item, Face_Number, SVG_Tag, Info);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif (Item.Format = Containers.WOFF2_Format and then Info.Stored_Transform_Version /= 0)
+        or else (Item.Format = Containers.WOFF_Format
+                 and then Info.Stored_Length < Info.Stored_Original_Length)
+      then
+         return Results.Failure (Errors.Unsupported_Format);
+      end if;
+
+      Document_Range := Generated.OpenType_SVG.Document (Table, Document_Index);
+      if Interfaces.Unsigned_64 (Document_Range.Offset)
+        + Interfaces.Unsigned_64 (Document_Range.Length)
+        > Interfaces.Unsigned_64 (Info.Stored_Length)
+      then
+         return Results.Failure (Errors.Malformed_Font);
+      end if;
+
+      Absolute := Interfaces.Unsigned_64 (Info.Stored_Offset) + Interfaces.Unsigned_64 (Document_Range.Offset);
+      if Absolute > Interfaces.Unsigned_64 (Table_Offset'Last) then
+         return Results.Failure (Errors.Malformed_Font);
+      end if;
+
+      View :=
+        (Valid => True,
+         Source => Item,
+         Stored_Offset => Table_Offset (Absolute),
+         Stored_Length => Document_Range.Length);
+      return Results.Success;
+   end SVG_Document_Data;
+
    function CBLC_Strike_Count
      (Item        : Face;
       Face_Number : Face_Index;

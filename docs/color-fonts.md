@@ -106,11 +106,15 @@ bounds, subtable offsets, and computed delta-row sizes.
 
 `Shaping.Generated.OpenType_SVG` reads the OpenType SVG document index.  It
 validates the table version, document record count, glyph ranges, and payload
-byte ranges.  SVG payload bytes remain opaque renderer-owned data; the library
-does not parse XML, CSS, scripts, URLs, entities, or pixels.  Stable face-level
-APIs expose document counts and validated document ranges without exposing
-generated packages or raw table internals.  SVG table inspection uses
-reconstructed original table bytes at the face boundary.
+byte ranges.  Stable face-level APIs expose document payloads as immutable
+payload-only `Table_View` values when the container can safely borrow
+validated original bytes.  SVG payload bytes remain opaque renderer-owned
+data; the library does not parse XML, CSS, scripts, URLs, entities, or pixels.
+Stable face-level APIs expose document counts and validated document ranges
+without exposing generated packages or raw table internals.  SVG table
+inspection uses reconstructed original table bytes at the face boundary;
+direct payload views report unsupported format when they would otherwise
+expose transient reconstructed storage.
 
 ## Bitmap Color
 

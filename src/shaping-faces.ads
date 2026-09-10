@@ -476,6 +476,18 @@ package Shaping.Faces is
       Document_Index : Positive;
       Document_Range : out OpenType.Color.SVG_Document_Range) return Results.Status;
 
+   --  Return an immutable validated view over one OpenType SVG document payload.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Document_Index One-based document record index.
+   --  @param View Payload-only byte view when successful.
+   --  @return Success for directly viewable validated SVG document payload bytes.
+   function SVG_Document_Data
+     (Item           : Face;
+      Face_Number    : Face_Index;
+      Document_Index : Positive;
+      View           : out Table_View) return Results.Status;
+
    --  Return the number of validated CBLC bitmap strikes.
    --  @param Item Face to inspect.
    --  @param Face_Number Zero-based face index.

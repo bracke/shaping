@@ -17,7 +17,7 @@
     {"name": "Shaping.Diagnostics", "role": "locale-neutral structured diagnostics, subsystem images, and buffers"},
     {
       "name": "Shaping.Faces",
-      "role": "validated immutable face, table metadata, reconstruction, color payloads, and variation inspection"
+      "role": "validated immutable face, table metadata, reconstruction, color payload views, and variation inspection"
     },
     {"name": "Shaping.Faces.Fingerprints", "role": "cryptolib-backed face fingerprints"},
     {

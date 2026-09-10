@@ -4874,6 +4874,8 @@ begin
          Status := Shaping.Faces.CBDT_Payload_Data (CBDT_Face, 0, Payload_View);
          Assert (Shaping.Results.Code (Status) = Shaping.Errors.Unsupported_Format,
                  "public cbdt compressed WOFF payload view unsupported");
+         Assert (Shaping.Faces.Byte_Length (Payload_View) = 0,
+                 "public cbdt compressed WOFF clears payload view");
       end;
       Broken_CBDT_Data := CBDT_Data;
       Broken_CBDT_Data (1) := 0;
@@ -4948,6 +4950,12 @@ begin
               "public svg glyph range");
       Assert (SVG_Range.Offset = 24 and then SVG_Range.Length = 4,
               "public svg document byte range");
+      Status := Shaping.Faces.SVG_Document_Data (SVG_Face, 0, 1, Payload_View);
+      Assert (Shaping.Results.Is_Success (Status), "public svg payload view reads");
+      Assert (Shaping.Faces.Byte_Length (Payload_View) = 4, "public svg payload view length");
+      Status := Shaping.Faces.Read_Byte (Payload_View, 3, Payload_Byte);
+      Assert (Shaping.Results.Is_Success (Status), "public svg payload byte reads");
+      Assert (Payload_Byte = 16#67#, "public svg payload byte");
       declare
          SVG_WOFF_Payload : aliased Shaping.Byte_Array := [1 .. 64 => 0];
          SVG_WOFF_Data : aliased Shaping.Byte_Array := [1 .. 160 => 0];
@@ -4968,6 +4976,11 @@ begin
                  "public svg compressed WOFF glyph range");
          Assert (SVG_Range.Offset = 24 and then SVG_Range.Length = 4,
                  "public svg compressed WOFF byte range");
+         Status := Shaping.Faces.SVG_Document_Data (SVG_Face, 0, 1, Payload_View);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Unsupported_Format,
+                 "public svg compressed WOFF payload view unsupported");
+         Assert (Shaping.Faces.Byte_Length (Payload_View) = 0,
+                 "public svg compressed WOFF clears payload view");
       end;
       Status := Shaping.Faces.SVG_Document (SVG_Face, 0, 2, SVG_Range);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
