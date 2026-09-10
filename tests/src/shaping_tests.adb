@@ -2922,6 +2922,23 @@ begin
               "generated colr v1 varsolid variation outer");
       Assert (Paint_Node.Alpha_Variation.Delta_Set_Inner_Index = 3,
               "generated colr v1 varsolid variation inner");
+      Status :=
+        Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+          (Output => COLR_V1_Font_Data'Unchecked_Access,
+           Table_Tag => 16#434F_4C52#,
+           Payload => COLR_V1_Var_Data,
+           Written => Written);
+      Assert (Shaping.Results.Is_Success (Status), "public colr v1 varsolid sfnt builds");
+      Status := Shaping.Faces.From_Owned_Bytes (COLR_V1_Font_Data'Unchecked_Access, COLR_V1_Face);
+      Assert (Shaping.Results.Is_Success (Status), "public colr v1 varsolid face validates");
+      Status := Shaping.Faces.COLR_V1_Base_Paint (COLR_V1_Face, 0, 40, Public_Paint_Index);
+      Assert (Shaping.Results.Is_Success (Status), "public colr v1 varsolid base paint reads");
+      Status := Shaping.Faces.COLR_V1_Paint
+        (COLR_V1_Face, 0, Positive (Public_Paint_Index), Paint_Node);
+      Assert (Shaping.Results.Is_Success (Status), "public colr v1 varsolid node reads");
+      Assert
+        (Shaping.OpenType.Color.Has_Variation_Index (Paint_Node.Alpha_Variation),
+         "public colr v1 varsolid exposes variation");
 
       Broken_COLR_V1_Data := COLR_V1_Data;
       Broken_COLR_V1_Data (63) := 2;
