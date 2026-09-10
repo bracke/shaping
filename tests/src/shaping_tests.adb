@@ -9838,7 +9838,7 @@ begin
       WOFF_With_Metadata (12) := 72;
       WOFF_With_Metadata (28) := 68;
       WOFF_With_Metadata (32) := 4;
-      WOFF_With_Metadata (36) := 6;
+      WOFF_With_Metadata (36) := 4;
       WOFF_With_Metadata (69 .. 72) := [16#41#, 16#42#, 16#43#, 16#44#];
       Status :=
         Shaping.Containers.WOFF.Metadata_Block
@@ -9850,10 +9850,10 @@ begin
               "public woff metadata block offset");
       Assert (Shaping.Containers.WOFF.Length (Public_WOFF_Block) = 4,
               "public woff metadata block length");
-      Assert (Shaping.Containers.WOFF.Original_Length (Public_WOFF_Block) = 6,
+      Assert (Shaping.Containers.WOFF.Original_Length (Public_WOFF_Block) = 4,
               "public woff metadata block original length");
-      Assert (Shaping.Containers.WOFF.Is_Compressed (Public_WOFF_Block),
-              "public woff metadata block compressed");
+      Assert (not Shaping.Containers.WOFF.Is_Compressed (Public_WOFF_Block),
+              "public woff metadata block not compressed");
       Status :=
         Shaping.Containers.WOFF.Read_Block_Byte
           (WOFF_With_Metadata'Unchecked_Access, Public_WOFF_Block, 1, Byte_Value);
@@ -9909,6 +9909,12 @@ begin
       Assert (Shaping.Results.Is_Success (Status), "public woff compressed metadata block reads");
       Assert (Shaping.Containers.WOFF.Is_Compressed (Public_WOFF_Block),
               "public woff compressed metadata block predicate");
+      Status :=
+        Shaping.Containers.WOFF.Read_Block_Byte
+          (WOFF_With_Compressed_Metadata'Unchecked_Access, Public_WOFF_Block, 0, Byte_Value);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Unsupported_Format,
+              "public woff compressed metadata byte read rejects compressed block");
+      Assert (Byte_Value = 0, "public woff compressed metadata byte read clears value");
       Status :=
         Shaping.Containers.WOFF.Reconstruction.Reconstruct_Block
           (WOFF_With_Compressed_Metadata'Unchecked_Access,
