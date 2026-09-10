@@ -369,6 +369,7 @@
         "Generated COLR v1 PaintVarTranslate exposes signed variable coordinates after bounded reads",
         "Generated COLR v1 PaintVarScale exposes variable scale factors after bounded reads",
         "Generated COLR v1 PaintVarScaleUniform publishes one variable scalar for both scale axes",
+        "Generated COLR v1 centered scale paints expose checked center coordinates",
         "Public SVG inspection publishes only validated document ranges",
         "Public bitmap color inspection publishes only validated strike and payload metadata",
         "Public fvar axis inspection publishes only generated-validated axis records",
