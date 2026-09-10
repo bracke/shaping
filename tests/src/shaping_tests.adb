@@ -9093,6 +9093,95 @@ begin
               "public woff metadata byte read rejects range");
       Assert (Byte_Value = 0, "public woff metadata byte read clears value");
    end;
+   declare
+      Source_Metadata : constant Zlib.Byte_Array (0 .. 63) := [others => 16#42#];
+      Compression_Status : Zlib.Status_Code;
+      Compressed_Metadata : constant Zlib.Byte_Array :=
+        Zlib.Deflate (Source_Metadata, Zlib.Auto, Compression_Status);
+      Padded_Length : constant Natural :=
+        ((Compressed_Metadata'Length + 3) / 4) * 4;
+      WOFF_With_Compressed_Metadata : aliased Shaping.Byte_Array :=
+        [1 .. 68 + Padded_Length => 0];
+      Reconstructed_Metadata : Shaping.Byte_Array (1 .. 64) := [others => 0];
+      Short_Metadata : Shaping.Byte_Array (1 .. 63) := [others => 0];
+      Written : Natural;
+   begin
+      Assert (Compression_Status = Zlib.Ok, "woff compressed metadata fixture deflates");
+      Assert (Compressed_Metadata'Length < Source_Metadata'Length, "woff compressed metadata fixture is smaller");
+      WOFF_With_Compressed_Metadata (1 .. 68) := WOFF_Data;
+      WOFF_With_Compressed_Metadata (12) := Shaping.Byte (WOFF_With_Compressed_Metadata'Length);
+      WOFF_With_Compressed_Metadata (28) := 68;
+      WOFF_With_Compressed_Metadata (32) := Shaping.Byte (Compressed_Metadata'Length);
+      WOFF_With_Compressed_Metadata (36) := Shaping.Byte (Source_Metadata'Length);
+      for Index in Compressed_Metadata'Range loop
+         WOFF_With_Compressed_Metadata (69 + Index - Compressed_Metadata'First) :=
+           Shaping.Byte (Compressed_Metadata (Index));
+      end loop;
+
+      Status :=
+        Shaping.Containers.WOFF.Metadata_Block
+          (WOFF_With_Compressed_Metadata'Unchecked_Access, Public_WOFF_Block);
+      Assert (Shaping.Results.Is_Success (Status), "public woff compressed metadata block reads");
+      Assert (Shaping.Containers.WOFF.Is_Compressed (Public_WOFF_Block),
+              "public woff compressed metadata block predicate");
+      Status :=
+        Shaping.Containers.WOFF.Reconstruction.Reconstruct_Block
+          (WOFF_With_Compressed_Metadata'Unchecked_Access,
+           Public_WOFF_Block,
+           Reconstructed_Metadata,
+           Written);
+      Assert (Shaping.Results.Is_Success (Status), "woff compressed metadata reconstructs");
+      Assert (Written = Source_Metadata'Length, "woff compressed metadata reconstructed length");
+      for Index in Source_Metadata'Range loop
+         Assert (Reconstructed_Metadata (Reconstructed_Metadata'First + Index - Source_Metadata'First) =
+                 Shaping.Byte (Source_Metadata (Index)),
+                 "woff compressed metadata reconstructed byte");
+      end loop;
+
+      Status :=
+        Shaping.Containers.WOFF.Reconstruction.Reconstruct_Block
+          (WOFF_With_Compressed_Metadata'Unchecked_Access,
+           Public_WOFF_Block,
+           Short_Metadata,
+           Written);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "woff compressed metadata reconstruct rejects short output");
+      Assert (Written = 0, "woff compressed metadata short output clears written");
+
+      declare
+         Original_WOFF_Block : constant Shaping.Containers.WOFF.Block_Info := Public_WOFF_Block;
+         Mutated_WOFF : aliased Shaping.Byte_Array := WOFF_With_Compressed_Metadata;
+      begin
+         Mutated_WOFF (36) := Shaping.Byte (Source_Metadata'Length - 1);
+         Status :=
+           Shaping.Containers.WOFF.Reconstruction.Reconstruct_Block
+             (Mutated_WOFF'Unchecked_Access,
+              Original_WOFF_Block,
+              Reconstructed_Metadata,
+              Written);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+                 "woff compressed metadata reconstruct rejects stale metadata");
+      end;
+
+      declare
+         Broken_WOFF : aliased Shaping.Byte_Array := WOFF_With_Compressed_Metadata;
+      begin
+         Broken_WOFF (68 + Compressed_Metadata'Length) :=
+           Broken_WOFF (68 + Compressed_Metadata'Length) xor 16#01#;
+         Status :=
+           Shaping.Containers.WOFF.Metadata_Block
+             (Broken_WOFF'Unchecked_Access, Public_WOFF_Block);
+         Assert (Shaping.Results.Is_Success (Status), "broken compressed metadata still validates");
+         Status :=
+           Shaping.Containers.WOFF.Reconstruction.Reconstruct_Block
+             (Broken_WOFF'Unchecked_Access,
+              Public_WOFF_Block,
+              Reconstructed_Metadata,
+              Written);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+                 "woff compressed metadata reconstruct rejects malformed stream");
+      end;
+   end;
    Status :=
      Shaping.Containers.WOFF.Table
        (WOFF_Data'Unchecked_Access, 2, Public_WOFF_Table);

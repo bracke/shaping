@@ -175,7 +175,7 @@
     },
     {
       "id": "CAP-WOFF-CONTAINER",
-      "description": "WOFF validation plus public flavor, metadata, bounded byte inspection, and table reconstruction",
+      "description": "WOFF validation plus public flavor, metadata, bounded byte inspection, and reconstruction",
       "status": "foundation",
       "public_api": [
         "Shaping.Faces",

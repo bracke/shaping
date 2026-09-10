@@ -54,6 +54,9 @@ count exactly matches the directory original length, and writes only a complete
 table into caller-owned output storage.  Short output buffers return
 `Capacity_Exceeded`; malformed compressed streams return structured failures
 without publishing partial output.
+`Reconstruct_Block` applies the same provenance, capacity, zlib, and
+exact-length rules to metadata and private auxiliary blocks returned by
+`Metadata_Block` and `Private_Block`.
 `Has_Readable_Table_Data` reports the same readable-table condition without
 performing a byte read.  Table byte reads reject metadata that no longer
 matches the validated container.

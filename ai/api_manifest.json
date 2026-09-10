@@ -38,7 +38,7 @@
     },
     {
       "name": "Shaping.Containers.WOFF.Reconstruction",
-      "role": "explicit zlib-backed WOFF table reconstruction into caller-owned storage"
+      "role": "explicit zlib-backed WOFF table and block reconstruction into caller-owned storage"
     },
     {
       "name": "Shaping.Containers.WOFF2",

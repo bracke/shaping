@@ -317,6 +317,15 @@
       "failure_behavior": "zero written bytes with structured failure status"
     },
     {
+      "id": "INV-WOFF-BLOCK-RECONSTRUCTION-001",
+      "statement": "WOFF block reconstruction revalidates block provenance and publishes only exact-length output.",
+      "enforcing_package": "Shaping.Containers.WOFF.Reconstruction",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "zero written bytes with structured failure status"
+    },
+    {
       "id": "INV-WOFF2-PUBLIC-TABLE-READ-001",
       "statement": "Public WOFF2 table byte reads revalidate input and reject transformed payloads.",
       "enforcing_package": "Shaping.Containers.WOFF2",
