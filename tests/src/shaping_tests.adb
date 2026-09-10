@@ -6149,9 +6149,9 @@ begin
       Missing_Record : Shaping.Shape_Results.Missing_Glyph_Record;
       JSON_Output : String (1 .. 4_096);
       Second_JSON_Output : String (1 .. 4_096);
-      Fingerprint_JSON_Output : String (1 .. 2_048);
-      Redacted_JSON_Output : String (1 .. 1_024);
-      Failed_JSON_Output : String (1 .. 1_024);
+      Fingerprint_JSON_Output : String (1 .. 4_096);
+      Redacted_JSON_Output : String (1 .. 4_096);
+      Failed_JSON_Output : String (1 .. 4_096);
       Small_JSON_Output : String (1 .. 16);
       JSON_Written : Natural;
       Second_JSON_Written : Natural;
@@ -7046,7 +7046,7 @@ begin
       Assert
         (Contains
            (JSON_Output (1 .. JSON_Written),
-            """segment"":{""direction"":0,""script"":1,""language"":0,""bidi_level"":0}"),
+            """segment"":{""direction"":0,""direction_name"":""left-to-right"",""script"":1"),
          "shape result json includes segment properties");
       Assert
         (Contains
@@ -7357,7 +7357,7 @@ begin
       Assert
         (Contains
            (JSON_Output (1 .. JSON_Written),
-            """diagnostics"":[{""id"":3001,""severity"":1,""subsystem"":4"),
+            """diagnostics"":[{""id"":3001,""severity"":1,""severity_name"":""warning"""),
          "missing glyph diagnostic json is structured");
       Assert
         (Contains
@@ -7548,6 +7548,32 @@ begin
       Assert (Shaping.Results.Is_Success (Status), "compat different result");
       Comparison := Shaping.Compatibility.Compare (Reference_Result, Same_Result);
       Assert (Shaping.Compatibility.Is_Equivalent (Comparison), "compat equivalent result");
+      Assert (Shaping.Compatibility.Image (Shaping.Compatibility.Equivalent) = "equivalent",
+              "compat equivalent image");
+      Assert
+        (Shaping.Compatibility.Image (Shaping.Compatibility.Result_Status_Difference)
+         = "result-status-difference",
+         "compat status difference image");
+      Assert
+        (Shaping.Compatibility.Image (Shaping.Compatibility.Glyph_Count_Difference)
+         = "glyph-count-difference",
+         "compat glyph count difference image");
+      Assert
+        (Shaping.Compatibility.Image (Shaping.Compatibility.Glyph_ID_Difference)
+         = "glyph-id-difference",
+         "compat glyph id difference image");
+      Assert
+        (Shaping.Compatibility.Image (Shaping.Compatibility.Cluster_Difference)
+         = "cluster-difference",
+         "compat cluster difference image");
+      Assert
+        (Shaping.Compatibility.Image (Shaping.Compatibility.Position_Difference)
+         = "position-difference",
+         "compat position difference image");
+      Assert
+        (Shaping.Compatibility.Image (Shaping.Compatibility.Flag_Difference)
+         = "flag-difference",
+         "compat flag difference image");
       Comparison := Shaping.Compatibility.Compare (Reference_Result, Different_Result);
       Assert (Shaping.Compatibility.Kind (Comparison) = Shaping.Compatibility.Glyph_ID_Difference,
               "compat glyph difference kind");

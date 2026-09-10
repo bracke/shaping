@@ -1217,6 +1217,15 @@
       "failure_behavior": "deterministic compatibility metadata"
     },
     {
+      "id": "INV-COMPATIBILITY-IMAGE-001",
+      "statement": "Public compatibility difference kinds have canonical locale-neutral images.",
+      "enforcing_package": "Shaping.Compatibility",
+      "aunit_coverage": ["Generic_Shaping_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "stable string result"
+    },
+    {
       "id": "INV-SHAPE-ORDER-001",
       "statement": "Generic shaping emits visual output order while preserving source clusters.",
       "enforcing_package": "Shaping.Shaping",

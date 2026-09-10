@@ -109,6 +109,26 @@ is
       return Item.Stored_Kind;
    end Kind;
 
+   function Image (Kind : Difference_Kind) return String is
+   begin
+      case Kind is
+         when Equivalent =>
+            return "equivalent";
+         when Result_Status_Difference =>
+            return "result-status-difference";
+         when Glyph_Count_Difference =>
+            return "glyph-count-difference";
+         when Glyph_ID_Difference =>
+            return "glyph-id-difference";
+         when Cluster_Difference =>
+            return "cluster-difference";
+         when Position_Difference =>
+            return "position-difference";
+         when Flag_Difference =>
+            return "flag-difference";
+      end case;
+   end Image;
+
    function Glyph_Index (Item : Comparison) return Natural is
    begin
       return Item.Stored_Index;

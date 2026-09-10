@@ -29,6 +29,11 @@ is
    --  @return Difference kind.
    function Kind (Item : Comparison) return Difference_Kind;
 
+   --  Return the canonical locale-neutral image for a material difference kind.
+   --  @param Kind Difference kind to image.
+   --  @return Stable difference-kind name.
+   function Image (Kind : Difference_Kind) return String;
+
    --  Return the first differing glyph index.
    --  @param Item Comparison result.
    --  @return One-based glyph index, or zero when not glyph-specific.

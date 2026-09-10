@@ -14,8 +14,9 @@ values by the material V1 fields:
 * glyph safety flags.
 
 The comparison reports the first material difference and the one-based glyph
-index where applicable.  This package is Ada-only and does not call HarfBuzz at
-runtime.
+index where applicable.  `Shaping.Compatibility.Image` provides canonical
+locale-neutral difference names for deterministic reports.  This package is
+Ada-only and does not call HarfBuzz at runtime.
 
 The canonical expected-difference registry is `ai/expected_differences.json`.
 Release checks validate its schema version, pinned HarfBuzz version, and
