@@ -6224,6 +6224,65 @@ begin
          Assert (Name_Written = 0, "font post format 1 rejected name clears written");
       end;
       declare
+         Format_Two_Five_Post_Payload : aliased Shaping.Byte_Array := [1 .. 37 => 0];
+         Format_Two_Five_Post_Font_Data : aliased Shaping.Byte_Array := [1 .. 68 => 0];
+         Format_Two_Five_Post_Font : Shaping.Fonts.Font;
+         Name_Output : String (1 .. 16);
+         Name_Written : Natural;
+      begin
+         Format_Two_Five_Post_Payload (2) := 2;
+         Format_Two_Five_Post_Payload (3) := 16#50#;
+         Format_Two_Five_Post_Payload (34) := 3;
+         Format_Two_Five_Post_Payload (35) := 36;
+         Format_Two_Five_Post_Payload (36) := 37;
+         Format_Two_Five_Post_Payload (37) := 16#FE#;
+         Status :=
+           Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+             (Output => Format_Two_Five_Post_Font_Data'Unchecked_Access,
+              Table_Tag => 16#706F_7374#,
+              Payload => Format_Two_Five_Post_Payload,
+              Written => Written);
+         Assert (Shaping.Results.Is_Success (Status), "font post format 2.5 sfnt builds");
+         Status := Shaping.Faces.From_Owned_Bytes (Format_Two_Five_Post_Font_Data'Unchecked_Access, Face);
+         Assert (Shaping.Results.Is_Success (Status), "font post format 2.5 face validates");
+         Format_Two_Five_Post_Font := Shaping.Fonts.Create (Face);
+         Status := Shaping.Fonts.Glyph_Name (Format_Two_Five_Post_Font, 0, Name_Output, Name_Written);
+         Assert (Shaping.Results.Is_Success (Status), "font post format 2.5 first name reads");
+         Assert (Name_Output (1 .. Name_Written) = "A", "font post format 2.5 first name");
+         Status := Shaping.Fonts.Glyph_Name (Format_Two_Five_Post_Font, 1, Name_Output, Name_Written);
+         Assert (Shaping.Results.Is_Success (Status), "font post format 2.5 second name reads");
+         Assert (Name_Output (1 .. Name_Written) = "C", "font post format 2.5 second name");
+         Status := Shaping.Fonts.Glyph_Name (Format_Two_Five_Post_Font, 2, Name_Output, Name_Written);
+         Assert (Shaping.Results.Is_Success (Status), "font post format 2.5 negative offset name reads");
+         Assert (Name_Output (1 .. Name_Written) = ".notdef", "font post format 2.5 negative offset name");
+      end;
+      declare
+         Format_Two_Five_Post_Payload : aliased Shaping.Byte_Array := [1 .. 35 => 0];
+         Format_Two_Five_Post_Font_Data : aliased Shaping.Byte_Array := [1 .. 64 => 0];
+         Format_Two_Five_Post_Font : Shaping.Fonts.Font;
+         Name_Output : String (1 .. 16);
+         Name_Written : Natural;
+      begin
+         Format_Two_Five_Post_Payload (2) := 2;
+         Format_Two_Five_Post_Payload (3) := 16#50#;
+         Format_Two_Five_Post_Payload (34) := 1;
+         Format_Two_Five_Post_Payload (35) := 16#FF#;
+         Status :=
+           Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+             (Output => Format_Two_Five_Post_Font_Data'Unchecked_Access,
+              Table_Tag => 16#706F_7374#,
+              Payload => Format_Two_Five_Post_Payload,
+              Written => Written);
+         Assert (Shaping.Results.Is_Success (Status), "font malformed post format 2.5 sfnt builds");
+         Status := Shaping.Faces.From_Owned_Bytes (Format_Two_Five_Post_Font_Data'Unchecked_Access, Face);
+         Assert (Shaping.Results.Is_Success (Status), "font malformed post format 2.5 face validates");
+         Format_Two_Five_Post_Font := Shaping.Fonts.Create (Face);
+         Status := Shaping.Fonts.Glyph_Name (Format_Two_Five_Post_Font, 0, Name_Output, Name_Written);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+                 "font post format 2.5 rejects invalid standard index");
+         Assert (Name_Written = 0, "font post format 2.5 malformed name clears written");
+      end;
+      declare
          Post_Payload : aliased Shaping.Byte_Array := [1 .. 41 => 0];
          Post_Font_Data : aliased Shaping.Byte_Array := [1 .. 72 => 0];
          Post_Font : Shaping.Fonts.Font;

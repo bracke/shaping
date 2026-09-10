@@ -106,10 +106,11 @@ their fields at zero, while malformed present tables fail the whole query.
 
 `Glyph_Name` reconstructs bounded `post` glyph-name data into caller-owned
 string storage.  It supports format 1.0 standard Macintosh names, format 2.0
-standard-name indices 0 through 257, and format 2.0 custom Pascal-string
-names.  Custom names are limited to 63 ASCII bytes from the PostScript glyph
-name character set.  The API reports capacity separately and rejects malformed
-name storage without publishing partial output.
+standard-name indices 0 through 257, format 2.0 custom Pascal-string names,
+and format 2.5 signed-byte remapping to the standard Macintosh set.  Custom
+names are limited to 63 ASCII bytes from the PostScript glyph name character
+set.  The API reports capacity separately and rejects malformed name storage
+without publishing partial output.
 
 `Shaping.OpenType.Names` defines OpenType predefined name identifiers and
 classifies font-specific IDs without rejecting unknown future identifiers.

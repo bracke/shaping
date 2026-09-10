@@ -2572,6 +2572,7 @@ package body Shaping.Fonts is
       Cursor : Interfaces.Unsigned_64;
       Length : Byte;
       Byte_Value : Byte;
+      Standard_Index : Integer;
       Glyph_Number : constant Interfaces.Unsigned_64 := Interfaces.Unsigned_64 (Glyph);
       Status : Results.Status;
    begin
@@ -2612,6 +2613,40 @@ package body Shaping.Fonts is
             end if;
 
             return Standard_Glyph_Name (Natural (Glyph), Output, Written);
+         elsif Format = 16#0002_5000# then
+            if Faces.Original_Length (Post_Info) < 34 then
+               return Results.Failure (Errors.Malformed_Font);
+            end if;
+
+            Status := Read_U16_BE (Post_View, 32, Glyph_Count);
+            if not Results.Is_Success (Status) then
+               return Status;
+            elsif Glyph_Number >= Interfaces.Unsigned_64 (Glyph_Count) then
+               return Results.Failure (Errors.Malformed_Font);
+            elsif Interfaces.Unsigned_64 (34) + Interfaces.Unsigned_64 (Glyph_Count)
+              > Interfaces.Unsigned_64 (Byte_Length (Post_View))
+            then
+               return Results.Failure (Errors.Malformed_Font);
+            end if;
+
+            Status :=
+              Read_Byte
+                (View => Post_View,
+                 Offset => Table_Offset (Interfaces.Unsigned_64 (34) + Glyph_Number),
+                 Value => Byte_Value);
+            if not Results.Is_Success (Status) then
+               return Status;
+            elsif Byte_Value < 128 then
+               Standard_Index := Integer (Glyph) + Integer (Byte_Value);
+            else
+               Standard_Index := Integer (Glyph) + Integer (Byte_Value) - 256;
+            end if;
+
+            if Standard_Index < 0 or else Standard_Index > 257 then
+               return Results.Failure (Errors.Malformed_Font);
+            end if;
+
+            return Standard_Glyph_Name (Natural (Standard_Index), Output, Written);
          elsif Format /= 16#0002_0000# then
             return Results.Failure (Errors.Unsupported_Format);
          elsif Faces.Original_Length (Post_Info) < 34 then
