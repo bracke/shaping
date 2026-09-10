@@ -106,9 +106,9 @@ their fields at zero, while malformed present tables fail the whole query.
 
 `Glyph_Name` reconstructs bounded `post` format 2.0 glyph-name data into
 caller-owned string storage.  It supports custom Pascal-string names and the
-initial standard name records used by the synthetic fixtures, reports capacity
-separately, and rejects malformed name storage without publishing partial
-output.
+OpenType standard glyph-name range from `.notdef` through `asciitilde`,
+reports capacity separately, and rejects malformed name storage without
+publishing partial output.
 
 `Shaping.OpenType.Names` defines OpenType predefined name identifiers and
 classifies font-specific IDs without rejecting unknown future identifiers.
