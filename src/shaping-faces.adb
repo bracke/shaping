@@ -1429,6 +1429,49 @@ package body Shaping.Faces is
       return Results.Success;
    end COLR_V1_Paint;
 
+   function COLR_V1_Color_Stop_Count
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Count       : out Natural) return Results.Status
+   is
+      Table : Generated.OpenType_COLR.COLR_Table;
+      Status : Results.Status;
+   begin
+      Count := 0;
+      Status := Read_COLR (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Generated.OpenType_COLR.Version (Table) /= 1 then
+         return Results.Failure (Errors.Unsupported_Format);
+      end if;
+
+      Count := Generated.OpenType_COLR.Color_Stop_Count (Table);
+      return Results.Success;
+   end COLR_V1_Color_Stop_Count;
+
+   function COLR_V1_Color_Stop
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Stop_Index  : Positive;
+      Stop        : out OpenType.Color.Color_Stop) return Results.Status
+   is
+      Table : Generated.OpenType_COLR.COLR_Table;
+      Status : Results.Status;
+   begin
+      Stop := (others => <>);
+      Status := Read_COLR (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Generated.OpenType_COLR.Version (Table) /= 1 then
+         return Results.Failure (Errors.Unsupported_Format);
+      elsif Stop_Index > Generated.OpenType_COLR.Color_Stop_Count (Table) then
+         return Results.Failure (Errors.Invalid_Argument);
+      end if;
+
+      Stop := Generated.OpenType_COLR.Color_Stop (Table, Stop_Index);
+      return Results.Success;
+   end COLR_V1_Color_Stop;
+
    function SVG_Document_Count
      (Item        : Face;
       Face_Number : Face_Index;

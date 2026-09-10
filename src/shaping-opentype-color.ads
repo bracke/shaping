@@ -6,6 +6,8 @@ is
    type Color_Format is
      (COLR_V0, COLR_V1, CPAL, CBDT_CBLC, Sbix, SVG);
 
+   type Color_Extend_Mode is (Extend_Pad, Extend_Repeat, Extend_Reflect);
+
    Foreground_Palette_Entry : constant Palette_Index := Palette_Index'Last;
 
    type Palette_Color is record
@@ -27,10 +29,24 @@ is
       Palette : Palette_Index := Foreground_Palette_Entry;
    end record;
 
+   type Color_Stop is record
+      Offset : Variable_Value := (Base_Value => 0,
+                                  Delta_Set_Outer_Index => 0,
+                                  Delta_Set_Inner_Index => 0,
+                                  Has_Variation => False);
+      Palette : Palette_Index := Foreground_Palette_Entry;
+      Alpha : Interfaces.Unsigned_16 := 0;
+      Alpha_Variation : Variable_Value := (Base_Value => 0,
+                                           Delta_Set_Outer_Index => 0,
+                                           Delta_Set_Inner_Index => 0,
+                                           Has_Variation => False);
+   end record;
+
    type Paint_Kind is
      (Paint_None,
       Paint_Layers,
       Paint_Solid,
+      Paint_Linear_Gradient,
       Paint_Transform,
       Paint_Translate,
       Paint_Scale,
@@ -49,6 +65,9 @@ is
       Composite_Mode : Natural := 0;
       First_Layer : Natural := 0;
       Layer_Count : Natural := 0;
+      Extend_Mode : Color_Extend_Mode := Extend_Pad;
+      First_Color_Stop : Natural := 0;
+      Color_Stop_Count : Natural := 0;
       Alpha : Interfaces.Unsigned_16 := 0;
       Alpha_Variation : Variable_Value := (Base_Value => 0,
                                            Delta_Set_Outer_Index => 0,
@@ -78,6 +97,30 @@ is
                                         Delta_Set_Outer_Index => 0,
                                         Delta_Set_Inner_Index => 0,
                                         Has_Variation => False);
+      Gradient_X0 : Variable_Value := (Base_Value => 0,
+                                       Delta_Set_Outer_Index => 0,
+                                       Delta_Set_Inner_Index => 0,
+                                       Has_Variation => False);
+      Gradient_Y0 : Variable_Value := (Base_Value => 0,
+                                       Delta_Set_Outer_Index => 0,
+                                       Delta_Set_Inner_Index => 0,
+                                       Has_Variation => False);
+      Gradient_X1 : Variable_Value := (Base_Value => 0,
+                                       Delta_Set_Outer_Index => 0,
+                                       Delta_Set_Inner_Index => 0,
+                                       Has_Variation => False);
+      Gradient_Y1 : Variable_Value := (Base_Value => 0,
+                                       Delta_Set_Outer_Index => 0,
+                                       Delta_Set_Inner_Index => 0,
+                                       Has_Variation => False);
+      Gradient_X2 : Variable_Value := (Base_Value => 0,
+                                       Delta_Set_Outer_Index => 0,
+                                       Delta_Set_Inner_Index => 0,
+                                       Has_Variation => False);
+      Gradient_Y2 : Variable_Value := (Base_Value => 0,
+                                       Delta_Set_Outer_Index => 0,
+                                       Delta_Set_Inner_Index => 0,
+                                       Has_Variation => False);
       Translate_X : Variable_Value := (Base_Value => 0,
                                        Delta_Set_Outer_Index => 0,
                                        Delta_Set_Inner_Index => 0,
@@ -178,4 +221,9 @@ is
    --  @param Kind Paint kind to image.
    --  @return Stable paint kind name.
    function Image (Kind : Paint_Kind) return String;
+
+   --  Return the canonical locale-neutral image for a color-line extend mode.
+   --  @param Mode Extend mode to image.
+   --  @return Stable extend-mode name.
+   function Image (Mode : Color_Extend_Mode) return String;
 end Shaping.OpenType.Color;

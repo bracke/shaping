@@ -47,6 +47,8 @@ is
             return "layers";
          when Paint_Solid =>
             return "solid";
+         when Paint_Linear_Gradient =>
+            return "linear-gradient";
          when Paint_Transform =>
             return "transform";
          when Paint_Translate =>
@@ -63,6 +65,18 @@ is
             return "glyph";
          when Paint_Color_Glyph =>
             return "color-glyph";
+      end case;
+   end Image;
+
+   function Image (Mode : Color_Extend_Mode) return String is
+   begin
+      case Mode is
+         when Extend_Pad =>
+            return "pad";
+         when Extend_Repeat =>
+            return "repeat";
+         when Extend_Reflect =>
+            return "reflect";
       end case;
    end Image;
 end Shaping.OpenType.Color;

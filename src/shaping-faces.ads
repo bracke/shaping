@@ -339,6 +339,28 @@ package Shaping.Faces is
       Paint_Index : Positive;
       Paint       : out OpenType.Color.Paint_Node) return Results.Status;
 
+   --  Return the number of validated COLR v1 color stops.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Count Color stop count when successful.
+   --  @return Success when the COLR v1 table exists and validates.
+   function COLR_V1_Color_Stop_Count
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Count       : out Natural) return Results.Status;
+
+   --  Return one validated COLR v1 color stop.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Stop_Index One-based color stop index.
+   --  @param Stop Color stop when successful.
+   --  @return Success when the COLR v1 table and color stop index validate.
+   function COLR_V1_Color_Stop
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Stop_Index  : Positive;
+      Stop        : out OpenType.Color.Color_Stop) return Results.Status;
+
    --  Return the number of validated OpenType SVG document records.
    --  @param Item Face to inspect.
    --  @param Face_Number Zero-based face index.

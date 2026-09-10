@@ -143,6 +143,7 @@ procedure Shaping_Tests is
    use type Shaping.Operation_Count;
    use type Shaping.OpenType.Variations.Design_Coordinate;
    use type Shaping.OpenType.Variations.Normalized_Coordinate;
+   use type Shaping.OpenType.Color.Color_Extend_Mode;
    use type Shaping.OpenType.Color.Paint_Kind;
    use type Shaping.OpenType.Color.Palette_Color;
    use type Shaping.OpenType.Layout.Lookup_Kind;
@@ -2623,6 +2624,9 @@ begin
               "paint layers image");
       Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Solid) = "solid",
               "paint solid image");
+      Assert
+        (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Linear_Gradient) = "linear-gradient",
+         "paint linear gradient image");
       Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Transform) = "transform",
               "paint transform image");
       Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Translate) = "translate",
@@ -2639,6 +2643,12 @@ begin
               "paint glyph image");
       Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Color_Glyph) = "color-glyph",
               "paint color glyph image");
+      Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Extend_Pad) = "pad",
+              "color extend pad image");
+      Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Extend_Repeat) = "repeat",
+              "color extend repeat image");
+      Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Extend_Reflect) = "reflect",
+              "color extend reflect image");
       Broken_CPAL_Data := CPAL_Data;
       Broken_CPAL_Data (1) := 16#00#;
       Broken_CPAL_Data (2) := 16#01#;
@@ -2951,6 +2961,148 @@ begin
       Assert
         (Shaping.OpenType.Color.Has_Variation_Index (Paint_Node.Alpha_Variation),
          "public colr v1 varsolid exposes variation");
+
+      declare
+         COLR_V1_Linear_Data : aliased Shaping.Byte_Array := [1 .. 91 => 0];
+         COLR_V1_Linear_Font_Data : aliased Shaping.Byte_Array := [1 .. 128 => 0];
+         Stop : Shaping.OpenType.Color.Color_Stop;
+         Stop_Count : Natural;
+         Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
+           Shaping.Internal.Byte_Writers.Create (COLR_V1_Linear_Data'Unchecked_Access);
+      begin
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear version");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear v0 base count");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear v0 base offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear v0 layer offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear v0 layer count");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 34);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear base list offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 44);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear layer list offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear clip offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear var map offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear var store offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear base paint count");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 47);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear base glyph");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 14);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear base paint offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear layer count");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 5);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear format");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear line high");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear line mid");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 20);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear line low");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear x0");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 2);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear y0");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 30);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear x1");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 2);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear y1");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear x2");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 40);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear y2");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#000C_000D#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear var index");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear extend");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 2);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear stop count");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear stop one offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 5);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear stop one palette");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16#4000#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear stop one alpha");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#0001_0002#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear stop one var index");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16#4000#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear stop two offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16#FFFF#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear stop two palette");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16#2000#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear stop two alpha");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#FFFF_FFFF#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 linear stop two no var index");
+         Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 91, "colr v1 linear fixture length");
+
+         Status :=
+           Shaping.Generated.OpenType_COLR.Read
+             (View => Shaping.Internal.Byte_Views.Borrow (COLR_V1_Linear_Data'Unchecked_Access),
+              Table => COLR_Table);
+         Assert (Shaping.Results.Is_Success (Status), "generated colr v1 linear reads");
+         Paint_Node :=
+           Shaping.Generated.OpenType_COLR.Paint
+             (COLR_Table, Positive (Shaping.Generated.OpenType_COLR.Base_Paint (COLR_Table, 1)));
+         Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_Linear_Gradient,
+                 "generated colr v1 linear paint kind");
+         Assert (Paint_Node.Extend_Mode = Shaping.OpenType.Color.Extend_Repeat,
+                 "generated colr v1 linear extend");
+         Assert (Paint_Node.Color_Stop_Count = 2, "generated colr v1 linear stop count");
+         Assert (Paint_Node.Gradient_Y2.Delta_Set_Inner_Index = 18,
+                 "generated colr v1 linear y2 inner");
+         Stop := Shaping.Generated.OpenType_COLR.Color_Stop (COLR_Table, Paint_Node.First_Color_Stop);
+         Assert (Stop.Palette = 5, "generated colr v1 linear first stop palette");
+         Assert (Stop.Alpha_Variation.Delta_Set_Inner_Index = 3,
+                 "generated colr v1 linear first stop alpha inner");
+         Stop := Shaping.Generated.OpenType_COLR.Color_Stop (COLR_Table, Paint_Node.First_Color_Stop + 1);
+         Assert (Shaping.OpenType.Color.Is_Foreground (Stop.Palette),
+                 "generated colr v1 linear second stop foreground");
+         Status :=
+           Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+             (Output => COLR_V1_Linear_Font_Data'Unchecked_Access,
+              Table_Tag => 16#434F_4C52#,
+              Payload => COLR_V1_Linear_Data,
+              Written => Written);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 linear sfnt builds");
+         Status := Shaping.Faces.From_Owned_Bytes (COLR_V1_Linear_Font_Data'Unchecked_Access, COLR_V1_Face);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 linear face validates");
+         Status := Shaping.Faces.COLR_V1_Base_Paint (COLR_V1_Face, 0, 47, Public_Paint_Index);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 linear base paint reads");
+         Status := Shaping.Faces.COLR_V1_Paint
+           (COLR_V1_Face, 0, Positive (Public_Paint_Index), Paint_Node);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 linear node reads");
+         Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_Linear_Gradient,
+                 "public colr v1 linear node kind");
+         Status := Shaping.Faces.COLR_V1_Color_Stop_Count (COLR_V1_Face, 0, Stop_Count);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 linear stop count reads");
+         Assert (Stop_Count = 2, "public colr v1 linear stop count");
+         Status := Shaping.Faces.COLR_V1_Color_Stop (COLR_V1_Face, 0, 1, Stop);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 linear stop reads");
+         Assert (Stop.Alpha = 16#4000#, "public colr v1 linear stop alpha");
+         Status := Shaping.Faces.COLR_V1_Color_Stop (COLR_V1_Face, 0, 3, Stop);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
+                 "public colr v1 linear rejects stop index");
+         Assert (Stop.Alpha = 0, "public colr v1 linear rejected stop clears output");
+         declare
+            Broken_Linear_Data : aliased Shaping.Byte_Array := COLR_V1_Linear_Data;
+         begin
+            Broken_Linear_Data (69) := 3;
+            Status :=
+              Shaping.Generated.OpenType_COLR.Read
+                (View => Shaping.Internal.Byte_Views.Borrow (Broken_Linear_Data'Unchecked_Access),
+                 Table => COLR_Table);
+            Assert
+              (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+               "generated colr v1 linear rejects bad extend mode");
+         end;
+      end;
 
       declare
          COLR_V1_Transform_Data : aliased Shaping.Byte_Array := [1 .. 88 => 0];

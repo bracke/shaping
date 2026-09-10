@@ -40,6 +40,11 @@ is
       Index  : out Paint_Node_Index;
       Status : out Shaping.Results.Status);
 
+   procedure Append_Color_Stop_Checked
+     (Parsed : in out COLR_Table;
+      Stop   : Shaping.OpenType.Color.Color_Stop;
+      Status : out Shaping.Results.Status);
+
    function Alpha_Variation
      (Alpha          : Natural;
       Var_Index_Base : Interfaces.Unsigned_32) return Shaping.OpenType.Color.Variable_Value;
@@ -61,6 +66,16 @@ is
       Parsed : in out COLR_Table;
       Index  : out Paint_Node_Index;
       Status : out Shaping.Results.Status);
+
+   procedure Parse_Color_Line_Checked
+     (View        : Shaping.Internal.Byte_Views.Byte_View;
+      Offset      : Natural;
+      Is_Variable : Boolean;
+      Parsed      : in out COLR_Table;
+      First_Stop  : out Natural;
+      Stop_Count  : out Natural;
+      Extend_Mode : out Shaping.OpenType.Color.Color_Extend_Mode;
+      Status      : out Shaping.Results.Status);
 
    procedure Read_V0_Checked
      (View        : Shaping.Internal.Byte_Views.Byte_View;
@@ -88,10 +103,12 @@ is
          Bases => 0,
          Layers => 0,
          Paints => 0,
+         Stops => 0,
          Base_Records => [others => <>],
          Layer_Records => [others => <>],
          Layer_Paints => [others => 0],
-         Paint_Records => [others => <>]);
+         Paint_Records => [others => <>],
+         Color_Stops => [others => <>]);
    end Empty_Table;
 
    procedure Read_U24_BE_Checked
@@ -197,6 +214,22 @@ is
       Status := Shaping.Results.Success;
    end Append_Paint_Checked;
 
+   procedure Append_Color_Stop_Checked
+     (Parsed : in out COLR_Table;
+      Stop   : Shaping.OpenType.Color.Color_Stop;
+      Status : out Shaping.Results.Status)
+   is
+   begin
+      if Parsed.Stops = Max_Color_Stops then
+         Status := Failure;
+         return;
+      end if;
+
+      Parsed.Stops := Parsed.Stops + 1;
+      Parsed.Color_Stops (Parsed.Stops) := Stop;
+      Status := Shaping.Results.Success;
+   end Append_Color_Stop_Checked;
+
    function Alpha_Variation
      (Alpha          : Natural;
       Var_Index_Base : Interfaces.Unsigned_32) return Shaping.OpenType.Color.Variable_Value
@@ -266,6 +299,109 @@ is
         or else Var_Index_Base <= Interfaces.Unsigned_32'Last - Last_Element;
    end Variable_Index_Base_Valid;
 
+   procedure Parse_Color_Line_Checked
+     (View        : Shaping.Internal.Byte_Views.Byte_View;
+      Offset      : Natural;
+      Is_Variable : Boolean;
+      Parsed      : in out COLR_Table;
+      First_Stop  : out Natural;
+      Stop_Count  : out Natural;
+      Extend_Mode : out Shaping.OpenType.Color.Color_Extend_Mode;
+      Status      : out Shaping.Results.Status)
+   is
+      Extend_Raw : Byte;
+      Count_Raw : Natural;
+      Stop_Offset : Integer;
+      Alpha_Raw : Natural := 0;
+      Palette_Raw : Natural := 0;
+      Stop_Var_Index_Base : Interfaces.Unsigned_32;
+      Stop_Size : constant Natural := (if Is_Variable then 10 else 6);
+      Stop_Value : Shaping.OpenType.Color.Color_Stop;
+   begin
+      First_Stop := 0;
+      Stop_Count := 0;
+      Extend_Mode := Shaping.OpenType.Color.Extend_Pad;
+
+      if not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Offset), 3) then
+         Status := Failure;
+         return;
+      end if;
+
+      Shaping.Internal.Byte_Views.Read_Byte_Checked (View, Byte_Count (Offset), Extend_Raw, Status);
+      if not Shaping.Results.Is_Success (Status) then
+         return;
+      elsif Natural (Extend_Raw) > 2 then
+         Status := Failure;
+         return;
+      end if;
+
+      Extend_Mode :=
+        (case Natural (Extend_Raw) is
+            when 0 => Shaping.OpenType.Color.Extend_Pad,
+            when 1 => Shaping.OpenType.Color.Extend_Repeat,
+            when others => Shaping.OpenType.Color.Extend_Reflect);
+
+      Shaping.Internal.Byte_Views.Read_U16_BE_Checked (View, Byte_Count (Offset + 1), Count_Raw, Status);
+      if not Shaping.Results.Is_Success (Status) then
+         return;
+      elsif Count_Raw > Max_Color_Stops - Parsed.Stops
+        or else not Shaping.Internal.Byte_Views.Has_Bytes
+          (View, Byte_Count (Offset + 3), Byte_Count (Count_Raw * Stop_Size))
+      then
+         Status := Failure;
+         return;
+      end if;
+
+      if Count_Raw > 0 then
+         First_Stop := Parsed.Stops + 1;
+      end if;
+      Stop_Count := Count_Raw;
+
+      for Stop_Index in 0 .. Count_Raw - 1 loop
+         declare
+            Stop_Offset_Bytes : constant Natural := Offset + 3 + Stop_Index * Stop_Size;
+         begin
+            Read_I16_Checked (View, Byte_Count (Stop_Offset_Bytes), Stop_Offset, Status);
+            if Shaping.Results.Is_Success (Status) then
+               Shaping.Internal.Byte_Views.Read_U16_BE_Checked
+                 (View, Byte_Count (Stop_Offset_Bytes + 2), Palette_Raw, Status);
+            end if;
+            if Shaping.Results.Is_Success (Status) then
+               Shaping.Internal.Byte_Views.Read_U16_BE_Checked
+                 (View, Byte_Count (Stop_Offset_Bytes + 4), Alpha_Raw, Status);
+            end if;
+            if not Shaping.Results.Is_Success (Status) then
+               return;
+            end if;
+
+            Stop_Var_Index_Base := 16#FFFF_FFFF#;
+            if Is_Variable then
+               Shaping.Internal.Byte_Views.Read_U32_BE_Checked
+                 (View, Byte_Count (Stop_Offset_Bytes + 6), Stop_Var_Index_Base, Status);
+               if not Shaping.Results.Is_Success (Status) then
+                  return;
+               elsif not Variable_Index_Base_Valid (Stop_Var_Index_Base, 1) then
+                  Status := Failure;
+                  return;
+               end if;
+            end if;
+
+            Stop_Value :=
+              (Offset => Scalar_Variation (Stop_Offset, Stop_Var_Index_Base, 0),
+               Palette =>
+                 (if Palette_Raw = Foreground_Raw
+                  then Shaping.OpenType.Color.Foreground_Palette_Entry
+                  else Palette_Index (Palette_Raw)),
+               Alpha => Interfaces.Unsigned_16 (Alpha_Raw),
+               Alpha_Variation => Scalar_Variation (Alpha_Raw, Stop_Var_Index_Base, 1));
+            Append_Color_Stop_Checked (Parsed, Stop_Value, Status);
+            if not Shaping.Results.Is_Success (Status) then
+               return;
+            end if;
+         end;
+      end loop;
+   end Parse_Color_Line_Checked;
+
    procedure Parse_Paint_Checked
      (View   : Shaping.Internal.Byte_Views.Byte_View;
       Origin : Natural;
@@ -288,6 +424,16 @@ is
       Transform_DX : Integer := 0;
       Transform_DY : Integer := 0;
       Transform_Raw : Natural := 0;
+      Gradient_X0 : Integer := 0;
+      Gradient_Y0 : Integer := 0;
+      Gradient_X1 : Integer := 0;
+      Gradient_Y1 : Integer := 0;
+      Gradient_X2 : Integer := 0;
+      Gradient_Y2 : Integer := 0;
+      Color_Line_Raw : Natural;
+      First_Stop : Natural;
+      Stop_Count : Natural;
+      Extend_Mode : Shaping.OpenType.Color.Color_Extend_Mode;
       Child_Raw : Natural;
       First_Layer_Raw : Interfaces.Unsigned_32;
       Var_Index_Base : Interfaces.Unsigned_32;
@@ -422,6 +568,82 @@ is
 
                Node.Alpha_Variation := Alpha_Variation (Raw, Var_Index_Base);
             end if;
+            Append_Paint_Checked (Parsed, Node, Index, Status);
+            return;
+
+         when 4 | 5 =>
+            if Natural (Format) = 4
+              and then not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Paint_Offset), 16)
+            then
+               Status := Failure;
+               return;
+            elsif Natural (Format) = 5
+              and then not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Paint_Offset), 20)
+            then
+               Status := Failure;
+               return;
+            end if;
+
+            Read_U24_BE_Checked (View, Byte_Count (Paint_Offset + 1), Color_Line_Raw, Status);
+            if Shaping.Results.Is_Success (Status) then
+               Read_I16_Checked (View, Byte_Count (Paint_Offset + 4), Gradient_X0, Status);
+            end if;
+            if Shaping.Results.Is_Success (Status) then
+               Read_I16_Checked (View, Byte_Count (Paint_Offset + 6), Gradient_Y0, Status);
+            end if;
+            if Shaping.Results.Is_Success (Status) then
+               Read_I16_Checked (View, Byte_Count (Paint_Offset + 8), Gradient_X1, Status);
+            end if;
+            if Shaping.Results.Is_Success (Status) then
+               Read_I16_Checked (View, Byte_Count (Paint_Offset + 10), Gradient_Y1, Status);
+            end if;
+            if Shaping.Results.Is_Success (Status) then
+               Read_I16_Checked (View, Byte_Count (Paint_Offset + 12), Gradient_X2, Status);
+            end if;
+            if Shaping.Results.Is_Success (Status) then
+               Read_I16_Checked (View, Byte_Count (Paint_Offset + 14), Gradient_Y2, Status);
+            end if;
+            if not Shaping.Results.Is_Success (Status) then
+               return;
+            end if;
+
+            Var_Index_Base := 16#FFFF_FFFF#;
+            if Natural (Format) = 5 then
+               Shaping.Internal.Byte_Views.Read_U32_BE_Checked
+                 (View, Byte_Count (Paint_Offset + 16), Var_Index_Base, Status);
+               if not Shaping.Results.Is_Success (Status) then
+                  return;
+               elsif not Variable_Index_Base_Valid (Var_Index_Base, 5) then
+                  Status := Failure;
+                  return;
+               end if;
+            end if;
+
+            Parse_Color_Line_Checked
+              (View => View,
+               Offset => Paint_Offset + Color_Line_Raw,
+               Is_Variable => Natural (Format) = 5,
+               Parsed => Parsed,
+               First_Stop => First_Stop,
+               Stop_Count => Stop_Count,
+               Extend_Mode => Extend_Mode,
+               Status => Status);
+            if not Shaping.Results.Is_Success (Status) then
+               return;
+            end if;
+
+            Node :=
+              (Kind => Shaping.OpenType.Color.Paint_Linear_Gradient,
+               Extend_Mode => Extend_Mode,
+               First_Color_Stop => First_Stop,
+               Color_Stop_Count => Stop_Count,
+               Gradient_X0 => Scalar_Variation (Gradient_X0, Var_Index_Base, 0),
+               Gradient_Y0 => Scalar_Variation (Gradient_Y0, Var_Index_Base, 1),
+               Gradient_X1 => Scalar_Variation (Gradient_X1, Var_Index_Base, 2),
+               Gradient_Y1 => Scalar_Variation (Gradient_Y1, Var_Index_Base, 3),
+               Gradient_X2 => Scalar_Variation (Gradient_X2, Var_Index_Base, 4),
+               Gradient_Y2 => Scalar_Variation (Gradient_Y2, Var_Index_Base, 5),
+               others => <>);
             Append_Paint_Checked (Parsed, Node, Index, Status);
             return;
 
@@ -1457,4 +1679,21 @@ is
 
       return Table.Paint_Records (Index);
    end Paint;
+
+   function Color_Stop_Count (Table : COLR_Table) return Natural is
+   begin
+      return Table.Stops;
+   end Color_Stop_Count;
+
+   function Color_Stop
+     (Table : COLR_Table;
+      Index : Positive) return Shaping.OpenType.Color.Color_Stop
+   is
+   begin
+      if Index > Table.Stops then
+         return (others => <>);
+      end if;
+
+      return Table.Color_Stops (Index);
+   end Color_Stop;
 end Shaping.Generated.OpenType_COLR;
