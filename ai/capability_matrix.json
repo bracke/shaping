@@ -3495,7 +3495,7 @@
     },
     {
       "id": "CAP-OPENTYPE-COLR-V1-PAINTS",
-      "description": "Generated COLR v1 bounded solid, translate, scale, and rotate paint reader",
+      "description": "Generated COLR v1 bounded solid, transform, glyph, and color-glyph reader",
       "status": "foundation",
       "public_api": [],
       "implementation_packages": ["Shaping.Generated.OpenType_COLR"],

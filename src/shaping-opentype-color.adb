@@ -53,6 +53,8 @@ is
             return "scale";
          when Paint_Rotate =>
             return "rotate";
+         when Paint_Skew =>
+            return "skew";
          when Paint_Glyph =>
             return "glyph";
          when Paint_Color_Glyph =>

@@ -177,7 +177,7 @@
       "id": "PROV-GEN-OPENTYPE-COLR-BODY",
       "path": "generated/shaping-generated-opentype_colr.adb",
       "role": "Generated OpenType 1.9.1 COLR implementation",
-      "sha256": "a09b4fc5c88462c61f3b767289d53e04e5e6303ce3b258d545c7e5617ea8d928",
+      "sha256": "ee940f4316267f4a2e3bab12e32ba606ec3a0939543b5a97f1ce42e40936696b",
       "digest_status": "verified-by-release-check"
     },
     {

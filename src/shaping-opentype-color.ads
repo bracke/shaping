@@ -34,6 +34,7 @@ is
       Paint_Translate,
       Paint_Scale,
       Paint_Rotate,
+      Paint_Skew,
       Paint_Glyph,
       Paint_Color_Glyph);
 
@@ -85,6 +86,22 @@ is
                                            Delta_Set_Outer_Index => 0,
                                            Delta_Set_Inner_Index => 0,
                                            Has_Variation => False);
+      Skew_X_Angle : Variable_Value := (Base_Value => 0,
+                                        Delta_Set_Outer_Index => 0,
+                                        Delta_Set_Inner_Index => 0,
+                                        Has_Variation => False);
+      Skew_Y_Angle : Variable_Value := (Base_Value => 0,
+                                        Delta_Set_Outer_Index => 0,
+                                        Delta_Set_Inner_Index => 0,
+                                        Has_Variation => False);
+      Skew_Center_X : Variable_Value := (Base_Value => 0,
+                                         Delta_Set_Outer_Index => 0,
+                                         Delta_Set_Inner_Index => 0,
+                                         Has_Variation => False);
+      Skew_Center_Y : Variable_Value := (Base_Value => 0,
+                                         Delta_Set_Outer_Index => 0,
+                                         Delta_Set_Inner_Index => 0,
+                                         Has_Variation => False);
    end record;
 
    type SVG_Document_Range is record
