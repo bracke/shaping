@@ -3495,7 +3495,7 @@
     },
     {
       "id": "CAP-OPENTYPE-COLR-V1-PAINTS",
-      "description": "Generated COLR v1 bounded PaintVarSolid and PaintVarTranslate reader",
+      "description": "Generated COLR v1 bounded solid, translate, and scale paint reader",
       "status": "foundation",
       "public_api": [],
       "implementation_packages": ["Shaping.Generated.OpenType_COLR"],
