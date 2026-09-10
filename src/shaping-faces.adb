@@ -1405,7 +1405,10 @@ package body Shaping.Faces is
                 Scale_X => OpenType.Color.Zero_Variable_Value,
                 Scale_Y => OpenType.Color.Zero_Variable_Value,
                 Scale_Center_X => OpenType.Color.Zero_Variable_Value,
-                Scale_Center_Y => OpenType.Color.Zero_Variable_Value);
+                Scale_Center_Y => OpenType.Color.Zero_Variable_Value,
+                Rotate_Angle => OpenType.Color.Zero_Variable_Value,
+                Rotate_Center_X => OpenType.Color.Zero_Variable_Value,
+                Rotate_Center_Y => OpenType.Color.Zero_Variable_Value);
       Status := Read_COLR (Item, Face_Number, Table);
       if not Results.Is_Success (Status) then
          return Status;

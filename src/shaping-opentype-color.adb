@@ -51,6 +51,8 @@ is
             return "translate";
          when Paint_Scale =>
             return "scale";
+         when Paint_Rotate =>
+            return "rotate";
          when Paint_Glyph =>
             return "glyph";
          when Paint_Color_Glyph =>

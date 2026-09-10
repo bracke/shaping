@@ -2627,6 +2627,8 @@ begin
               "paint translate image");
       Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Scale) = "scale",
               "paint scale image");
+      Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Rotate) = "rotate",
+              "paint rotate image");
       Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Glyph) = "glyph",
               "paint glyph image");
       Assert (Shaping.OpenType.Color.Image (Shaping.OpenType.Color.Paint_Color_Glyph) = "color-glyph",
@@ -3331,6 +3333,101 @@ begin
          Assert (Shaping.Results.Is_Success (Status), "public colr v1 centered scale node reads");
          Assert (Paint_Node.Scale_Center_X.Base_Value = -3,
                  "public colr v1 centered scale center x");
+      end;
+
+      declare
+         COLR_V1_Rotate_Data : aliased Shaping.Byte_Array := [1 .. 67 => 0];
+         COLR_V1_Rotate_Font_Data : aliased Shaping.Byte_Array := [1 .. 100 => 0];
+         Writer : Shaping.Internal.Byte_Writers.Byte_Writer :=
+           Shaping.Internal.Byte_Writers.Create (COLR_V1_Rotate_Data'Unchecked_Access);
+      begin
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 rotate version");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 rotate v0 base count");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 rotate v0 base offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 rotate v0 layer offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 rotate v0 layer count");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 34);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 rotate base list offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 44);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 rotate layer list offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 rotate clip offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 rotate var map offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 rotate var store offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 1);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 rotate base paint count");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 90);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 rotate base glyph");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 14);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 rotate base paint offset");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 rotate layer count");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 27);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 rotate format");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 rotate child high");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 0);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 rotate child mid");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 14);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 rotate child low");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16#1000#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 rotate angle");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16#FFFC#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 rotate center x");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 6);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 rotate center y");
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#0007_0008#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 rotate var index");
+         Status := Shaping.Internal.Byte_Writers.Write_Byte (Writer, 2);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 rotate child solid format");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 9);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 rotate child palette");
+         Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 16#4000#);
+         Assert (Shaping.Results.Is_Success (Status), "colr v1 rotate child alpha");
+         Assert (Shaping.Internal.Byte_Writers.Length (Writer) = 67, "colr v1 rotate fixture length");
+
+         Status :=
+           Shaping.Generated.OpenType_COLR.Read
+             (View => Shaping.Internal.Byte_Views.Borrow (COLR_V1_Rotate_Data'Unchecked_Access),
+              Table => COLR_Table);
+         Assert (Shaping.Results.Is_Success (Status), "generated colr v1 rotate reads");
+         Paint_Node :=
+           Shaping.Generated.OpenType_COLR.Paint
+             (COLR_Table, Positive (Shaping.Generated.OpenType_COLR.Base_Paint (COLR_Table, 1)));
+         Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_Rotate,
+                 "generated colr v1 rotate paint kind");
+         Assert (Paint_Node.Rotate_Angle.Base_Value = 16#1000#, "generated colr v1 rotate angle");
+         Assert (Paint_Node.Rotate_Center_X.Base_Value = -4, "generated colr v1 rotate center x");
+         Assert (Paint_Node.Rotate_Center_Y.Base_Value = 6, "generated colr v1 rotate center y");
+         Assert (Paint_Node.Rotate_Angle.Delta_Set_Inner_Index = 8,
+                 "generated colr v1 rotate angle inner");
+         Assert (Paint_Node.Rotate_Center_X.Delta_Set_Inner_Index = 9,
+                 "generated colr v1 rotate center x inner");
+         Assert (Paint_Node.Rotate_Center_Y.Delta_Set_Inner_Index = 10,
+                 "generated colr v1 rotate center y inner");
+         Status :=
+           Shaping.Internal.Synthetic_SFNT.Build_Single_Table
+             (Output => COLR_V1_Rotate_Font_Data'Unchecked_Access,
+              Table_Tag => 16#434F_4C52#,
+              Payload => COLR_V1_Rotate_Data,
+              Written => Written);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 rotate sfnt builds");
+         Status := Shaping.Faces.From_Owned_Bytes (COLR_V1_Rotate_Font_Data'Unchecked_Access, COLR_V1_Face);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 rotate face validates");
+         Status := Shaping.Faces.COLR_V1_Base_Paint (COLR_V1_Face, 0, 90, Public_Paint_Index);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 rotate base paint reads");
+         Status := Shaping.Faces.COLR_V1_Paint
+           (COLR_V1_Face, 0, Positive (Public_Paint_Index), Paint_Node);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 rotate node reads");
+         Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_Rotate,
+                 "public colr v1 rotate node kind");
       end;
 
       Broken_COLR_V1_Data := COLR_V1_Data;
