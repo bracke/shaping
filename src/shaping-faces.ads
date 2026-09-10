@@ -186,6 +186,18 @@ package Shaping.Faces is
       Info : Table_Info;
       View : out Table_View) return Results.Status;
 
+   --  Reconstruct a table payload into caller-provided storage.
+   --  @param Item Face containing the table bytes.
+   --  @param Info Validated table metadata.
+   --  @param Output Caller-owned reconstructed table buffer.
+   --  @param Written Number of reconstructed bytes written on success.
+   --  @return Success when Info identifies a complete reconstructable table inside Item.
+   function Reconstruct_Table_Data
+     (Item    : Face;
+      Info    : Table_Info;
+      Output  : in out Byte_Array;
+      Written : out Natural) return Results.Status;
+
    --  Return the number of bytes in a table view.
    --  @param View Table view to inspect.
    --  @return Table byte length.

@@ -8655,6 +8655,15 @@ begin
    Assert (not Shaping.Faces.Is_Transformed (Table_Info), "sfnt face table is not transformed");
    Status := Shaping.Faces.Table_Data (View_Face, Table_Info, Table_View);
    Assert (Shaping.Results.Is_Success (Status), "retained table view creation");
+   declare
+      Reconstructed_Table : Shaping.Byte_Array (1 .. 4) := [others => 0];
+      Written : Natural;
+   begin
+      Status := Shaping.Faces.Reconstruct_Table_Data (View_Face, Table_Info, Reconstructed_Table, Written);
+      Assert (Shaping.Results.Is_Success (Status), "retained sfnt face table reconstructs");
+      Assert (Written = 4, "retained sfnt face reconstructed table length");
+      Assert (Reconstructed_Table = Payload, "retained sfnt face reconstructed payload");
+   end;
    View_Face := Shaping.Faces.Empty;
    Assert (not Shaping.Faces.Is_Valid (View_Face), "table-view source face cleared");
    View_Owned_Data (31) := 16#00#;
@@ -9267,6 +9276,100 @@ begin
       Status := Shaping.Faces.Table_Data (Compressed_WOFF_Face, Table_Info, Table_View);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Unsupported_Format,
               "compressed woff face table data requires reconstruction");
+      declare
+         Reconstructed_Table : Shaping.Byte_Array (1 .. 6) := [others => 0];
+         Written : Natural;
+      begin
+         Status :=
+           Shaping.Faces.Reconstruct_Table_Data
+             (Compressed_WOFF_Face, Table_Info, Reconstructed_Table, Written);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Unsupported_Format,
+                 "compressed woff face reconstruction rejects unsupported stream");
+      end;
+   end;
+   declare
+      Source_Table : constant Zlib.Byte_Array (0 .. 63) := [others => 16#41#];
+      Compression_Status : Zlib.Status_Code;
+      Compressed_Table : constant Zlib.Byte_Array :=
+        Zlib.Deflate (Source_Table, Zlib.Auto, Compression_Status);
+      Padded_Length : constant Natural :=
+        ((Compressed_Table'Length + 3) / 4) * 4;
+      WOFF_With_Compressed_Table : aliased Shaping.Byte_Array :=
+        [1 .. 64 + Padded_Length => 0];
+      Compressed_WOFF_Face : Shaping.Faces.Face;
+      Reconstructed_Table : Shaping.Byte_Array (1 .. 64) := [others => 0];
+      Short_Table : Shaping.Byte_Array (1 .. 63) := [others => 0];
+      Written : Natural;
+      Writer : Shaping.Internal.Byte_Writers.Byte_Writer;
+   begin
+      Assert (Compression_Status = Zlib.Ok, "face compressed woff fixture deflates");
+      Writer :=
+        Shaping.Internal.Byte_Writers.Create (WOFF_With_Compressed_Table'Unchecked_Access);
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#774F_4646#);
+      Assert (Shaping.Results.Is_Success (Status), "face compressed woff signature writes");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#0001_0000#);
+      Assert (Shaping.Results.Is_Success (Status), "face compressed woff flavor writes");
+      Status :=
+        Shaping.Internal.Byte_Writers.Write_U32_BE
+          (Writer, Interfaces.Unsigned_32 (WOFF_With_Compressed_Table'Length));
+      Assert (Shaping.Results.Is_Success (Status), "face compressed woff length writes");
+      Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+      Assert (Shaping.Results.Is_Success (Status), "face compressed woff table count writes");
+      Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "face compressed woff reserved writes");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 92);
+      Assert (Shaping.Results.Is_Success (Status), "face compressed woff sfnt length writes");
+      Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 1);
+      Assert (Shaping.Results.Is_Success (Status), "face compressed woff major version writes");
+      Status := Shaping.Internal.Byte_Writers.Write_U16_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "face compressed woff minor version writes");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "face compressed woff metadata offset writes");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "face compressed woff metadata length writes");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "face compressed woff metadata original length writes");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "face compressed woff private offset writes");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+      Assert (Shaping.Results.Is_Success (Status), "face compressed woff private length writes");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#6865_6164#);
+      Assert (Shaping.Results.Is_Success (Status), "face compressed woff table tag writes");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 64);
+      Assert (Shaping.Results.Is_Success (Status), "face compressed woff table offset writes");
+      Status :=
+        Shaping.Internal.Byte_Writers.Write_U32_BE
+          (Writer, Interfaces.Unsigned_32 (Compressed_Table'Length));
+      Assert (Shaping.Results.Is_Success (Status), "face compressed woff table length writes");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 64);
+      Assert (Shaping.Results.Is_Success (Status), "face compressed woff original length writes");
+      Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 16#4141_4141#);
+      Assert (Shaping.Results.Is_Success (Status), "face compressed woff checksum writes");
+      for Index in Compressed_Table'Range loop
+         WOFF_With_Compressed_Table (65 + Index - Compressed_Table'First) :=
+           Shaping.Byte (Compressed_Table (Index));
+      end loop;
+
+      Status := Shaping.Faces.From_Owned_Bytes (WOFF_With_Compressed_Table'Unchecked_Access, Compressed_WOFF_Face);
+      Assert (Shaping.Results.Is_Success (Status), "face compressed woff validates");
+      Status := Shaping.Faces.Table (Compressed_WOFF_Face, 0, 1, Table_Info);
+      Assert (Shaping.Results.Is_Success (Status), "face compressed woff metadata");
+      Status :=
+        Shaping.Faces.Reconstruct_Table_Data
+          (Compressed_WOFF_Face, Table_Info, Reconstructed_Table, Written);
+      Assert (Shaping.Results.Is_Success (Status), "face compressed woff table reconstructs");
+      Assert (Written = Source_Table'Length, "face compressed woff reconstructed length");
+      for Index in Source_Table'Range loop
+         Assert (Reconstructed_Table (Reconstructed_Table'First + Index - Source_Table'First) =
+                 Shaping.Byte (Source_Table (Index)),
+                 "face compressed woff reconstructed byte");
+      end loop;
+      Status :=
+        Shaping.Faces.Reconstruct_Table_Data
+          (Compressed_WOFF_Face, Table_Info, Short_Table, Written);
+      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Capacity_Exceeded,
+              "face compressed woff reconstruction rejects short output");
+      Assert (Written = 0, "face compressed woff reconstruction clears written");
    end;
    Broken_WOFF_Data := WOFF_Data;
    Broken_WOFF_Data (55) := 16#05#;
@@ -9761,6 +9864,15 @@ begin
    Assert (not Shaping.Faces.Is_Transformed (Table_Info), "woff2 face table is not transformed");
    Status := Shaping.Faces.Table_Data (Face, Table_Info, Table_View);
    Assert (Shaping.Results.Is_Success (Status), "untransformed woff2 face table data succeeds");
+   declare
+      Reconstructed_Table : Shaping.Byte_Array (1 .. 4) := [others => 0];
+      Written : Natural;
+   begin
+      Status := Shaping.Faces.Reconstruct_Table_Data (Face, Table_Info, Reconstructed_Table, Written);
+      Assert (Shaping.Results.Is_Success (Status), "untransformed woff2 face table reconstructs");
+      Assert (Written = 4, "untransformed woff2 face reconstructed table length");
+      Assert (Reconstructed_Table = Payload, "untransformed woff2 face reconstructed payload");
+   end;
    Status := Shaping.Faces.Read_U32_BE (Table_View, 0, U32_Value);
    Assert (Shaping.Results.Is_Success (Status), "untransformed woff2 table payload read");
    Assert (U32_Value = 16#1234_5678#, "untransformed woff2 payload value");
@@ -9784,6 +9896,17 @@ begin
       Status := Shaping.Faces.Table_Data (Transformed_WOFF2_Face, Table_Info, Table_View);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Unsupported_Format,
               "transformed woff2 face table data requires reconstruction");
+      declare
+         Reconstructed_Table : Shaping.Byte_Array (1 .. 4) := [others => 0];
+         Written : Natural;
+      begin
+         Status :=
+           Shaping.Faces.Reconstruct_Table_Data
+             (Transformed_WOFF2_Face, Table_Info, Reconstructed_Table, Written);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Unsupported_Format,
+                 "transformed woff2 face reconstruction rejects transformed table");
+         Assert (Written = 0, "transformed woff2 face reconstruction clears written");
+      end;
    end;
    Broken_WOFF2_Data := WOFF2_Data;
    Broken_WOFF2_Data (50) := 0;

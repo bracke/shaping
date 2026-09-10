@@ -1,4 +1,8 @@
 with Shaping.Faces.Storage;
+with Shaping.Containers.WOFF;
+with Shaping.Containers.WOFF.Reconstruction;
+with Shaping.Containers.WOFF2;
+with Shaping.Containers.WOFF2.Reconstruction;
 with Shaping.Errors;
 with Shaping.Generated.OpenType_Avar;
 with Shaping.Generated.OpenType_CBDT;
@@ -20,6 +24,7 @@ package body Shaping.Faces is
    use type Errors.Error_Code;
    use type Interfaces.Unsigned_32;
    use type Interfaces.Unsigned_64;
+   use type Tags.Table_Tag;
 
    function Packed_Tag (Tag : Tags.Table_Tag) return Interfaces.Unsigned_32;
 
@@ -41,6 +46,14 @@ package body Shaping.Faces is
       Offset : Table_Offset;
       Count  : Table_Length;
       Value  : out Byte_Count) return Results.Status;
+
+   function Same_WOFF_Table
+     (Left  : Table_Info;
+      Right : Containers.WOFF.Table_Info) return Boolean;
+
+   function Same_WOFF2_Table
+     (Left  : Table_Info;
+      Right : Containers.WOFF2.Table_Info) return Boolean;
 
    function Read_CPAL
      (Item        : Face;
@@ -207,6 +220,32 @@ package body Shaping.Faces is
       Value := Byte_Count (Absolute);
       return Results.Success;
    end Absolute_Offset;
+
+   function Same_WOFF_Table
+     (Left  : Table_Info;
+      Right : Containers.WOFF.Table_Info) return Boolean
+   is
+   begin
+      return Left.Stored_Tag = Containers.WOFF.Tag (Right)
+        and then Left.Stored_Offset = Containers.WOFF.Offset (Right)
+        and then Left.Stored_Length = Containers.WOFF.Length (Right)
+        and then Left.Stored_Original_Length = Containers.WOFF.Original_Length (Right)
+        and then Left.Stored_Checksum = Containers.WOFF.Checksum (Right);
+   end Same_WOFF_Table;
+
+   function Same_WOFF2_Table
+     (Left  : Table_Info;
+      Right : Containers.WOFF2.Table_Info) return Boolean
+   is
+   begin
+      return Left.Stored_Tag = Containers.WOFF2.Tag (Right)
+        and then Left.Stored_Offset = Containers.WOFF2.Offset (Right)
+        and then Left.Stored_Length = Containers.WOFF2.Length (Right)
+        and then Left.Stored_Original_Length = Containers.WOFF2.Original_Length (Right)
+        and then Left.Stored_Transformed_Length = Containers.WOFF2.Transformed_Length (Right)
+        and then Left.Stored_Transform_Version = Containers.WOFF2.Transform_Version (Right)
+        and then Left.Stored_Checksum = Containers.WOFF2.Checksum (Right);
+   end Same_WOFF2_Table;
 
    function Read_CPAL
      (Item        : Face;
@@ -1087,6 +1126,85 @@ package body Shaping.Faces is
          Stored_Length => Info.Stored_Length);
       return Results.Success;
    end Table_Data;
+
+   function Reconstruct_Table_Data
+     (Item    : Face;
+      Info    : Table_Info;
+      Output  : in out Byte_Array;
+      Written : out Natural) return Results.Status
+   is
+      Source_View : Table_View;
+      Required : constant Natural := Natural (Info.Stored_Original_Length);
+      Status : Results.Status;
+      Byte_Value : Byte;
+   begin
+      Written := 0;
+      if not Item.Valid then
+         return Invalid_Status;
+      end if;
+
+      case Item.Format is
+         when Containers.WOFF_Format =>
+            declare
+               WOFF_Info : Containers.WOFF.Table_Info;
+            begin
+               Status := Containers.WOFF.Find_Table (Item.Data, Info.Stored_Tag, WOFF_Info);
+               if not Results.Is_Success (Status) then
+                  return Invalid_Status;
+               elsif not Same_WOFF_Table (Info, WOFF_Info) then
+                  return Invalid_Status;
+               end if;
+
+               return
+                 Containers.WOFF.Reconstruction.Reconstruct_Table
+                   (Data => Item.Data,
+                    Info => WOFF_Info,
+                    Output => Output,
+                    Written => Written);
+            end;
+         when Containers.WOFF2_Format =>
+            declare
+               WOFF2_Info : Containers.WOFF2.Table_Info;
+            begin
+               Status := Containers.WOFF2.Find_Table (Item.Data, Info.Stored_Tag, WOFF2_Info);
+               if not Results.Is_Success (Status) then
+                  return Invalid_Status;
+               elsif not Same_WOFF2_Table (Info, WOFF2_Info) then
+                  return Invalid_Status;
+               end if;
+
+               return
+                 Containers.WOFF2.Reconstruction.Reconstruct_Table
+                   (Data => Item.Data,
+                    Info => WOFF2_Info,
+                    Output => Output,
+                    Written => Written);
+            end;
+         when others =>
+            if Required = 0 then
+               return Results.Success;
+            elsif Output'Length < Required then
+               return Results.Failure (Errors.Capacity_Exceeded);
+            end if;
+
+            Status := Table_Data (Item, Info, Source_View);
+            if not Results.Is_Success (Status) then
+               return Status;
+            end if;
+
+            for Index in 0 .. Required - 1 loop
+               Status := Read_Byte (Source_View, Table_Offset (Index), Byte_Value);
+               if not Results.Is_Success (Status) then
+                  Written := 0;
+                  return Status;
+               end if;
+               Output (Output'First + Index) := Byte_Value;
+            end loop;
+
+            Written := Required;
+            return Results.Success;
+      end case;
+   end Reconstruct_Table_Data;
 
    function Byte_Length (View : Table_View) return Table_Length is
    begin

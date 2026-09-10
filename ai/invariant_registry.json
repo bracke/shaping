@@ -245,6 +245,15 @@
       "failure_behavior": "unsupported-format status with invalid table view"
     },
     {
+      "id": "INV-FACE-TABLE-RECONSTRUCTION-001",
+      "statement": "Face table reconstruction revalidates metadata and publishes only complete caller-owned output.",
+      "enforcing_package": "Shaping.Faces",
+      "aunit_coverage": ["SFNT_Container_Tests"],
+      "proof_coverage": "ai/proof_manifest.json",
+      "release_gate": true,
+      "failure_behavior": "zero written bytes with structured failure status"
+    },
+    {
       "id": "INV-FACE-TABLE-METADATA-001",
       "statement": "Face table metadata preserves stored, original, transformed, and transform-version values.",
       "enforcing_package": "Shaping.Faces",

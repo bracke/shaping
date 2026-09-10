@@ -274,10 +274,15 @@
     },
     {
       "id": "CAP-FACE-TABLE-VIEWS",
-      "description": "Validated immutable table payload views with bounded relative reads",
+      "description": "Validated table payload views, reconstruction, and bounded relative reads",
       "status": "foundation",
       "public_api": ["Shaping.Faces"],
-      "implementation_packages": ["Shaping.Faces", "Shaping.Internal.Byte_Views"],
+      "implementation_packages": [
+        "Shaping.Faces",
+        "Shaping.Internal.Byte_Views",
+        "Shaping.Containers.WOFF.Reconstruction",
+        "Shaping.Containers.WOFF2.Reconstruction"
+      ],
       "tests": ["shaping_tests"],
       "v1_complete": false,
       "v1_evidence": {
@@ -285,7 +290,11 @@
           "src/shaping-faces.ads",
           "src/shaping-faces.adb",
           "src/shaping-internal-byte_views.ads",
-          "src/shaping-internal-byte_views.adb"
+          "src/shaping-internal-byte_views.adb",
+          "src/shaping-containers-woff-reconstruction.ads",
+          "src/shaping-containers-woff-reconstruction.adb",
+          "src/shaping-containers-woff2-reconstruction.ads",
+          "src/shaping-containers-woff2-reconstruction.adb"
         ],
         "aunit": ["tests/src/shaping_tests.adb"],
         "proof": [

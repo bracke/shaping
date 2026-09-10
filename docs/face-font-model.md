@@ -13,7 +13,8 @@ directly.  Table payload access returns bounded immutable views and all reads
 return explicit `Shaping.Results.Status` values.  For WOFF, table views are
 available only for records whose stored and original lengths match; compressed
 records fail with `Unsupported_Format` on the direct table-view path and are
-reconstructed explicitly through `Shaping.Containers.WOFF.Reconstruction`.
+reconstructed explicitly through `Shaping.Faces.Reconstruct_Table_Data` or
+`Shaping.Containers.WOFF.Reconstruction`.
 WOFF2 table views and explicit reconstruction are available for untransformed
 records and fail with `Unsupported_Format` for transformed records until the
 transformed stream reconstruction path publishes validated table bytes.
@@ -21,6 +22,10 @@ Generic face table metadata exposes stored length, original length, transformed
 length, transform version, and predicates for compressed and transformed
 records.  Faces also expose canonical locale-neutral container images for
 diagnostics and deterministic reports.
+`Reconstruct_Table_Data` copies direct SFNT/TTC/OTC tables, delegates WOFF
+compressed-table reconstruction through the WOFF container package, delegates
+untransformed WOFF2 tables through the WOFF2 container package, and rejects
+stale table metadata before writing caller-owned output.
 
 Owned faces retain their bytes independently of the caller input buffer.  The
 borrowed path is treated as an advanced API with explicit lifetime obligations.
