@@ -1472,6 +1472,26 @@ package body Shaping.Faces is
       return Results.Success;
    end COLR_V1_Color_Stop;
 
+   function COLR_V1_Variation_Directory
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Directory   : out OpenType.Color.COLR_V1_Variation_Directory) return Results.Status
+   is
+      Table : Generated.OpenType_COLR.COLR_Table;
+      Status : Results.Status;
+   begin
+      Directory := (others => <>);
+      Status := Read_COLR (Item, Face_Number, Table);
+      if not Results.Is_Success (Status) then
+         return Status;
+      elsif Generated.OpenType_COLR.Version (Table) /= 1 then
+         return Results.Failure (Errors.Unsupported_Format);
+      end if;
+
+      Directory := Generated.OpenType_COLR.Variation_Directory (Table);
+      return Results.Success;
+   end COLR_V1_Variation_Directory;
+
    function COLR_V1_Clip_Count
      (Item        : Face;
       Face_Number : Face_Index;

@@ -2475,6 +2475,7 @@ begin
       Paint_Node : Shaping.OpenType.Color.Paint_Node;
       Public_Clip_Count : Natural;
       Clip_Box : Shaping.OpenType.Color.Clip_Box;
+      Variation_Directory : Shaping.OpenType.Color.COLR_V1_Variation_Directory;
       Variable_Value : Shaping.OpenType.Color.Variable_Value;
       CBLC_Data : aliased Shaping.Byte_Array := [1 .. 56 => 0];
       Broken_CBLC_Data : aliased Shaping.Byte_Array := [1 .. 56 => 0];
@@ -2825,6 +2826,11 @@ begin
           (COLR_Table, Positive (Shaping.Generated.OpenType_COLR.Base_Paint (COLR_Table, 1)));
       Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_Layers,
               "generated colr v1 layers paint");
+      Variation_Directory := Shaping.Generated.OpenType_COLR.Variation_Directory (COLR_Table);
+      Assert (Variation_Directory.Delta_Set_Index_Map_Offset = 0,
+              "generated colr v1 default var map offset");
+      Assert (Variation_Directory.Item_Variation_Store_Offset = 0,
+              "generated colr v1 default var store offset");
       Status :=
         Shaping.Internal.Synthetic_SFNT.Build_Single_Table
           (Output => COLR_V1_Font_Data'Unchecked_Access,
@@ -2851,6 +2857,11 @@ begin
       Assert (Shaping.Results.Is_Success (Status), "public colr v1 base node reads");
       Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_Layers,
               "public colr v1 base node kind");
+      Status := Shaping.Faces.COLR_V1_Variation_Directory
+        (COLR_V1_Face, 0, Variation_Directory);
+      Assert (Shaping.Results.Is_Success (Status), "public colr v1 variation directory reads");
+      Assert (Variation_Directory.Item_Variation_Store_Offset = 0,
+              "public colr v1 default var store offset");
       declare
          COLR_WOFF_Data : aliased Shaping.Byte_Array := [1 .. 160 => 0];
       begin
@@ -3022,9 +3033,9 @@ begin
          Assert (Shaping.Results.Is_Success (Status), "colr v1 varsolid layer list offset");
          Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
          Assert (Shaping.Results.Is_Success (Status), "colr v1 varsolid clip offset");
-         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 57);
          Assert (Shaping.Results.Is_Success (Status), "colr v1 varsolid var map offset");
-         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 0);
+         Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 57);
          Assert (Shaping.Results.Is_Success (Status), "colr v1 varsolid var store offset");
          Status := Shaping.Internal.Byte_Writers.Write_U32_BE (Writer, 1);
          Assert (Shaping.Results.Is_Success (Status), "colr v1 varsolid base paint count");
@@ -3066,6 +3077,11 @@ begin
               "generated colr v1 varsolid variation outer");
       Assert (Paint_Node.Alpha_Variation.Delta_Set_Inner_Index = 3,
               "generated colr v1 varsolid variation inner");
+      Variation_Directory := Shaping.Generated.OpenType_COLR.Variation_Directory (COLR_Table);
+      Assert (Variation_Directory.Delta_Set_Index_Map_Offset = 57,
+              "generated colr v1 varsolid var map offset retained");
+      Assert (Variation_Directory.Item_Variation_Store_Offset = 57,
+              "generated colr v1 varsolid var store offset retained");
       Status :=
         Shaping.Internal.Synthetic_SFNT.Build_Single_Table
           (Output => COLR_V1_Font_Data'Unchecked_Access,
@@ -3083,6 +3099,30 @@ begin
       Assert
         (Shaping.OpenType.Color.Has_Variation_Index (Paint_Node.Alpha_Variation),
          "public colr v1 varsolid exposes variation");
+      Status := Shaping.Faces.COLR_V1_Variation_Directory
+        (COLR_V1_Face, 0, Variation_Directory);
+      Assert (Shaping.Results.Is_Success (Status), "public colr v1 varsolid variation directory");
+      Assert (Variation_Directory.Delta_Set_Index_Map_Offset = 57,
+              "public colr v1 varsolid var map offset retained");
+      Assert (Variation_Directory.Item_Variation_Store_Offset = 57,
+              "public colr v1 varsolid var store offset retained");
+
+      declare
+         Broken_COLR_V1_Var_Offset_Data : aliased Shaping.Byte_Array := COLR_V1_Var_Data;
+      begin
+         Broken_COLR_V1_Var_Offset_Data (29) := 16#00#;
+         Broken_COLR_V1_Var_Offset_Data (30) := 16#00#;
+         Broken_COLR_V1_Var_Offset_Data (31) := 16#00#;
+         Broken_COLR_V1_Var_Offset_Data (32) := 16#58#;
+         Status :=
+           Shaping.Generated.OpenType_COLR.Read
+             (View => Shaping.Internal.Byte_Views.Borrow
+                (Broken_COLR_V1_Var_Offset_Data'Unchecked_Access),
+              Table => COLR_Table);
+         Assert
+           (Shaping.Results.Code (Status) = Shaping.Errors.Malformed_Font,
+            "generated colr v1 rejects out-of-bounds var map offset");
+      end;
 
       declare
          COLR_V1_Linear_Data : aliased Shaping.Byte_Array := [1 .. 91 => 0];

@@ -63,6 +63,11 @@ is
                                  Has_Variation => False);
    end record;
 
+   type COLR_V1_Variation_Directory is record
+      Delta_Set_Index_Map_Offset : Table_Offset := 0;
+      Item_Variation_Store_Offset : Table_Offset := 0;
+   end record;
+
    type Paint_Kind is
      (Paint_None,
       Paint_Layers,

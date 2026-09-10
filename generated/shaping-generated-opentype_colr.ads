@@ -126,6 +126,12 @@ is
      (Table : COLR_Table;
       Index : Positive) return Shaping.OpenType.Color.Color_Stop;
 
+   --  Return the validated COLR v1 variation directory offsets.
+   --  @param Table Parsed COLR table.
+   --  @return Variation directory offsets, or zero offsets for COLR v0.
+   function Variation_Directory
+     (Table : COLR_Table) return Shaping.OpenType.Color.COLR_V1_Variation_Directory;
+
    --  Return the number of parsed COLR v1 clip boxes.
    --  @param Table Parsed COLR table.
    --  @return Clip box count.
@@ -161,6 +167,7 @@ private
       Paints : Natural range 0 .. Max_Paints := 0;
       Stops : Natural range 0 .. Max_Color_Stops := 0;
       Clips : Natural range 0 .. Max_Clips := 0;
+      Variation_Directory_Record : Shaping.OpenType.Color.COLR_V1_Variation_Directory := (others => <>);
       Base_Records : Base_Array := [others => <>];
       Layer_Records : Layer_Array := [others => <>];
       Layer_Paints : Paint_Index_Array := [others => 0];

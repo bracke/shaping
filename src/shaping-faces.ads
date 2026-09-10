@@ -361,6 +361,16 @@ package Shaping.Faces is
       Stop_Index  : Positive;
       Stop        : out OpenType.Color.Color_Stop) return Results.Status;
 
+   --  Return the validated COLR v1 variation directory.
+   --  @param Item Face to inspect.
+   --  @param Face_Number Zero-based face index.
+   --  @param Directory Variation directory offsets when successful.
+   --  @return Success when the COLR v1 table exists and validates.
+   function COLR_V1_Variation_Directory
+     (Item        : Face;
+      Face_Number : Face_Index;
+      Directory   : out OpenType.Color.COLR_V1_Variation_Directory) return Results.Status;
+
    --  Return the number of validated COLR v1 clip boxes.
    --  @param Item Face to inspect.
    --  @param Face_Number Zero-based face index.

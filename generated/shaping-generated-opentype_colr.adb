@@ -9,6 +9,8 @@ with Shaping.Errors;
 package body Shaping.Generated.OpenType_COLR
   with SPARK_Mode
 is
+   use type Interfaces.Unsigned_32;
+
    Foreground_Raw : constant Natural := 16#FFFF#;
    Max_Paint_Depth : constant Natural := 16;
 
@@ -111,6 +113,7 @@ is
          Paints => 0,
          Stops => 0,
          Clips => 0,
+         Variation_Directory_Record => (others => <>),
          Base_Records => [others => <>],
          Layer_Records => [others => <>],
          Layer_Paints => [others => 0],
@@ -176,7 +179,6 @@ is
       Value  : out Integer;
       Status : out Shaping.Results.Status)
    is
-      use type Interfaces.Unsigned_32;
       use type Interfaces.Integer_64;
 
       Signed_Wrap : constant Interfaces.Integer_64 := 16#1_0000_0000#;
@@ -242,8 +244,6 @@ is
      (Alpha          : Natural;
       Var_Index_Base : Interfaces.Unsigned_32) return Shaping.OpenType.Color.Variable_Value
    is
-      use type Interfaces.Unsigned_32;
-
       Var_Index_Step : constant Interfaces.Unsigned_32 := 16#1_0000#;
       No_Variation_Index : constant Interfaces.Unsigned_32 := 16#FFFF_FFFF#;
       Outer : constant Natural := Natural (Var_Index_Base / Var_Index_Step);
@@ -269,8 +269,6 @@ is
       Var_Index_Base : Interfaces.Unsigned_32;
       Element        : Interfaces.Unsigned_32) return Shaping.OpenType.Color.Variable_Value
    is
-      use type Interfaces.Unsigned_32;
-
       Var_Index_Step : constant Interfaces.Unsigned_32 := 16#1_0000#;
       No_Variation_Index : constant Interfaces.Unsigned_32 := 16#FFFF_FFFF#;
    begin
@@ -299,8 +297,6 @@ is
      (Var_Index_Base : Interfaces.Unsigned_32;
       Last_Element   : Interfaces.Unsigned_32) return Boolean
    is
-      use type Interfaces.Unsigned_32;
-
       No_Variation_Index : constant Interfaces.Unsigned_32 := 16#FFFF_FFFF#;
    begin
       return Var_Index_Base = No_Variation_Index
@@ -1675,6 +1671,8 @@ is
       Base_List_Offset_Raw : Interfaces.Unsigned_32;
       Layer_List_Offset_Raw : Interfaces.Unsigned_32;
       Clip_List_Offset_Raw : Interfaces.Unsigned_32;
+      Var_Index_Map_Offset_Raw : Interfaces.Unsigned_32;
+      Var_Store_Offset_Raw : Interfaces.Unsigned_32;
       Base_List_Offset : Natural;
       Layer_List_Offset : Natural;
       Clip_List_Offset : Natural;
@@ -1709,11 +1707,29 @@ is
          return;
       end if;
 
+      Shaping.Internal.Byte_Views.Read_U32_BE_Checked
+        (View, 26, Var_Index_Map_Offset_Raw, Status);
+      if not Shaping.Results.Is_Success (Status) then
+         return;
+      end if;
+
+      Shaping.Internal.Byte_Views.Read_U32_BE_Checked
+        (View, 30, Var_Store_Offset_Raw, Status);
+      if not Shaping.Results.Is_Success (Status) then
+         return;
+      end if;
+
       Base_List_Offset := Natural (Base_List_Offset_Raw);
       Layer_List_Offset := Natural (Layer_List_Offset_Raw);
       Clip_List_Offset := Natural (Clip_List_Offset_Raw);
       if not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Base_List_Offset), 4)
         or else not Shaping.Internal.Byte_Views.Has_Bytes (View, Byte_Count (Layer_List_Offset), 4)
+        or else (Var_Index_Map_Offset_Raw /= 0
+                  and then not Shaping.Internal.Byte_Views.Has_Bytes
+                    (View, Byte_Count (Var_Index_Map_Offset_Raw), 0))
+        or else (Var_Store_Offset_Raw /= 0
+                  and then not Shaping.Internal.Byte_Views.Has_Bytes
+                    (View, Byte_Count (Var_Store_Offset_Raw), 0))
       then
          Status := Failure;
          return;
@@ -1739,6 +1755,9 @@ is
       Parsed.Table_Version := 1;
       Parsed.Bases := Natural (Base_Count);
       Parsed.Layers := Natural (Layer_Count_Value);
+      Parsed.Variation_Directory_Record :=
+        (Delta_Set_Index_Map_Offset => Table_Offset (Var_Index_Map_Offset_Raw),
+         Item_Variation_Store_Offset => Table_Offset (Var_Store_Offset_Raw));
       if not Shaping.Internal.Byte_Views.Has_Bytes
         (View, Byte_Count (Base_List_Offset + 4), Byte_Count (Parsed.Bases * 6))
         or else not Shaping.Internal.Byte_Views.Has_Bytes
@@ -2001,6 +2020,13 @@ is
 
       return Table.Color_Stops (Index);
    end Color_Stop;
+
+   function Variation_Directory
+     (Table : COLR_Table) return Shaping.OpenType.Color.COLR_V1_Variation_Directory
+   is
+   begin
+      return Table.Variation_Directory_Record;
+   end Variation_Directory;
 
    function Clip_Count (Table : COLR_Table) return Natural is
    begin
