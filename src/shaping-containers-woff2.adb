@@ -567,6 +567,8 @@ is
       Result := Validate_Bytes (Data, Container_Status, Table_Count);
       if not Shaping.Results.Is_Success (Result) then
          return Result;
+      elsif Is_Compressed (Info) then
+         return Shaping.Results.Failure (Shaping.Errors.Unsupported_Format);
       end if;
 
       Result := Metadata_Block (Data, Metadata_Info);

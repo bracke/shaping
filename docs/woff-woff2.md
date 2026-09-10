@@ -142,8 +142,9 @@ future or table-derived distinctions unknown at the header boundary.
 `Metadata_Block` and `Private_Block` expose validated auxiliary block ranges
 without exposing mutable bytes.  Absent blocks return a successful empty
 `Block_Info`; malformed or mismatched containers clear the output and return a
-structured failure.  `Read_Block_Byte` revalidates the container and bounds the
-relative block offset before returning a single immutable byte.  Block byte
-reads reject metadata that no longer matches the validated container.
+structured failure.  `Read_Block_Byte` revalidates the container, rejects
+compressed blocks with `Unsupported_Format`, and bounds the relative block
+offset before returning a single immutable byte.  Block byte reads reject
+metadata that no longer matches the validated container.
 `Is_Compressed` reports whether an auxiliary block's stored length is shorter
 than its original length.

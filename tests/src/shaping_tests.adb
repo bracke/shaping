@@ -10610,7 +10610,7 @@ begin
       WOFF2_With_Metadata (12) := 58;
       WOFF2_With_Metadata (32) := 54;
       WOFF2_With_Metadata (36) := 4;
-      WOFF2_With_Metadata (40) := 6;
+      WOFF2_With_Metadata (40) := 4;
       WOFF2_With_Metadata (55 .. 58) := [16#41#, 16#42#, 16#43#, 16#44#];
       Status :=
         Shaping.Containers.WOFF2.Metadata_Block
@@ -10622,8 +10622,10 @@ begin
               "public woff2 metadata block offset");
       Assert (Shaping.Containers.WOFF2.Length (Public_WOFF2_Block) = 4,
               "public woff2 metadata block length");
-      Assert (Shaping.Containers.WOFF2.Original_Length (Public_WOFF2_Block) = 6,
+      Assert (Shaping.Containers.WOFF2.Original_Length (Public_WOFF2_Block) = 4,
               "public woff2 metadata block original length");
+      Assert (not Shaping.Containers.WOFF2.Is_Compressed (Public_WOFF2_Block),
+              "public woff2 metadata block not compressed");
       Status :=
         Shaping.Containers.WOFF2.Read_Block_Byte
           (WOFF2_With_Metadata'Unchecked_Access, Public_WOFF2_Block, 2, Byte_Value);
@@ -10647,14 +10649,31 @@ begin
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
               "public woff2 metadata byte read rejects range");
       Assert (Byte_Value = 0, "public woff2 metadata byte read clears value");
-      Status :=
-        Shaping.Containers.WOFF2.Reconstruction.Reconstruct_Block
-          (WOFF2_With_Metadata'Unchecked_Access,
-           Public_WOFF2_Block,
-           Reconstructed_Metadata,
-           Written);
-      Assert (Shaping.Results.Code (Status) = Shaping.Errors.Unsupported_Format,
-              "woff2 compressed metadata reconstruct rejects unsupported compression");
+      declare
+         WOFF2_With_Compressed_Metadata : aliased Shaping.Byte_Array := WOFF2_With_Metadata;
+      begin
+         WOFF2_With_Compressed_Metadata (40) := 6;
+         Status :=
+           Shaping.Containers.WOFF2.Metadata_Block
+             (WOFF2_With_Compressed_Metadata'Unchecked_Access, Public_WOFF2_Block);
+         Assert (Shaping.Results.Is_Success (Status), "public woff2 compressed metadata reads");
+         Assert (Shaping.Containers.WOFF2.Is_Compressed (Public_WOFF2_Block),
+                 "public woff2 compressed metadata predicate");
+         Status :=
+           Shaping.Containers.WOFF2.Read_Block_Byte
+             (WOFF2_With_Compressed_Metadata'Unchecked_Access, Public_WOFF2_Block, 0, Byte_Value);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Unsupported_Format,
+                 "public woff2 compressed metadata byte read rejects compressed block");
+         Assert (Byte_Value = 0, "public woff2 compressed metadata byte read clears value");
+         Status :=
+           Shaping.Containers.WOFF2.Reconstruction.Reconstruct_Block
+             (WOFF2_With_Compressed_Metadata'Unchecked_Access,
+              Public_WOFF2_Block,
+              Reconstructed_Metadata,
+              Written);
+         Assert (Shaping.Results.Code (Status) = Shaping.Errors.Unsupported_Format,
+                 "woff2 compressed metadata reconstruct rejects unsupported compression");
+      end;
    end;
    Status :=
      Shaping.Containers.WOFF2.Table
