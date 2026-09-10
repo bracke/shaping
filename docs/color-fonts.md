@@ -19,7 +19,8 @@ CPAL color records are exposed as renderer-neutral RGBA values even though the
 font table stores bytes in BGRA order.
 Stable face-level APIs expose the CPAL palette count, entry count, and
 individual colors without requiring public callers to depend on generated
-packages.
+packages.  Face-level inspection reconstructs original table bytes first, so
+compressed WOFF CPAL records use the same generated validator as SFNT records.
 
 ## COLR
 
@@ -48,6 +49,8 @@ generated reader supports solid paints, layer paints, glyph paints, and nested
 color glyph references without exposing raw paint offsets.  Stable face-level
 APIs expose paint node counts, base-glyph paint references, layer-list paint
 references, and immutable paint nodes without exposing generated packages.
+Face-level COLR inspection reconstructs original table bytes before generated
+validation, including compressed WOFF COLR records.
 
 ## Variable Color Values
 
@@ -63,7 +66,8 @@ validates the table version, document record count, glyph ranges, and payload
 byte ranges.  SVG payload bytes remain opaque renderer-owned data; the library
 does not parse XML, CSS, scripts, URLs, entities, or pixels.  Stable face-level
 APIs expose document counts and validated document ranges without exposing
-generated packages or raw table internals.
+generated packages or raw table internals.  SVG table inspection uses
+reconstructed original table bytes at the face boundary.
 
 ## Bitmap Color
 
@@ -90,7 +94,9 @@ decode PNG, JPEG, TIFF, or raw bitmap payload bytes.
 CBDT/CBLC and sbix inspection APIs.  Bitmap payload decoding remains outside
 the shaping core; generated table readers expose immutable payload metadata
 through the same validated boundary.  Stable face-level APIs expose CBLC and
-sbix strike counts and records, plus CBDT opaque payload ranges.
+sbix strike counts and records, plus CBDT opaque payload ranges.  Face-level
+bitmap color inspection reconstructs original table bytes before generated
+validation.
 
 ## Public Color Values
 

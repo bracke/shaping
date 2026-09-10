@@ -4031,7 +4031,7 @@
     },
     {
       "id": "CAP-FACE-CPAL-INSPECTION",
-      "description": "Stable public face-level CPAL palette inspection API",
+      "description": "Stable public face-level CPAL inspection from reconstructed table bytes",
       "status": "foundation",
       "public_api": ["Shaping.Faces", "Shaping.OpenType.Color"],
       "implementation_packages": ["Shaping.Faces", "Shaping.Generated.OpenType_CPAL"],
@@ -4056,7 +4056,7 @@
     },
     {
       "id": "CAP-FACE-COLR-V0-INSPECTION",
-      "description": "Stable public face-level COLR v0 layer inspection API",
+      "description": "Stable public face-level COLR v0 inspection from reconstructed table bytes",
       "status": "foundation",
       "public_api": ["Shaping.Faces", "Shaping.OpenType.Color"],
       "implementation_packages": ["Shaping.Faces", "Shaping.Generated.OpenType_COLR"],
@@ -4081,7 +4081,7 @@
     },
     {
       "id": "CAP-FACE-COLR-V1-PAINT-INSPECTION",
-      "description": "Stable public face-level COLR v1 paint graph inspection API",
+      "description": "Stable public face-level COLR v1 paint inspection from reconstructed table bytes",
       "status": "foundation",
       "public_api": ["Shaping.Faces", "Shaping.OpenType.Color"],
       "implementation_packages": ["Shaping.Faces", "Shaping.Generated.OpenType_COLR"],
@@ -4106,7 +4106,7 @@
     },
     {
       "id": "CAP-FACE-SVG-INSPECTION",
-      "description": "Stable public face-level OpenType SVG document range inspection API",
+      "description": "Stable public face-level SVG document inspection from reconstructed table bytes",
       "status": "foundation",
       "public_api": ["Shaping.Faces", "Shaping.OpenType.Color"],
       "implementation_packages": ["Shaping.Faces", "Shaping.Generated.OpenType_SVG"],
@@ -4131,7 +4131,7 @@
     },
     {
       "id": "CAP-FACE-BITMAP-COLOR-INSPECTION",
-      "description": "Stable public face-level bitmap color font metadata inspection API",
+      "description": "Stable public face-level bitmap color inspection from reconstructed table bytes",
       "status": "foundation",
       "public_api": ["Shaping.Faces", "Shaping.OpenType.Color"],
       "implementation_packages": [
@@ -4161,7 +4161,7 @@
     },
     {
       "id": "CAP-FACE-FVAR-AXIS-INSPECTION",
-      "description": "Stable public face-level fvar axis inspection API",
+      "description": "Stable public face-level fvar axis inspection from reconstructed table bytes",
       "status": "foundation",
       "public_api": ["Shaping.Faces", "Shaping.OpenType.Variations"],
       "implementation_packages": ["Shaping.Faces", "Shaping.Generated.OpenType_Fvar"],
@@ -4186,7 +4186,7 @@
     },
     {
       "id": "CAP-FACE-AVAR-AXIS-MAP-INSPECTION",
-      "description": "Stable public face-level avar axis-map inspection API",
+      "description": "Stable public face-level avar axis-map inspection from reconstructed table bytes",
       "status": "foundation",
       "public_api": ["Shaping.Faces", "Shaping.OpenType.Variations"],
       "implementation_packages": ["Shaping.Faces", "Shaping.Generated.OpenType_Avar"],
@@ -4211,7 +4211,7 @@
     },
     {
       "id": "CAP-FACE-MVAR-VALUE-INSPECTION",
-      "description": "Stable public face-level MVAR value-record inspection API",
+      "description": "Stable public face-level MVAR value-record inspection from reconstructed table bytes",
       "status": "foundation",
       "public_api": ["Shaping.Faces", "Shaping.OpenType.Variations"],
       "implementation_packages": ["Shaping.Faces", "Shaping.Generated.OpenType_Mvar"],
@@ -4237,7 +4237,7 @@
     },
     {
       "id": "CAP-FACE-HVAR-VVAR-DIRECTORY-INSPECTION",
-      "description": "Stable public face-level HVAR and VVAR directory inspection API",
+      "description": "Stable public face-level HVAR and VVAR directory inspection from reconstructed bytes",
       "status": "foundation",
       "public_api": ["Shaping.Faces", "Shaping.OpenType.Variations"],
       "implementation_packages": [
@@ -4269,7 +4269,7 @@
     },
     {
       "id": "CAP-FACE-GVAR-DIRECTORY-INSPECTION",
-      "description": "Stable public face-level gvar directory inspection API",
+      "description": "Stable public face-level gvar directory inspection from reconstructed table bytes",
       "status": "foundation",
       "public_api": ["Shaping.Faces", "Shaping.OpenType.Variations"],
       "implementation_packages": ["Shaping.Faces", "Shaping.Generated.OpenType_Gvar"],

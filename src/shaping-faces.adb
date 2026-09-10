@@ -259,36 +259,28 @@ package body Shaping.Faces is
                       + Generated.OpenType_CPAL.Max_Palettes
                       * Generated.OpenType_CPAL.Max_Palette_Entries * 4);
       Info : Table_Info;
-      Source : Table_View;
       Status : Results.Status;
    begin
       Status := Find_Table (Item, Face_Number, CPAL_Tag, Info);
       if not Results.Is_Success (Status) then
          return Status;
-      elsif Info.Stored_Length = 0 then
+      elsif Info.Stored_Original_Length = 0 then
          return Results.Failure (Errors.Malformed_Font);
-      elsif Info.Stored_Length > Max_CPAL_Bytes then
+      elsif Info.Stored_Original_Length > Max_CPAL_Bytes then
          return Results.Failure (Errors.Malformed_Font);
-      end if;
-
-      Status := Table_Data (Item, Info, Source);
-      if not Results.Is_Success (Status) then
-         return Status;
       end if;
 
       declare
-         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Length) => 0];
-         Byte_Value : Byte;
+         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Original_Length) => 0];
+         Written : Natural;
          View : Internal.Byte_Views.Byte_View;
       begin
-         for Index in Data'Range loop
-            Status := Read_Byte (Source, Table_Offset (Index - 1), Byte_Value);
-            if not Results.Is_Success (Status) then
-               return Status;
-            end if;
-
-            Data (Index) := Byte_Value;
-         end loop;
+         Status := Reconstruct_Table_Data (Item, Info, Data, Written);
+         if not Results.Is_Success (Status) then
+            return Status;
+         elsif Written /= Data'Length then
+            return Results.Failure (Errors.Malformed_Font);
+         end if;
 
          View := Internal.Byte_Views.Borrow (Data'Unchecked_Access);
          return Generated.OpenType_CPAL.Read (View, Table);
@@ -305,36 +297,28 @@ package body Shaping.Faces is
       Max_Avar_Bytes : constant Table_Length :=
         Table_Length (4_096);
       Info : Table_Info;
-      Source : Table_View;
       Status : Results.Status;
    begin
       Status := Find_Table (Item, Face_Number, Avar_Tag, Info);
       if not Results.Is_Success (Status) then
          return Status;
-      elsif Info.Stored_Length = 0 then
+      elsif Info.Stored_Original_Length = 0 then
          return Results.Failure (Errors.Malformed_Font);
-      elsif Info.Stored_Length > Max_Avar_Bytes then
+      elsif Info.Stored_Original_Length > Max_Avar_Bytes then
          return Results.Failure (Errors.Malformed_Font);
-      end if;
-
-      Status := Table_Data (Item, Info, Source);
-      if not Results.Is_Success (Status) then
-         return Status;
       end if;
 
       declare
-         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Length) => 0];
-         Byte_Value : Byte;
+         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Original_Length) => 0];
+         Written : Natural;
          View : Internal.Byte_Views.Byte_View;
       begin
-         for Index in Data'Range loop
-            Status := Read_Byte (Source, Table_Offset (Index - 1), Byte_Value);
-            if not Results.Is_Success (Status) then
-               return Status;
-            end if;
-
-            Data (Index) := Byte_Value;
-         end loop;
+         Status := Reconstruct_Table_Data (Item, Info, Data, Written);
+         if not Results.Is_Success (Status) then
+            return Status;
+         elsif Written /= Data'Length then
+            return Results.Failure (Errors.Malformed_Font);
+         end if;
 
          View := Internal.Byte_Views.Borrow (Data'Unchecked_Access);
          return Generated.OpenType_Avar.Read (View, Table);
@@ -351,36 +335,28 @@ package body Shaping.Faces is
       Max_Fvar_Bytes : constant Table_Length :=
         Table_Length (4_096);
       Info : Table_Info;
-      Source : Table_View;
       Status : Results.Status;
    begin
       Status := Find_Table (Item, Face_Number, Fvar_Tag, Info);
       if not Results.Is_Success (Status) then
          return Status;
-      elsif Info.Stored_Length = 0 then
+      elsif Info.Stored_Original_Length = 0 then
          return Results.Failure (Errors.Malformed_Font);
-      elsif Info.Stored_Length > Max_Fvar_Bytes then
+      elsif Info.Stored_Original_Length > Max_Fvar_Bytes then
          return Results.Failure (Errors.Malformed_Font);
-      end if;
-
-      Status := Table_Data (Item, Info, Source);
-      if not Results.Is_Success (Status) then
-         return Status;
       end if;
 
       declare
-         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Length) => 0];
-         Byte_Value : Byte;
+         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Original_Length) => 0];
+         Written : Natural;
          View : Internal.Byte_Views.Byte_View;
       begin
-         for Index in Data'Range loop
-            Status := Read_Byte (Source, Table_Offset (Index - 1), Byte_Value);
-            if not Results.Is_Success (Status) then
-               return Status;
-            end if;
-
-            Data (Index) := Byte_Value;
-         end loop;
+         Status := Reconstruct_Table_Data (Item, Info, Data, Written);
+         if not Results.Is_Success (Status) then
+            return Status;
+         elsif Written /= Data'Length then
+            return Results.Failure (Errors.Malformed_Font);
+         end if;
 
          View := Internal.Byte_Views.Borrow (Data'Unchecked_Access);
          return Generated.OpenType_Fvar.Read (View, Table);
@@ -397,36 +373,28 @@ package body Shaping.Faces is
       Max_Mvar_Bytes : constant Table_Length :=
         Table_Length (4_096);
       Info : Table_Info;
-      Source : Table_View;
       Status : Results.Status;
    begin
       Status := Find_Table (Item, Face_Number, Mvar_Tag, Info);
       if not Results.Is_Success (Status) then
          return Status;
-      elsif Info.Stored_Length = 0 then
+      elsif Info.Stored_Original_Length = 0 then
          return Results.Failure (Errors.Malformed_Font);
-      elsif Info.Stored_Length > Max_Mvar_Bytes then
+      elsif Info.Stored_Original_Length > Max_Mvar_Bytes then
          return Results.Failure (Errors.Malformed_Font);
-      end if;
-
-      Status := Table_Data (Item, Info, Source);
-      if not Results.Is_Success (Status) then
-         return Status;
       end if;
 
       declare
-         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Length) => 0];
-         Byte_Value : Byte;
+         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Original_Length) => 0];
+         Written : Natural;
          View : Internal.Byte_Views.Byte_View;
       begin
-         for Index in Data'Range loop
-            Status := Read_Byte (Source, Table_Offset (Index - 1), Byte_Value);
-            if not Results.Is_Success (Status) then
-               return Status;
-            end if;
-
-            Data (Index) := Byte_Value;
-         end loop;
+         Status := Reconstruct_Table_Data (Item, Info, Data, Written);
+         if not Results.Is_Success (Status) then
+            return Status;
+         elsif Written /= Data'Length then
+            return Results.Failure (Errors.Malformed_Font);
+         end if;
 
          View := Internal.Byte_Views.Borrow (Data'Unchecked_Access);
          return Generated.OpenType_Mvar.Read (View, Table);
@@ -443,36 +411,28 @@ package body Shaping.Faces is
       Max_Hvar_Bytes : constant Table_Length :=
         Table_Length (4_096);
       Info : Table_Info;
-      Source : Table_View;
       Status : Results.Status;
    begin
       Status := Find_Table (Item, Face_Number, Hvar_Tag, Info);
       if not Results.Is_Success (Status) then
          return Status;
-      elsif Info.Stored_Length = 0 then
+      elsif Info.Stored_Original_Length = 0 then
          return Results.Failure (Errors.Malformed_Font);
-      elsif Info.Stored_Length > Max_Hvar_Bytes then
+      elsif Info.Stored_Original_Length > Max_Hvar_Bytes then
          return Results.Failure (Errors.Malformed_Font);
-      end if;
-
-      Status := Table_Data (Item, Info, Source);
-      if not Results.Is_Success (Status) then
-         return Status;
       end if;
 
       declare
-         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Length) => 0];
-         Byte_Value : Byte;
+         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Original_Length) => 0];
+         Written : Natural;
          View : Internal.Byte_Views.Byte_View;
       begin
-         for Index in Data'Range loop
-            Status := Read_Byte (Source, Table_Offset (Index - 1), Byte_Value);
-            if not Results.Is_Success (Status) then
-               return Status;
-            end if;
-
-            Data (Index) := Byte_Value;
-         end loop;
+         Status := Reconstruct_Table_Data (Item, Info, Data, Written);
+         if not Results.Is_Success (Status) then
+            return Status;
+         elsif Written /= Data'Length then
+            return Results.Failure (Errors.Malformed_Font);
+         end if;
 
          View := Internal.Byte_Views.Borrow (Data'Unchecked_Access);
          return Generated.OpenType_Hvar.Read (View, Table);
@@ -489,36 +449,28 @@ package body Shaping.Faces is
       Max_Gvar_Bytes : constant Table_Length :=
         Table_Length (4_096);
       Info : Table_Info;
-      Source : Table_View;
       Status : Results.Status;
    begin
       Status := Find_Table (Item, Face_Number, Gvar_Tag, Info);
       if not Results.Is_Success (Status) then
          return Status;
-      elsif Info.Stored_Length = 0 then
+      elsif Info.Stored_Original_Length = 0 then
          return Results.Failure (Errors.Malformed_Font);
-      elsif Info.Stored_Length > Max_Gvar_Bytes then
+      elsif Info.Stored_Original_Length > Max_Gvar_Bytes then
          return Results.Failure (Errors.Malformed_Font);
-      end if;
-
-      Status := Table_Data (Item, Info, Source);
-      if not Results.Is_Success (Status) then
-         return Status;
       end if;
 
       declare
-         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Length) => 0];
-         Byte_Value : Byte;
+         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Original_Length) => 0];
+         Written : Natural;
          View : Internal.Byte_Views.Byte_View;
       begin
-         for Index in Data'Range loop
-            Status := Read_Byte (Source, Table_Offset (Index - 1), Byte_Value);
-            if not Results.Is_Success (Status) then
-               return Status;
-            end if;
-
-            Data (Index) := Byte_Value;
-         end loop;
+         Status := Reconstruct_Table_Data (Item, Info, Data, Written);
+         if not Results.Is_Success (Status) then
+            return Status;
+         elsif Written /= Data'Length then
+            return Results.Failure (Errors.Malformed_Font);
+         end if;
 
          View := Internal.Byte_Views.Borrow (Data'Unchecked_Access);
          return Generated.OpenType_Gvar.Read (View, Table);
@@ -535,36 +487,28 @@ package body Shaping.Faces is
       Max_Vvar_Bytes : constant Table_Length :=
         Table_Length (4_096);
       Info : Table_Info;
-      Source : Table_View;
       Status : Results.Status;
    begin
       Status := Find_Table (Item, Face_Number, Vvar_Tag, Info);
       if not Results.Is_Success (Status) then
          return Status;
-      elsif Info.Stored_Length = 0 then
+      elsif Info.Stored_Original_Length = 0 then
          return Results.Failure (Errors.Malformed_Font);
-      elsif Info.Stored_Length > Max_Vvar_Bytes then
+      elsif Info.Stored_Original_Length > Max_Vvar_Bytes then
          return Results.Failure (Errors.Malformed_Font);
-      end if;
-
-      Status := Table_Data (Item, Info, Source);
-      if not Results.Is_Success (Status) then
-         return Status;
       end if;
 
       declare
-         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Length) => 0];
-         Byte_Value : Byte;
+         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Original_Length) => 0];
+         Written : Natural;
          View : Internal.Byte_Views.Byte_View;
       begin
-         for Index in Data'Range loop
-            Status := Read_Byte (Source, Table_Offset (Index - 1), Byte_Value);
-            if not Results.Is_Success (Status) then
-               return Status;
-            end if;
-
-            Data (Index) := Byte_Value;
-         end loop;
+         Status := Reconstruct_Table_Data (Item, Info, Data, Written);
+         if not Results.Is_Success (Status) then
+            return Status;
+         elsif Written /= Data'Length then
+            return Results.Failure (Errors.Malformed_Font);
+         end if;
 
          View := Internal.Byte_Views.Borrow (Data'Unchecked_Access);
          return Generated.OpenType_Vvar.Read (View, Table);
@@ -581,36 +525,28 @@ package body Shaping.Faces is
       Max_CBDT_Bytes : constant Table_Length :=
         Table_Length (4_096);
       Info : Table_Info;
-      Source : Table_View;
       Status : Results.Status;
    begin
       Status := Find_Table (Item, Face_Number, CBDT_Tag, Info);
       if not Results.Is_Success (Status) then
          return Status;
-      elsif Info.Stored_Length = 0 then
+      elsif Info.Stored_Original_Length = 0 then
          return Results.Failure (Errors.Malformed_Font);
-      elsif Info.Stored_Length > Max_CBDT_Bytes then
+      elsif Info.Stored_Original_Length > Max_CBDT_Bytes then
          return Results.Failure (Errors.Malformed_Font);
-      end if;
-
-      Status := Table_Data (Item, Info, Source);
-      if not Results.Is_Success (Status) then
-         return Status;
       end if;
 
       declare
-         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Length) => 0];
-         Byte_Value : Byte;
+         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Original_Length) => 0];
+         Written : Natural;
          View : Internal.Byte_Views.Byte_View;
       begin
-         for Index in Data'Range loop
-            Status := Read_Byte (Source, Table_Offset (Index - 1), Byte_Value);
-            if not Results.Is_Success (Status) then
-               return Status;
-            end if;
-
-            Data (Index) := Byte_Value;
-         end loop;
+         Status := Reconstruct_Table_Data (Item, Info, Data, Written);
+         if not Results.Is_Success (Status) then
+            return Status;
+         elsif Written /= Data'Length then
+            return Results.Failure (Errors.Malformed_Font);
+         end if;
 
          View := Internal.Byte_Views.Borrow (Data'Unchecked_Access);
          return Generated.OpenType_CBDT.Read (View, Table);
@@ -627,36 +563,28 @@ package body Shaping.Faces is
       Max_CBLC_Bytes : constant Table_Length :=
         Table_Length (4_096);
       Info : Table_Info;
-      Source : Table_View;
       Status : Results.Status;
    begin
       Status := Find_Table (Item, Face_Number, CBLC_Tag, Info);
       if not Results.Is_Success (Status) then
          return Status;
-      elsif Info.Stored_Length = 0 then
+      elsif Info.Stored_Original_Length = 0 then
          return Results.Failure (Errors.Malformed_Font);
-      elsif Info.Stored_Length > Max_CBLC_Bytes then
+      elsif Info.Stored_Original_Length > Max_CBLC_Bytes then
          return Results.Failure (Errors.Malformed_Font);
-      end if;
-
-      Status := Table_Data (Item, Info, Source);
-      if not Results.Is_Success (Status) then
-         return Status;
       end if;
 
       declare
-         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Length) => 0];
-         Byte_Value : Byte;
+         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Original_Length) => 0];
+         Written : Natural;
          View : Internal.Byte_Views.Byte_View;
       begin
-         for Index in Data'Range loop
-            Status := Read_Byte (Source, Table_Offset (Index - 1), Byte_Value);
-            if not Results.Is_Success (Status) then
-               return Status;
-            end if;
-
-            Data (Index) := Byte_Value;
-         end loop;
+         Status := Reconstruct_Table_Data (Item, Info, Data, Written);
+         if not Results.Is_Success (Status) then
+            return Status;
+         elsif Written /= Data'Length then
+            return Results.Failure (Errors.Malformed_Font);
+         end if;
 
          View := Internal.Byte_Views.Borrow (Data'Unchecked_Access);
          return Generated.OpenType_CBLC.Read (View, Table);
@@ -673,36 +601,28 @@ package body Shaping.Faces is
       Max_COLR_Bytes : constant Table_Length :=
         Table_Length (4_096);
       Info : Table_Info;
-      Source : Table_View;
       Status : Results.Status;
    begin
       Status := Find_Table (Item, Face_Number, COLR_Tag, Info);
       if not Results.Is_Success (Status) then
          return Status;
-      elsif Info.Stored_Length = 0 then
+      elsif Info.Stored_Original_Length = 0 then
          return Results.Failure (Errors.Malformed_Font);
-      elsif Info.Stored_Length > Max_COLR_Bytes then
+      elsif Info.Stored_Original_Length > Max_COLR_Bytes then
          return Results.Failure (Errors.Malformed_Font);
-      end if;
-
-      Status := Table_Data (Item, Info, Source);
-      if not Results.Is_Success (Status) then
-         return Status;
       end if;
 
       declare
-         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Length) => 0];
-         Byte_Value : Byte;
+         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Original_Length) => 0];
+         Written : Natural;
          View : Internal.Byte_Views.Byte_View;
       begin
-         for Index in Data'Range loop
-            Status := Read_Byte (Source, Table_Offset (Index - 1), Byte_Value);
-            if not Results.Is_Success (Status) then
-               return Status;
-            end if;
-
-            Data (Index) := Byte_Value;
-         end loop;
+         Status := Reconstruct_Table_Data (Item, Info, Data, Written);
+         if not Results.Is_Success (Status) then
+            return Status;
+         elsif Written /= Data'Length then
+            return Results.Failure (Errors.Malformed_Font);
+         end if;
 
          View := Internal.Byte_Views.Borrow (Data'Unchecked_Access);
          return Generated.OpenType_COLR.Read (View, Table);
@@ -719,36 +639,28 @@ package body Shaping.Faces is
       Max_Sbix_Bytes : constant Table_Length :=
         Table_Length (4_096);
       Info : Table_Info;
-      Source : Table_View;
       Status : Results.Status;
    begin
       Status := Find_Table (Item, Face_Number, Sbix_Tag, Info);
       if not Results.Is_Success (Status) then
          return Status;
-      elsif Info.Stored_Length = 0 then
+      elsif Info.Stored_Original_Length = 0 then
          return Results.Failure (Errors.Malformed_Font);
-      elsif Info.Stored_Length > Max_Sbix_Bytes then
+      elsif Info.Stored_Original_Length > Max_Sbix_Bytes then
          return Results.Failure (Errors.Malformed_Font);
-      end if;
-
-      Status := Table_Data (Item, Info, Source);
-      if not Results.Is_Success (Status) then
-         return Status;
       end if;
 
       declare
-         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Length) => 0];
-         Byte_Value : Byte;
+         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Original_Length) => 0];
+         Written : Natural;
          View : Internal.Byte_Views.Byte_View;
       begin
-         for Index in Data'Range loop
-            Status := Read_Byte (Source, Table_Offset (Index - 1), Byte_Value);
-            if not Results.Is_Success (Status) then
-               return Status;
-            end if;
-
-            Data (Index) := Byte_Value;
-         end loop;
+         Status := Reconstruct_Table_Data (Item, Info, Data, Written);
+         if not Results.Is_Success (Status) then
+            return Status;
+         elsif Written /= Data'Length then
+            return Results.Failure (Errors.Malformed_Font);
+         end if;
 
          View := Internal.Byte_Views.Borrow (Data'Unchecked_Access);
          return Generated.OpenType_Sbix.Read (View, Table);
@@ -765,36 +677,28 @@ package body Shaping.Faces is
       Max_SVG_Bytes : constant Table_Length :=
         Table_Length (4_096);
       Info : Table_Info;
-      Source : Table_View;
       Status : Results.Status;
    begin
       Status := Find_Table (Item, Face_Number, SVG_Tag, Info);
       if not Results.Is_Success (Status) then
          return Status;
-      elsif Info.Stored_Length = 0 then
+      elsif Info.Stored_Original_Length = 0 then
          return Results.Failure (Errors.Malformed_Font);
-      elsif Info.Stored_Length > Max_SVG_Bytes then
+      elsif Info.Stored_Original_Length > Max_SVG_Bytes then
          return Results.Failure (Errors.Malformed_Font);
-      end if;
-
-      Status := Table_Data (Item, Info, Source);
-      if not Results.Is_Success (Status) then
-         return Status;
       end if;
 
       declare
-         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Length) => 0];
-         Byte_Value : Byte;
+         Data : aliased Byte_Array := [1 .. Positive (Info.Stored_Original_Length) => 0];
+         Written : Natural;
          View : Internal.Byte_Views.Byte_View;
       begin
-         for Index in Data'Range loop
-            Status := Read_Byte (Source, Table_Offset (Index - 1), Byte_Value);
-            if not Results.Is_Success (Status) then
-               return Status;
-            end if;
-
-            Data (Index) := Byte_Value;
-         end loop;
+         Status := Reconstruct_Table_Data (Item, Info, Data, Written);
+         if not Results.Is_Success (Status) then
+            return Status;
+         elsif Written /= Data'Length then
+            return Results.Failure (Errors.Malformed_Font);
+         end if;
 
          View := Internal.Byte_Views.Borrow (Data'Unchecked_Access);
          return Generated.OpenType_SVG.Read (View, Table);

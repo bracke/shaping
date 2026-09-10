@@ -2190,7 +2190,7 @@
     },
     {
       "id": "INV-FACE-CPAL-INSPECTION-001",
-      "statement": "Public CPAL inspection copies bounded table bytes before generated validation.",
+      "statement": "Public CPAL inspection reconstructs bounded table bytes before generated validation.",
       "enforcing_package": "Shaping.Faces",
       "aunit_coverage": ["Color_Font_Tests"],
       "proof_coverage": "ai/proof_manifest.json",
@@ -2199,7 +2199,7 @@
     },
     {
       "id": "INV-FACE-COLR-V0-INSPECTION-001",
-      "statement": "Public COLR v0 inspection copies bounded table bytes before generated validation.",
+      "statement": "Public COLR v0 inspection reconstructs bounded table bytes before generated validation.",
       "enforcing_package": "Shaping.Faces",
       "aunit_coverage": ["Color_Font_Tests"],
       "proof_coverage": "ai/proof_manifest.json",
@@ -2208,7 +2208,7 @@
     },
     {
       "id": "INV-FACE-COLR-V1-PAINT-INSPECTION-001",
-      "statement": "Public COLR v1 paint inspection publishes only validated paint node indexes.",
+      "statement": "Public COLR v1 paint inspection reconstructs bytes before publishing paint indexes.",
       "enforcing_package": "Shaping.Faces",
       "aunit_coverage": ["Color_Font_Tests"],
       "proof_coverage": "ai/proof_manifest.json",
@@ -2217,7 +2217,7 @@
     },
     {
       "id": "INV-FACE-SVG-INSPECTION-001",
-      "statement": "Public SVG inspection publishes only validated document ranges.",
+      "statement": "Public SVG inspection reconstructs table bytes before publishing document ranges.",
       "enforcing_package": "Shaping.Faces",
       "aunit_coverage": ["Color_Font_Tests"],
       "proof_coverage": "ai/proof_manifest.json",
@@ -2226,7 +2226,7 @@
     },
     {
       "id": "INV-FACE-BITMAP-COLOR-INSPECTION-001",
-      "statement": "Public bitmap color inspection publishes only validated strike and payload metadata.",
+      "statement": "Public bitmap color inspection reconstructs table bytes before publishing metadata.",
       "enforcing_package": "Shaping.Faces",
       "aunit_coverage": ["Color_Font_Tests"],
       "proof_coverage": "ai/proof_manifest.json",
@@ -2235,7 +2235,7 @@
     },
     {
       "id": "INV-FACE-FVAR-AXIS-INSPECTION-001",
-      "statement": "Public fvar axis inspection publishes only generated-validated axis records.",
+      "statement": "Public fvar axis inspection reconstructs table bytes before publishing axis records.",
       "enforcing_package": "Shaping.Faces",
       "aunit_coverage": ["Variation_Font_Tests"],
       "proof_coverage": "ai/proof_manifest.json",
@@ -2244,7 +2244,7 @@
     },
     {
       "id": "INV-FACE-AVAR-AXIS-MAP-INSPECTION-001",
-      "statement": "Public avar axis-map inspection publishes only generated-validated axis maps.",
+      "statement": "Public avar axis-map inspection reconstructs table bytes before publishing maps.",
       "enforcing_package": "Shaping.Faces",
       "aunit_coverage": ["Variation_Font_Tests"],
       "proof_coverage": "ai/proof_manifest.json",
@@ -2253,7 +2253,7 @@
     },
     {
       "id": "INV-FACE-MVAR-VALUE-INSPECTION-001",
-      "statement": "Public MVAR inspection publishes only generated-validated value records.",
+      "statement": "Public MVAR inspection reconstructs table bytes before publishing value records.",
       "enforcing_package": "Shaping.Faces",
       "aunit_coverage": ["Variation_Font_Tests"],
       "proof_coverage": "ai/proof_manifest.json",
@@ -2262,7 +2262,7 @@
     },
     {
       "id": "INV-FACE-HVAR-VVAR-DIRECTORY-001",
-      "statement": "Public HVAR and VVAR directory inspection publishes only generated-validated offsets.",
+      "statement": "Public HVAR and VVAR inspection reconstructs table bytes before publishing offsets.",
       "enforcing_package": "Shaping.Faces",
       "aunit_coverage": ["Variation_Font_Tests"],
       "proof_coverage": "ai/proof_manifest.json",
@@ -2271,7 +2271,7 @@
     },
     {
       "id": "INV-FACE-GVAR-DIRECTORY-001",
-      "statement": "Public gvar directory inspection publishes only generated-validated counts and offsets.",
+      "statement": "Public gvar inspection reconstructs table bytes before publishing counts and offsets.",
       "enforcing_package": "Shaping.Faces",
       "aunit_coverage": ["Variation_Font_Tests"],
       "proof_coverage": "ai/proof_manifest.json",

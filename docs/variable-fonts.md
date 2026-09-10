@@ -36,6 +36,8 @@ and axis records through checked byte views.  It validates:
 The reader publishes parsed output only after full validation succeeds.
 Stable face-level APIs expose the validated axis count and axis records without
 requiring public callers to depend on generated packages or raw table offsets.
+Face-level `fvar` inspection reconstructs original table bytes first, so
+compressed WOFF records use the same generated validator as SFNT records.
 
 ## avar Foundation
 
@@ -52,7 +54,8 @@ maps through checked byte views.  It validates:
 Parsed axis maps are published only after every segment map validates.
 Stable face-level APIs expose the validated axis-map count and immutable axis
 maps, so callers can use the public normalization-map evaluator without
-depending on generated table packages.
+depending on generated table packages.  The face boundary reconstructs original
+`avar` bytes before generated validation.
 
 ## MVAR Foundation
 
@@ -69,6 +72,8 @@ The generated reader exposes strongly typed variation value tags and publishes
 no value records until full validation succeeds.
 Stable face-level APIs expose the value-record count, item variation store
 offset, and validated value records through public variation value types.
+Face-level `MVAR` inspection reconstructs original table bytes before generated
+validation.
 
 ## HVAR and VVAR Foundation
 
@@ -83,7 +88,9 @@ They validate:
 
 Each reader publishes no offsets until every declared Offset32 field validates.
 Stable face-level APIs expose validated HVAR and VVAR directory records through
-public variation types without exposing generated table packages.
+public variation types without exposing generated table packages.  The face
+boundary reconstructs original `HVAR` and `VVAR` bytes before generated
+validation.
 
 ## gvar Foundation
 
@@ -99,7 +106,8 @@ through checked byte views.  It validates:
 The reader publishes no tuple or glyph variation metadata until full validation
 succeeds.
 Stable face-level APIs expose the validated `gvar` directory as a public
-immutable record containing counts, offsets, and flags.
+immutable record containing counts, offsets, and flags.  Face-level inspection
+reconstructs original `gvar` bytes before generated validation.
 
 ## Font Integration
 

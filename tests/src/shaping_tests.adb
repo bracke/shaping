@@ -2448,6 +2448,25 @@ begin
       Assert (Shaping.Results.Is_Success (Status), "public cpal color reads");
       Assert (Color = (Red => 16#11#, Green => 16#22#, Blue => 16#33#, Alpha => 16#44#),
               "public cpal color value");
+      declare
+         CPAL_WOFF_Payload : aliased Shaping.Byte_Array := [1 .. 64 => 0];
+         CPAL_WOFF_Data : aliased Shaping.Byte_Array := [1 .. 160 => 0];
+      begin
+         CPAL_WOFF_Payload (1 .. CPAL_Data'Length) := CPAL_Data;
+         Build_Compressed_WOFF_Single_Table
+           (Output => CPAL_WOFF_Data'Unchecked_Access,
+            Table_Tag => 16#4350_414C#,
+            Payload => CPAL_WOFF_Payload,
+            Written => Written,
+            Status => Status);
+         Assert (Shaping.Results.Is_Success (Status), "public cpal compressed WOFF builds");
+         Status := Shaping.Faces.From_Owned_Bytes (CPAL_WOFF_Data'Unchecked_Access, CPAL_Face);
+         Assert (Shaping.Results.Is_Success (Status), "public cpal compressed WOFF face validates");
+         Status := Shaping.Faces.CPAL_Color (CPAL_Face, 0, 1, 2, Color);
+         Assert (Shaping.Results.Is_Success (Status), "public cpal reads compressed WOFF");
+         Assert (Color = (Red => 16#11#, Green => 16#22#, Blue => 16#33#, Alpha => 16#44#),
+                 "public cpal compressed WOFF color value");
+      end;
       Status := Shaping.Faces.CPAL_Color (CPAL_Face, 0, 2, 1, Color);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
               "public cpal rejects palette index");
@@ -2682,6 +2701,29 @@ begin
       Assert (Shaping.Results.Is_Success (Status), "public colr v1 base node reads");
       Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_Layers,
               "public colr v1 base node kind");
+      declare
+         COLR_WOFF_Data : aliased Shaping.Byte_Array := [1 .. 160 => 0];
+      begin
+         Build_Compressed_WOFF_Single_Table
+           (Output => COLR_WOFF_Data'Unchecked_Access,
+            Table_Tag => 16#434F_4C52#,
+            Payload => COLR_V1_Data,
+            Written => Written,
+            Status => Status);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 compressed WOFF builds");
+         Status := Shaping.Faces.From_Owned_Bytes (COLR_WOFF_Data'Unchecked_Access, COLR_V1_Face);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 compressed WOFF face validates");
+         Status := Shaping.Faces.COLR_V1_Paint_Count (COLR_V1_Face, 0, Public_Paint_Count);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 reads compressed WOFF");
+         Assert (Public_Paint_Count = 2, "public colr v1 compressed WOFF paint count");
+         Status := Shaping.Faces.COLR_V1_Base_Paint (COLR_V1_Face, 0, 30, Public_Paint_Index);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 compressed WOFF base paint");
+         Status := Shaping.Faces.COLR_V1_Paint
+           (COLR_V1_Face, 0, Positive (Public_Paint_Index), Paint_Node);
+         Assert (Shaping.Results.Is_Success (Status), "public colr v1 compressed WOFF paint reads");
+         Assert (Paint_Node.Kind = Shaping.OpenType.Color.Paint_Layers,
+                 "public colr v1 compressed WOFF base node kind");
+      end;
       Status := Shaping.Faces.COLR_V1_Base_Paint (COLR_V1_Face, 0, 99, Public_Paint_Index);
       Assert (Shaping.Results.Code (Status) = Shaping.Errors.Invalid_Argument,
               "public colr v1 rejects missing base glyph");
