@@ -39,6 +39,7 @@ package body Shaping.Subsetting is
    Tag_Loca : constant Tags.Table_Tag := Tags.Table_Tag (Tags.Make ('l', 'o', 'c', 'a'));
    Tag_Maxp : constant Tags.Table_Tag := Tags.Table_Tag (Tags.Make ('m', 'a', 'x', 'p'));
    Tag_Sbix : constant Tags.Table_Tag := Tags.Table_Tag (Tags.Make ('s', 'b', 'i', 'x'));
+   Tag_SVG : constant Tags.Table_Tag := Tags.Table_Tag (Tags.Make ('S', 'V', 'G', ' '));
    Tag_Vhea : constant Tags.Table_Tag := Tags.Table_Tag (Tags.Make ('v', 'h', 'e', 'a'));
    Tag_Vmtx : constant Tags.Table_Tag := Tags.Table_Tag (Tags.Make ('v', 'm', 't', 'x'));
    Checksum_Adjustment_Target : constant Interfaces.Unsigned_32 := 16#B1B0_AFBA#;
@@ -676,7 +677,9 @@ package body Shaping.Subsetting is
          Add_Dependency (Tags.Table_GPOS, Tags.Table_GDEF);
          Add_Dependency (Tag_COLR, Tag_CPAL);
          Add_Dependency (Tag_CBDT, Tag_CBLC);
+         Add_Dependency (Tag_CBLC, Tag_Maxp);
          Add_Dependency (Tag_Sbix, Tag_Maxp);
+         Add_Dependency (Tag_SVG, Tag_Maxp);
          Add_Dependency (Tag_CFF, Tag_Maxp);
          Add_Dependency (Tag_CFF2, Tag_Maxp);
 
@@ -1199,7 +1202,9 @@ package body Shaping.Subsetting is
       Add_Table_Edge (Tags.Table_GPOS, Tags.Table_GDEF);
       Add_Table_Edge (Tag_COLR, Tag_CPAL);
       Add_Table_Edge (Tag_CBDT, Tag_CBLC);
+      Add_Table_Edge (Tag_CBLC, Tag_Maxp);
       Add_Table_Edge (Tag_Sbix, Tag_Maxp);
+      Add_Table_Edge (Tag_SVG, Tag_Maxp);
       Add_Table_Edge (Tag_CFF, Tag_Maxp);
       Add_Table_Edge (Tag_CFF2, Tag_Maxp);
 

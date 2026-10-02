@@ -14509,6 +14509,122 @@ begin
       Updated_Request : Shaping.Subsetting.Subset_Request;
       Workspace : Shaping.Subsetting.Subset_Workspace;
       Result : Shaping.Subsetting.Subset_Result;
+      Edge : Shaping.Subsetting.Closure_Edge;
+      CBLC_Tag : constant Shaping.Tags.Table_Tag :=
+        Shaping.Tags.Table_Tag (Shaping.Tags.Make ('C', 'B', 'L', 'C'));
+      Maxp_Tag : constant Shaping.Tags.Table_Tag :=
+        Shaping.Tags.Table_Tag (Shaping.Tags.Make ('m', 'a', 'x', 'p'));
+   begin
+      Status :=
+        Shaping.Internal.Synthetic_SFNT.Build_Two_Tables
+          (Output => Dependency_Table_Data'Unchecked_Access,
+           First_Tag => 16#4342_4C43#,
+           First_Payload => Payload,
+           Second_Tag => 16#6D61_7870#,
+           Second_Payload => Other_Payload,
+           Duplicate_Tag => False,
+           Overlap_Tables => False,
+           Written => Written);
+      Assert (Shaping.Results.Is_Success (Status), "cblc-dependency sfnt builds");
+
+      Status := Shaping.Faces.From_Owned_Bytes (Dependency_Table_Data'Unchecked_Access, Face);
+      Assert (Shaping.Results.Is_Success (Status), "cblc-dependency face validates");
+      Status := Shaping.Subsetting.Include_Table (Request, CBLC_Tag, Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "cblc dependency request includes table");
+      Request := Updated_Request;
+      Status :=
+        Shaping.Subsetting.Subset_To_SFNT
+          (Source => Face,
+           Request => Request,
+           Workspace => Workspace,
+           Output => Subset_Output'Unchecked_Access,
+           Result => Result);
+      Assert (Shaping.Results.Is_Success (Status), "cblc dependency subset succeeds");
+      Assert (Shaping.Subsetting.Retained_Table_Count (Result) = 2,
+              "cblc dependency retains two tables");
+      Assert (Shaping.Subsetting.Retained_Table (Result, 1) = CBLC_Tag,
+              "cblc dependency direct table");
+      Assert (Shaping.Subsetting.Retained_Table (Result, 2) = Maxp_Tag,
+              "cblc dependency maxp table");
+      Assert
+        (Shaping.Subsetting.Retained_Table_Reason (Result, 2)
+         = Shaping.Subsetting.Transitively_Required,
+         "cblc dependency maxp reason");
+      Assert (Shaping.Subsetting.Closure_Edge_Count (Result) = 1,
+              "cblc dependency closure edge count");
+      Edge := Shaping.Subsetting.Closure_Graph_Edge (Result, 1);
+      Assert (Edge.From.Identifier = 16#4342_4C43#,
+              "cblc dependency edge from cblc");
+      Assert (Edge.To.Identifier = 16#6D61_7870#,
+              "cblc dependency edge to maxp");
+   end;
+
+   declare
+      Request : Shaping.Subsetting.Subset_Request :=
+        Shaping.Subsetting.With_Table_Retention
+          (Shaping.Subsetting.Defaults,
+           Shaping.Subsetting.Retain_Requested_Tables);
+      Updated_Request : Shaping.Subsetting.Subset_Request;
+      Workspace : Shaping.Subsetting.Subset_Workspace;
+      Result : Shaping.Subsetting.Subset_Result;
+      Edge : Shaping.Subsetting.Closure_Edge;
+      SVG_Tag : constant Shaping.Tags.Table_Tag :=
+        Shaping.Tags.Table_Tag (Shaping.Tags.Make ('S', 'V', 'G', ' '));
+      Maxp_Tag : constant Shaping.Tags.Table_Tag :=
+        Shaping.Tags.Table_Tag (Shaping.Tags.Make ('m', 'a', 'x', 'p'));
+   begin
+      Status :=
+        Shaping.Internal.Synthetic_SFNT.Build_Two_Tables
+          (Output => Dependency_Table_Data'Unchecked_Access,
+           First_Tag => 16#5356_4720#,
+           First_Payload => Payload,
+           Second_Tag => 16#6D61_7870#,
+           Second_Payload => Other_Payload,
+           Duplicate_Tag => False,
+           Overlap_Tables => False,
+           Written => Written);
+      Assert (Shaping.Results.Is_Success (Status), "svg-dependency sfnt builds");
+
+      Status := Shaping.Faces.From_Owned_Bytes (Dependency_Table_Data'Unchecked_Access, Face);
+      Assert (Shaping.Results.Is_Success (Status), "svg-dependency face validates");
+      Status := Shaping.Subsetting.Include_Table (Request, SVG_Tag, Updated_Request);
+      Assert (Shaping.Results.Is_Success (Status), "svg dependency request includes table");
+      Request := Updated_Request;
+      Status :=
+        Shaping.Subsetting.Subset_To_SFNT
+          (Source => Face,
+           Request => Request,
+           Workspace => Workspace,
+           Output => Subset_Output'Unchecked_Access,
+           Result => Result);
+      Assert (Shaping.Results.Is_Success (Status), "svg dependency subset succeeds");
+      Assert (Shaping.Subsetting.Retained_Table_Count (Result) = 2,
+              "svg dependency retains two tables");
+      Assert (Shaping.Subsetting.Retained_Table (Result, 1) = SVG_Tag,
+              "svg dependency direct table");
+      Assert (Shaping.Subsetting.Retained_Table (Result, 2) = Maxp_Tag,
+              "svg dependency maxp table");
+      Assert
+        (Shaping.Subsetting.Retained_Table_Reason (Result, 2)
+         = Shaping.Subsetting.Transitively_Required,
+         "svg dependency maxp reason");
+      Assert (Shaping.Subsetting.Closure_Edge_Count (Result) = 1,
+              "svg dependency closure edge count");
+      Edge := Shaping.Subsetting.Closure_Graph_Edge (Result, 1);
+      Assert (Edge.From.Identifier = 16#5356_4720#,
+              "svg dependency edge from svg");
+      Assert (Edge.To.Identifier = 16#6D61_7870#,
+              "svg dependency edge to maxp");
+   end;
+
+   declare
+      Request : Shaping.Subsetting.Subset_Request :=
+        Shaping.Subsetting.With_Table_Retention
+          (Shaping.Subsetting.Defaults,
+           Shaping.Subsetting.Retain_Requested_Tables);
+      Updated_Request : Shaping.Subsetting.Subset_Request;
+      Workspace : Shaping.Subsetting.Subset_Workspace;
+      Result : Shaping.Subsetting.Subset_Result;
       Subset_Face : Shaping.Faces.Face;
       Edge : Shaping.Subsetting.Closure_Edge;
       Dependency_Result : Shaping.Subsetting.Explicit_Dependency;
