@@ -1,0 +1,81 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# shaping builds against its path-pinned sibling crates (zlib, cryptolib,
+# project_tools and i18n with i18n's own data-regeneration chain), checked out
+# next to it. The job builds the library and every subordinate crate, runs the
+# AUnit suite from the repository root (it reads definitions/), the tool's
+# smoke and release-check gates, and the example, benchmark and conformance
+# programs.
+
+jobs:
+  linux:
+    name: Linux checks
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out shaping
+        uses: actions/checkout@v7
+        with: { path: shaping }
+      - name: Check out sibling crates (transitive pin closure)
+        uses: bracke/project_tools/.github/actions/checkout-ada-siblings@main
+        with:
+          root: shaping
+      - name: Set up Alire
+        uses: alire-project/setup-alire@v6
+        with:
+          toolchain: gnat_native=15.2.1 gprbuild
+      - name: Raise Alire solver timeout so slow runners get a complete solution
+        run: alr settings --global --set solver.timeout 600
+      - name: Update the package index
+        run: sudo apt-get update
+      - name: Install system libraries
+        # OpenSSL for httpclient, which i18n's pre-build data download links.
+        run: sudo apt-get install -y --no-install-recommends libssl-dev
+
+      - name: Build shaping
+        working-directory: shaping
+        run: alr --non-interactive build
+      - name: Build the test crate
+        working-directory: shaping/tests
+        run: alr --non-interactive build
+      - name: Build the tools
+        working-directory: shaping/tools
+        run: alr --non-interactive build
+      - name: Build the examples
+        working-directory: shaping/examples
+        run: alr --non-interactive build
+      - name: Build the benchmarks
+        working-directory: shaping/benchmarks
+        run: alr --non-interactive build
+      - name: Build the conformance runner
+        working-directory: shaping/conformance
+        run: alr --non-interactive build
+
+      - name: AUnit suite
+        working-directory: shaping
+        run: tests/bin/shaping_tests
+      - name: Tool smoke
+        working-directory: shaping
+        run: tools/bin/shaping_tool smoke
+      - name: Release check
+        working-directory: shaping
+        run: tools/bin/shaping_tool release-check
+      - name: Example basic_shaping
+        working-directory: shaping
+        run: examples/bin/basic_shaping
+      - name: Example color_inspection
+        working-directory: shaping
+        run: examples/bin/color_inspection
+      - name: Example variation_inspection
+        working-directory: shaping
+        run: examples/bin/variation_inspection
+      - name: Benchmark runner
+        working-directory: shaping
+        run: benchmarks/bin/benchmark_runner
+      - name: Conformance runner
+        working-directory: shaping
+        run: conformance/bin/conformance_runner

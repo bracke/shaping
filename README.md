@@ -1,5 +1,7 @@
 # shaping
 
+[![ci](https://github.com/bracke/shaping/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bracke/shaping/actions/workflows/ci.yml)
+
 `shaping` is an Ada 2022 text-shaping and font-subsetting library intended to
 provide a practical Ada-native replacement for HarfBuzz in desktop and server
 applications.
