@@ -792,17 +792,23 @@ package body Shaping.Shaping is
       Y_Advance : Design_Units;
       X_Position : Position_Value;
       Y_Position : Position_Value;
-      use type Scripts.Script_ID;
       use type Tags.Feature_Tag;
       use type Features.Feature_Value;
       Malformed, Exhausted : exception;
       View : Faces.Table_View;
-      Tables : array (1 .. 64) of Natural;
+      --  A ligature substitution subtable and the feature that selected its lookup.
+      type Ligature_Table is record
+         Offset : Natural := 0;
+         Feature : Tags.Feature_Tag;
+      end record;
+      Tables : array (1 .. 64) of Ligature_Table;
       Table_Count, Glyph_Count : Natural := 0;
-      Liga : constant Tags.Feature_Tag := Tags.Feature_Tag (Tags.Make ('l', 'i', 'g', 'a'));
+      Liga : constant Tags.Feature_Tag := Tags.Feature_Liga;
+      Clig : constant Tags.Feature_Tag := Tags.Feature_Tag (Tags.Make ('c', 'l', 'i', 'g'));
+      Rlig : constant Tags.Feature_Tag := Tags.Feature_Rlig;
 
       function Read (Offset : Natural) return Natural;
-      function Enabled (Cluster : Cluster_ID) return Boolean;
+      function Enabled (Feature : Tags.Feature_Tag; Cluster : Cluster_ID) return Boolean;
       procedure Prepare;
       function Coverage (Base : Natural) return Integer;
       procedure Substitute;
@@ -818,32 +824,92 @@ package body Shaping.Shaping is
          return Value;
       end Read;
 
-      function Enabled (Cluster : Cluster_ID) return Boolean is
+      --  Whether a ligature feature applies to a cluster: the last setting
+      --  covering it, else on for required ligatures and off for the others.
+      function Enabled (Feature : Tags.Feature_Tag; Cluster : Cluster_ID) return Boolean is
       begin
          for I in reverse 1 .. Features.Count (Effective_Features) loop
-            if Features.Tag_At (Effective_Features, I) = Liga
+            if Features.Tag_At (Effective_Features, I) = Feature
               and then Cluster in Features.First_Cluster_At (Effective_Features, I)
                 .. Features.Last_Cluster_At (Effective_Features, I)
             then
                return Features.Value_At (Effective_Features, I) > 0;
             end if;
          end loop;
-         return False;
+         return Feature = Rlig;
       end Enabled;
 
-      --  Resolve the default Latin language system once per run. Only unflagged
-      --  type 4 lookups can be applied without mark filtering or GDEF.
+      --  The OpenType script tag of the run's script, as two 16-bit halves.
+      function Script_Tag return String is
+        (case Properties.Script is
+            when Scripts.Latin_Script => "latn", when Scripts.Greek_Script => "grek",
+            when Scripts.Cyrillic_Script => "cyrl", when Scripts.Arabic_Script => "arab",
+            when Scripts.Hebrew_Script => "hebr", when Scripts.Devanagari_Script => "dev2",
+            when Scripts.Bengali_Script => "bng2", when Scripts.Gurmukhi_Script => "gur2",
+            when Scripts.Gujarati_Script => "gjr2", when Scripts.Oriya_Script => "ory2",
+            when Scripts.Tamil_Script => "tml2", when Scripts.Telugu_Script => "tel2",
+            when Scripts.Kannada_Script => "knd2", when Scripts.Malayalam_Script => "mlm2",
+            when Scripts.Sinhala_Script => "sinh", when Scripts.Thai_Script => "thai",
+            when Scripts.Lao_Script => "lao ", when Scripts.Tibetan_Script => "tibt",
+            when Scripts.Hangul_Script => "hang", when Scripts.Khmer_Script => "khmr",
+            when Scripts.Myanmar_Script => "mym2", when Scripts.Mongolian_Script => "mong",
+            when Scripts.Syriac_Script => "syrc", when others => "DFLT");
+
+      --  Resolve the default language system of the run's script once per
+      --  run: its script record, else DFLT, else latn. Only unflagged type 4
+      --  lookups, also behind Extension lookups, can be applied without mark
+      --  filtering or GDEF. The liga, clig and rlig lookups apply together in
+      --  lookup list order.
       procedure Prepare is
          Info : Faces.Table_Info;
          Scripts_At, Features_At, Lookups_At, Script, Lang, Feature, Lookup, Index, P : Natural;
          Requested : Boolean := False;
+         type Selected_Lookup is record
+            Index : Natural := 0;
+            Feature : Tags.Feature_Tag;
+         end record;
+         Selected : array (1 .. 64) of Selected_Lookup;
+         Ligature_Features : constant array (1 .. 3) of Tags.Feature_Tag := [Liga, Rlig, Clig];
+         Selected_Count : Natural := 0;
+         function Tag_At (Offset : Natural; Tag : String) return Boolean is
+           (Read (Offset) = Character'Pos (Tag (Tag'First)) * 256 + Character'Pos (Tag (Tag'First + 1))
+            and then Read (Offset + 2) = Character'Pos (Tag (Tag'First + 2)) * 256 + Character'Pos (Tag (Tag'Last)));
+         function Find_Script (Tag : String) return Natural;
+         procedure Select_Lookup (Lookup_Index : Natural; Tag : Tags.Feature_Tag);
+         function Find_Script (Tag : String) return Natural is
+         begin
+            for I in 0 .. Read (Scripts_At) - 1 loop
+               if Tag_At (Scripts_At + 2 + 6 * I, Tag) then
+                  return Scripts_At + Read (Scripts_At + 2 + 6 * I + 4);
+               end if;
+            end loop;
+            return 0;
+         end Find_Script;
+         procedure Select_Lookup (Lookup_Index : Natural; Tag : Tags.Feature_Tag) is
+            Position : Positive := Selected_Count + 1;
+         begin
+            for I in 1 .. Selected_Count loop
+               if Selected (I).Index = Lookup_Index then
+                  return;
+               elsif Selected (I).Index > Lookup_Index then
+                  Position := Natural'Min (Position, I);
+               end if;
+            end loop;
+            if Selected_Count = Selected'Length then
+               raise Exhausted;
+            end if;
+            Selected (Position + 1 .. Selected_Count + 1) := Selected (Position .. Selected_Count);
+            Selected (Position) := (Lookup_Index, Tag);
+            Selected_Count := Selected_Count + 1;
+         end Select_Lookup;
       begin
          for I in 1 .. Features.Count (Effective_Features) loop
             Requested := Requested or else
-              (Features.Tag_At (Effective_Features, I) = Liga and then Features.Value_At (Effective_Features, I) > 0);
+              (Features.Tag_At (Effective_Features, I) in Liga | Clig
+               and then Features.Value_At (Effective_Features, I) > 0);
          end loop;
-         if not Requested or else Properties.Script /= Scripts.Latin_Script
-           or else Properties.Text_Direction /= Left_To_Right or else Scalar_Count < 2
+         Requested := Requested or else Enabled (Rlig, Scalar_Clusters (1));
+         if not Requested or else Properties.Text_Direction /= Left_To_Right or else Scalar_Count < 2
            or else not Results.Is_Success
              (Faces.Find_Table (Fonts.Source_Face (Font), Fonts.Face_Number (Font),
                                 Tags.Table_Tag (Tags.Make ('G', 'S', 'U', 'B')), Info))
@@ -861,42 +927,62 @@ package body Shaping.Shaping is
          Scripts_At := Read (4);
          Features_At := Read (6);
          Lookups_At := Read (8);
-         for I in 0 .. Read (Scripts_At) - 1 loop
-            P := Scripts_At + 2 + 6 * I;
-            if Read (P) = 16#6C61# and then Read (P + 2) = 16#746E# then
-               Script := Scripts_At + Read (P + 4);
-               Lang := Script + Read (Script);
-               if Lang = Script then
-                  return;
+         Script := Find_Script (Script_Tag);
+         if Script = 0 then
+            Script := Find_Script ("DFLT");
+         end if;
+         if Script = 0 then
+            Script := Find_Script ("latn");
+         end if;
+         if Script = 0 or else Read (Script) = 0 then
+            return;
+         end if;
+         Lang := Script + Read (Script);
+         for J in 0 .. Read (Lang + 4) - 1 loop
+            Index := Read (Lang + 6 + 2 * J);
+            if Index >= Read (Features_At) then
+               raise Malformed;
+            end if;
+            P := Features_At + 2 + 6 * Index;
+            for Tag of Ligature_Features loop
+               if Read (P) = Natural (Tag (1)) * 256 + Natural (Tag (2))
+                 and then Read (P + 2) = Natural (Tag (3)) * 256 + Natural (Tag (4))
+               then
+                  Feature := Features_At + Read (P + 4);
+                  for K in 0 .. Read (Feature + 2) - 1 loop
+                     Index := Read (Feature + 4 + 2 * K);
+                     if Index >= Read (Lookups_At) then
+                        raise Malformed;
+                     end if;
+                     Select_Lookup (Index, Tag);
+                  end loop;
                end if;
-               for J in 0 .. Read (Lang + 4) - 1 loop
-                  Index := Read (Lang + 6 + 2 * J);
-                  if Index >= Read (Features_At) then
-                     raise Malformed;
+            end loop;
+         end loop;
+         for Chosen of Selected (1 .. Selected_Count) loop
+            Lookup := Lookups_At + Read (Lookups_At + 2 + 2 * Chosen.Index);
+            if Read (Lookup) in 4 | 7 and then Read (Lookup + 2) = 0 then
+               for L in 0 .. Read (Lookup + 4) - 1 loop
+                  P := Lookup + Read (Lookup + 6 + 2 * L);
+                  if Read (Lookup) = 7 then
+                     --  ExtensionSubstFormat1: the type it wraps and a 32-bit offset from P.
+                     if Read (P) /= 1 then
+                        raise Malformed;
+                     end if;
+                     if Read (P + 2) = 4 then
+                        P := P + Read (P + 4) * 65_536 + Read (P + 6);
+                     else
+                        P := 0;
+                     end if;
                   end if;
-                  P := Features_At + 2 + 6 * Index;
-                  if Read (P) = 16#6C69# and then Read (P + 2) = 16#6761# then
-                     Feature := Features_At + Read (P + 4);
-                     for K in 0 .. Read (Feature + 2) - 1 loop
-                        Index := Read (Feature + 4 + 2 * K);
-                        if Index >= Read (Lookups_At) then
-                           raise Malformed;
-                        end if;
-                        Lookup := Lookups_At + Read (Lookups_At + 2 + 2 * Index);
-                        if Read (Lookup) = 4 and then Read (Lookup + 2) = 0 then
-                           for L in 0 .. Read (Lookup + 4) - 1 loop
-                              if Table_Count = Tables'Length then
-                                 raise Exhausted;
-                              end if;
-                              Table_Count := Table_Count + 1;
-                              Tables (Table_Count) := Lookup + Read (Lookup + 6 + 2 * L);
-                           end loop;
-                        end if;
-                     end loop;
-                     return;
+                  if P /= 0 then
+                     if Table_Count = Tables'Length then
+                        raise Exhausted;
+                     end if;
+                     Table_Count := Table_Count + 1;
+                     Tables (Table_Count) := (P, Chosen.Feature);
                   end if;
                end loop;
-               return;
             end if;
          end loop;
       end Prepare;
@@ -933,13 +1019,14 @@ package body Shaping.Shaping is
          Other : Glyph_ID;
          Match : Boolean;
       begin
-         if Table_Count = 0 or else Is_Missing or else Variation_Mapped or else Scalar_Index = Scalar_Count
-           or else not Enabled (Scalar_Clusters (Scalar_Index))
-         then
+         if Table_Count = 0 or else Is_Missing or else Variation_Mapped or else Scalar_Index = Scalar_Count then
             return;
          end if;
          for T in 1 .. Table_Count loop
-            Base := Tables (T);
+            if not Enabled (Tables (T).Feature, Scalar_Clusters (Scalar_Index)) then
+               goto Next_Table;
+            end if;
+            Base := Tables (T).Offset;
             if Read (Base) /= 1 then
                raise Malformed;
             end if;
@@ -956,7 +1043,7 @@ package body Shaping.Shaping is
                   elsif Length <= Scalar_Count - Scalar_Index + 1 then
                      Match := True;
                      for J in 1 .. Length - 1 loop
-                        if not Enabled (Scalar_Clusters (Scalar_Index + J))
+                        if not Enabled (Tables (T).Feature, Scalar_Clusters (Scalar_Index + J))
                           or else Fonts.Map_Nominal_Glyph (Font, Scalars (Scalar_Index + J), Other) /= Fonts.Mapped
                           or else Other /= Glyph_ID (Read (Candidate + 2 + 2 * J))
                         then
@@ -976,6 +1063,7 @@ package body Shaping.Shaping is
                   end if;
                end loop;
             end if;
+            <<Next_Table>>
          end loop;
       end Substitute;
    begin
