@@ -1,3 +1,4 @@
+with "../../zlib/zlib.gpr";
 with "../../cryptolib/cryptolib.gpr";
 
 project Shaping_Tools is
