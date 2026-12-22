@@ -234,6 +234,8 @@ is
    --  @param Output Caller-owned glyph output storage.
    --  @param Count Number of glyphs written on success.
    --  @return Success or structured failure.
+   --  @param Compute_Advances Set False for substitution only when the caller
+   --  measures glyphs separately. Both output advances are then zero.
    function Shape_Bounded
      (Font       : Fonts.Font;
       Input_Text : Text.Text_View;
@@ -242,7 +244,8 @@ is
       Options    : Shape_Options;
       Workspace  : in out Buffers.Shape_Workspace;
       Output     : in out Shape_Results.Glyph_Array;
-      Count      : out Natural) return Results.Status
+      Count      : out Natural;
+      Compute_Advances : Boolean := True) return Results.Status
       with SPARK_Mode => Off;
 
 private

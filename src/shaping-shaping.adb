@@ -6,6 +6,7 @@ with Shaping.Diagnostics;
 with Shaping.Errors;
 with Shaping.Faces.Fingerprints;
 with Shaping.Glyphs;
+with Shaping.Scripts;
 with Shaping.Tags;
 with Shaping.Unicode;
 with Shaping.Internal.Glyph_Buffers;
@@ -768,7 +769,8 @@ package body Shaping.Shaping is
       Options    : Shape_Options;
       Workspace  : in out Buffers.Shape_Workspace;
       Output     : in out Shape_Results.Glyph_Array;
-      Count      : out Natural) return Results.Status
+      Count      : out Natural;
+      Compute_Advances : Boolean := True) return Results.Status
    is
       Scalars : Code_Point_Array (1 .. Max_Input_Scalars);
       Scalar_Clusters : Cluster_ID_Array (1 .. Max_Input_Scalars);
@@ -790,6 +792,192 @@ package body Shaping.Shaping is
       Y_Advance : Design_Units;
       X_Position : Position_Value;
       Y_Position : Position_Value;
+      use type Scripts.Script_ID;
+      use type Tags.Feature_Tag;
+      use type Features.Feature_Value;
+      Malformed, Exhausted : exception;
+      View : Faces.Table_View;
+      Tables : array (1 .. 64) of Natural;
+      Table_Count, Glyph_Count : Natural := 0;
+      Liga : constant Tags.Feature_Tag := Tags.Feature_Tag (Tags.Make ('l', 'i', 'g', 'a'));
+
+      function Read (Offset : Natural) return Natural;
+      function Enabled (Cluster : Cluster_ID) return Boolean;
+      procedure Prepare;
+      function Coverage (Base : Natural) return Integer;
+      procedure Substitute;
+
+      function Read (Offset : Natural) return Natural is
+         Value : Natural;
+      begin
+         if not Results.Is_Success (Internal.Operation_Budgets.Consume (Budget)) then
+            raise Exhausted;
+         elsif not Results.Is_Success (Faces.Read_U16_BE (View, Table_Offset (Offset), Value)) then
+            raise Malformed;
+         end if;
+         return Value;
+      end Read;
+
+      function Enabled (Cluster : Cluster_ID) return Boolean is
+      begin
+         for I in reverse 1 .. Features.Count (Effective_Features) loop
+            if Features.Tag_At (Effective_Features, I) = Liga
+              and then Cluster in Features.First_Cluster_At (Effective_Features, I)
+                .. Features.Last_Cluster_At (Effective_Features, I)
+            then
+               return Features.Value_At (Effective_Features, I) > 0;
+            end if;
+         end loop;
+         return False;
+      end Enabled;
+
+      --  Resolve the default Latin language system once per run. Only unflagged
+      --  type 4 lookups can be applied without mark filtering or GDEF.
+      procedure Prepare is
+         Info : Faces.Table_Info;
+         Scripts_At, Features_At, Lookups_At, Script, Lang, Feature, Lookup, Index, P : Natural;
+         Requested : Boolean := False;
+      begin
+         for I in 1 .. Features.Count (Effective_Features) loop
+            Requested := Requested or else
+              (Features.Tag_At (Effective_Features, I) = Liga and then Features.Value_At (Effective_Features, I) > 0);
+         end loop;
+         if not Requested or else Properties.Script /= Scripts.Latin_Script
+           or else Properties.Text_Direction /= Left_To_Right or else Scalar_Count < 2
+           or else not Results.Is_Success
+             (Faces.Find_Table (Fonts.Source_Face (Font), Fonts.Face_Number (Font),
+                                Tags.Table_Tag (Tags.Make ('G', 'S', 'U', 'B')), Info))
+         then
+            return;
+         end if;
+         if not Results.Is_Success (Faces.Table_Data (Fonts.Source_Face (Font), Info, View))
+           or else not Results.Is_Success (Fonts.Glyph_Count (Font, Glyph_Count))
+         then
+            raise Malformed;
+         end if;
+         if Read (0) /= 1 then
+            return;
+         end if;
+         Scripts_At := Read (4);
+         Features_At := Read (6);
+         Lookups_At := Read (8);
+         for I in 0 .. Read (Scripts_At) - 1 loop
+            P := Scripts_At + 2 + 6 * I;
+            if Read (P) = 16#6C61# and then Read (P + 2) = 16#746E# then
+               Script := Scripts_At + Read (P + 4);
+               Lang := Script + Read (Script);
+               if Lang = Script then
+                  return;
+               end if;
+               for J in 0 .. Read (Lang + 4) - 1 loop
+                  Index := Read (Lang + 6 + 2 * J);
+                  if Index >= Read (Features_At) then
+                     raise Malformed;
+                  end if;
+                  P := Features_At + 2 + 6 * Index;
+                  if Read (P) = 16#6C69# and then Read (P + 2) = 16#6761# then
+                     Feature := Features_At + Read (P + 4);
+                     for K in 0 .. Read (Feature + 2) - 1 loop
+                        Index := Read (Feature + 4 + 2 * K);
+                        if Index >= Read (Lookups_At) then
+                           raise Malformed;
+                        end if;
+                        Lookup := Lookups_At + Read (Lookups_At + 2 + 2 * Index);
+                        if Read (Lookup) = 4 and then Read (Lookup + 2) = 0 then
+                           for L in 0 .. Read (Lookup + 4) - 1 loop
+                              if Table_Count = Tables'Length then
+                                 raise Exhausted;
+                              end if;
+                              Table_Count := Table_Count + 1;
+                              Tables (Table_Count) := Lookup + Read (Lookup + 6 + 2 * L);
+                           end loop;
+                        end if;
+                     end loop;
+                     return;
+                  end if;
+               end loop;
+               return;
+            end if;
+         end loop;
+      end Prepare;
+
+      function Coverage (Base : Natural) return Integer is
+         Format : constant Natural := Read (Base);
+         Low : Natural := 0;
+         High : Natural := Read (Base + 2);
+         Mid, P, First, Last : Natural;
+         ID : constant Natural := Natural (Glyph_ID_Value);
+      begin
+         if Format not in 1 .. 2 then
+            raise Malformed;
+         end if;
+         while Low < High loop
+            Mid := (High + Low) / 2;
+            P := Base + 4 + Mid * (if Format = 1 then 2 else 6);
+            First := Read (P);
+            Last := (if Format = 1 then First else Read (P + 2));
+            if ID < First then
+               High := Mid;
+            elsif ID > Last then
+               Low := Mid + 1;
+            else
+               return (if Format = 1 then Mid else Read (P + 4) + ID - First);
+            end if;
+         end loop;
+         return -1;
+      end Coverage;
+
+      procedure Substitute is
+         Base, Group, Candidate, Length, ID : Natural;
+         Index : Integer;
+         Other : Glyph_ID;
+         Match : Boolean;
+      begin
+         if Table_Count = 0 or else Is_Missing or else Variation_Mapped or else Scalar_Index = Scalar_Count
+           or else not Enabled (Scalar_Clusters (Scalar_Index))
+         then
+            return;
+         end if;
+         for T in 1 .. Table_Count loop
+            Base := Tables (T);
+            if Read (Base) /= 1 then
+               raise Malformed;
+            end if;
+            Index := Coverage (Base + Read (Base + 2));
+            if Index >= Read (Base + 4) then
+               raise Malformed;
+            elsif Index >= 0 then
+               Group := Base + Read (Base + 6 + 2 * Index);
+               for K in 0 .. Read (Group) - 1 loop
+                  Candidate := Group + Read (Group + 2 + 2 * K);
+                  Length := Read (Candidate + 2);
+                  if Length < 2 then
+                     raise Malformed;
+                  elsif Length <= Scalar_Count - Scalar_Index + 1 then
+                     Match := True;
+                     for J in 1 .. Length - 1 loop
+                        if not Enabled (Scalar_Clusters (Scalar_Index + J))
+                          or else Fonts.Map_Nominal_Glyph (Font, Scalars (Scalar_Index + J), Other) /= Fonts.Mapped
+                          or else Other /= Glyph_ID (Read (Candidate + 2 + 2 * J))
+                        then
+                           Match := False;
+                           exit;
+                        end if;
+                     end loop;
+                     if Match then
+                        ID := Read (Candidate);
+                        if ID = 0 or else ID >= Glyph_Count then
+                           raise Malformed;
+                        end if;
+                        Glyph_ID_Value := Glyph_ID (ID);
+                        Last_Source_Index := Source_Index (Scalar_Index + Length - 1);
+                        return;
+                     end if;
+                  end if;
+               end loop;
+            end if;
+         end loop;
+      end Substitute;
    begin
       Count := 0;
       Buffers.Reset (Workspace);
@@ -896,6 +1084,7 @@ package body Shaping.Shaping is
          end if;
       end if;
 
+      Prepare;
       Scalar_Index := 1;
       while Scalar_Index <= Scalar_Count loop
          if Options.Cancellation /= null
@@ -949,9 +1138,10 @@ package body Shaping.Shaping is
             end if;
          end;
 
+         Substitute;
          X_Advance := 0;
          Y_Advance := 0;
-         if not Is_Missing then
+         if Compute_Advances and then not Is_Missing then
             case Properties.Text_Direction is
                when Left_To_Right | Right_To_Left =>
                   Status := Fonts.Horizontal_Advance (Font, Glyph_ID_Value, X_Advance);
@@ -1001,11 +1191,7 @@ package body Shaping.Shaping is
             return Status;
          end if;
 
-         if Variation_Mapped then
-            Scalar_Index := Scalar_Index + 2;
-         else
-            Scalar_Index := Scalar_Index + 1;
-         end if;
+         Scalar_Index := Natural (Last_Source_Index) + 1;
       end loop;
 
       Count := Internal.Glyph_Buffers.Length (Glyph_Buffer);
@@ -1025,5 +1211,12 @@ package body Shaping.Shaping is
       end case;
 
       return Results.Success;
+   exception
+      when Exhausted =>
+         Count := 0;
+         return Results.Failure (Errors.Resource_Limit_Exceeded);
+      when Malformed =>
+         Count := 0;
+         return Results.Failure (Errors.Malformed_Font);
    end Shape_Bounded;
 end Shaping.Shaping;
