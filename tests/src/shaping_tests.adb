@@ -1,5 +1,6 @@
 with Ada.Directories;
 with Shaping_Ligature_Tests;
+with Shaping_Indic_Tests;
 with Ada.Text_IO;
 
 with AUnit.Assertions;
@@ -14989,4 +14990,5 @@ begin
            "duplicate ttc face offsets fail");
    Assert (not Shaping.Faces.Is_Valid (Face), "failed ttc output is invalid");
    Shaping_Ligature_Tests;
+   Shaping_Indic_Tests;
 end Shaping_Tests;

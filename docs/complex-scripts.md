@@ -55,9 +55,39 @@ generated Unicode data is available.  Later generated definitions will expand
 coverage and state-machine transitions without changing the shared executor
 contract.
 
+## Indic Shaping
+
+`Shaping.Indic.Shape` shapes runs of the nine scripts of Unicode's
+ISCII-derived blocks, Devanagari to Malayalam, after the OpenType Indic model
+as HarfBuzz and Uniscribe apply it:
+
+* split matras and nukta forms are decomposed;
+* text is split into consonant, vowel and other syllables, and a mark without
+  a base is shaped on a dotted circle when the font maps U+25CC;
+* in each consonant syllable the base consonant is found from the end,
+  skipping consonants the font gives a below-base or post-base form (blwf,
+  pstf); a leading Ra and virama the font forms into a reph (rphf) and any
+  pre-base matra are moved before the others;
+* the basic features apply in order, each under the glyphs' positions: locl,
+  ccmp, nukt, akhn, rphf (the reph), rkrf, blwf, abvf (after the base; blwf
+  also before it except in Telugu and Kannada), half (before the base, not
+  before a ZWNJ), pstf, vatu, cjct;
+* final reordering moves the pre-base matra after the last virama left
+  standing before the base and the reph to the script's place for it;
+* pres, abvs, blws, psts, haln, then calt, clig, liga and rclt apply.
+
+The script record is the script's version 2 tag (dev2, bng2, ...), else its
+original tag, else DFLT. GSUB lookups of types 1 to 7 apply, with GDEF glyph
+classes, mark attachment classes and mark filtering sets for the lookup flags.
+Each syllable is one cluster, at its first scalar. Positioning is left to the
+caller.
+
+Not done: the pre-base reordering Ra (pref) of Malayalam and Telugu, the
+Malayalam dot reph, the old-specification virama reordering, the init
+feature, Sinhala, and the Universal Shaping Engine scripts.
+
 ## Current Scope
 
-This stage does not yet perform matra reordering, joining-form substitution,
-syllable segmentation, feature scheduling, dotted-circle insertion, or
-script-specific GSUB/GPOS execution.  Those are the next generated definition
-layers on top of the pipeline and category boundary established here.
+Arabic joining-form substitution and the Universal Shaping Engine are not
+executed yet; they are the next layers on top of the pipeline and category
+boundary established here.
