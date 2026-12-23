@@ -1,6 +1,7 @@
 with Interfaces;
 with Shaping.Errors;
 with Shaping.OpenType_Engine; use Shaping.OpenType_Engine;
+with Shaping.Unicode;
 
 package body Shaping.Indic is
    use type Interfaces.Unsigned_32;
@@ -16,6 +17,8 @@ package body Shaping.Indic is
    Blwf_Mask : constant Mask_Type := 8;
    Abvf_Mask : constant Mask_Type := 16;
    Pstf_Mask : constant Mask_Type := 32;
+   Pref_Mask : constant Mask_Type := 64;
+   Init_Mask : constant Mask_Type := 128;
    function Script_Of (Value : Code_Point) return Scripts.Script_ID is
      (if Value in 16#900# .. 16#DFF#
       then Scripts.Devanagari_Script + Scripts.Script_ID ((Natural (Value) - 16#900#) / 16#80#)
@@ -195,6 +198,14 @@ package body Shaping.Indic is
    function Virama_Of (Script : Scripts.Script_ID) return Code_Point is
      (if Script = Scripts.Sinhala_Script then 16#DCA# else Code_Point (Block (Script) + 16#4D#));
 
+   --  Whether a scalar is a letter, a mark or a format character, which
+   --  continue a word: init applies only at a word's start.
+   function Letter_Or_Mark (Value : Code_Point) return Boolean is
+     (Value in 16#200C# | 16#200D#
+      or else (Value in 16#900# .. 16#DFF# and then (Natural (Value) mod 16#80#) not in 16#64# .. 16#6F#)
+      or else Unicode.Category_Of (Value) in Unicode.Uppercase_Letter | Unicode.Lowercase_Letter
+                                            | Unicode.Other_Letter | Unicode.Nonspacing_Mark | Unicode.Format);
+
    --  Sinhala's split vowel signs, whose first part is always U+0DD9.
    function Is_Sinhala_Split (Value : Code_Point) return Boolean is (Value in 16#DDA# | 16#DDC# .. 16#DDE#);
 
@@ -281,9 +292,9 @@ package body Shaping.Indic is
             end if;
          end loop;
          if Virama /= 0 and then Glyph /= 0 then
-            if Forms ("blwf") then
+            if Forms ("blwf") or else Forms ("vatu") then
                Result := Below_Consonant;
-            elsif Forms ("pstf") then
+            elsif Forms ("pstf") or else Forms ("pref") then
                Result := Post_Consonant;
             end if;
          end if;
@@ -428,6 +439,9 @@ package body Shaping.Indic is
                Limit := Limit + 1;
             end loop;
          end if;
+         --  Without a reph a syllable may have no base: a ZWJ after a
+         --  virama ends the search and asks for the half forms before it.
+         Base := (if Has_Reph then S else E + 1);
          I := E + 1;
          loop
             I := I - 1;
@@ -451,7 +465,7 @@ package body Shaping.Indic is
          if Script = Scripts.Sinhala_Script then
             --  The last consonant not after a ZWJ, which asks for a
             --  subjoined form, is the base; those after it are below it.
-            Base := (if Has_Reph then E + 1 else Limit);
+            Base := (if Has_Reph then S else Limit);
             for K in Limit .. E loop
                if Is_Consonant (K) then
                   exit when Limit < K and then R.Items (K - 1).Cat = ZWJ;
@@ -464,9 +478,9 @@ package body Shaping.Indic is
                end if;
             end loop;
          end if;
-         if Base > E then
+         --  A reph needs another consonant: else Ra is the base.
+         if Has_Reph and then Base = S and then Limit - Base <= 2 then
             Has_Reph := False;
-            Base := S;
          end if;
          for K in S .. E loop
             declare
@@ -494,6 +508,24 @@ package body Shaping.Indic is
                R.Items (K).Pos := Reph_Position;
             end loop;
          end if;
+         --  A post-base consonant owns what stands before it since the last
+         --  consonant or matra, as its virama.
+         declare
+            Last : Positive := Base;
+         begin
+            for K in Base + 1 .. E loop
+               if Is_Consonant (K) then
+                  for J in Last + 1 .. K - 1 loop
+                     if R.Items (J).Pos < Syllable_Modifier then
+                        R.Items (J).Pos := R.Items (K).Pos;
+                     end if;
+                  end loop;
+                  Last := K;
+               elsif R.Items (K).Cat = Matra then
+                  Last := K;
+               end if;
+            end loop;
+         end;
          --  A stable sort by position: only pre-base matras move far.
          for K in S + 1 .. E loop
             declare
@@ -525,6 +557,16 @@ package body Shaping.Indic is
                   It.Mask := It.Mask or Blwf_Mask or Abvf_Mask or Pstf_Mask;
                end if;
             end;
+         end loop;
+         --  The first virama and consonant after the base that the font's
+         --  pref forms, the pre-base-reordering Ra.
+         for K in Base + 1 .. E - 1 loop
+            if Would_Substitute (L, [1 => R.Items (K).Glyph, 2 => R.Items (K + 1).Glyph, others => 0], 2, "pref")
+            then
+               R.Items (K).Mask := R.Items (K).Mask or Pref_Mask;
+               R.Items (K + 1).Mask := R.Items (K + 1).Mask or Pref_Mask;
+               exit;
+            end if;
          end loop;
          --  A ZWNJ keeps the consonant before it from taking its half form.
          for K in S + 1 .. E loop
@@ -647,17 +689,46 @@ package body Shaping.Indic is
                   end if;
                end if;
                Move (S, Target);
+               if S < Base and then Base <= Target then
+                  Base := Base - 1;
+               end if;
             end;
+         end if;
+         --  The pre-base-reordering Ra, if pref formed it, goes before the
+         --  base, after a virama left standing before it.
+         for K in Base + 1 .. (if Base < E then E else 0) loop
+            if (R.Items (K).Mask and Pref_Mask) /= 0 then
+               if R.Items (K).Ligated and then not R.Items (K).Multiplied then
+                  New_Position := Base;
+                  if Script not in Scripts.Malayalam_Script | Scripts.Tamil_Script then
+                     while New_Position > S and then R.Items (New_Position - 1).Cat not in Matra | Halant loop
+                        New_Position := New_Position - 1;
+                     end loop;
+                  end if;
+                  if New_Position > S and then Is_Halant (New_Position - 1) and then New_Position < Finish
+                    and then Is_Joiner (New_Position)
+                  then
+                     New_Position := New_Position + 1;
+                  end if;
+                  Move (K, New_Position);
+               end if;
+               exit;
+            end if;
+         end loop;
+         --  init applies to a pre-base matra that starts a word.
+         if R.Items (S).Pos = Pre_Matra and then (S = 1 or else not Letter_Or_Mark (R.Items (S - 1).Code)) then
+            R.Items (S).Mask := R.Items (S).Mask or Init_Mask;
          end if;
       end Final_Reordering;
 
-      Basic : constant array (1 .. 12) of Feature_Mask :=
+      Basic : constant array (1 .. 13) of Feature_Mask :=
         [("locl", Global_Mask), ("ccmp", Global_Mask), ("nukt", Global_Mask), ("akhn", Global_Mask),
-         ("rphf", Rphf_Mask), ("rkrf", Global_Mask), ("blwf", Blwf_Mask), ("abvf", Abvf_Mask),
-         ("half", Half_Mask), ("pstf", Pstf_Mask), ("vatu", Global_Mask), ("cjct", Global_Mask)];
+         ("rphf", Rphf_Mask), ("rkrf", Global_Mask), ("pref", Pref_Mask), ("blwf", Blwf_Mask),
+         ("abvf", Abvf_Mask), ("half", Half_Mask), ("pstf", Pstf_Mask), ("vatu", Global_Mask),
+         ("cjct", Global_Mask)];
       Presentation : constant Feature_Masks :=
-        [("pres", Global_Mask), ("abvs", Global_Mask), ("blws", Global_Mask), ("psts", Global_Mask),
-         ("haln", Global_Mask)];
+        [("init", Init_Mask), ("pres", Global_Mask), ("abvs", Global_Mask), ("blws", Global_Mask),
+         ("psts", Global_Mask), ("haln", Global_Mask)];
       Common : constant Feature_Masks :=
         [("calt", Global_Mask), ("clig", Global_Mask), ("liga", Global_Mask), ("rclt", Global_Mask)];
       Parts_Of : Parts;

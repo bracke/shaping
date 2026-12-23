@@ -73,13 +73,13 @@ OpenType Indic model as HarfBuzz and Uniscribe apply it:
   (rphf; in Telugu and Sinhala only with a ZWJ after them, which may be part
   of the reph) and any pre-base matra are moved before the others;
 * the basic features apply in order, each under the glyphs' positions: locl,
-  ccmp, nukt, akhn, rphf (the reph), rkrf, blwf, abvf (after the base; blwf
+  ccmp, nukt, akhn, rphf (the reph), rkrf, pref, blwf, abvf (after the base; blwf
   also before it except in Telugu and Kannada), half (before the base, not
   before a ZWNJ), pstf, vatu, cjct;
 * final reordering moves the pre-base matra after the last virama left
   standing before the base and the reph, if it ligated and was not split
   again by a multiple substitution, to the script's place for it;
-* pres, abvs, blws, psts, haln, then calt, clig, liga and rclt apply.
+* init, pres, abvs, blws, psts, haln, then calt, clig, liga and rclt apply.
 
 The script record is the script's version 2 tag (dev2, bng2, ...), else its
 original tag, else DFLT. GSUB lookups of types 1 to 7 apply, with GDEF glyph
@@ -87,14 +87,22 @@ classes, mark attachment classes and mark filtering sets for the lookup flags.
 Each syllable is one cluster, at its first scalar. Positioning is left to the
 caller.
 
-Sinhala is checked against HarfBuzz 8.3 with Noto Sans and Noto Serif
-Sinhala: every consonant with every vowel sign, al-lakuna, the modifiers,
-yansaya, rakaransaya, repaya and touching letters, 647 cases, glyph for
-glyph.
+As HarfBuzz does, a consonant after the base owns the virama before it, a
+ZWJ after a virama ends the base search (the consonants before it take their
+half forms), vatu counts as a below-base form and pref as a post-base one,
+the pre-base-reordering Ra that pref forms moves before the base, and init
+applies to a pre-base matra that starts a word.
 
-Not done: the pre-base reordering Ra (pref) of Malayalam and Telugu, the
-Malayalam dot reph, the old-specification virama reordering, the init
-feature, and the Universal Shaping Engine scripts.
+All ten scripts are checked against HarfBuzz 8.3, glyph for glyph, with the
+Noto Sans and Serif fonts (regular and bold): every third consonant with
+every matra and modifier, conjuncts with six consonants, reph, ZWJ and ZWNJ,
+4,554 cases, and Sinhala with every consonant, yansaya, rakaransaya, repaya
+and touching letters, 647 cases; and Hindi text in Noto Sans Devanagari and
+GNU FreeSans, FreeSerif and FreeMono. They differ only in the glyph a
+joiner takes (HarfBuzz draws joiners with the space glyph).
+
+Not done: the Malayalam dot reph, the old-specification virama reordering,
+and the Universal Shaping Engine scripts.
 
 ## Arabic Shaping
 

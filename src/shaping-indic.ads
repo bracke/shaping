@@ -7,16 +7,15 @@ with Shaping.Scripts;
 --  as HarfBuzz and Uniscribe apply it: text is split into syllables; in each consonant
 --  syllable the base consonant is found, a leading Ra and virama that the
 --  font forms into a reph and any pre-base matra are moved, and the basic
---  features (locl, ccmp, nukt, akhn, rphf, rkrf, blwf, abvf, half, pstf, vatu,
---  cjct) apply under each glyph's position in the syllable. The reph and the
+--  features (locl, ccmp, nukt, akhn, rphf, rkrf, pref, blwf, abvf, half, pstf,
+--  vatu, cjct) apply under each glyph's position in the syllable. The reph and the
 --  pre-base matra are then moved to their final places and the presentation
---  features (pres, abvs, blws, psts, haln, calt, clig, liga, rclt) apply.
+--  features (init, pres, abvs, blws, psts, haln, calt, clig, liga, rclt) apply.
 --
 --  The font's GSUB lookups of types 1 to 7 are applied, with GDEF glyph
 --  classes, mark attachment classes and mark filtering sets for the lookup
---  flags. Glyph positioning is left to the caller. Not done: the pre-base
---  reordering Ra (pref) of Malayalam and Telugu, the Malayalam dot reph,
---  the old-specification virama reordering, and the init feature.
+--  flags. Glyph positioning is left to the caller. Not done: the Malayalam
+--  dot reph and the old-specification virama reordering.
 package Shaping.Indic is
 
    --  The most scalars Shape takes at once.

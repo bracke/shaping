@@ -146,6 +146,7 @@ begin
    Expect ([Ka, 16#902#], [22, 3], "a syllable modifier stays last");
    Expect ([Ka, I_Sign, Ka], [64, 22, 22], "syllables are clusters at their first scalar", [1, 1, 3]);
    Expect ([Sa, Virama, 16#200C#, Ka], [57, 78, 0, 22], "ZWNJ keeps the half form from forming");
+   Expect ([Sa, Virama, 16#200D#], [151, 0], "a virama and ZWJ at the end ask for the half form");
    Expect ([Ra, Virama, Ka, I_Sign], [64, 22, 150], "a pre-base matra and a reph", [1, 1, 1]);
    Expect ([16#95B#], [29, 61], "a nukta form is decomposed");
    Assert (Shaping.Indic.Script_Of (16#DCA#) = Shaping.Scripts.Sinhala_Script
