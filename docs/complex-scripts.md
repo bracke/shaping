@@ -88,23 +88,28 @@ feature, Sinhala, and the Universal Shaping Engine scripts.
 
 ## Arabic Shaping
 
-`Shaping.Arabic.Shape` shapes runs of the Arabic blocks (Arabic, Arabic
-Supplement, Arabic Extended-A and the presentation forms) in logical order:
+`Shaping.Arabic.Shape` shapes runs of the joining scripts in logical order:
+the Arabic blocks (Arabic, Arabic Supplement, Arabic Extended-A and -B and
+the presentation forms), Syriac and Syriac Supplement, N'Ko and Mandaic.
 
-* each letter's joining form follows from the Unicode joining types of its
-  neighbours: it joins the letter before it when that joins forward (dual,
-  left or join causing) and it joins backward (dual, right or join causing);
-  transparent marks are skipped and keep only the global mask;
-* ccmp and locl apply, then isol, fina, medi and init, each only to the
-  letters of that form, then rlig, then calt, rclt, liga, clig and mset.
+* Each letter's joining form follows from HarfBuzz's joining state machine
+  over the Unicode joining types of `DerivedJoiningType.txt` (Unicode 15.1,
+  in the private `Shaping.Joining`): join causing counts as dual joining,
+  transparent marks are skipped, and ZWNJ, like any non-joining scalar,
+  breaks the join. Syriac Alaph takes fin2 after a letter that does not
+  join, fin3 after Dalath or Rish, and med2 between joined letters.
+* ccmp and locl apply, then isol, fina, fin2, fin3, medi, med2 and init,
+  each only to the letters of that form, then rlig, then calt, rclt, liga,
+  clig and mset.
 
-The script record is arab, else DFLT, and the GSUB engine is the one the
-Indic shaper uses (`Shaping.OpenType_Engine`). A ligature takes the cluster
-of its first scalar. The caller reverses the glyphs for display and
-positions them.
+The script record is that of the run's first letter, syrc, nko or mand,
+else arab, then DFLT; the GSUB engine is the one the Indic shaper uses
+(`Shaping.OpenType_Engine`). A ligature takes the cluster of its first
+scalar. The caller reverses the glyphs for display and positions them.
+Checked against Noto Sans Syriac (Alaph's Fina2, Fina3 and Medi2 forms) and
+Noto Sans Arabic (Persian beh and Farsi yeh, keheh across ZWNJ).
 
-Not done: Syriac's fin2, fin3 and med2, stretching (stch), and the
-reordering of modifier combining marks.
+Not done: stretching (stch) and the reordering of modifier combining marks.
 
 ## Current Scope
 
