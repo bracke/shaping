@@ -11,7 +11,8 @@ the crate layout, public package map, explicit result and diagnostic types,
 bounded byte-view primitives, Shaping-DSL parsing and generation foundations,
 Unicode and OpenType generated-source boundaries, immutable face/font
 foundations, generic shaping and glyph-buffer foundations, color and variation
-inspection foundations, WOFF and WOFF2 container foundations, deterministic
+inspection foundations, WOFF and WOFF2 container foundations with unpacking
+to SFNT (`Shaping.Web_Fonts`, transforms and Brotli included), deterministic
 subsetting foundations, release metadata, and subordinate crates for tests,
 tools, examples, benchmarks, and conformance.
 

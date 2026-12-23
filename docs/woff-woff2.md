@@ -108,14 +108,44 @@ WOFF2 reconstruction is implemented behind the validated face boundary.
 untransformed table bytes into caller-owned storage after revalidating table
 provenance and capacity.  `Reconstruct_Block` applies the same provenance and
 capacity checks to uncompressed metadata and private blocks.  Transformed table
-records and compressed auxiliary blocks return `Unsupported_Format` until the
-project-owned WOFF2 transform and Brotli path is implemented through the Ada
-`zlib` crate.
+records and compressed auxiliary blocks return `Unsupported_Format` on this
+validated face path; `Shaping.Web_Fonts` below unpacks whole fonts, transforms
+included.
 `Has_Readable_Table_Data` reports the same readable-table condition without
 performing a byte read.  Table byte reads reject metadata that no longer
 matches the validated container.
 The WOFF2 subset tests cover both one-byte and multi-byte Base128 length
 encodings.
+
+## Unpacking to SFNT
+
+`Shaping.Web_Fonts.To_SFNT` turns a whole WOFF or WOFF2 font back into the
+SFNT font it packs, for code that reads only SFNT fonts. WOFF tables are
+inflated through `zlib` streaming, never past their declared length. WOFF2
+table data is decoded with `Zlib.Brotli`, bounded by the sum of the directory
+lengths, and the transformed tables are rebuilt:
+
+* glyf transform 0: contour counts, 255UInt16 point counts, flags, triplet
+  coordinates, explicit or computed bounding boxes, composite records,
+  instructions and the overlap-simple bitmap become ordinary glyph records,
+  four-byte aligned, with flags written one per point;
+* loca is rebuilt from those records in the header's index format;
+* hmtx transform 1: left side bearings left out of the stream are taken from
+  the glyphs' xMin.
+
+The tables of the result are sorted by tag and aligned, their checksums and
+`head.checkSumAdjustment` recomputed. Collections, other transform versions,
+and hmtx transformed without glyf return `Unsupported_Format`; damaged input
+returns `Malformed_Font`; a result over `Limit` returns
+`Resource_Limit_Exceeded`. `Is_Web_Font` reports the two signatures.
+
+Rebuilt glyphs carry the same outlines and instructions as the original font,
+not necessarily the same bytes. Against seven real fonts (Lato, Roboto Slab,
+FontAwesome) the unpacked WOFF2 fonts matched their unpacked WOFF fonts glyph
+for glyph, with every other table byte for byte apart from the head flag a
+WOFF2 encoder sets, and a WOFF font's tables matched its original TrueType
+file. The suite packs a three-glyph font as WOFF, as WOFF2 with null
+transforms and as WOFF2 with hand-written glyf, loca and hmtx transforms.
 
 `Shaping.Containers.WOFF2` exposes the public WOFF2 signature and status
 predicates for inspected, valid, and invalid structural states.
