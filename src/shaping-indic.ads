@@ -34,6 +34,18 @@ package Shaping.Indic is
    function Supports (Script : Scripts.Script_ID) return Boolean is
      (Script in Scripts.Devanagari_Script .. Scripts.Sinhala_Script);
 
+   --  The OpenType script tags of a script, the version 2 tag first.
+   --  @param Script An Indic script.
+   --  @return 4-letter tags one after another.
+   function Script_Tags (Script : Scripts.Script_ID) return String is
+     (case Script is
+         when Scripts.Devanagari_Script => "dev2deva", when Scripts.Bengali_Script => "bng2beng",
+         when Scripts.Gurmukhi_Script => "gur2guru", when Scripts.Gujarati_Script => "gjr2gujr",
+         when Scripts.Oriya_Script => "ory2orya", when Scripts.Tamil_Script => "tml2taml",
+         when Scripts.Telugu_Script => "tel2telu", when Scripts.Kannada_Script => "knd2knda",
+         when Scripts.Sinhala_Script => "sinh", when others => "mlm2mlym")
+     with Pre => Supports (Script);
+
    --  The Indic script whose block holds a scalar.
    --  @param Value Unicode scalar value.
    --  @return The script, or Unknown_Script outside U+0900 .. U+0DFF.

@@ -129,6 +129,36 @@ Noto Sans Arabic (Persian beh and Farsi yeh, keheh across ZWNJ).
 
 Not done: stretching (stch) and the reordering of modifier combining marks.
 
+## Positioning
+
+`Shaping.Positioning.Position` positions a run of glyphs with the font's own
+GPOS, as HarfBuzz does: each glyph's advance comes from hmtx, then the
+lookups of the abvm, blwm, curs, dist, kern, mark and mkmk features of the
+script's language system apply in lookup order. All nine lookup types apply:
+single and pair adjustment (a second glyph outside a class-based subtable's
+classes, with nothing to apply, leaves the pair to later subtables), cursive
+attachment (the lookup's right-to-left flag picks which glyph aligns), mark
+to base, ligature (on its last component) and mark, contextual and chained
+contextual positioning, and extensions. GDEF glyph classes, mark attachment
+classes and mark filtering sets serve the lookup flags. Marks' advances are
+zeroed after the lookups when asked (HarfBuzz does for Arabic and Latin, not
+Indic), and attached glyphs' offsets then accumulate those of what they
+attach to.
+
+Glyphs are in logical order; each is drawn at the pen plus its offset and
+the pen then moves by its advance, taking a right-to-left run's glyphs in
+reverse. It is checked against HarfBuzz 8.3, advance and offset for every
+glyph: the ten Indic scripts' 4,554 cases above, Arabic, Persian and Urdu in
+Noto Sans, Naskh and Kufi Arabic, Syriac in Noto Sans Syriac, cursive chains
+in a generated font, and Latin pairs, triples and combining marks in 105
+installed fonts, among them Liberation and GNU FreeFont, whose kerning uses
+chained contextual positioning. Where HarfBuzz splits a simple pair's kerning
+between the two glyphs, the glyphs are drawn at the same places.
+
+Not read: anchor contour points, device tables, variations, and the legacy
+kern table, which HarfBuzz falls back to when a font's GPOS has no kern for
+the script (Khmer OS kerns Latin that way).
+
 ## Current Scope
 
 The Universal Shaping Engine is not executed yet; it is the next layer on

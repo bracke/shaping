@@ -22,7 +22,9 @@ package body Shaping.OpenType_Engine is
       return Value;
    end R16;
 
-   function G16 (L : Layout; Offset : Natural) return Natural is (R16 (L, L.GSUB, Offset));
+   function G16 (L : Layout; Offset : Natural) return Natural is (R16 (L, L.Table, Offset));
+   function S16 (L : Layout; Offset : Natural) return Integer is
+     (if G16 (L, Offset) >= 32_768 then G16 (L, Offset) - 65_536 else G16 (L, Offset));
    function G32 (L : Layout; Offset : Natural) return Natural is
      (G16 (L, Offset) * 65_536 + G16 (L, Offset + 2));
 
@@ -89,7 +91,7 @@ package body Shaping.OpenType_Engine is
    function Glyph_Class (L : Layout; Glyph : Natural) return Natural is
      (if L.Classes_At = 0 then 0 else Class_Of (L, L.GDEF, L.Classes_At, Glyph));
 
-   procedure Open (L : in out Layout; Font : Fonts.Font; Script_Tags : String) is
+   procedure Open (L : in out Layout; Font : Fonts.Font; Script_Tags : String; Positioning : Boolean := False) is
       Info : Faces.Table_Info;
       Face : constant Faces.Face := Fonts.Source_Face (Font);
       Number : constant Face_Index := Fonts.Face_Number (Font);
@@ -98,7 +100,7 @@ package body Shaping.OpenType_Engine is
       function Find (Tag : String) return Natural is
       begin
          for I in 0 .. G16 (L, Scripts_At) - 1 loop
-            if Tag_Is (L, L.GSUB, Scripts_At + 2 + 6 * I, Tag) then
+            if Tag_Is (L, L.Table, Scripts_At + 2 + 6 * I, Tag) then
                return Scripts_At + G16 (L, Scripts_At + 2 + 6 * I + 4);
             end if;
          end loop;
@@ -119,15 +121,19 @@ package body Shaping.OpenType_Engine is
             L.Mark_Sets_At := (if Minor >= 2 then R16 (L, L.GDEF, 12) else 0);
          end;
       end if;
-      if not Results.Is_Success (Faces.Find_Table (Face, Number, Tags.Table_Tag (Tags.Make ('G', 'S', 'U', 'B')), Info))
+      L.Positioning := Positioning;
+      if not Results.Is_Success
+        (Faces.Find_Table (Face, Number, Tags.Table_Tag (Tags.Make ('G', (if Positioning then 'P' else 'S'),
+                                                                    (if Positioning then 'O' else 'U'),
+                                                                    (if Positioning then 'S' else 'B'))), Info))
       then
          return;
-      elsif not Results.Is_Success (Faces.Table_Data (Face, Info, L.GSUB)) then
+      elsif not Results.Is_Success (Faces.Table_Data (Face, Info, L.Table)) then
          raise Malformed;
       end if;
-      L.Has_GSUB := True;
+      L.Has_Table := True;
       if G16 (L, 0) /= 1 then
-         L.Has_GSUB := False;
+         L.Has_Table := False;
          return;
       end if;
       Scripts_At := G16 (L, 4);
@@ -261,8 +267,8 @@ package body Shaping.OpenType_Engine is
    function Entry_Matches (L : Layout; S : Sequence; K : Natural; Glyph : Natural) return Boolean is
      (case S.Mode is
          when By_Glyph => G16 (L, S.Entries + 2 * K) = Glyph,
-         when By_Class => Class_Of (L, L.GSUB, S.Table, Glyph) = G16 (L, S.Entries + 2 * K),
-         when By_Coverage => Coverage (L, L.GSUB, S.Table + G16 (L, S.Entries + 2 * K), Glyph) >= 0);
+         when By_Class => Class_Of (L, L.Table, S.Table, Glyph) = G16 (L, S.Entries + 2 * K),
+         when By_Coverage => Coverage (L, L.Table, S.Table + G16 (L, S.Entries + 2 * K), Glyph) >= 0);
 
    procedure Apply_Subtable
      (L : Layout; R : in out Run; Kind, Sub : Natural; Info : Lookup_Info; Mask : Mask_Type;
@@ -287,7 +293,7 @@ package body Shaping.OpenType_Engine is
       for S in 0 .. Info.Subtables - 1 loop
          Kind := Info.Kind;
          Sub := Info.At_Offset + G16 (L, Info.At_Offset + 6 + 2 * S);
-         if Kind = 7 then
+         if Kind = (if L.Positioning then 9 else 7) then
             if G16 (L, Sub) /= 1 then
                raise Malformed;
             end if;
@@ -368,6 +374,304 @@ package body Shaping.OpenType_Engine is
       Next := Natural'Min (R.Length + 1, Natural'Max (Found (1), Found (Length)) + 1);
    end Apply_Records;
 
+   ---------------------------------------------------------------------------
+   --  Positioning
+   ---------------------------------------------------------------------------
+
+   --  A value record's placement and advance; device tables are skipped.
+   type Value is record
+      X_Placement, Y_Placement, X_Advance : Integer := 0;
+   end record;
+
+   function Value_Size (Format : Natural) return Natural is
+     (2 * (Format mod 2 + Format / 2 mod 2 + Format / 4 mod 2 + Format / 8 mod 2 + Format / 16 mod 2
+           + Format / 32 mod 2 + Format / 64 mod 2 + Format / 128 mod 2));
+
+   function Read_Value (L : Layout; At_Offset, Format : Natural) return Value;
+   function Read_Value (L : Layout; At_Offset, Format : Natural) return Value is
+      V : Value;
+      P : Natural := At_Offset;
+   begin
+      for Bit in 0 .. 7 loop
+         if Format / 2 ** Bit mod 2 = 1 then
+            case Bit is
+               when 0 => V.X_Placement := S16 (L, P);
+               when 1 => V.Y_Placement := S16 (L, P);
+               when 2 => V.X_Advance := S16 (L, P);
+               when others => null;
+            end case;
+            P := P + 2;
+         end if;
+      end loop;
+      return V;
+   end Read_Value;
+
+   procedure Add_Value (It : in out Item; V : Value);
+   procedure Add_Value (It : in out Item; V : Value) is
+   begin
+      It.X_Offset := It.X_Offset + V.X_Placement;
+      It.Y_Offset := It.Y_Offset + V.Y_Placement;
+      It.X_Advance := It.X_Advance + V.X_Advance;
+   end Add_Value;
+
+   --  An anchor's coordinates; contour points and device tables are not read.
+   procedure Anchor (L : Layout; At_Offset : Natural; X, Y : out Integer);
+   procedure Anchor (L : Layout; At_Offset : Natural; X, Y : out Integer) is
+   begin
+      if G16 (L, At_Offset) not in 1 .. 3 then
+         raise Malformed;
+      end if;
+      X := S16 (L, At_Offset + 2);
+      Y := S16 (L, At_Offset + 4);
+   end Anchor;
+
+   function Is_Mark (L : Layout; Glyph : Natural) return Boolean is (Glyph_Class (L, Glyph) = 3);
+
+   --  The glyph before I that is not a mark, the base of a mark, or 0.
+   function Base_Before (L : Layout; R : Run; I : Positive) return Natural;
+   function Base_Before (L : Layout; R : Run; I : Positive) return Natural is
+   begin
+      for J in reverse 1 .. I - 1 loop
+         if not Is_Mark (L, R.Items (J).Glyph) then
+            return J;
+         end if;
+      end loop;
+      return 0;
+   end Base_Before;
+
+   --  Attach the mark at I to the glyph at J by their anchors.
+   procedure Attach_Mark (L : Layout; R : in out Run; I, J : Positive; Base_Anchor, Mark_Anchor : Natural);
+   procedure Attach_Mark (L : Layout; R : in out Run; I, J : Positive; Base_Anchor, Mark_Anchor : Natural) is
+      BX, BY, MX, MY : Integer;
+   begin
+      Anchor (L, Base_Anchor, BX, BY);
+      Anchor (L, Mark_Anchor, MX, MY);
+      R.Items (I).X_Offset := BX - MX;
+      R.Items (I).Y_Offset := BY - MY;
+      R.Items (I).Attach_Kind := Mark_Attachment;
+      R.Items (I).Attach_Chain := J - I;
+   end Attach_Mark;
+
+   --  When a glyph gets a new cursive parent, the chain it led reverses.
+   procedure Reverse_Cursive (R : in out Run; I, New_Parent : Positive; Depth : Natural);
+   procedure Reverse_Cursive (R : in out Run; I, New_Parent : Positive; Depth : Natural) is
+      Chain : constant Integer := R.Items (I).Attach_Chain;
+      J : Integer;
+   begin
+      if Chain = 0 or else R.Items (I).Attach_Kind /= Cursive_Attachment or else Depth = 0 then
+         return;
+      end if;
+      R.Items (I).Attach_Chain := 0;
+      J := I + Chain;
+      if J = New_Parent or else J not in 1 .. R.Length then
+         return;
+      end if;
+      Reverse_Cursive (R, J, New_Parent, Depth - 1);
+      R.Items (J).Y_Offset := -R.Items (I).Y_Offset;
+      R.Items (J).Attach_Chain := -Chain;
+      R.Items (J).Attach_Kind := Cursive_Attachment;
+   end Reverse_Cursive;
+
+   --  GPOS lookup types 1 to 6 at I.
+   procedure Apply_Position
+     (L : Layout; R : in out Run; Kind, Sub : Natural; Info : Lookup_Info; I : Positive;
+      Applied : out Boolean; Next : out Positive);
+   procedure Apply_Position
+     (L : Layout; R : in out Run; Kind, Sub : Natural; Info : Lookup_Info; I : Positive;
+      Applied : out Boolean; Next : out Positive)
+   is
+      Glyph : constant Natural := R.Items (I).Glyph;
+      Format : constant Natural := G16 (L, Sub);
+      Index : constant Integer := Coverage (L, L.Table, Sub + G16 (L, Sub + 2), Glyph);
+      J : Natural;
+   begin
+      Applied := False;
+      Next := I + 1;
+      if Index < 0 then
+         return;
+      end if;
+      case Kind is
+         when 1 =>
+            declare
+               F : constant Natural := G16 (L, Sub + 4);
+            begin
+               if Format = 1 then
+                  Add_Value (R.Items (I), Read_Value (L, Sub + 6, F));
+               elsif Format = 2 and then Index < G16 (L, Sub + 6) then
+                  Add_Value (R.Items (I), Read_Value (L, Sub + 8 + Index * Value_Size (F), F));
+               else
+                  return;
+               end if;
+               Applied := True;
+            end;
+         when 2 =>
+            J := Next_Of (L, R, I, Info);
+            if J = 0 then
+               return;
+            end if;
+            declare
+               F1 : constant Natural := G16 (L, Sub + 4);
+               F2 : constant Natural := G16 (L, Sub + 6);
+               S1 : constant Natural := Value_Size (F1);
+               S2 : constant Natural := Value_Size (F2);
+               Second : constant Natural := R.Items (J).Glyph;
+               At_Record : Natural := 0;
+            begin
+               if Format = 1 then
+                  if Index >= G16 (L, Sub + 8) then
+                     raise Malformed;
+                  end if;
+                  declare
+                     Set : constant Natural := Sub + G16 (L, Sub + 10 + 2 * Index);
+                     Size : constant Positive := 2 + S1 + S2;
+                     Low : Natural := 0;
+                     High : Natural := G16 (L, Set);
+                     Mid, Candidate : Natural;
+                  begin
+                     while Low < High loop
+                        Mid := (Low + High) / 2;
+                        Candidate := G16 (L, Set + 2 + Mid * Size);
+                        if Second < Candidate then
+                           High := Mid;
+                        elsif Second > Candidate then
+                           Low := Mid + 1;
+                        else
+                           At_Record := Set + 4 + Mid * Size;
+                           exit;
+                        end if;
+                     end loop;
+                  end;
+               elsif Format = 2 then
+                  declare
+                     K1 : constant Natural := Class_Of (L, L.Table, Sub + G16 (L, Sub + 8), Glyph);
+                     K2 : constant Natural := Class_Of (L, L.Table, Sub + G16 (L, Sub + 10), Second);
+                     C2 : constant Natural := G16 (L, Sub + 14);
+                  begin
+                     if K1 < G16 (L, Sub + 12) and then K2 < C2 then
+                        At_Record := Sub + 16 + (K1 * C2 + K2) * (S1 + S2);
+                        --  A second glyph outside the subtable's classes with
+                        --  nothing to apply leaves the pair to later subtables,
+                        --  as HarfBuzz does: compilers split kerning that way.
+                        if K2 = 0 and then Read_Value (L, At_Record, F1) = (others => 0)
+                          and then Read_Value (L, At_Record + S1, F2) = (others => 0)
+                        then
+                           At_Record := 0;
+                        end if;
+                     end if;
+                  end;
+               end if;
+               if At_Record /= 0 then
+                  Add_Value (R.Items (I), Read_Value (L, At_Record, F1));
+                  Add_Value (R.Items (J), Read_Value (L, At_Record + S1, F2));
+                  Applied := True;
+                  Next := (if F2 /= 0 then J + 1 else J);
+               end if;
+            end;
+         when 3 =>
+            declare
+               Entry_At : constant Natural := (if Index < G16 (L, Sub + 4) then G16 (L, Sub + 6 + 4 * Index) else 0);
+               Previous_Index : Integer;
+               Exit_At : Natural := 0;
+               EX, EY, NX, NY, D : Integer;
+               Child, Parent : Positive;
+               Rise : Integer;
+            begin
+               if Entry_At = 0 then
+                  return;
+               end if;
+               J := Previous_Of (L, R, I, Info);
+               if J = 0 then
+                  return;
+               end if;
+               Previous_Index := Coverage (L, L.Table, Sub + G16 (L, Sub + 2), R.Items (J).Glyph);
+               if Previous_Index >= 0 and then Previous_Index < G16 (L, Sub + 4) then
+                  Exit_At := G16 (L, Sub + 8 + 4 * Previous_Index);
+               end if;
+               if Exit_At = 0 then
+                  return;
+               end if;
+               Anchor (L, Sub + Exit_At, EX, EY);
+               Anchor (L, Sub + Entry_At, NX, NY);
+               if L.Right_To_Left then
+                  D := EX + R.Items (J).X_Offset;
+                  R.Items (J).X_Advance := R.Items (J).X_Advance - D;
+                  R.Items (J).X_Offset := R.Items (J).X_Offset - D;
+                  R.Items (I).X_Advance := NX + R.Items (I).X_Offset;
+               else
+                  R.Items (J).X_Advance := EX + R.Items (J).X_Offset;
+                  D := NX + R.Items (I).X_Offset;
+                  R.Items (I).X_Advance := R.Items (I).X_Advance - D;
+                  R.Items (I).X_Offset := R.Items (I).X_Offset - D;
+               end if;
+               --  The child aligns with its parent: the earlier glyph with the
+               --  lookup's right-to-left flag, else the later one.
+               if Info.Flag mod 2 = 1 then
+                  Child := J;
+                  Parent := I;
+                  Rise := NY - EY;
+               else
+                  Child := I;
+                  Parent := J;
+                  Rise := EY - NY;
+               end if;
+               Reverse_Cursive (R, Child, Parent, 64);
+               R.Items (Child).Attach_Kind := Cursive_Attachment;
+               R.Items (Child).Attach_Chain := Parent - Child;
+               R.Items (Child).Y_Offset := Rise;
+               if R.Items (Parent).Attach_Chain = -R.Items (Child).Attach_Chain then
+                  R.Items (Parent).Attach_Chain := 0;
+                  R.Items (Parent).Y_Offset := 0;
+               end if;
+               Applied := True;
+            end;
+         when 4 | 5 | 6 =>
+            if Format /= 1 then
+               raise Malformed;
+            end if;
+            declare
+               Class_Count : constant Natural := G16 (L, Sub + 6);
+               Marks : constant Natural := Sub + G16 (L, Sub + 8);
+               Bases : constant Natural := Sub + G16 (L, Sub + 10);
+               Base_Index : Integer;
+               Class, Anchor_At, Attach : Natural;
+            begin
+               if Index >= G16 (L, Marks) then
+                  raise Malformed;
+               end if;
+               Class := G16 (L, Marks + 2 + 4 * Index);
+               if Class >= Class_Count then
+                  return;
+               end if;
+               J := (if Kind = 6 then Previous_Of (L, R, I, Info) else Base_Before (L, R, I));
+               if J = 0 or else (Kind = 6 and then not Is_Mark (L, R.Items (J).Glyph)) then
+                  return;
+               end if;
+               Base_Index := Coverage (L, L.Table, Sub + G16 (L, Sub + 4), R.Items (J).Glyph);
+               if Base_Index < 0 or else Base_Index >= G16 (L, Bases) then
+                  return;
+               end if;
+               if Kind = 5 then
+                  --  A mark after a ligature goes on its last component.
+                  Attach := Bases + G16 (L, Bases + 2 + 2 * Base_Index);
+                  if G16 (L, Attach) = 0 then
+                     return;
+                  end if;
+                  Anchor_At := G16 (L, Attach + 2 + 2 * ((G16 (L, Attach) - 1) * Class_Count + Class));
+               else
+                  Attach := Bases;
+                  Anchor_At := G16 (L, Bases + 2 + 2 * (Base_Index * Class_Count + Class));
+               end if;
+               if Anchor_At = 0 then
+                  return;
+               end if;
+               Attach_Mark (L, R, I, J, Attach + Anchor_At, Marks + G16 (L, Marks + 4 + 4 * Index));
+               Applied := True;
+            end;
+         when others =>
+            null;
+      end case;
+   end Apply_Position;
+
    procedure Apply_Subtable
      (L : Layout; R : in out Run; Kind, Sub : Natural; Info : Lookup_Info; Mask : Mask_Type;
       I : Positive; Depth : Natural; Applied : out Boolean; Next : out Positive)
@@ -415,9 +719,13 @@ package body Shaping.OpenType_Engine is
    begin
       Applied := False;
       Next := I + 1;
-      case Kind is
+      if L.Positioning and then Kind in 1 .. 6 then
+         Apply_Position (L, R, Kind, Sub, Info, I, Applied, Next);
+         return;
+      end if;
+      case (if L.Positioning then Kind - 2 else Kind) is
          when 1 =>
-            Index := Coverage (L, L.GSUB, Sub + G16 (L, Sub + 2), Glyph);
+            Index := Coverage (L, L.Table, Sub + G16 (L, Sub + 2), Glyph);
             if Index >= 0 then
                if Format = 1 then
                   R.Items (I).Glyph := (Glyph + G16 (L, Sub + 4)) mod 65_536;
@@ -429,7 +737,7 @@ package body Shaping.OpenType_Engine is
                Applied := True;
             end if;
          when 2 | 3 =>
-            Index := Coverage (L, L.GSUB, Sub + G16 (L, Sub + 2), Glyph);
+            Index := Coverage (L, L.Table, Sub + G16 (L, Sub + 2), Glyph);
             if Index >= 0 then
                if Format /= 1 or else Index >= G16 (L, Sub + 4) then
                   raise Malformed;
@@ -460,7 +768,7 @@ package body Shaping.OpenType_Engine is
                end;
             end if;
          when 4 =>
-            Index := Coverage (L, L.GSUB, Sub + G16 (L, Sub + 2), Glyph);
+            Index := Coverage (L, L.Table, Sub + G16 (L, Sub + 2), Glyph);
             if Index >= 0 then
                declare
                   Set : constant Natural := Sub + G16 (L, Sub + 6 + 2 * Index);
@@ -488,21 +796,21 @@ package body Shaping.OpenType_Engine is
             end if;
          when 5 | 6 =>
             declare
-               Chained : constant Boolean := Kind = 6;
+               Chained : constant Boolean := Kind = (if L.Positioning then 8 else 6);
             begin
                if Format = 1 then
-                  Index := Coverage (L, L.GSUB, Sub + G16 (L, Sub + 2), Glyph);
+                  Index := Coverage (L, L.Table, Sub + G16 (L, Sub + 2), Glyph);
                   if Index >= 0 and then Index < G16 (L, Sub + 4) and then G16 (L, Sub + 6 + 2 * Index) /= 0 then
                      Rules (Sub + G16 (L, Sub + 6 + 2 * Index), Chained, By_Glyph, 0, 0, 0);
                   end if;
                elsif Format = 2 then
-                  if Coverage (L, L.GSUB, Sub + G16 (L, Sub + 2), Glyph) >= 0 then
+                  if Coverage (L, L.Table, Sub + G16 (L, Sub + 2), Glyph) >= 0 then
                      declare
                         Back : constant Natural := (if Chained then Sub + G16 (L, Sub + 4) else 0);
                         Input : constant Natural := Sub + G16 (L, Sub + (if Chained then 6 else 4));
                         Ahead : constant Natural := (if Chained then Sub + G16 (L, Sub + 8) else 0);
                         Sets : constant Natural := Sub + (if Chained then 10 else 6);
-                        Class : constant Natural := Class_Of (L, L.GSUB, Input, Glyph);
+                        Class : constant Natural := Class_Of (L, L.Table, Input, Glyph);
                      begin
                         if Class < G16 (L, Sets) and then G16 (L, Sets + 2 + 2 * Class) /= 0 then
                            Rules (Sub + G16 (L, Sets + 2 + 2 * Class), Chained, By_Class, Back, Input, Ahead);
@@ -531,7 +839,7 @@ package body Shaping.OpenType_Engine is
                         Records := Sub + 6 + 2 * G16 (L, Sub + 2);
                      end if;
                      --  The first input coverage is the one entry before S.Entries.
-                     if Coverage (L, L.GSUB, Sub + G16 (L, S.Entries - 2), Glyph) >= 0 then
+                     if Coverage (L, L.Table, Sub + G16 (L, S.Entries - 2), Glyph) >= 0 then
                         Match (L, R, Info, Mask, I, B, S, A, Found, Matched);
                         if Matched then
                            Applied := True;
@@ -572,7 +880,7 @@ package body Shaping.OpenType_Engine is
       Count : Natural := 0;
       Feature, Index, Table, Position : Natural;
    begin
-      if not L.Has_GSUB or else L.Lang = 0 then
+      if not L.Has_Table or else L.Lang = 0 then
          return;
       end if;
       for J in 0 .. G16 (L, L.Lang + 4) - 1 loop
@@ -581,7 +889,7 @@ package body Shaping.OpenType_Engine is
             raise Malformed;
          end if;
          for F of Stage loop
-            if Tag_Is (L, L.GSUB, L.Features_At + 2 + 6 * Feature, F.Tag) then
+            if Tag_Is (L, L.Table, L.Features_At + 2 + 6 * Feature, F.Tag) then
                Table := L.Features_At + G16 (L, L.Features_At + 2 + 6 * Feature + 4);
                for K in 0 .. G16 (L, Table + 2) - 1 loop
                   Index := G16 (L, Table + 4 + 2 * K);
@@ -623,5 +931,64 @@ package body Shaping.OpenType_Engine is
       Apply_Stage (L, Trial, [(Tag, All_Masks)]);
       return Trial.Length /= Count or else (for some K in 1 .. Count => Trial.Items (K).Glyph /= Glyphs (K));
    end Would_Substitute;
+
+   --  An attached glyph's offset takes that of the glyph it attaches to and,
+   --  for a mark, the advances between them.
+   procedure Propagate (L : Layout; R : in out Run; I : Positive; Depth : Natural);
+   procedure Propagate (L : Layout; R : in out Run; I : Positive; Depth : Natural) is
+      Chain : constant Integer := R.Items (I).Attach_Chain;
+      J : Integer;
+   begin
+      if Chain = 0 then
+         return;
+      end if;
+      R.Items (I).Attach_Chain := 0;
+      J := I + Chain;
+      if J not in 1 .. R.Length or else Depth = 0 then
+         return;
+      end if;
+      Propagate (L, R, J, Depth - 1);
+      if R.Items (I).Attach_Kind = Cursive_Attachment then
+         R.Items (I).Y_Offset := R.Items (I).Y_Offset + R.Items (J).Y_Offset;
+      elsif J < I then
+         R.Items (I).X_Offset := R.Items (I).X_Offset + R.Items (J).X_Offset;
+         R.Items (I).Y_Offset := R.Items (I).Y_Offset + R.Items (J).Y_Offset;
+         if L.Right_To_Left then
+            for K in J + 1 .. I loop
+               R.Items (I).X_Offset := R.Items (I).X_Offset + R.Items (K).X_Advance;
+            end loop;
+         else
+            for K in J .. I - 1 loop
+               R.Items (I).X_Offset := R.Items (I).X_Offset - R.Items (K).X_Advance;
+            end loop;
+         end if;
+      end if;
+   end Propagate;
+
+   procedure Position_Run (L : Layout; R : in out Run; Font : Fonts.Font; Zero_Marks : Boolean) is
+      Advance : Design_Units;
+   begin
+      for K in 1 .. R.Length loop
+         R.Items (K).X_Advance :=
+           (if Results.Is_Success (Fonts.Horizontal_Advance (Font, Glyph_ID (R.Items (K).Glyph), Advance))
+            then Integer (Advance) else 0);
+         R.Items (K).X_Offset := 0;
+         R.Items (K).Y_Offset := 0;
+         R.Items (K).Attach_Chain := 0;
+         R.Items (K).Attach_Kind := No_Attachment;
+      end loop;
+      Apply_Stage (L, R, [("abvm", All_Masks), ("blwm", All_Masks), ("curs", All_Masks), ("dist", All_Masks),
+                          ("kern", All_Masks), ("mark", All_Masks), ("mkmk", All_Masks)]);
+      if Zero_Marks then
+         for K in 1 .. R.Length loop
+            if Is_Mark (L, R.Items (K).Glyph) then
+               R.Items (K).X_Advance := 0;
+            end if;
+         end loop;
+      end if;
+      for K in 1 .. R.Length loop
+         Propagate (L, R, K, 64);
+      end loop;
+   end Position_Run;
 
 end Shaping.OpenType_Engine;

@@ -2,9 +2,11 @@ with Interfaces;
 with Shaping.Faces;
 with Shaping.Fonts;
 
---  The GSUB engine the script shapers share: a run of glyphs with feature
---  masks, the font's layout tables for one script, and the application of
---  features' lookups (types 1 to 7, with GDEF classes and lookup flags).
+--  The OpenType layout engine the script shapers share: a run of glyphs with
+--  feature masks, the font's GSUB or GPOS for one script, and the application
+--  of features' lookups (GSUB types 1 to 7 and GPOS types 1 to 9, with GDEF
+--  classes and lookup flags). Positioning follows HarfBuzz: glyphs in logical
+--  order, advances and offsets in design units, attachments resolved last.
 private package Shaping.OpenType_Engine is
 
    --  The most scalars a shaper takes at once.
@@ -22,6 +24,7 @@ private package Shaping.OpenType_Engine is
      (Reph_Position, Pre_Matra, Pre_Consonant, Base_Consonant, After_Main, Before_Sub, Below_Consonant,
       After_Sub, Post_Consonant, After_Post, Syllable_Modifier, End_Position);
    All_Masks : constant Mask_Type := Mask_Type'Last;
+   type Attachment is (No_Attachment, Mark_Attachment, Cursive_Attachment);
 
    type Item is record
       Code : Code_Point := 0;
@@ -33,6 +36,11 @@ private package Shaping.OpenType_Engine is
       --  Formed by a ligature substitution, and split since by a multiple one.
       Ligated, Multiplied : Boolean := False;
       Syllable : Natural := 0;
+      --  Positioning: the pen advance, the offset from the pen, and the glyph
+      --  this one attaches to, Attach_Chain items away.
+      X_Advance, X_Offset, Y_Offset : Integer := 0;
+      Attach_Chain : Integer := 0;
+      Attach_Kind : Attachment := No_Attachment;
    end record;
 
    Max_Items : constant := 3 * Max_Text + 16;
@@ -49,17 +57,30 @@ private package Shaping.OpenType_Engine is
    type Counter_Access is access all Counter;
 
    --  The font's layout tables for one script, and the read budget of one call.
+   --  Table is the GSUB, or the GPOS when Positioning; Right_To_Left is the
+   --  run's direction, which cursive attachment follows.
    type Layout is record
-      GSUB, GDEF : Faces.Table_View;
-      Has_GSUB, Has_GDEF : Boolean := False;
+      Table, GDEF : Faces.Table_View;
+      Has_Table, Has_GDEF : Boolean := False;
+      Positioning, Right_To_Left : Boolean := False;
       Lang, Features_At, Lookups_At : Natural := 0;
       Classes_At, Mark_Classes_At, Mark_Sets_At : Natural := 0;
       Budget : Counter_Access;
    end record;
 
-   --  Read the font's GDEF and GSUB, under the first script record of
-   --  Script_Tags (4-letter tags one after another) the font has, else DFLT.
-   procedure Open (L : in out Layout; Font : Fonts.Font; Script_Tags : String);
+   --  Read the font's GDEF and its GSUB, or its GPOS when Positioning, under
+   --  the first script record of Script_Tags (4-letter tags one after
+   --  another) the font has, else DFLT.
+   procedure Open (L : in out Layout; Font : Fonts.Font; Script_Tags : String; Positioning : Boolean := False);
+
+   --  Whether the opened table has a language system for the script.
+   function Has_Script (L : Layout) return Boolean is (L.Has_Table and then L.Lang /= 0);
+
+   --  Position a run with a GPOS layout: each glyph's advance from hmtx,
+   --  then the lookups of abvm, blwm, curs, dist, kern, mark and mkmk; mark
+   --  glyphs' advances are zeroed after them when Zero_Marks; then each
+   --  attached glyph's offset accumulates that of the glyph it attaches to.
+   procedure Position_Run (L : Layout; R : in out Run; Font : Fonts.Font; Zero_Marks : Boolean);
 
    Max_Context : constant := 64;
    type Positions is array (1 .. Max_Context) of Natural;

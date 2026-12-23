@@ -741,12 +741,7 @@ package body Shaping.Indic is
          return Results.Failure (Errors.Capacity_Exceeded);
       end if;
       L.Budget := Budget'Unchecked_Access;
-      Open (L, Font, (case Script is
-                         when Scripts.Devanagari_Script => "dev2deva", when Scripts.Bengali_Script => "bng2beng",
-                         when Scripts.Gurmukhi_Script => "gur2guru", when Scripts.Gujarati_Script => "gjr2gujr",
-                         when Scripts.Oriya_Script => "ory2orya", when Scripts.Tamil_Script => "tml2taml",
-                         when Scripts.Telugu_Script => "tel2telu", when Scripts.Kannada_Script => "knd2knda",
-                         when Scripts.Sinhala_Script => "sinh", when others => "mlm2mlym"));
+      Open (L, Font, Script_Tags (Script));
       Virama := Glyph_Of (Virama_Of (Script));
       Circle := Glyph_Of (16#25CC#);
       for I in Text'Range loop
