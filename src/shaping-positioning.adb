@@ -7,7 +7,7 @@ package body Shaping.Positioning is
      (Font             : Fonts.Font;
       Script_Tags      : String;
       Right_To_Left    : Boolean;
-      Zero_Mark_Widths : Boolean;
+      Marks            : Mark_Widths;
       Glyphs           : in out Positioned_Glyph_Array;
       Positioned       : out Boolean) return Results.Status
    is
@@ -28,7 +28,7 @@ package body Shaping.Positioning is
                                 others => <>);
       end loop;
       Positioned := Has_Script (L);
-      Position_Run (L, R, Font, Zero_Mark_Widths);
+      Position_Run (L, R, Font, OpenType_Engine.Mark_Widths'Val (Mark_Widths'Pos (Marks)));
       for K in 1 .. R.Length loop
          Glyphs (Glyphs'First + K - 1) :=
            (Glyphs (Glyphs'First + K - 1).ID, R.Items (K).X_Advance, R.Items (K).X_Offset, R.Items (K).Y_Offset);

@@ -24,7 +24,7 @@ library project Shaping is
       "Shaping.Fonts",
       "Shaping.Glyphs",
       "Shaping.Arabic",
-      "Shaping.Positioning",
+      "Shaping.Positioning", "Shaping.USE_Engine",
       "Shaping.Indic",
       "Shaping.Languages",
       "Shaping.OpenType",

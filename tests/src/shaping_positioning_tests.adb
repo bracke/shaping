@@ -92,7 +92,8 @@ procedure Shaping_Positioning_Tests is
       for K in Glyphs'Range loop
          Run (K).ID := Glyphs (K).ID;
       end loop;
-      Status := Shaping.Positioning.Position (Font, "latn", Right_To_Left, True, Run, Positioned);
+      Status := Shaping.Positioning.Position (Font, "latn", Right_To_Left, Shaping.Positioning.Zeroed_Last, Run,
+                                              Positioned);
       Assert (Shaping.Results.Is_Success (Status) and then Positioned, Message & ": positioned");
       for K in Glyphs'Range loop
          Assert (Run (K).X_Advance = Glyphs (K).Advance and then Run (K).X_Offset = Glyphs (K).X
@@ -118,7 +119,7 @@ begin
       Run : Shaping.Positioning.Positioned_Glyph_Array (1 .. Shaping.Positioning.Max_Glyphs + 1);
       Positioned : Boolean;
    begin
-      Status := Shaping.Positioning.Position (Font, "latn", False, True, Run, Positioned);
+      Status := Shaping.Positioning.Position (Font, "latn", False, Shaping.Positioning.Zeroed_Last, Run, Positioned);
       Assert (not Shaping.Results.Is_Success (Status) and then not Positioned, "too many glyphs");
    end;
 end Shaping_Positioning_Tests;

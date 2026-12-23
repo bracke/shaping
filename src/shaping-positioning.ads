@@ -17,6 +17,8 @@ with Shaping.Results;
 --  component.
 package Shaping.Positioning is
 
+   type Mark_Widths is (Kept, Zeroed_First, Zeroed_Last);
+
    --  The most glyphs Position takes at once.
    Max_Glyphs : constant := 784;
 
@@ -32,8 +34,9 @@ package Shaping.Positioning is
    --  @param Script_Tags The script records to try, 4-letter tags one after
    --  another, before DFLT.
    --  @param Right_To_Left The run's direction, which cursive attachment follows.
-   --  @param Zero_Mark_Widths Whether GDEF marks' advances are zeroed after
-   --  the lookups, as HarfBuzz does for Arabic and Latin but not Indic.
+   --  @param Marks Whether GDEF marks' advances are kept, zeroed before the
+   --  lookups (HarfBuzz's Universal Shaping Engine and Myanmar) or after
+   --  them (Arabic and Latin); Indic and Khmer keep them.
    --  @param Glyphs The glyphs, whose advances and offsets are written.
    --  @param Positioned Whether the font has a GPOS language system for the
    --  script: when not, only the hmtx advances are written.
@@ -43,7 +46,7 @@ package Shaping.Positioning is
      (Font             : Fonts.Font;
       Script_Tags      : String;
       Right_To_Left    : Boolean;
-      Zero_Mark_Widths : Boolean;
+      Marks            : Mark_Widths;
       Glyphs           : in out Positioned_Glyph_Array;
       Positioned       : out Boolean) return Results.Status;
 

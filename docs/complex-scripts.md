@@ -1,9 +1,10 @@
 # Complex Scripts
 
 Stage 8 establishes generated complex-script pipeline descriptors and public
-classification hooks.  Indic and Arabic shaping are executed (see below); it
-does not yet execute USE or Hangul shaping rules; it makes pipeline selection and category assignment
-explicit so later generated state machines have a stable runtime boundary.
+classification hooks.  Indic, Arabic and Universal Shaping Engine shaping
+are executed (see below); Khmer, Myanmar and Hangul shaping rules are not
+yet. Pipeline selection and category assignment are explicit so later
+generated state machines have a stable runtime boundary.
 
 ## Script Support Registry
 
@@ -101,8 +102,8 @@ and touching letters, 647 cases; and Hindi text in Noto Sans Devanagari and
 GNU FreeSans, FreeSerif and FreeMono. They differ only in the glyph a
 joiner takes (HarfBuzz draws joiners with the space glyph).
 
-Not done: the Malayalam dot reph, the old-specification virama reordering,
-and the Universal Shaping Engine scripts.
+Not done: the Malayalam dot reph and the old-specification virama
+reordering.
 
 ## Arabic Shaping
 
@@ -141,9 +142,10 @@ attachment (the lookup's right-to-left flag picks which glyph aligns), mark
 to base, ligature (on its last component) and mark, contextual and chained
 contextual positioning, and extensions. GDEF glyph classes, mark attachment
 classes and mark filtering sets serve the lookup flags. Marks' advances are
-zeroed after the lookups when asked (HarfBuzz does for Arabic and Latin, not
-Indic), and attached glyphs' offsets then accumulate those of what they
-attach to.
+zeroed when asked, before the lookups (`Zeroed_First`, as HarfBuzz's
+Universal Shaping Engine does) or after them (`Zeroed_Last`, as it does for
+Arabic and Latin; Indic keeps them), and attached glyphs' offsets then
+accumulate those of what they attach to.
 
 Glyphs are in logical order; each is drawn at the pen plus its offset and
 the pen then moves by its advance, taking a right-to-left run's glyphs in
@@ -159,7 +161,55 @@ Not read: anchor contour points, device tables, variations, and the legacy
 kern table, which HarfBuzz falls back to when a font's GPOS has no kern for
 the script (Khmer OS kerns Latin that way).
 
+## Universal Shaping Engine
+
+`Shaping.USE_Engine.Shape` shapes a run of one of the scripts HarfBuzz 8.3
+gives its Universal Shaping Engine: Tibetan, Sinhala, Mongolian, Balinese,
+Javanese, Sundanese, Tai Tham, Batak, Chakma, Kharoshthi, Adlam, N'Ko and
+the others of `hb_ot_shaper_categorize`, 77 script tags. `Script_Tag` names
+a scalar's script, `Continues` says whether a scalar without a script of
+its own (a joiner, variation selector or inherited mark) stays in the run,
+and `Marks` says how `Shaping.Positioning.Position` must treat marks'
+advances afterwards.
+
+The package `Shaping.Universal_Data` is generated from the Unicode 15.1
+Character Database with the Microsoft overrides HarfBuzz 8.3 applies
+(`ms-use/IndicSyllabicCategory-Additional.txt` and
+`IndicPositionalCategory-Additional.txt`) and the categorisation of its
+`gen-use-table.py`. It holds each scalar's USE category, script and
+whether it is a mark, the scripts' canonical combining classes, and their
+canonical decompositions.
+
+The run is normalized as HarfBuzz's composed-diacritics mode without short
+circuit does: every scalar is decomposed as far as the font has the parts,
+each run of marks is sorted by combining class (with HarfBuzz's
+reassignments for Tibetan and Tai Tham), and a mark is recomposed onto a
+starter that is not itself a mark when the font has the composite. The
+run then splits into syllables by USE's grammar: the longest match, ties
+to the earlier rule, joiners skipped and a ZWNJ before a mark too. A
+broken syllable takes a dotted circle after its repha. The font's GSUB
+applies in USE's stages: locl, ccmp, nukt and akhn; rphf on a syllable's
+first glyph if it is a repha, else its first three, whose substituted
+result becomes a repha; pref, whose substituted result becomes a pre-base
+vowel sign; rkrf, abvf, blwf, half, pstf, vatu and cjct; then a repha moves
+before the first post-base glyph or halant and a pre-base vowel sign or
+vowel modifier moves after the syllable's last halant; then isol, init,
+medi and fina for the joining scripts; then abvs, blws, haln, pres, psts,
+rlig, calt, clig, liga and rclt. A font with no record for the script but
+a DFLT one is shaped as HarfBuzz's default shaper does it: no syllables,
+only ccmp, locl, rlig, calt, clig, liga and rclt, marks zeroed late.
+Joiners and other default ignorables that stay glyphs of their own are
+left out.
+
+It is checked against HarfBuzz 8.3, glyph and drawn position, on generated
+syllables (valid and disordered, with joiners) in every installed Noto font
+of these scripts, about 65 fonts with 200 or 300 lines each. Most match
+every line; Balinese, Javanese and Tibetan differ in 4, 2 and 3 of 300,
+where a joiner sits between a base and its mark (HarfBuzz keeps the
+joiner in the buffer while positioning and substituting). The worst are
+Khojki and Tirhuta, with 11 and 12 of 200.
+
 ## Current Scope
 
-The Universal Shaping Engine is not executed yet; it is the next layer on
-top of the pipeline and category boundary established here.
+Khmer and Myanmar, which HarfBuzz shapes with their own shapers, and Hangul
+are not shaped yet.

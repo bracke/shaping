@@ -35,6 +35,12 @@ private package Shaping.OpenType_Engine is
       Pos : Position := End_Position;
       --  Formed by a ligature substitution, and split since by a multiple one.
       Ligated, Multiplied : Boolean := False;
+      --  Changed by any substitution, until a shaper clears it; and the index
+      --  from 0 of the glyph among those a multiple substitution gave.
+      Substituted : Boolean := False;
+      Component : Natural := 0;
+      --  The shaper's own category of the scalar, for shapers other than Indic.
+      Kind : Natural := 0;
       Syllable : Natural := 0;
       --  Positioning: the pen advance, the offset from the pen, and the glyph
       --  this one attaches to, Attach_Chain items away.
@@ -63,6 +69,8 @@ private package Shaping.OpenType_Engine is
       Table, GDEF : Faces.Table_View;
       Has_Table, Has_GDEF : Boolean := False;
       Positioning, Right_To_Left : Boolean := False;
+      --  Whether a script record of Script_Tags was found, rather than DFLT.
+      Own_Script : Boolean := False;
       Lang, Features_At, Lookups_At : Natural := 0;
       Classes_At, Mark_Classes_At, Mark_Sets_At : Natural := 0;
       Budget : Counter_Access;
@@ -76,11 +84,16 @@ private package Shaping.OpenType_Engine is
    --  Whether the opened table has a language system for the script.
    function Has_Script (L : Layout) return Boolean is (L.Has_Table and then L.Lang /= 0);
 
+   --  Whether GDEF mark glyphs' advances are zeroed, before the GPOS
+   --  lookups or after them, as HarfBuzz's shapers choose.
+   type Mark_Widths is (Kept, Zeroed_First, Zeroed_Last);
+
    --  Position a run with a GPOS layout: each glyph's advance from hmtx,
-   --  then the lookups of abvm, blwm, curs, dist, kern, mark and mkmk; mark
-   --  glyphs' advances are zeroed after them when Zero_Marks; then each
-   --  attached glyph's offset accumulates that of the glyph it attaches to.
-   procedure Position_Run (L : Layout; R : in out Run; Font : Fonts.Font; Zero_Marks : Boolean);
+   --  then the lookups of abvm, blwm, curs, dist, kern, mark and mkmk, with
+   --  mark glyphs' advances zeroed as Marks says (without a GPOS the offset
+   --  moves back by the advance); then each attached glyph's offset
+   --  accumulates that of the glyph it attaches to.
+   procedure Position_Run (L : Layout; R : in out Run; Font : Fonts.Font; Marks : Mark_Widths);
 
    Max_Context : constant := 64;
    type Positions is array (1 .. Max_Context) of Natural;

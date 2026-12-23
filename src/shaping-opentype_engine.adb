@@ -143,6 +143,7 @@ package body Shaping.OpenType_Engine is
          exit when Script_At /= 0;
          Script_At := Find (Script_Tags (Script_Tags'First + 4 * K .. Script_Tags'First + 4 * K + 3));
       end loop;
+      L.Own_Script := Script_At /= 0;
       if Script_At = 0 then
          Script_At := Find ("DFLT");
       end if;
@@ -242,7 +243,8 @@ package body Shaping.OpenType_Engine is
       R.Items (I + Count .. R.Length - 1 + Count) := R.Items (I + 1 .. R.Length);
       for K in 1 .. Count loop
          R.Items (I + K - 1) :=
-           (Model with delta Glyph => Glyphs (K), Multiplied => Model.Multiplied or else Count > 1);
+           (Model with delta Glyph => Glyphs (K), Multiplied => Model.Multiplied or else Count > 1,
+                             Substituted => True, Component => (if Count > 1 then K - 1 else Model.Component));
       end loop;
       R.Length := R.Length - 1 + Count;
    end Replace;
@@ -734,6 +736,7 @@ package body Shaping.OpenType_Engine is
                else
                   raise Malformed;
                end if;
+               R.Items (I).Substituted := True;
                Applied := True;
             end if;
          when 2 | 3 =>
@@ -750,6 +753,7 @@ package body Shaping.OpenType_Engine is
                   if Kind = 3 then
                      if Count > 0 then
                         R.Items (I).Glyph := G16 (L, Set + 2);
+                        R.Items (I).Substituted := True;
                         Applied := True;
                      end if;
                   elsif Count <= Max_Context then
@@ -787,6 +791,7 @@ package body Shaping.OpenType_Engine is
                            end loop;
                            R.Items (I).Glyph := G16 (L, Ligature);
                            R.Items (I).Ligated := True;
+                           R.Items (I).Substituted := True;
                            Applied := True;
                            exit;
                         end if;
@@ -965,8 +970,20 @@ package body Shaping.OpenType_Engine is
       end if;
    end Propagate;
 
-   procedure Position_Run (L : Layout; R : in out Run; Font : Fonts.Font; Zero_Marks : Boolean) is
+   procedure Position_Run (L : Layout; R : in out Run; Font : Fonts.Font; Marks : Mark_Widths) is
       Advance : Design_Units;
+      procedure Zero_Marks;
+      procedure Zero_Marks is
+      begin
+         for K in 1 .. R.Length loop
+            if Is_Mark (L, R.Items (K).Glyph) then
+               if not L.Has_Table then
+                  R.Items (K).X_Offset := R.Items (K).X_Offset - R.Items (K).X_Advance;
+               end if;
+               R.Items (K).X_Advance := 0;
+            end if;
+         end loop;
+      end Zero_Marks;
    begin
       for K in 1 .. R.Length loop
          R.Items (K).X_Advance :=
@@ -977,14 +994,13 @@ package body Shaping.OpenType_Engine is
          R.Items (K).Attach_Chain := 0;
          R.Items (K).Attach_Kind := No_Attachment;
       end loop;
+      if Marks = Zeroed_First then
+         Zero_Marks;
+      end if;
       Apply_Stage (L, R, [("abvm", All_Masks), ("blwm", All_Masks), ("curs", All_Masks), ("dist", All_Masks),
                           ("kern", All_Masks), ("mark", All_Masks), ("mkmk", All_Masks)]);
-      if Zero_Marks then
-         for K in 1 .. R.Length loop
-            if Is_Mark (L, R.Items (K).Glyph) then
-               R.Items (K).X_Advance := 0;
-            end if;
-         end loop;
+      if Marks = Zeroed_Last then
+         Zero_Marks;
       end if;
       for K in 1 .. R.Length loop
          Propagate (L, R, K, 64);
