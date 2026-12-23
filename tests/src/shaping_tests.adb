@@ -1,6 +1,7 @@
 with Ada.Directories;
 with Shaping_Ligature_Tests;
 with Shaping_Arabic_Tests;
+with Shaping_Hangul_Tests;
 with Shaping_Indic_Tests;
 with Shaping_Positioning_Tests;
 with Shaping_Southeast_Tests;
@@ -14997,6 +14998,7 @@ begin
    Shaping_Ligature_Tests;
    Shaping_Indic_Tests;
    Shaping_Arabic_Tests;
+   Shaping_Hangul_Tests;
    Shaping_Positioning_Tests;
    Shaping_USE_Tests;
    Shaping_Southeast_Tests;

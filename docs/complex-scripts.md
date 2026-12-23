@@ -1,9 +1,8 @@
 # Complex Scripts
 
 Stage 8 establishes generated complex-script pipeline descriptors and public
-classification hooks.  Indic, Arabic, Universal Shaping Engine, Khmer
-and Myanmar shaping are executed (see below); Hangul shaping rules are not
-yet. Pipeline selection and category assignment are explicit so later
+classification hooks.  Indic, Arabic, Universal Shaping Engine, Khmer,
+Myanmar and Hangul shaping are executed (see below). Pipeline selection and category assignment are explicit so later
 generated state machines have a stable runtime boundary.
 
 ## Script Support Registry
@@ -253,6 +252,31 @@ medials, vowels, tones and disordered syllables) in Noto Sans, Sans UI and
 Serif Myanmar. Each Khmer font differs in one line, a joiner before a
 robat; Noto Serif Myanmar differs in one, the others in none.
 
-## Current Scope
+## Hangul
 
-Hangul is not shaped yet.
+Shaping.Hangul follows HarfBuzz's Hangul shaper:
+
+* Modern leading, vowel and optional trailing jamo (U+1100 .. U+1112,
+  U+1161 .. U+1175, U+11A8 .. U+11C2) compose into their precomposed
+  syllable when the font has its glyph, and so do an LV syllable and a
+  trailing jamo after it.
+* A precomposed syllable the font has no glyph for, or one followed by a
+  trailing jamo it cannot take (an Old Hangul one, or one whose LVT the font
+  lacks), is decomposed into its jamo when the font has theirs; the
+  trailing jamo joins the syllable.
+* The jamo of a syllable left uncomposed, Old Hangul's among them, take
+  ljmo, vjmo and tjmo; then ccmp, locl, rlig, calt, clig, liga and rclt apply,
+  all in one stage, under the hang script. A jamo outside a syllable takes
+  no jamo feature. Each syllable is one cluster.
+
+It is checked against HarfBuzz 8.3, glyph and cluster, on 1,910 cases: every
+modern leading with every vowel, alone, with a modern trailing jamo and with
+an Old Hangul one; every Old Hangul leading and vowel jamo of Hangul Jamo and
+its Extended-A and -B blocks in a syllable; every 97th precomposed syllable
+alone and before a modern and an Old Hangul trailing jamo; lone jamo; and a
+line of three syllables. In Droid Sans Fallback (precomposed syllables, no
+jamo features) all agree; in Noto Sans CJK KR (Old Hangul through ljmo, vjmo
+and tjmo) all but one, a space between two syllables, which takes the glyph
+HarfBuzz gives it under the Korean language rather than under English.
+Not done: the tone marks (U+302E, U+302F) are not moved to the start of
+their syllable.
