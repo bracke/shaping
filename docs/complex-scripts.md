@@ -178,7 +178,12 @@ Character Database with the Microsoft overrides HarfBuzz 8.3 applies
 `IndicPositionalCategory-Additional.txt`) and the categorisation of its
 `gen-use-table.py`. It holds each scalar's USE category, script and
 whether it is a mark, the scripts' canonical combining classes, and their
-canonical decompositions.
+canonical decompositions. The Ada tool `tools/bin/use_tables` writes it from
+a Unicode Character Database directory (HarfBuzz 8.3 uses Unicode 15.1, the
+version Ubuntu 24.04's `unicode-data` installs in `/usr/share/unicode`), and
+with `--check` says whether the file is current:
+
+    tools/bin/use_tables /usr/share/unicode src/shaping-universal_data.ads --check
 
 The run is normalized as HarfBuzz's composed-diacritics mode without short
 circuit does: every scalar is decomposed as far as the font has the parts,
