@@ -23,6 +23,7 @@ library project Shaping is
       "Shaping.Features",
       "Shaping.Fonts",
       "Shaping.Glyphs",
+      "Shaping.Arabic",
       "Shaping.Indic",
       "Shaping.Languages",
       "Shaping.OpenType",

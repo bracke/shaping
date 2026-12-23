@@ -1,8 +1,8 @@
 # Complex Scripts
 
 Stage 8 establishes generated complex-script pipeline descriptors and public
-classification hooks.  It does not yet execute full Arabic, Indic, USE, or
-Hangul shaping rules; it makes pipeline selection and category assignment
+classification hooks.  Indic and Arabic shaping are executed (see below); it
+does not yet execute USE or Hangul shaping rules; it makes pipeline selection and category assignment
 explicit so later generated state machines have a stable runtime boundary.
 
 ## Script Support Registry
@@ -86,8 +86,27 @@ Not done: the pre-base reordering Ra (pref) of Malayalam and Telugu, the
 Malayalam dot reph, the old-specification virama reordering, the init
 feature, Sinhala, and the Universal Shaping Engine scripts.
 
+## Arabic Shaping
+
+`Shaping.Arabic.Shape` shapes runs of the Arabic blocks (Arabic, Arabic
+Supplement, Arabic Extended-A and the presentation forms) in logical order:
+
+* each letter's joining form follows from the Unicode joining types of its
+  neighbours: it joins the letter before it when that joins forward (dual,
+  left or join causing) and it joins backward (dual, right or join causing);
+  transparent marks are skipped and keep only the global mask;
+* ccmp and locl apply, then isol, fina, medi and init, each only to the
+  letters of that form, then rlig, then calt, rclt, liga, clig and mset.
+
+The script record is arab, else DFLT, and the GSUB engine is the one the
+Indic shaper uses (`Shaping.OpenType_Engine`). A ligature takes the cluster
+of its first scalar. The caller reverses the glyphs for display and
+positions them.
+
+Not done: Syriac's fin2, fin3 and med2, stretching (stch), and the
+reordering of modifier combining marks.
+
 ## Current Scope
 
-Arabic joining-form substitution and the Universal Shaping Engine are not
-executed yet; they are the next layers on top of the pipeline and category
-boundary established here.
+The Universal Shaping Engine is not executed yet; it is the next layer on
+top of the pipeline and category boundary established here.

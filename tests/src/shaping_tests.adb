@@ -1,5 +1,6 @@
 with Ada.Directories;
 with Shaping_Ligature_Tests;
+with Shaping_Arabic_Tests;
 with Shaping_Indic_Tests;
 with Ada.Text_IO;
 
@@ -14991,4 +14992,5 @@ begin
    Assert (not Shaping.Faces.Is_Valid (Face), "failed ttc output is invalid");
    Shaping_Ligature_Tests;
    Shaping_Indic_Tests;
+   Shaping_Arabic_Tests;
 end Shaping_Tests;
