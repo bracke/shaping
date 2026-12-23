@@ -25,13 +25,15 @@ package body Shaping.Positioning is
       for G of Glyphs loop
          R.Length := R.Length + 1;
          R.Items (R.Length) := (Glyph => (if G.ID < 65_536 then Natural (G.ID) else 0), Mask => All_Masks,
-                                others => <>);
+                                Lig_Id => G.Part.Id, Lig_Comps => G.Part.Components,
+                                Lig_Comp => G.Part.Component, others => <>);
       end loop;
       Positioned := Has_Script (L);
       Position_Run (L, R, Font, OpenType_Engine.Mark_Widths'Val (Mark_Widths'Pos (Marks)));
       for K in 1 .. R.Length loop
          Glyphs (Glyphs'First + K - 1) :=
-           (Glyphs (Glyphs'First + K - 1).ID, R.Items (K).X_Advance, R.Items (K).X_Offset, R.Items (K).Y_Offset);
+           (Glyphs (Glyphs'First + K - 1).ID, Glyphs (Glyphs'First + K - 1).Part, R.Items (K).X_Advance,
+            R.Items (K).X_Offset, R.Items (K).Y_Offset);
       end loop;
       return Results.Success;
    exception

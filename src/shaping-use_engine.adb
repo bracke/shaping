@@ -17,6 +17,11 @@ package body Shaping.USE_Engine is
    Init_Mask : constant Mask_Type := 8;
    Medi_Mask : constant Mask_Type := 16;
    Fina_Mask : constant Mask_Type := 32;
+   Pref_Mask : constant Mask_Type := 64;
+   Blwf_Mask : constant Mask_Type := 128;
+   Abvf_Mask : constant Mask_Type := 256;
+   Pstf_Mask : constant Mask_Type := 512;
+   Cfar_Mask : constant Mask_Type := 1024;
 
    type Syllable_Type is
      (Virama_Terminated, Sakot_Terminated, Standard, Number_Joiner_Terminated, Numeral, Symbol, Hieroglyph,
@@ -41,6 +46,33 @@ package body Shaping.USE_Engine is
       end loop;
       return (V, V, O, 0, False);
    end Lookup;
+
+   function Indic_Lookup (Value : Code_Point) return Indic_Entry;
+   function Indic_Lookup (Value : Code_Point) return Indic_Entry is
+      Low : Positive := Indic_Entries'First;
+      High : Natural := Indic_Entries'Last;
+      Middle : Positive;
+      V : constant Natural := Natural (Value);
+   begin
+      while Low <= High loop
+         Middle := (Low + High) / 2;
+         if V < Indic_Entries (Middle).First then
+            High := Middle - 1;
+         elsif V > Indic_Entries (Middle).Last then
+            Low := Middle + 1;
+         else
+            return Indic_Entries (Middle);
+         end if;
+      end loop;
+      return (V, V, I_X, False);
+   end Indic_Lookup;
+
+   --  Khmer and Myanmar, which HarfBuzz gives shapers of their own.
+   function Southeast_Tag (Value : Code_Point) return String is
+     (case Value is
+         when 16#1780# .. 16#17FF# | 16#19E0# .. 16#19FF# => "khmr",
+         when 16#1000# .. 16#109F# | 16#A9E0# .. 16#A9FF# | 16#AA60# .. 16#AA7F# => "mym2",
+         when others => "");
 
    function Combining_Class (Value : Code_Point) return Natural;
    function Combining_Class (Value : Code_Point) return Natural is
@@ -99,7 +131,7 @@ package body Shaping.USE_Engine is
    function Script_Tag (Value : Code_Point) return String is
       E : constant Range_Entry := Lookup (Value);
    begin
-      return (if E.Script = 0 then "" else Tags (4 * E.Script - 3 .. 4 * E.Script));
+      return (if E.Script = 0 then Southeast_Tag (Value) else Tags (4 * E.Script - 3 .. 4 * E.Script));
    end Script_Tag;
 
    function Continues (Value : Code_Point) return Boolean is
@@ -135,10 +167,32 @@ package body Shaping.USE_Engine is
    --  shaper: when the font's GSUB has a DFLT record but none of its own.
    function Default_Shaper (L : Layout) return Boolean is (L.Has_Table and then not L.Own_Script and then L.Lang /= 0);
 
+   --  Whether HarfBuzz gives a Myanmar run its default shaper: when the
+   --  font has no mym2 record but has the older mymr or a DFLT one.
+   function Myanmar_Default (Font : Fonts.Font) return Boolean;
+   function Myanmar_Default (Font : Fonts.Font) return Boolean is
+      Budget : aliased Counter;
+      L, Old : Layout;
+   begin
+      L.Budget := Budget'Unchecked_Access;
+      Old.Budget := Budget'Unchecked_Access;
+      Open (L, Font, "mym2");
+      if L.Own_Script then
+         return False;
+      end if;
+      Open (Old, Font, "mymr");
+      return Old.Own_Script or else (L.Has_Table and then L.Lang /= 0);
+   end Myanmar_Default;
+
    function Marks (Font : Fonts.Font; Script_Tag : String) return Positioning.Mark_Widths is
       Budget : aliased Counter;
       L : Layout;
    begin
+      if Script_Tag = "khmr" then
+         return Positioning.Kept;
+      elsif Script_Tag = "mym2" then
+         return (if Myanmar_Default (Font) then Positioning.Zeroed_Last else Positioning.Zeroed_First);
+      end if;
       L.Budget := Budget'Unchecked_Access;
       Open (L, Font, Script_Tag);
       return (if Default_Shaper (L) then Positioning.Zeroed_Last else Positioning.Zeroed_First);
@@ -154,6 +208,9 @@ package body Shaping.USE_Engine is
       Output     : out Indic.Shaped_Glyph_Array;
       Count      : out Natural) return Results.Status
    is
+      Khmer : constant Boolean := Script_Tag = "khmr";
+      Myanmar : constant Boolean := Script_Tag = "mym2";
+      Southeast : constant Boolean := Khmer or else Myanmar;
       Budget : aliased Counter;
       L : Layout;
       Buffer : Run;
@@ -163,6 +220,12 @@ package body Shaping.USE_Engine is
       Starts : array (1 .. Max_Items) of Positive := [others => 1];
 
       function Cat (I : Positive) return USE_Category is (USE_Category'Val (Buffer.Items (I).Kind));
+      --  The category a scalar starts with: Indic's for Khmer and Myanmar, else USE's.
+      function Kind_Of (Value : Code_Point) return Natural is
+        (if Southeast then Indic_Category'Pos (Indic_Lookup (Value).Category)
+         else USE_Category'Pos (Lookup (Value).Category));
+      function Mark_Of (Value : Code_Point) return Boolean is
+        (if Southeast then Indic_Lookup (Value).Mark else Lookup (Value).Mark);
       procedure Set_Cat (I : Positive; C : USE_Category);
       procedure Set_Cat (I : Positive; C : USE_Category) is
       begin
@@ -396,13 +459,14 @@ package body Shaping.USE_Engine is
               and then (I = 1 or else Buffer.Items (I - 1).Syllable /= Buffer.Items (I).Syllable)
             then
                declare
-                  At_Index : constant Positive := (if Cat (I) = R and then I < Buffer.Length
+                  At_Index : constant Positive := (if not Southeast and then Cat (I) = R and then I < Buffer.Length
                                                      and then Buffer.Items (I + 1).Syllable = Buffer.Items (I).Syllable
                                                    then I + 1 else I);
                begin
                   Insert (At_Index, (Code => 16#25CC#, Glyph => Circle, Cluster => Buffer.Items (At_Index).Cluster,
                                      Mask => Global_Mask, Syllable => Buffer.Items (I).Syllable,
-                                     Kind => USE_Category'Pos (B), others => <>));
+                                     Kind => (if Southeast then Indic_Category'Pos (I_Dotted_Circle)
+                                              else USE_Category'Pos (B)), others => <>));
                end;
             end if;
             I := I + 1;
@@ -523,7 +587,7 @@ package body Shaping.USE_Engine is
             Buffer.Length := Buffer.Length + 1;
             Buffer.Items (Buffer.Length) :=
               (Code => Value, Glyph => Glyph_Of (Value), Cluster => Cluster, Mask => Global_Mask,
-               Kind => USE_Category'Pos (Lookup (Value).Category), others => <>);
+               Kind => Kind_Of (Value), others => <>);
          end Add;
          function Decompose (Value : Code_Point; Cluster : Positive) return Natural;
          function Decompose (Value : Code_Point; Cluster : Positive) return Natural is
@@ -531,6 +595,15 @@ package body Shaping.USE_Engine is
             A, B : Code_Point := 0;
             Done : Natural;
          begin
+            --  Khmer's split vowel signs without decompositions of their own.
+            if Khmer and then Value in 16#17BE# .. 16#17C0# | 16#17C4# .. 16#17C5# then
+               if Glyph_Of (Value) = 0 or else Glyph_Of (16#17C1#) = 0 then
+                  return 0;
+               end if;
+               Add (16#17C1#, Cluster);
+               Add (Value, Cluster);
+               return 2;
+            end if;
             if At_Index = 0 then
                return 0;
             end if;
@@ -599,15 +672,15 @@ package body Shaping.USE_Engine is
                It : constant Item := Buffer.Items (K);
                Class : constant Natural := Sort_Class (It.Code);
             begin
-               if Kept > 0 and then Starter > 0 and then Lookup (It.Code).Mark
-                 and then not Lookup (Buffer.Items (Starter).Code).Mark
+               if Kept > 0 and then Starter > 0 and then Mark_Of (It.Code)
+                 and then not Mark_Of (Buffer.Items (Starter).Code)
                  and then (Starter = Kept or else Sort_Class (Buffer.Items (Kept).Code) < Class)
                  and then Compose (Buffer.Items (Starter).Code, It.Code, Composed)
                  and then Glyph_Of (Composed) /= 0
                then
                   Buffer.Items (Starter).Code := Composed;
                   Buffer.Items (Starter).Glyph := Glyph_Of (Composed);
-                  Buffer.Items (Starter).Kind := USE_Category'Pos (Lookup (Composed).Category);
+                  Buffer.Items (Starter).Kind := Kind_Of (Composed);
                else
                   Kept := Kept + 1;
                   Buffer.Items (Kept) := It;
@@ -620,6 +693,335 @@ package body Shaping.USE_Engine is
          Buffer.Length := Kept;
       end Normalize;
 
+      ------------------------------------------------------------------------
+      --  Khmer and Myanmar, after HarfBuzz's hb-ot-shaper-khmer and
+      --  hb-ot-shaper-myanmar: their grammars over Indic categories, every
+      --  item seen, then their reorderings and feature stages.
+      ------------------------------------------------------------------------
+
+      Indic_Seq : array (1 .. Max_Items) of Indic_Category;
+      type Indic_Set is array (Indic_Category) of Boolean with Pack;
+
+      function Kind (I : Positive) return Indic_Category is (Indic_Category'Val (Buffer.Items (I).Kind));
+
+      function ISym (From : Set; C : Indic_Set) return Set;
+      function ISym (From : Set; C : Indic_Set) return Set is
+         Result : Set := Empty;
+      begin
+         for P in 1 .. Symbols loop
+            if From (P) and then C (Indic_Seq (P)) then
+               Result (P + 1) := True;
+            end if;
+         end loop;
+         return Result;
+      end ISym;
+      function In_Set (C : Indic_Category) return Indic_Set is [for K in Indic_Category => K = C];
+      function ISym (From : Set; C : Indic_Category) return Set is (ISym (From, In_Set (C)));
+      function IOpt (From : Set; C : Indic_Category) return Set is (From or ISym (From, C));
+      function IOpt (From : Set; C : Indic_Set) return Set is (From or ISym (From, C));
+      function IStar (From : Set; C : Indic_Set) return Set;
+      function IStar (From : Set; C : Indic_Set) return Set is
+         Reached : Set := From;
+         Frontier : Set := From;
+      begin
+         loop
+            Frontier := ISym (Frontier, C) and not Reached;
+            exit when Frontier = Empty;
+            Reached := Reached or Frontier;
+         end loop;
+         return Reached;
+      end IStar;
+      function IStar (From : Set; C : Indic_Category) return Set is (IStar (From, In_Set (C)));
+
+      Joiners : constant Indic_Set := [I_ZWJ | I_ZWNJ => True, others => False];
+
+      --  Khmer: cn = (C | Ra | V) ((ZWJ | ZWNJ)? Robatic)?
+      Khmer_Consonants : constant Indic_Set := [I_C | I_Ra | I_V => True, others => False];
+      function K_Cn (From : Set) return Set is
+        (ISym (From, Khmer_Consonants) or ISym (IOpt (ISym (From, Khmer_Consonants), Joiners), I_Robatic));
+      --  joiner* Xgroup, and xgroup = (joiner* Xgroup)*
+      function K_X (From : Set) return Set is (ISym (IStar (From, Joiners), I_Xgroup));
+      function K_Xgroup (From : Set) return Set is (Star (From, K_X'Access));
+      --  VPre? xgroup VBlw? xgroup (joiner? VAbv)? xgroup VPst?
+      function K_Matra (From : Set) return Set is
+        (IOpt (K_Xgroup (K_Xgroup (IOpt (K_Xgroup (IOpt (From, I_VPre)), I_VBlw))
+                         or ISym (IOpt (K_Xgroup (IOpt (K_Xgroup (IOpt (From, I_VPre)), I_VBlw)), Joiners), I_VAbv)),
+               I_VPst));
+      --  xgroup matra_group xgroup (H c)? ygroup
+      function K_Tail (From : Set) return Set is
+        (IStar (K_Xgroup (K_Matra (K_Xgroup (From)))
+                or ISym (ISym (K_Xgroup (K_Matra (K_Xgroup (From))), I_H), Khmer_Consonants), I_Ygroup));
+      function K_H_Cn (From : Set) return Set is (K_Cn (ISym (From, I_H)));
+      --  Robatic? (H cn)* (H | syllable_tail)
+      function K_Broken (From : Set) return Set is
+        (ISym (Star (IOpt (From, I_Robatic), K_H_Cn'Access), I_H)
+         or K_Tail (Star (IOpt (From, I_Robatic), K_H_Cn'Access)));
+      function K_Consonant (From : Set) return Set is
+        (K_Broken (K_Cn (From) or ISym (From, [I_Placeholder | I_Dotted_Circle => True, others => False])));
+
+      --  Myanmar.
+      --  MY? As? MR? ((MW MH? ML? | MH ML? | ML) As?)?
+      function M_Medial (From : Set) return Set is
+        (IOpt (IOpt (IOpt (From, I_MY), I_As), I_MR)
+         or IOpt (IOpt (IOpt (ISym (IOpt (IOpt (IOpt (From, I_MY), I_As), I_MR), I_MW), I_MH), I_ML)
+                  or IOpt (ISym (IOpt (IOpt (IOpt (From, I_MY), I_As), I_MR), I_MH), I_ML)
+                  or ISym (IOpt (IOpt (IOpt (From, I_MY), I_As), I_MR), I_ML), I_As));
+      function M_Pre_Vowel (From : Set) return Set is (IOpt (ISym (From, I_VPre), I_VS));
+      --  DB As?, Myanmar's dot below being Indic's nukta.
+      function M_Dot (From : Set) return Set is (From or IOpt (ISym (From, I_N), I_As));
+      --  (VPre VS?)* VAbv* VBlw* A* (DB As?)?
+      function M_Main_Vowel (From : Set) return Set is
+        (M_Dot (IStar (IStar (IStar (Star (From, M_Pre_Vowel'Access), I_VAbv), I_VBlw), I_A)));
+      --  VPst MH? ML? As* VAbv* A* (DB As?)?
+      function M_Post_Vowel (From : Set) return Set is
+        (M_Dot (IStar (IStar (IStar (IOpt (IOpt (ISym (From, I_VPst), I_MH), I_ML), I_As), I_VAbv), I_A)));
+      --  PT A* DB? As?
+      function M_Pwo (From : Set) return Set is (IOpt (IOpt (IStar (ISym (From, I_PT), I_A), I_N), I_As));
+      --  As* medial_group main_vowel_group post_vowel_group* pwo_tone_group* SM* j?
+      function M_Complex (From : Set) return Set is
+        (IOpt (IStar (Star (Star (M_Main_Vowel (M_Medial (IStar (From, I_As))), M_Post_Vowel'Access),
+                            M_Pwo'Access), I_SM), Joiners));
+      function M_H_C (From : Set) return Set is
+        (IOpt (ISym (ISym (From, I_H), [I_C | I_Ra | I_V => True, others => False]), I_VS));
+      --  (H (c | IV) VS?)* (H | complex_syllable_tail)
+      function M_Tail (From : Set) return Set is
+        (ISym (Star (From, M_H_C'Access), I_H) or M_Complex (Star (From, M_H_C'Access)));
+      --  Kinzi: Ra As H.
+      function M_Kinzi (From : Set) return Set is (ISym (ISym (ISym (From, I_Ra), I_As), I_H));
+      function M_Consonant (From : Set) return Set is
+        (M_Tail (IOpt (ISym (From or M_Kinzi (From) or ISym (From, I_CS),
+                             [I_C | I_Ra | I_V | I_Placeholder | I_Dotted_Circle => True, others => False]), I_VS)));
+      function M_Broken (From : Set) return Set is (M_Tail (IOpt (From or M_Kinzi (From), I_VS)));
+
+      procedure Find_Southeast_Syllables;
+      procedure Find_Southeast_Syllables is
+         P : Positive := 1;
+      begin
+         Symbols := Buffer.Length;
+         for I in 1 .. Buffer.Length loop
+            Indic_Seq (I) := Kind (I);
+         end loop;
+         while P <= Symbols loop
+            declare
+               From : Set := Empty;
+               Best : Natural := P;
+               Of_Kind : Syllable_Type := Non_Cluster;
+               procedure Try (Reached : Set; Of_Type : Syllable_Type);
+               procedure Try (Reached : Set; Of_Type : Syllable_Type) is
+                  E : constant Natural := Last_Of (Reached);
+               begin
+                  if E > Best then
+                     Best := E;
+                     Of_Kind := Of_Type;
+                  end if;
+               end Try;
+            begin
+               From (P) := True;
+               if Khmer then
+                  Try (K_Consonant (From), Standard);
+                  Try (K_Broken (From), Broken);
+               else
+                  Try (M_Consonant (From), Standard);
+                  Try (ISym (From, Joiners), Non_Cluster);
+                  Try (M_Broken (From), Broken);
+               end if;
+               if Best = P then
+                  Best := P + 1;
+                  Of_Kind := Non_Cluster;
+               end if;
+               Syllables := Syllables + 1;
+               Types (Syllables) := Of_Kind;
+               Starts (Syllables) := Buffer.Items (P).Cluster;
+               for I in P .. Best - 1 loop
+                  Buffer.Items (I).Syllable := Syllables;
+               end loop;
+               P := Best;
+            end;
+         end loop;
+      end Find_Southeast_Syllables;
+
+      --  Khmer: below, above and post-base forms after the first glyph; a
+      --  coeng and ro move to the start and take pref, what follows them
+      --  cfar; a pre-base vowel sign moves to the start.
+      procedure Reorder_Khmer (S, E : Positive);
+      procedure Reorder_Khmer (S, E : Positive) is
+         Coengs : Natural := 0;
+      begin
+         for I in S + 1 .. E loop
+            Buffer.Items (I).Mask := Buffer.Items (I).Mask or Blwf_Mask or Abvf_Mask or Pstf_Mask;
+         end loop;
+         for I in S + 1 .. E loop
+            if Kind (I) = I_H and then Coengs <= 2 and then I < E then
+               Coengs := Coengs + 1;
+               if Kind (I + 1) = I_Ra then
+                  Buffer.Items (I).Mask := Buffer.Items (I).Mask or Pref_Mask;
+                  Buffer.Items (I + 1).Mask := Buffer.Items (I + 1).Mask or Pref_Mask;
+                  Move (I, S);
+                  Move (I + 1, S + 1);
+                  for J in I + 2 .. E loop
+                     Buffer.Items (J).Mask := Buffer.Items (J).Mask or Cfar_Mask;
+                  end loop;
+                  Coengs := 2;
+               end if;
+            elsif Kind (I) = I_VPre then
+               Move (I, S);
+            end if;
+         end loop;
+      end Reorder_Khmer;
+
+      --  Myanmar's initial reordering: kinzi after the main consonant,
+      --  medial ra and pre-base vowel signs before it, below-base signs in
+      --  their order, then a stable sort by those positions.
+      procedure Reorder_Myanmar (S, E : Positive);
+      procedure Reorder_Myanmar (S, E : Positive) is
+         function Is_Consonant (I : Positive) return Boolean is
+           (not Buffer.Items (I).Ligated
+            and then Kind (I) in I_C | I_CS | I_Ra | I_V | I_Placeholder | I_Dotted_Circle);
+         procedure Reverse_Range (A, B : Positive);
+         procedure Reverse_Range (A, B : Positive) is
+            Low : Positive := A;
+            High : Positive := B;
+         begin
+            while Low < High loop
+               declare
+                  T : constant Item := Buffer.Items (Low);
+               begin
+                  Buffer.Items (Low) := Buffer.Items (High);
+                  Buffer.Items (High) := T;
+               end;
+               Low := Low + 1;
+               High := High - 1;
+            end loop;
+         end Reverse_Range;
+         Base : Positive := E + 1;
+         Has_Reph : Boolean := False;
+         Limit : Positive := S;
+         I : Positive;
+         Current : Position := After_Main;
+         First_Left, Last_Left : Positive := E + 1;
+      begin
+         if S + 2 <= E and then Kind (S) = I_Ra and then Kind (S + 1) = I_As and then Kind (S + 2) = I_H then
+            Limit := S + 3;
+            Base := S;
+            Has_Reph := True;
+         end if;
+         if not Has_Reph then
+            Base := Limit;
+         end if;
+         for J in Limit .. E loop
+            if Is_Consonant (J) then
+               Base := J;
+               exit;
+            end if;
+         end loop;
+         I := S;
+         while I < S + (if Has_Reph then 3 else 0) loop
+            Buffer.Items (I).Pos := After_Main;
+            I := I + 1;
+         end loop;
+         while I < Base loop
+            Buffer.Items (I).Pos := Pre_Consonant;
+            I := I + 1;
+         end loop;
+         if I <= E then
+            Buffer.Items (I).Pos := Base_Consonant;
+            I := I + 1;
+         end if;
+         for J in I .. E loop
+            if Kind (J) = I_MR then
+               Buffer.Items (J).Pos := Pre_Consonant;
+            elsif Kind (J) = I_VPre then
+               Buffer.Items (J).Pos := Pre_Matra;
+            elsif Kind (J) = I_VS then
+               Buffer.Items (J).Pos := Buffer.Items (J - 1).Pos;
+            elsif Current = After_Main and then Kind (J) = I_VBlw then
+               Current := Below_Consonant;
+               Buffer.Items (J).Pos := Current;
+            elsif Current = Below_Consonant and then Kind (J) = I_A then
+               Buffer.Items (J).Pos := Before_Sub;
+            elsif Current = Below_Consonant and then Kind (J) = I_VBlw then
+               Buffer.Items (J).Pos := Current;
+            elsif Current = Below_Consonant then
+               Current := After_Sub;
+               Buffer.Items (J).Pos := Current;
+            else
+               Buffer.Items (J).Pos := Current;
+            end if;
+         end loop;
+         --  A stable sort by position.
+         for J in S + 1 .. E loop
+            declare
+               K : Positive := J;
+            begin
+               while K > S and then Buffer.Items (K - 1).Pos > Buffer.Items (K).Pos loop
+                  Move (K, K - 1);
+                  K := K - 1;
+               end loop;
+            end;
+         end loop;
+         --  Several pre-base vowel signs keep their order, each with its selector.
+         for J in S .. E loop
+            if Buffer.Items (J).Pos = Pre_Matra then
+               if First_Left = E + 1 then
+                  First_Left := J;
+               end if;
+               Last_Left := J;
+            end if;
+         end loop;
+         if First_Left < Last_Left then
+            Reverse_Range (First_Left, Last_Left);
+            I := First_Left;
+            for J in First_Left .. Last_Left loop
+               if Kind (J) = I_VPre then
+                  Reverse_Range (I, J);
+                  I := J + 1;
+               end if;
+            end loop;
+         end if;
+      end Reorder_Myanmar;
+
+      procedure Shape_Southeast;
+      procedure Shape_Southeast is
+         From : Positive := 1;
+         First, Last : Natural;
+      begin
+         Find_Southeast_Syllables;
+         --  locl, ccmp and the basic features keep to their syllables.
+         Buffer.Per_Syllable := True;
+         if Myanmar then
+            Apply_Stage (L, Buffer, [("locl", Global_Mask), ("ccmp", Global_Mask)]);
+         end if;
+         Insert_Circles;
+         for K in 1 .. Syllables loop
+            Bounds (K, From, First, Last);
+            if Last >= First and then Types (K) in Standard | Broken then
+               if Khmer then
+                  Reorder_Khmer (First, Last);
+               else
+                  Reorder_Myanmar (First, Last);
+               end if;
+            end if;
+         end loop;
+         if Khmer then
+            Apply_Stage (L, Buffer, [("locl", Global_Mask), ("ccmp", Global_Mask), ("pref", Pref_Mask),
+                                     ("blwf", Blwf_Mask), ("abvf", Abvf_Mask), ("pstf", Pstf_Mask),
+                                     ("cfar", Cfar_Mask)]);
+            Buffer.Per_Syllable := False;
+            Apply_Stage (L, Buffer, [("pres", Global_Mask), ("abvs", Global_Mask), ("blws", Global_Mask),
+                                     ("psts", Global_Mask), ("rlig", Global_Mask), ("calt", Global_Mask),
+                                     ("clig", Global_Mask), ("rclt", Global_Mask)]);
+         else
+            Apply_Stage (L, Buffer, [("rphf", Global_Mask)]);
+            Apply_Stage (L, Buffer, [("pref", Global_Mask)]);
+            Apply_Stage (L, Buffer, [("blwf", Global_Mask)]);
+            Apply_Stage (L, Buffer, [("pstf", Global_Mask)]);
+            Buffer.Per_Syllable := False;
+            Apply_Stage (L, Buffer, [("pres", Global_Mask), ("abvs", Global_Mask), ("blws", Global_Mask),
+                                     ("psts", Global_Mask), ("rlig", Global_Mask), ("calt", Global_Mask),
+                                     ("clig", Global_Mask), ("liga", Global_Mask), ("rclt", Global_Mask)]);
+         end if;
+      end Shape_Southeast;
+
       From : Positive;
       First, Last : Natural;
       Plain : Boolean;
@@ -630,8 +1032,13 @@ package body Shaping.USE_Engine is
          return Results.Failure (Errors.Capacity_Exceeded);
       end if;
       L.Budget := Budget'Unchecked_Access;
-      Open (L, Font, Script_Tag);
-      Plain := Default_Shaper (L);
+      if Myanmar and then Myanmar_Default (Font) then
+         Open (L, Font, "mymr");
+         Plain := True;
+      else
+         Open (L, Font, Script_Tag);
+         Plain := not Southeast and then Default_Shaper (L);
+      end if;
       Circle := Glyph_Of (16#25CC#);
       Normalize;
       if Plain then
@@ -640,6 +1047,8 @@ package body Shaping.USE_Engine is
             Buffer.Items (K).Syllable := K;
             Starts (K) := Buffer.Items (K).Cluster;
          end loop;
+      elsif Southeast then
+         Shape_Southeast;
       else
          Find_Syllables;
          --  rphf applies to a syllable's repha, else to its first three glyphs.
@@ -706,7 +1115,8 @@ package body Shaping.USE_Engine is
             end if;
             Count := Count + 1;
             Output (Output'First + Count - 1) :=
-              (Glyph_ID (Buffer.Items (K).Glyph), Starts (Buffer.Items (K).Syllable));
+              (Glyph_ID (Buffer.Items (K).Glyph), Starts (Buffer.Items (K).Syllable),
+               (Buffer.Items (K).Lig_Id, Buffer.Items (K).Lig_Comps, Buffer.Items (K).Lig_Comp));
          end if;
       end loop;
       return Results.Success;

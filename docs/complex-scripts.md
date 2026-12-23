@@ -1,8 +1,8 @@
 # Complex Scripts
 
 Stage 8 establishes generated complex-script pipeline descriptors and public
-classification hooks.  Indic, Arabic and Universal Shaping Engine shaping
-are executed (see below); Khmer, Myanmar and Hangul shaping rules are not
+classification hooks.  Indic, Arabic, Universal Shaping Engine, Khmer
+and Myanmar shaping are executed (see below); Hangul shaping rules are not
 yet. Pipeline selection and category assignment are explicit so later
 generated state machines have a stable runtime boundary.
 
@@ -139,13 +139,19 @@ script's language system apply in lookup order. All nine lookup types apply:
 single and pair adjustment (a second glyph outside a class-based subtable's
 classes, with nothing to apply, leaves the pair to later subtables), cursive
 attachment (the lookup's right-to-left flag picks which glyph aligns), mark
-to base, ligature (on its last component) and mark, contextual and chained
+to base, ligature and mark, contextual and chained
 contextual positioning, and extensions. GDEF glyph classes, mark attachment
 classes and mark filtering sets serve the lookup flags. Marks' advances are
 zeroed when asked, before the lookups (`Zeroed_First`, as HarfBuzz's
 Universal Shaping Engine does) or after them (`Zeroed_Last`, as it does for
 Arabic and Latin; Indic keeps them), and attached glyphs' offsets then
 accumulate those of what they attach to.
+
+A mark on a ligature goes on the component it followed in the text, as
+HarfBuzz records it while substituting: each shaper gives every glyph a
+`Ligature_Part` (the ligature's id and its number of components, or a
+mark's id of the ligature and its component), and a mark of no component
+goes on the last. Mark-to-mark attachment asks for the same component.
 
 Glyphs are in logical order; each is drawn at the pen plus its offset and
 the pen then moves by its advance, taking a right-to-left run's glyphs in
@@ -214,7 +220,39 @@ where a joiner sits between a base and its mark (HarfBuzz keeps the
 joiner in the buffer while positioning and substituting). The worst are
 Khojki and Tirhuta, with 11 and 12 of 200.
 
+## Khmer and Myanmar
+
+`Shaping.USE_Engine.Shape` with the tags `khmr` and `mym2` follows
+HarfBuzz's own Khmer and Myanmar shapers. Each scalar takes its Indic
+syllabic category and position from the Unicode Character Database with
+HarfBuzz's overrides (generated into `Shaping.Universal_Data` as
+`Indic_Entries`), and the run splits into syllables by HarfBuzz's grammars.
+Broken syllables take a dotted circle. The lookups of locl, ccmp and the
+basic features stay inside a syllable.
+
+Khmer: the split vowel signs decompose into U+17C1 and themselves; in each
+syllable the glyphs after the first take blwf, abvf and pstf, a coeng and
+ro move to the start and take pref, and what follows them cfar; a pre-base
+vowel sign moves to the start. locl, ccmp, pref, blwf, abvf, pstf and cfar
+apply together, then pres, abvs, blws, psts, rlig, calt, clig and rclt.
+Marks keep their advances.
+
+Myanmar: locl and ccmp apply first; then a kinzi (ra, asat and virama at
+the start) moves after the base, medial ra and pre-base vowel signs before
+it, and below-base signs keep their order; rphf, pref, blwf and pstf apply
+one after another, then pres, abvs, blws, psts, rlig, calt, clig, liga and
+rclt. Marks are zeroed before GPOS. A font whose Myanmar script is the old
+`mymr`, or that has only DFLT, gets HarfBuzz's default shaper, marks
+zeroed late.
+
+They are checked against HarfBuzz 8.3, glyph and drawn position, on 300
+generated Khmer lines (with coengs, robats, split vowels, joiners and
+disordered syllables) in Noto Sans, Sans UI and Serif Khmer and in Khmer OS
+and Khmer OS System, and on 300 Myanmar lines (kinzi, stacked consonants,
+medials, vowels, tones and disordered syllables) in Noto Sans, Sans UI and
+Serif Myanmar. Each Khmer font differs in one line, a joiner before a
+robat; Noto Serif Myanmar differs in one, the others in none.
+
 ## Current Scope
 
-Khmer and Myanmar, which HarfBuzz shapes with their own shapers, and Hangul
-are not shaped yet.
+Hangul is not shaped yet.

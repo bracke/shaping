@@ -13,8 +13,8 @@ with Shaping.Results;
 --  Glyphs are in logical order. A glyph is drawn at the pen plus its offset,
 --  and the pen then moves by its advance; for a right-to-left run the pen
 --  takes the glyphs in reverse order. Not read: anchor contour points,
---  device tables and variations; a mark after a ligature goes on its last
---  component.
+--  device tables and variations. A mark on a ligature goes on the
+--  component its Part names, else on the last.
 package Shaping.Positioning is
 
    type Mark_Widths is (Kept, Zeroed_First, Zeroed_Last);
@@ -22,8 +22,18 @@ package Shaping.Positioning is
    --  The most glyphs Position takes at once.
    Max_Glyphs : constant := 784;
 
+   --  Where a glyph stands in the ligatures substitution made, as HarfBuzz
+   --  records it: a ligature's id and number of components, or a mark's id
+   --  of the ligature it sits in and the component (from 1) it follows; 0
+   --  for none. A shaper gives it with each glyph, and mark-to-ligature and
+   --  mark-to-mark attachment use it.
+   type Ligature_Part is record
+      Id, Components, Component : Natural := 0;
+   end record;
+
    type Positioned_Glyph is record
       ID : Glyph_ID := 0;
+      Part : Ligature_Part;
       --  In design units, y up.
       X_Advance, X_Offset, Y_Offset : Integer := 0;
    end record;

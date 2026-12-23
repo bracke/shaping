@@ -18,6 +18,13 @@ with Shaping.Results;
 --  A font without a script record for the script is shaped as HarfBuzz's
 --  default shaper does: no syllables, no reordering, and the default
 --  features alone.
+--
+--  Khmer (khmr) and Myanmar (mym2) are shaped as HarfBuzz's own shapers for
+--  them do: Indic categories, their syllable grammars, Khmer's coeng ro and
+--  pre-base vowels moved to a syllable's start, Myanmar's kinzi after the
+--  base and medial ra and pre-base vowels before it, then their features.
+--  A Myanmar font of the old mymr script, or of DFLT alone, gets the
+--  default shaper.
 package Shaping.USE_Engine is
 
    --  The most scalars Shape takes at once.
@@ -32,8 +39,8 @@ package Shaping.USE_Engine is
    function Continues (Value : Code_Point) return Boolean;
 
    --  How the font's GPOS treats marks' advances for a run of the script,
-   --  as HarfBuzz does: zeroed before the lookups by the engine, after
-   --  them by the default shaper.
+   --  as HarfBuzz does: zeroed before the lookups by the engine and for
+   --  Myanmar, after them by the default shaper, kept for Khmer.
    function Marks (Font : Fonts.Font; Script_Tag : String) return Positioning.Mark_Widths;
 
    --  Shape a run of one script. Glyphs come out in the text's order, each

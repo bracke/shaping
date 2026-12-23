@@ -129,7 +129,8 @@ package body Shaping.Arabic is
          return Results.Failure (Errors.Capacity_Exceeded);
       end if;
       for K in 1 .. R.Length loop
-         Output (Output'First + K - 1) := (Glyph_ID (R.Items (K).Glyph), R.Items (K).Cluster);
+         Output (Output'First + K - 1) := (Glyph_ID (R.Items (K).Glyph), R.Items (K).Cluster,
+                                           (R.Items (K).Lig_Id, R.Items (K).Lig_Comps, R.Items (K).Lig_Comp));
       end loop;
       Count := R.Length;
       return Results.Success;

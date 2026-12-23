@@ -39,6 +39,10 @@ private package Shaping.OpenType_Engine is
       --  from 0 of the glyph among those a multiple substitution gave.
       Substituted : Boolean := False;
       Component : Natural := 0;
+      --  HarfBuzz's ligature properties: a ligature's id and its number of
+      --  components, or a mark's id of the ligature it sits in and the
+      --  component (from 1) it belongs to; 0 for none.
+      Lig_Id, Lig_Comps, Lig_Comp : Natural := 0;
       --  The shaper's own category of the scalar, for shapers other than Indic.
       Kind : Natural := 0;
       Syllable : Natural := 0;
@@ -54,6 +58,12 @@ private package Shaping.OpenType_Engine is
    type Run is record
       Items : Item_Array;
       Length : Natural := 0;
+      --  The last ligature id given, cycling through 1 .. 7 as HarfBuzz's do.
+      Last_Lig_Id : Natural := 0;
+      --  Whether a lookup's context stays in the syllable of the glyph it
+      --  applies at, HarfBuzz's per-syllable features: a glyph that is not
+      --  skipped and is of another syllable ends the match.
+      Per_Syllable : Boolean := False;
    end record;
 
    --  The reads left to one call of Shape.

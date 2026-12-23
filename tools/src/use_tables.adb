@@ -308,6 +308,8 @@ procedure Use_Tables is
 
    Syllabic, Positional, General, Joining_Type, Script_Of : constant Property_Access := new Property'[others => 0];
    Ignorable, Excluded : constant Flags_Access := new Flags'[others => False];
+   --  The Unicode values alone, as gen-indic-table.py reads them, and the blocks.
+   Raw_Syllabic, Raw_Positional, Block : constant Property_Access := new Property'[others => 0];
    CCC : constant Property_Access := new Property'[others => 0];
    Decompositions : Decomposition_Maps.Map;
 
@@ -608,6 +610,119 @@ procedure Use_Tables is
       return "16#" & To_String (Result) & "#";
    end Hex_Image;
 
+   Indic_Categories : constant array (1 .. 35) of Unbounded_String :=
+     [+"I_X", +"I_C", +"I_V", +"I_N", +"I_H", +"I_ZWNJ", +"I_ZWJ", +"I_M", +"I_SM", +"I_A", +"I_VD",
+      +"I_Placeholder", +"I_Dotted_Circle", +"I_RS", +"I_MPst", +"I_Repha", +"I_Ra", +"I_CM", +"I_Symbol", +"I_CS",
+      +"I_VAbv", +"I_VBlw", +"I_VPre", +"I_VPst", +"I_Robatic", +"I_Xgroup", +"I_Ygroup", +"I_As", +"I_MH",
+      +"I_MR", +"I_MW", +"I_MY", +"I_PT", +"I_VS", +"I_ML"];
+
+   --  gen-indic-table.py's category_map.
+   function Indic_Category_Map (Name : String) return String;
+   function Indic_Category_Map (Name : String) return String is
+   begin
+      if Any (Name, "Other|Consonant_Prefixed|Modifying_Letter|Tone_Letter") then
+         return "X";
+      elsif Name = "Avagraha" then
+         return "Symbol";
+      elsif Any (Name, "Bindu|Gemination_Mark|Syllable_Modifier|Visarga") then
+         return "SM";
+      elsif Any (Name, "Brahmi_Joining_Number|Consonant_Placeholder|Number|Number_Joiner") then
+         return "Placeholder";
+      elsif Name = "Cantillation_Mark" then
+         return "A";
+      elsif Any (Name, "Consonant|Consonant_Dead|Consonant_Head_Letter|Consonant_Initial_Postfixed") then
+         return "C";
+      elsif Any (Name, "Consonant_Final|Consonant_Medial|Consonant_Subjoined|Consonant_Succeeding_Repha") then
+         return "CM";
+      elsif Any (Name, "Consonant_Killer|Pure_Killer|Vowel_Dependent") then
+         return "M";
+      elsif Name = "Consonant_Preceding_Repha" then
+         return "Repha";
+      elsif Name = "Consonant_With_Stacker" then
+         return "CS";
+      elsif Any (Name, "Invisible_Stacker|Virama") then
+         return "H";
+      elsif Name = "Joiner" then
+         return "ZWJ";
+      elsif Name = "Non_Joiner" then
+         return "ZWNJ";
+      elsif Any (Name, "Nukta|Tone_Mark") then
+         return "N";
+      elsif Name = "Register_Shifter" then
+         return "RS";
+      elsif Any (Name, "Vowel|Vowel_Independent") then
+         return "V";
+      end if;
+      raise Program_Error with "no Indic category for " & Name;
+   end Indic_Category_Map;
+
+   --  gen-indic-table.py's category_overrides for Khmer, Myanmar and the
+   --  scalars they share, or "".
+   function Indic_Override (C : Code) return String is
+     (case C is
+         when 16#FE00# .. 16#FE0F# => "VS",
+         when 16#2015# | 16#2022# | 16#25FB# .. 16#25FE# | 16#17D9# | 16#104A# => "Placeholder",
+         when 16#25CC# => "Dotted_Circle",
+         when 16#179A# | 16#1004# | 16#101B# | 16#105A# => "Ra",
+         when 16#17CC# | 16#17C9# | 16#17CA# => "Robatic",
+         when 16#17C6# | 16#17CB# | 16#17CD# .. 16#17D1# => "Xgroup",
+         when 16#17C7# | 16#17C8# | 16#17DD# | 16#17D3# => "Ygroup",
+         when 16#104E# => "C",
+         when 16#1032# | 16#1036# => "A",
+         when 16#103A# => "As",
+         when 16#103E# => "MH",
+         when 16#1060# => "ML",
+         when 16#103C# => "MR",
+         when 16#103D# | 16#1082# => "MW",
+         when 16#103B# | 16#105E# | 16#105F# => "MY",
+         when 16#1063# | 16#1064# | 16#1069# .. 16#106D# | 16#AA7B# => "PT",
+         when 16#1038# | 16#1087# .. 16#108D# | 16#108F# | 16#109A# .. 16#109C# => "SM",
+         when others => "");
+
+   --  A Khmer or Myanmar matra's category from its position, as
+   --  gen-indic-table.py's position_map and position_to_category give it.
+   function Matra_Category (Position : String; C : Code) return String;
+   function Matra_Category (Position : String; C : Code) return String is
+   begin
+      if Position = "Left" then
+         return "VPre";
+      elsif Any (Position, "Top|Top_And_Left") then
+         return "VAbv";
+      elsif Any (Position, "Bottom|Top_And_Bottom|Top_And_Bottom_And_Left") then
+         return "VBlw";
+      elsif Any (Position, "Right|Bottom_And_Right|Left_And_Right|Top_And_Bottom_And_Right|Top_And_Left_And_Right|"
+                           & "Top_And_Right")
+      then
+         return "VPst";
+      end if;
+      raise Program_Error with "no matra category for " & Hex_Image (C) & " at " & Position;
+   end Matra_Category;
+
+   --  The Indic table's category of a scalar, "I_X" for none or outside the
+   --  Khmer and Myanmar blocks, General Punctuation, U+00A0 and the overrides.
+   function Indic_Category_Of (C : Code) return String;
+   function Indic_Category_Of (C : Code) return String is
+      Name : constant String := Get (Block, C, "No_Block");
+      Southeast : constant Boolean := Any (Name, "Khmer|Myanmar|Myanmar Extended-A|Myanmar Extended-B");
+      Listed : constant Boolean := Raw_Syllabic (C) /= 0 or else Raw_Positional (C) /= 0;
+      Override : constant String := Indic_Override (C);
+   begin
+      if Override = "" and then not (Listed and then (Southeast or else Name = "General Punctuation"
+                                                      or else C = 16#A0# or else C = 16#25CC#))
+      then
+         return "I_X";
+      end if;
+      declare
+         Base : constant String :=
+           (if Override /= "" then Override else Indic_Category_Map (Get (Raw_Syllabic, C, "Other")));
+      begin
+         if Southeast and then Any (Base, "M|MPst") then
+            return "I_" & Matra_Category (Get (Raw_Positional, C, "Not_Applicable"), C);
+         end if;
+         return "I_" & Base;
+      end;
+   end Indic_Category_Of;
+
    Categories : constant String :=
      "O B N GB CGJ SUB H HN ZWNJ WJ R CS Stacker Sk RK HVM FAbv FBlw FPst FMAbv FMBlw FMPst MAbv MBlw MPst MPre "
      & "CMAbv CMBlw VAbv VBlw VPst VPre VMAbv VMBlw VMPst VMPre SMAbv SMBlw G HM HR J SB SE";
@@ -638,6 +753,9 @@ begin
       Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
       return;
    end if;
+   Read_Property (UCD & "/IndicSyllabicCategory.txt", Raw_Syllabic);
+   Read_Property (UCD & "/IndicPositionalCategory.txt", Raw_Positional);
+   Read_Property (UCD & "/Blocks.txt", Block);
    Read_Property (UCD & "/IndicSyllabicCategory.txt", Syllabic);
    Apply (Syllabic_Overrides, Syllabic);
    Read_Property (UCD & "/IndicPositionalCategory.txt", Positional);
@@ -801,11 +919,12 @@ begin
    declare
       function Wanted (C : Code) return Boolean is
         (Script_Of (C) /= 0
-         and then (Tag_Index (Names (Script_Of (C))) > 0 or else Names (Script_Of (C)) = "Inherited"));
+         and then (Tag_Index (Names (Script_Of (C))) > 0
+                   or else Any (Names (Script_Of (C)), "Inherited|Khmer|Myanmar")));
       Items : String_Vectors.Vector;
       First, Last, Class : Natural := 0;
    begin
-      Line ("   --  Nonzero canonical combining classes of the scripts and of inherited scalars.");
+      Line ("   --  Nonzero canonical combining classes of the scripts, Khmer, Myanmar and inherited scalars.");
       Line ("   type Class_Entry is record");
       Line ("      First, Last, Class : Natural;");
       Line ("   end record;");
@@ -859,6 +978,62 @@ begin
             end if;
          end;
       end loop;
+      List (Items, "     [", "];", 116);
+   end;
+   Line ("   --  The categories of HarfBuzz's Indic table (gen-indic-table.py) the Khmer and Myanmar");
+   Line ("   --  shapers use, for their blocks, General Punctuation and the scalars it overrides.");
+   Line ("   type Indic_Category is");
+   declare
+      Items : String_Vectors.Vector;
+   begin
+      for N of Indic_Categories loop
+         Items.Append (To_String (N));
+      end loop;
+      List (Items, "     (", ");", 110);
+   end;
+   Line ("   type Indic_Entry is record");
+   Line ("      First, Last : Natural;");
+   Line ("      Category : Indic_Category;");
+   Line ("      --  General category Mn, Mc or Me.");
+   Line ("      Mark : Boolean;");
+   Line ("   end record;");
+   Line ("   type Indic_Entry_Array is array (Positive range <>) of Indic_Entry;");
+   Line ("   Indic_Entries : constant Indic_Entry_Array :=");
+   declare
+      Items : String_Vectors.Vector;
+      First, Last : Code := 0;
+      Kind : Unbounded_String;
+      Mark, Open : Boolean := False;
+      procedure Close;
+      procedure Close is
+      begin
+         Items.Append ("(" & Hex_Image (First) & ", " & Hex_Image (Last) & ", " & To_String (Kind) & ", "
+                       & (if Mark then "True" else "False") & ")");
+      end Close;
+   begin
+      for C in Code loop
+         declare
+            K : constant String := Indic_Category_Of (C);
+            Ugc : constant String := Get (General, C, "Cn");
+            M : constant Boolean := Ugc (Ugc'First) = 'M';
+         begin
+            if K /= "I_X" then
+               if Open and then Last = C - 1 and then Kind = K and then Mark = M then
+                  Last := C;
+               else
+                  if Open then
+                     Close;
+                  end if;
+                  Open := True;
+                  First := C;
+                  Last := C;
+                  Kind := +K;
+                  Mark := M;
+               end if;
+            end if;
+         end;
+      end loop;
+      Close;
       List (Items, "     [", "];", 116);
    end;
    Line ("end Shaping.Universal_Data;");

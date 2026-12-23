@@ -783,7 +783,8 @@ package body Shaping.Indic is
       end if;
       --  Each syllable is one cluster, at its first scalar.
       for K in 1 .. R.Length loop
-         Output (Output'First + K - 1) := (Glyph_ID (R.Items (K).Glyph), Starts (R.Items (K).Syllable));
+         Output (Output'First + K - 1) := (Glyph_ID (R.Items (K).Glyph), Starts (R.Items (K).Syllable),
+                                           (R.Items (K).Lig_Id, R.Items (K).Lig_Comps, R.Items (K).Lig_Comp));
       end loop;
       Count := R.Length;
       return Results.Success;

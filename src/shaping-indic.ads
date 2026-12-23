@@ -1,4 +1,5 @@
 with Shaping.Fonts;
+with Shaping.Positioning;
 with Shaping.Results;
 with Shaping.Scripts;
 
@@ -25,6 +26,8 @@ package Shaping.Indic is
       ID : Glyph_ID := 0;
       --  The index in the text of the first scalar of the glyph's syllable.
       Cluster : Positive := 1;
+      --  Its ligature part, for Shaping.Positioning.
+      Part : Positioning.Ligature_Part;
    end record;
    type Shaped_Glyph_Array is array (Positive range <>) of Shaped_Glyph;
 

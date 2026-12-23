@@ -3,6 +3,7 @@ with Shaping_Ligature_Tests;
 with Shaping_Arabic_Tests;
 with Shaping_Indic_Tests;
 with Shaping_Positioning_Tests;
+with Shaping_Southeast_Tests;
 with Shaping_USE_Tests;
 with Ada.Text_IO;
 
@@ -14997,4 +14998,5 @@ begin
    Shaping_Arabic_Tests;
    Shaping_Positioning_Tests;
    Shaping_USE_Tests;
+   Shaping_Southeast_Tests;
 end Shaping_Tests;

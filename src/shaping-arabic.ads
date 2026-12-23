@@ -1,4 +1,5 @@
 with Shaping.Fonts;
+with Shaping.Positioning;
 with Shaping.Results;
 
 --  Shaping of the joining scripts, Arabic, Syriac, N'Ko and Mandaic, with
@@ -24,6 +25,8 @@ package Shaping.Arabic is
       ID : Glyph_ID := 0;
       --  The index in the text of the first scalar the glyph stands for.
       Cluster : Positive := 1;
+      --  Its ligature part, for Shaping.Positioning.
+      Part : Positioning.Ligature_Part;
    end record;
    type Shaped_Glyph_Array is array (Positive range <>) of Shaped_Glyph;
 

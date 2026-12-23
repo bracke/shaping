@@ -215,7 +215,8 @@ package body Shaping.OpenType_Engine is
    begin
       for I in From + 1 .. R.Length loop
          if not Skipped (L, R, I, Info) then
-            return I;
+            return (if R.Per_Syllable and then From > 0 and then R.Items (I).Syllable /= R.Items (From).Syllable
+                    then 0 else I);
          end if;
       end loop;
       return 0;
@@ -226,11 +227,81 @@ package body Shaping.OpenType_Engine is
    begin
       for I in reverse 1 .. From - 1 loop
          if not Skipped (L, R, I, Info) then
-            return I;
+            return (if R.Per_Syllable and then From <= R.Length
+                      and then R.Items (I).Syllable /= R.Items (From).Syllable then 0 else I);
          end if;
       end loop;
       return 0;
    end Previous_Of;
+
+   --  A glyph's number of ligature components, and a mark's component.
+   function Num_Comps (It : Item) return Positive is (if It.Lig_Comps > 0 then It.Lig_Comps else 1);
+   function Comp (It : Item) return Natural is (if It.Lig_Comps > 0 then 0 else It.Lig_Comp);
+
+   --  Whether two marks may attach, as HarfBuzz's mark-to-mark asks: of the
+   --  same ligature component, or either one of a ligature but no component.
+   function Same_Ligature_Part (A, B : Item) return Boolean is
+     (if A.Lig_Id = B.Lig_Id then A.Lig_Id = 0 or else Comp (A) = Comp (B)
+      else (A.Lig_Id > 0 and then Comp (A) = 0) or else (B.Lig_Id > 0 and then Comp (B) = 0));
+
+   --  The ligature properties of a ligature of the glyphs at Found (1 ..
+   --  Count), set before the components after the first are deleted:
+   --  HarfBuzz's ligate_input. The marks between the components, and those
+   --  after that sat on the last of them, learn which component they follow.
+   procedure Ligate (L : Layout; R : in out Run; Found : Positions; Count : Positive);
+   procedure Ligate (L : Layout; R : in out Run; Found : Positions; Count : Positive) is
+      First : constant Item := R.Items (Found (1));
+      Base_Ligature : Boolean := Glyph_Class (L, First.Glyph) /= 3;
+      Mark_Ligature : Boolean := Glyph_Class (L, First.Glyph) = 3;
+      Total : Natural := 0;
+      Id : Natural := 0;
+      Last_Id : Natural := First.Lig_Id;
+      Last_Count : Positive := Num_Comps (First);
+      So_Far : Natural := Last_Count;
+   begin
+      for K in 2 .. Count loop
+         if Glyph_Class (L, R.Items (Found (K)).Glyph) /= 3 then
+            Base_Ligature := False;
+            Mark_Ligature := False;
+         end if;
+      end loop;
+      for K in 1 .. Count loop
+         Total := Total + Num_Comps (R.Items (Found (K)));
+      end loop;
+      if not Base_Ligature and then not Mark_Ligature then
+         R.Last_Lig_Id := R.Last_Lig_Id mod 7 + 1;
+         Id := R.Last_Lig_Id;
+      end if;
+      for K in 2 .. Count loop
+         if Id /= 0 then
+            for P in Found (K - 1) + 1 .. Found (K) - 1 loop
+               declare
+                  This : constant Natural :=
+                    (if Comp (R.Items (P)) = 0 then Last_Count else Comp (R.Items (P)));
+               begin
+                  R.Items (P).Lig_Id := Id;
+                  R.Items (P).Lig_Comps := 0;
+                  R.Items (P).Lig_Comp := So_Far - Last_Count + Natural'Min (This, Last_Count);
+               end;
+            end loop;
+         end if;
+         Last_Id := R.Items (Found (K)).Lig_Id;
+         Last_Count := Num_Comps (R.Items (Found (K)));
+         So_Far := So_Far + Last_Count;
+      end loop;
+      if not Mark_Ligature and then Last_Id /= 0 then
+         for P in Found (Count) + 1 .. R.Length loop
+            exit when R.Items (P).Lig_Id /= Last_Id or else Comp (R.Items (P)) = 0;
+            R.Items (P).Lig_Id := Id;
+            R.Items (P).Lig_Comp := So_Far - Last_Count + Natural'Min (Comp (R.Items (P)), Last_Count);
+         end loop;
+      end if;
+      if Id /= 0 then
+         R.Items (Found (1)).Lig_Id := Id;
+         R.Items (Found (1)).Lig_Comps := Total;
+         R.Items (Found (1)).Lig_Comp := 0;
+      end if;
+   end Ligate;
 
    --  Replace the glyph at I with Glyphs, which inherit its properties.
    procedure Replace (R : in out Run; I : Positive; Glyphs : Positions; Count : Natural);
@@ -244,7 +315,10 @@ package body Shaping.OpenType_Engine is
       for K in 1 .. Count loop
          R.Items (I + K - 1) :=
            (Model with delta Glyph => Glyphs (K), Multiplied => Model.Multiplied or else Count > 1,
-                             Substituted => True, Component => (if Count > 1 then K - 1 else Model.Component));
+                             Substituted => True, Component => (if Count > 1 then K - 1 else Model.Component),
+                             --  Outside a ligature, a multiple substitution's glyphs are its components.
+                             Lig_Comps => (if Count > 1 then 0 else Model.Lig_Comps),
+                             Lig_Comp => (if Count > 1 and then Model.Lig_Id = 0 then K - 1 else Model.Lig_Comp));
       end loop;
       R.Length := R.Length - 1 + Count;
    end Replace;
@@ -359,6 +433,9 @@ package body Shaping.OpenType_Engine is
       Sequence_Index, Lookup_Index, Before : Natural;
       Applied : Boolean;
       Ignored : Positive;
+      --  Where matching resumes: after the input, moved by what the nested
+      --  lookups insert or delete, never before the glyph one applied at.
+      Stop : Integer := Natural'Max (Found (1), Found (Length)) + 1;
    begin
       for K in 0 .. Count - 1 loop
          Sequence_Index := G16 (L, Records + 4 * K);
@@ -367,13 +444,14 @@ package body Shaping.OpenType_Engine is
             Before := R.Length;
             Apply_At (L, R, Lookup_Index, Found (Sequence_Index + 1), All_Masks, Depth + 1, Applied, Ignored);
             if Applied and then R.Length /= Before then
+               Stop := Integer'Max (Stop + R.Length - Before, Found (Sequence_Index + 1));
                for J in Sequence_Index + 2 .. Length loop
                   Found (J) := Natural'Max (Found (Sequence_Index + 1), Found (J) + R.Length - Before);
                end loop;
             end if;
          end if;
       end loop;
-      Next := Natural'Min (R.Length + 1, Natural'Max (Found (1), Found (Length)) + 1);
+      Next := Natural'Min (R.Length + 1, Natural'Max (Found (1) + 1, Stop));
    end Apply_Records;
 
    ---------------------------------------------------------------------------
@@ -652,13 +730,24 @@ package body Shaping.OpenType_Engine is
                if Base_Index < 0 or else Base_Index >= G16 (L, Bases) then
                   return;
                end if;
+               if Kind = 6 and then not Same_Ligature_Part (R.Items (I), R.Items (J)) then
+                  return;
+               end if;
                if Kind = 5 then
-                  --  A mark after a ligature goes on its last component.
+                  --  A mark goes on the ligature's component it sat after, else on its last.
                   Attach := Bases + G16 (L, Bases + 2 + 2 * Base_Index);
                   if G16 (L, Attach) = 0 then
                      return;
                   end if;
-                  Anchor_At := G16 (L, Attach + 2 + 2 * ((G16 (L, Attach) - 1) * Class_Count + Class));
+                  declare
+                     Count : constant Natural := G16 (L, Attach);
+                     Mark : Item renames R.Items (I);
+                     Part : constant Natural :=
+                       (if R.Items (J).Lig_Id /= 0 and then R.Items (J).Lig_Id = Mark.Lig_Id and then Mark.Lig_Comp > 0
+                        then Natural'Min (Count, Mark.Lig_Comp) - 1 else Count - 1);
+                  begin
+                     Anchor_At := G16 (L, Attach + 2 + 2 * (Part * Class_Count + Class));
+                  end;
                else
                   Attach := Bases;
                   Anchor_At := G16 (L, Bases + 2 + 2 * (Base_Index * Class_Count + Class));
@@ -785,6 +874,7 @@ package body Shaping.OpenType_Engine is
                         Match (L, R, Info, Mask, I, None, (By_Glyph, Ligature + 4, Components - 1, 0), None,
                                Found, Matched);
                         if Matched then
+                           Ligate (L, R, Found, Components);
                            --  Skipped marks between the components stay, after the ligature.
                            for J in reverse 2 .. Components loop
                               Delete (R, Found (J));
