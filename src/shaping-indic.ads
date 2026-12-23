@@ -3,8 +3,8 @@ with Shaping.Results;
 with Shaping.Scripts;
 
 --  Shaping of the nine Indic scripts of Unicode's ISCII-derived blocks,
---  Devanagari to Malayalam, after the OpenType Indic model as HarfBuzz and
---  Uniscribe apply it: text is split into syllables; in each consonant
+--  Devanagari to Malayalam, and of Sinhala, after the OpenType Indic model
+--  as HarfBuzz and Uniscribe apply it: text is split into syllables; in each consonant
 --  syllable the base consonant is found, a leading Ra and virama that the
 --  font forms into a reph and any pre-base matra are moved, and the basic
 --  features (locl, ccmp, nukt, akhn, rphf, rkrf, blwf, abvf, half, pstf, vatu,
@@ -31,13 +31,13 @@ package Shaping.Indic is
 
    --  Whether Script is one of the scripts shaped here.
    --  @param Script Script identifier.
-   --  @return True for Devanagari to Malayalam.
+   --  @return True for Devanagari to Malayalam and Sinhala.
    function Supports (Script : Scripts.Script_ID) return Boolean is
-     (Script in Scripts.Devanagari_Script .. Scripts.Malayalam_Script);
+     (Script in Scripts.Devanagari_Script .. Scripts.Sinhala_Script);
 
    --  The Indic script whose block holds a scalar.
    --  @param Value Unicode scalar value.
-   --  @return The script, or Unknown_Script outside U+0900 .. U+0D7F.
+   --  @return The script, or Unknown_Script outside U+0900 .. U+0DFF.
    function Script_Of (Value : Code_Point) return Scripts.Script_ID;
 
    --  Shape a run of one Indic script with the font's GSUB. Glyphs come out

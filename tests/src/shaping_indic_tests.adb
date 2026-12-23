@@ -9,7 +9,8 @@ with Shaping.Results;
 with Shaping.Scripts;
 
 --  The font maps U+0900 .. U+097F to glyphs 1 .. 128 (ka 22, ra 49, virama
---  78, i 64, ii 65, anusvara 3, sa 57, ssa 56) and U+25CC to 200. Its GSUB
+--  78, i 64, ii 65, anusvara 3, sa 57, ssa 56), U+0D80 .. U+0DFF to 300 ..
+--  427 (Sinhala ka 326, e 389, aa 379) and U+25CC to 200. Its GSUB
 --  dev2 script names rphf (ra virama to reph 150), half (sa virama to 151),
 --  akhn (ka virama ssa to 152), blwf (virama ra to 153), pres (a chained
 --  context: i before 152 takes the single substitution to 154) and abvs
@@ -81,14 +82,14 @@ procedure Shaping_Indic_Tests is
      & U16 (4) & U16 (0) & U16 (0) & U16 (16#FFFF#) & U16 (6) & Sequence ([0, 1, 2, 3, 4, 5]);
    GSUB : aliased Bytes := U16 (1) & U16 (0) & U16 (10) & U16 (10 + Script_List'Length)
      & U16 (10 + Script_List'Length + Feature_List'Length) & Script_List & Feature_List & Lookup_List;
-   --  (3,1) format 4 with three segments.
+   --  (3,1) format 4 with four segments.
    Cmap : aliased Bytes := U16 (0) & U16 (1) & U16 (3) & U16 (1) & U32 (12)
-     & U16 (4) & U16 (40) & U16 (0) & U16 (6) & U16 (4) & U16 (1) & U16 (2)
-     & U16 (16#97F#) & U16 (16#25CC#) & U16 (16#FFFF#) & U16 (0)
-     & U16 (16#900#) & U16 (16#25CC#) & U16 (16#FFFF#)
-     & U16 (65_536 - 16#8FF#) & U16 (65_536 - 16#25CC# + 200) & U16 (1)
-     & U16 (0) & U16 (0) & U16 (0);
-   Maxp : aliased Bytes := U32 (16#5000#) & U16 (256);
+     & U16 (4) & U16 (48) & U16 (0) & U16 (8) & U16 (8) & U16 (2) & U16 (0)
+     & U16 (16#97F#) & U16 (16#DFF#) & U16 (16#25CC#) & U16 (16#FFFF#) & U16 (0)
+     & U16 (16#900#) & U16 (16#D80#) & U16 (16#25CC#) & U16 (16#FFFF#)
+     & U16 (65_536 - 16#8FF#) & U16 (65_536 - 16#D80# + 300) & U16 (65_536 - 16#25CC# + 200) & U16 (1)
+     & U16 (0) & U16 (0) & U16 (0) & U16 (0);
+   Maxp : aliased Bytes := U32 (16#5000#) & U16 (512);
    Tables : constant Shaping.Internal.SFNT_Serialization.Table_Source_Array :=
      [(Tag => 16#4753_5542#, Payload => GSUB'Unchecked_Access),
       (Tag => 16#636D_6170#, Payload => Cmap'Unchecked_Access),
@@ -100,12 +101,14 @@ procedure Shaping_Indic_Tests is
    Status : Shaping.Results.Status;
    Deva : constant Shaping.Scripts.Script_ID := Shaping.Scripts.Devanagari_Script;
 
-   procedure Expect (Text : Shaping.Code_Point_Array; IDs : List; Message : String; Clusters : List := []);
-   procedure Expect (Text : Shaping.Code_Point_Array; IDs : List; Message : String; Clusters : List := []) is
+   procedure Expect (Text : Shaping.Code_Point_Array; IDs : List; Message : String; Clusters : List := [];
+                     Script : Shaping.Scripts.Script_ID := Shaping.Scripts.Devanagari_Script);
+   procedure Expect (Text : Shaping.Code_Point_Array; IDs : List; Message : String; Clusters : List := [];
+                     Script : Shaping.Scripts.Script_ID := Shaping.Scripts.Devanagari_Script) is
       Output : Shaping.Indic.Shaped_Glyph_Array (1 .. 16);
       Count : Natural;
    begin
-      Status := Shaping.Indic.Shape (Font, Text, Deva, Output, Count);
+      Status := Shaping.Indic.Shape (Font, Text, Script, Output, Count);
       Assert (Shaping.Results.Is_Success (Status) and then Count = IDs'Length, Message & ": count" & Count'Image);
       for I in 1 .. Natural'Min (Count, IDs'Length) loop
          Assert (Natural (Output (I).ID) = IDs (IDs'First + I - 1),
@@ -145,6 +148,11 @@ begin
    Expect ([Sa, Virama, 16#200C#, Ka], [57, 78, 0, 22], "ZWNJ keeps the half form from forming");
    Expect ([Ra, Virama, Ka, I_Sign], [64, 22, 150], "a pre-base matra and a reph", [1, 1, 1]);
    Expect ([16#95B#], [29, 61], "a nukta form is decomposed");
+   Assert (Shaping.Indic.Script_Of (16#DCA#) = Shaping.Scripts.Sinhala_Script
+           and then Shaping.Indic.Supports (Shaping.Scripts.Sinhala_Script), "Sinhala");
+   Expect ([16#D9A#, 16#DD9#], [389, 326], "a Sinhala pre-base vowel sign", Script => Shaping.Scripts.Sinhala_Script);
+   Expect ([16#D9A#, 16#DDC#], [389, 326, 379], "a Sinhala split vowel sign without pstf decomposes",
+           Script => Shaping.Scripts.Sinhala_Script);
    declare
       Long : constant Shaping.Code_Point_Array (1 .. Shaping.Indic.Max_Text + 1) := [others => Ka];
       Output : Shaping.Indic.Shaped_Glyph_Array (1 .. 512);

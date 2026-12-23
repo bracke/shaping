@@ -58,22 +58,27 @@ contract.
 ## Indic Shaping
 
 `Shaping.Indic.Shape` shapes runs of the nine scripts of Unicode's
-ISCII-derived blocks, Devanagari to Malayalam, after the OpenType Indic model
-as HarfBuzz and Uniscribe apply it:
+ISCII-derived blocks, Devanagari to Malayalam, and of Sinhala, after the
+OpenType Indic model as HarfBuzz and Uniscribe apply it:
 
-* split matras and nukta forms are decomposed;
+* split matras and nukta forms are decomposed; a Sinhala split vowel sign
+  whose glyph the font's pstf changes is shaped, as Uniscribe does, as
+  U+0DD9 and itself;
 * text is split into consonant, vowel and other syllables, and a mark without
   a base is shaped on a dotted circle when the font maps U+25CC;
 * in each consonant syllable the base consonant is found from the end,
   skipping consonants the font gives a below-base or post-base form (blwf,
-  pstf); a leading Ra and virama the font forms into a reph (rphf) and any
-  pre-base matra are moved before the others;
+  pstf); in Sinhala it is the last consonant not after a ZWJ, and those after
+  it are below-base; a leading Ra and virama the font forms into a reph
+  (rphf; in Telugu and Sinhala only with a ZWJ after them, which may be part
+  of the reph) and any pre-base matra are moved before the others;
 * the basic features apply in order, each under the glyphs' positions: locl,
   ccmp, nukt, akhn, rphf (the reph), rkrf, blwf, abvf (after the base; blwf
   also before it except in Telugu and Kannada), half (before the base, not
   before a ZWNJ), pstf, vatu, cjct;
 * final reordering moves the pre-base matra after the last virama left
-  standing before the base and the reph to the script's place for it;
+  standing before the base and the reph, if it ligated and was not split
+  again by a multiple substitution, to the script's place for it;
 * pres, abvs, blws, psts, haln, then calt, clig, liga and rclt apply.
 
 The script record is the script's version 2 tag (dev2, bng2, ...), else its
@@ -82,9 +87,14 @@ classes, mark attachment classes and mark filtering sets for the lookup flags.
 Each syllable is one cluster, at its first scalar. Positioning is left to the
 caller.
 
+Sinhala is checked against HarfBuzz 8.3 with Noto Sans and Noto Serif
+Sinhala: every consonant with every vowel sign, al-lakuna, the modifiers,
+yansaya, rakaransaya, repaya and touching letters, 647 cases, glyph for
+glyph.
+
 Not done: the pre-base reordering Ra (pref) of Malayalam and Telugu, the
 Malayalam dot reph, the old-specification virama reordering, the init
-feature, Sinhala, and the Universal Shaping Engine scripts.
+feature, and the Universal Shaping Engine scripts.
 
 ## Arabic Shaping
 

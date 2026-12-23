@@ -30,7 +30,8 @@ private package Shaping.OpenType_Engine is
       Mask : Mask_Type := 0;
       Cat : Category := Other;
       Pos : Position := End_Position;
-      Ligated : Boolean := False;
+      --  Formed by a ligature substitution, and split since by a multiple one.
+      Ligated, Multiplied : Boolean := False;
       Syllable : Natural := 0;
    end record;
 

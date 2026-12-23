@@ -235,7 +235,8 @@ package body Shaping.OpenType_Engine is
       end if;
       R.Items (I + Count .. R.Length - 1 + Count) := R.Items (I + 1 .. R.Length);
       for K in 1 .. Count loop
-         R.Items (I + K - 1) := (Model with delta Glyph => Glyphs (K));
+         R.Items (I + K - 1) :=
+           (Model with delta Glyph => Glyphs (K), Multiplied => Model.Multiplied or else Count > 1);
       end loop;
       R.Length := R.Length - 1 + Count;
    end Replace;

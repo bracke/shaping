@@ -17,7 +17,7 @@ package body Shaping.Indic is
    Abvf_Mask : constant Mask_Type := 16;
    Pstf_Mask : constant Mask_Type := 32;
    function Script_Of (Value : Code_Point) return Scripts.Script_ID is
-     (if Value in 16#900# .. 16#D7F#
+     (if Value in 16#900# .. 16#DFF#
       then Scripts.Devanagari_Script + Scripts.Script_ID ((Natural (Value) - 16#900#) / 16#80#)
       else Scripts.Unknown_Script);
 
@@ -44,6 +44,14 @@ package body Shaping.Indic is
          return Placeholder;
       elsif O not in 0 .. 16#7F# then
          return Other;
+      elsif Script = Scripts.Sinhala_Script then
+         return (case O is
+                    when 16#01# .. 16#03# => Modifier,
+                    when 16#05# .. 16#16# => Vowel,
+                    when 16#1A# .. 16#46# => (if O = 16#3B# then Ra else Consonant),
+                    when 16#4A# => Halant,
+                    when 16#4F# .. 16#5F# | 16#72# .. 16#73# => Matra,
+                    when others => Other);
       end if;
       case O is
          when 16#00# .. 16#03# => return Modifier;
@@ -127,6 +135,12 @@ package body Shaping.Indic is
                        when 16#3F# | 16#46# | 16#4C# => Top,
                        when 16#62# .. 16#63# => Bottom,
                        when others => Right);
+         when Scripts.Sinhala_Script =>
+            return (case O is
+                       when 16#52# .. 16#53# | 16#5A# => Top,
+                       when 16#54# | 16#56# => Bottom,
+                       when 16#59# | 16#5B# => Left,
+                       when others => Right);
          when others =>
             return (case O is
                        when 16#43# .. 16#44# | 16#62# .. 16#63# => Bottom,
@@ -156,6 +170,7 @@ package body Shaping.Indic is
          when Scripts.Kannada_Script =>
             return (if S = Right then (if Value < 16#CC3# or else Value > 16#CD6# then Before_Sub else After_Sub)
                     else Before_Sub);
+         when Scripts.Sinhala_Script => return After_Sub;
          when others => return (if S = Top then After_Sub else After_Post);
       end case;
    end Matra_Position;
@@ -164,7 +179,7 @@ package body Shaping.Indic is
      (case Script is
          when Scripts.Bengali_Script => After_Sub_Reph,
          when Scripts.Gurmukhi_Script => Before_Post_Reph,
-         when Scripts.Oriya_Script | Scripts.Malayalam_Script => After_Main_Reph,
+         when Scripts.Oriya_Script | Scripts.Malayalam_Script | Scripts.Sinhala_Script => After_Main_Reph,
          when Scripts.Tamil_Script | Scripts.Telugu_Script | Scripts.Kannada_Script => After_Post_Reph,
          when others => Before_Post_Reph);
 
@@ -172,8 +187,16 @@ package body Shaping.Indic is
    function Below_Before_Base (Script : Scripts.Script_ID) return Boolean is
      (Script not in Scripts.Telugu_Script | Scripts.Kannada_Script);
 
-   --  Telugu forms a reph only from Ra, virama and ZWJ.
-   function Explicit_Reph (Script : Scripts.Script_ID) return Boolean is (Script = Scripts.Telugu_Script);
+   --  Telugu and Sinhala form a reph only from Ra, virama and ZWJ.
+   function Explicit_Reph (Script : Scripts.Script_ID) return Boolean is
+     (Script in Scripts.Telugu_Script | Scripts.Sinhala_Script);
+
+   --  The virama of a script: Sinhala's al-lakuna stands apart.
+   function Virama_Of (Script : Scripts.Script_ID) return Code_Point is
+     (if Script = Scripts.Sinhala_Script then 16#DCA# else Code_Point (Block (Script) + 16#4D#));
+
+   --  Sinhala's split vowel signs, whose first part is always U+0DD9.
+   function Is_Sinhala_Split (Value : Code_Point) return Boolean is (Value in 16#DDA# | 16#DDC# .. 16#DDE#);
 
    --  Split matras, which are shaped as their parts, and nukta forms, which
    --  Unicode decomposes. Zero ends a decomposition.
@@ -201,6 +224,8 @@ package body Shaping.Indic is
          when 16#CCB# => [16#CC6#, 16#CC2#, 16#CD5#],
          when 16#D4A# => [16#D46#, 16#D3E#, 0], when 16#D4B# => [16#D47#, 16#D3E#, 0],
          when 16#D4C# => [16#D46#, 16#D57#, 0],
+         when 16#DDA# => [16#DD9#, 16#DCA#, 0], when 16#DDC# => [16#DD9#, 16#DCF#, 0],
+         when 16#DDD# => [16#DD9#, 16#DCF#, 16#DCA#], when 16#DDE# => [16#DD9#, 16#DDF#, 0],
          when others => [Value, 0, 0]);
 
    ---------------------------------------------------------------------------
@@ -388,13 +413,20 @@ package body Shaping.Indic is
          Seen_Below : Boolean := False;
          I : Natural;
       begin
+         --  In explicit mode the ZWJ may be part of what rphf forms.
          if E - S >= 2 and then R.Items (S).Cat = Ra and then R.Items (S + 1).Cat = Halant
            and then (if Explicit_Reph (Script) then R.Items (S + 2).Cat = ZWJ else not Is_Joiner (S + 2))
-           and then Would_Substitute (L, [1 => R.Items (S).Glyph, 2 => R.Items (S + 1).Glyph, others => 0], 2,
-                                      "rphf")
+           and then (Would_Substitute (L, [1 => R.Items (S).Glyph, 2 => R.Items (S + 1).Glyph, others => 0], 2,
+                                       "rphf")
+                     or else (Explicit_Reph (Script)
+                              and then Would_Substitute (L, [1 => R.Items (S).Glyph, 2 => R.Items (S + 1).Glyph,
+                                                             3 => R.Items (S + 2).Glyph, others => 0], 3, "rphf")))
          then
             Has_Reph := True;
             Limit := S + 2;
+            while Limit <= E and then Is_Joiner (Limit) loop
+               Limit := Limit + 1;
+            end loop;
          end if;
          I := E + 1;
          loop
@@ -416,6 +448,22 @@ package body Shaping.Indic is
                exit;
             end if;
          end loop;
+         if Script = Scripts.Sinhala_Script then
+            --  The last consonant not after a ZWJ, which asks for a
+            --  subjoined form, is the base; those after it are below it.
+            Base := (if Has_Reph then E + 1 else Limit);
+            for K in Limit .. E loop
+               if Is_Consonant (K) then
+                  exit when Limit < K and then R.Items (K - 1).Cat = ZWJ;
+                  Base := K;
+               end if;
+            end loop;
+            for K in Base + 1 .. E loop
+               if Is_Consonant (K) then
+                  R.Items (K).Pos := Below_Consonant;
+               end if;
+            end loop;
+         end if;
          if Base > E then
             Has_Reph := False;
             Base := S;
@@ -442,8 +490,9 @@ package body Shaping.Indic is
             end;
          end loop;
          if Has_Reph then
-            R.Items (S).Pos := Reph_Position;
-            R.Items (S + 1).Pos := Reph_Position;
+            for K in S .. Limit - 1 loop
+               R.Items (K).Pos := Reph_Position;
+            end loop;
          end if;
          --  A stable sort by position: only pre-base matras move far.
          for K in S + 1 .. E loop
@@ -546,7 +595,9 @@ package body Shaping.Indic is
             end if;
          end if;
          --  The reph, if the font formed one.
-         if S + 1 < Finish and then R.Items (S).Pos = Reph_Position and then R.Items (S).Ligated then
+         if S + 1 < Finish and then R.Items (S).Pos = Reph_Position and then R.Items (S).Ligated
+           and then not R.Items (S).Multiplied
+         then
             declare
                Placement : constant Reph_Placement := Reph_Of (Script);
                Target : Natural;
@@ -624,11 +675,15 @@ package body Shaping.Indic is
                          when Scripts.Gurmukhi_Script => "gur2guru", when Scripts.Gujarati_Script => "gjr2gujr",
                          when Scripts.Oriya_Script => "ory2orya", when Scripts.Tamil_Script => "tml2taml",
                          when Scripts.Telugu_Script => "tel2telu", when Scripts.Kannada_Script => "knd2knda",
-                         when others => "mlm2mlym"));
-      Virama := Glyph_Of (Code_Point (Block (Script) + 16#4D#));
+                         when Scripts.Sinhala_Script => "sinh", when others => "mlm2mlym"));
+      Virama := Glyph_Of (Virama_Of (Script));
       Circle := Glyph_Of (16#25CC#);
       for I in Text'Range loop
-         Parts_Of := Decomposition (Text (I));
+         --  As Uniscribe does, a Sinhala split vowel sign whose glyph the
+         --  font's pstf changes is shaped as U+0DD9 and itself; others decompose.
+         Parts_Of := (if Is_Sinhala_Split (Text (I))
+                        and then Would_Substitute (L, [1 => Glyph_Of (Text (I)), others => 0], 1, "pstf")
+                      then [16#DD9#, Text (I), 0] else Decomposition (Text (I)));
          for P of Parts_Of loop
             exit when P = 0;
             R.Length := R.Length + 1;
