@@ -14,6 +14,8 @@ with Shaping.Results;
 --  gag (U+AC00, U+AC01) to 300 and 301, and no other syllable. Its GSUB hang
 --  script names ljmo (glyph 400 to 704), vjmo (98 to 701) and tjmo (236 to
 --  703 and 169 to 702), so a glyph of 700 or more shows its feature applied.
+--  The tone marks U+302E and U+302F are glyphs 500 and 501, the dotted circle
+--  U+25CC 502; every glyph advances 500 but 501, which has no advance.
 procedure Shaping_Hangul_Tests is
    procedure Assert (Condition : Boolean; Message : String);
    procedure Assert (Condition : Boolean; Message : String) is
@@ -52,19 +54,34 @@ procedure Shaping_Hangul_Tests is
      & U16 (4) & U16 (0) & U16 (0) & U16 (16#FFFF#) & U16 (3) & U16 (0) & U16 (1) & U16 (2);
    GSUB : aliased Bytes := U16 (1) & U16 (0) & U16 (10) & U16 (10 + Script_List'Length)
      & U16 (10 + Script_List'Length + Feature_List'Length) & Script_List & Feature_List & Lookup_List;
-   --  (3,1) format 4 with four segments.
+   --  (3,1) format 4 with six segments.
    Cmap : aliased Bytes := U16 (0) & U16 (1) & U16 (3) & U16 (1) & U32 (12)
-     & U16 (4) & U16 (48) & U16 (0) & U16 (8) & U16 (8) & U16 (2) & U16 (0)
-     & U16 (16#11FF#) & U16 (16#A97C#) & U16 (16#AC01#) & U16 (16#FFFF#) & U16 (0)
-     & U16 (16#1100#) & U16 (16#A960#) & U16 (16#AC00#) & U16 (16#FFFF#)
-     & U16 (Delta_Of (16#1100#, 1)) & U16 (Delta_Of (16#A960#, 400)) & U16 (Delta_Of (16#AC00#, 300)) & U16 (1)
-     & U16 (0) & U16 (0) & U16 (0) & U16 (0);
+     & U16 (4) & U16 (64) & U16 (0) & U16 (12) & U16 (8) & U16 (2) & U16 (4)
+     & U16 (16#11FF#) & U16 (16#25CC#) & U16 (16#302F#) & U16 (16#A97C#) & U16 (16#AC01#) & U16 (16#FFFF#) & U16 (0)
+     & U16 (16#1100#) & U16 (16#25CC#) & U16 (16#302E#) & U16 (16#A960#) & U16 (16#AC00#) & U16 (16#FFFF#)
+     & U16 (Delta_Of (16#1100#, 1)) & U16 (Delta_Of (16#25CC#, 502)) & U16 (Delta_Of (16#302E#, 500))
+     & U16 (Delta_Of (16#A960#, 400)) & U16 (Delta_Of (16#AC00#, 300)) & U16 (1)
+     & U16 (0) & U16 (0) & U16 (0) & U16 (0) & U16 (0) & U16 (0);
    Maxp : aliased Bytes := U32 (16#5000#) & U16 (800);
+   Glyphs : constant := 800;
+   Head : aliased Bytes := U32 (16#0001_0000#) & U32 (0) & U32 (0) & U32 (16#5F0F_3CF5#) & U16 (0) & U16 (1_000)
+     & U32 (0) & U32 (0) & U32 (0) & U32 (0) & U16 (0) & U16 (0) & U16 (1_000) & U16 (1_000)
+     & U16 (0) & U16 (8) & U16 (2) & U16 (0) & U16 (0);
+   Hhea : aliased Bytes := U32 (16#0001_0000#) & U16 (800) & U16 (16#FF38#) & U16 (0) & U16 (500)
+     & U16 (0) & U16 (0) & U16 (500) & U16 (1) & U16 (0) & U16 (0)
+     & U16 (0) & U16 (0) & U16 (0) & U16 (0) & U16 (0) & U16 (Glyphs);
+   --  Advance and left side bearing of each glyph: 500 but glyph 501's 0.
+   Hmtx : aliased Bytes := [for I in 1 .. 4 * Glyphs =>
+                              (if (I - 1) mod 4 = 0 and then (I - 1) / 4 /= 501 then 1
+                               elsif (I - 1) mod 4 = 1 and then (I - 1) / 4 /= 501 then 16#F4# else 0)];
    Tables : constant Shaping.Internal.SFNT_Serialization.Table_Source_Array :=
      [(Tag => 16#4753_5542#, Payload => GSUB'Unchecked_Access),
       (Tag => 16#636D_6170#, Payload => Cmap'Unchecked_Access),
+      (Tag => 16#6865_6164#, Payload => Head'Unchecked_Access),
+      (Tag => 16#6868_6561#, Payload => Hhea'Unchecked_Access),
+      (Tag => 16#686D_7478#, Payload => Hmtx'Unchecked_Access),
       (Tag => 16#6D61_7870#, Payload => Maxp'Unchecked_Access)];
-   Data : aliased Bytes := [1 .. 2_048 => 0];
+   Data : aliased Bytes := [1 .. 8_192 => 0];
    Written : Shaping.Byte_Count;
    Face : Shaping.Faces.Face;
    Font : Shaping.Fonts.Font;
@@ -78,6 +95,8 @@ procedure Shaping_Hangul_Tests is
    Old_Lead : constant := 16#A960#;
    Ga : constant := 16#AC00#;
    Gag : constant := 16#AC01#;
+   Tone : constant := 16#302E#;
+   Flat_Tone : constant := 16#302F#;
 
    procedure Expect (Text : Shaping.Code_Point_Array; IDs : List; Message : String; Clusters : List := []);
    procedure Expect (Text : Shaping.Code_Point_Array; IDs : List; Message : String; Clusters : List := []) is
@@ -118,6 +137,15 @@ begin
            "each syllable is one cluster", [1, 3, 4, 4, 4]);
    Expect ([1 => A], [98], "a vowel alone takes no jamo feature");
    Expect ([Gag, Old_Final], [301, 236], "a trailing jamo after a whole LVT takes none");
+   Expect ([Ga, Tone], [500, 300], "a tone mark with an advance moves before its syllable", [1, 1]);
+   Expect ([Kiyeok, A, Final_Kiyeok, Tone], [500, 301], "and before a composed one", [1, 1]);
+   Expect ([Ga, Old_Final, Tone], [500, 1, 701, 703], "and before a decomposed one", [1, 1, 1, 1]);
+   Expect ([Ga, Flat_Tone], [300, 501], "a tone mark without advance stays after it", [1, 1]);
+   Expect ([Ga, Tone, Tone], [500, 300, 500, 502], "a second tone mark is shown on a dotted circle",
+           [1, 1, 1, 1]);
+   Expect ([1 => Tone], [500, 502], "a tone mark alone: on a circle after it");
+   Expect ([1 => Flat_Tone], [502, 501], "without advance, after the circle");
+   Expect ([16#20#, Tone], [0, 500, 502], "after no syllable", [1, 1, 1]);
    declare
       Long : constant Shaping.Code_Point_Array (1 .. Shaping.Hangul.Max_Text + 1) := [others => Ga];
       Output : Shaping.Indic.Shaped_Glyph_Array (1 .. 512);

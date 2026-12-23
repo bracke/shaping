@@ -15,8 +15,11 @@ with Shaping.Results;
 --  rlig, calt, clig, liga and rclt apply to all of it, in one stage, under
 --  the font's hang script, else DFLT.
 --
---  Each syllable is one cluster, at its first scalar. Not done: the Hangul
---  tone marks (U+302E, U+302F) are not moved to the start of their syllable.
+--  Each syllable is one cluster, at its first scalar. A Hangul tone mark
+--  (U+302E, U+302F) after a syllable joins its cluster and, unless its glyph
+--  has no advance, moves before it, where it is written; one after no
+--  syllable is shown on a dotted circle (U+25CC) when the font has one, the
+--  circle before a mark without advance and after one with it.
 package Shaping.Hangul is
 
    --  The most scalars Shape takes at once.

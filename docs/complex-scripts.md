@@ -278,5 +278,13 @@ line of three syllables. In Droid Sans Fallback (precomposed syllables, no
 jamo features) all agree; in Noto Sans CJK KR (Old Hangul through ljmo, vjmo
 and tjmo) all but one, a space between two syllables, which takes the glyph
 HarfBuzz gives it under the Korean language rather than under English.
-Not done: the tone marks (U+302E, U+302F) are not moved to the start of
-their syllable.
+A tone mark (U+302E, U+302F) after a syllable joins its cluster and,
+unless its glyph has no advance, moves before the syllable, where it is
+written; after anything else it is shown on a dotted circle (U+25CC) when
+the font has one, the circle before a mark without advance and after one
+with it. A precomposed LVT syllable the font lacks, whose jamo it lacks too,
+becomes its canonical pair, the LV syllable and the trailing jamo.
+
+The tone marks are checked on 30 cases in both fonts, and every precomposed
+syllable, alone, before a tone mark and before an Old Hangul trailing jamo
+(33,516 cases), in Droid Sans Fallback: all agree with HarfBuzz.

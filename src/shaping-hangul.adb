@@ -31,6 +31,9 @@ package body Shaping.Hangul is
 
    function Is_Hangul (Value : Code_Point) return Boolean is (Complex.Hangul_Class (Value) /= Complex.Not_Hangul);
 
+   function Is_Tone_Mark (C : Code_Point) return Boolean is (C in 16#302E# | 16#302F#);
+   Dotted_Circle : constant := 16#25CC#;
+
    function Shape
      (Font   : Fonts.Font;
       Text   : Code_Point_Array;
@@ -65,7 +68,21 @@ package body Shaping.Hangul is
            (Code => Value, Glyph => Glyph_Of (Value), Cluster => Cluster, Mask => Global_Mask or Mask, others => <>);
       end Emit;
 
+      --  Whether the font draws Value with no advance; a font without
+      --  horizontal metrics does not.
+      function Zero_Width (Value : Code_Point) return Boolean;
+      function Zero_Width (Value : Code_Point) return Boolean is
+         Advance : Design_Units;
+      begin
+         return Has_Glyph (Value)
+           and then Results.Is_Success (Fonts.Horizontal_Advance (Font, Glyph_ID (Glyph_Of (Value)), Advance))
+           and then Advance = 0;
+      end Zero_Width;
+
       I : Natural := Text'First;
+      --  The items of the syllable last emitted, or Start 0 when the last
+      --  item is no syllable's.
+      Start, Finish : Natural := 0;
    begin
       Count := 0;
       Output := [others => (others => <>)];
@@ -80,8 +97,38 @@ package body Shaping.Hangul is
             Cluster : constant Positive := I - Text'First + 1;
             --  The scalar K after C, or 0 past the end.
             function Next (K : Positive) return Code_Point is (if I + K <= Text'Last then Text (I + K) else 0);
+            Before : constant Natural := R.Length;
          begin
-            if Is_L (C) and then Is_V (Next (1)) then
+            if Is_Tone_Mark (C) then
+               declare
+                  --  A combining mark: in the cluster of what it follows.
+                  Join : constant Positive := (if R.Length > 0 then R.Items (R.Length).Cluster else Cluster);
+               begin
+                  if Start /= 0 and then Finish = R.Length then
+                     --  After a syllable: written before it unless it has
+                     --  no advance.
+                     Emit (C, Join, 0);
+                     if not Zero_Width (C) then
+                        declare
+                           Tone : constant Item := R.Items (R.Length);
+                        begin
+                           R.Items (Start + 1 .. R.Length) := R.Items (Start .. R.Length - 1);
+                           R.Items (Start) := Tone;
+                        end;
+                     end if;
+                  elsif Has_Glyph (Dotted_Circle) and then Zero_Width (C) then
+                     Emit (Dotted_Circle, Join, 0);
+                     Emit (C, Join, 0);
+                  elsif Has_Glyph (Dotted_Circle) then
+                     Emit (C, Join, 0);
+                     Emit (Dotted_Circle, Join, 0);
+                  else
+                     Emit (C, Join, 0);
+                  end if;
+               end;
+               I := I + 1;
+               Start := 0;
+            elsif Is_L (C) and then Is_V (Next (1)) then
                declare
                   V : constant Code_Point := Next (1);
                   T : constant Code_Point := (if Is_T (Next (2)) then Next (2) else 0);
@@ -103,6 +150,8 @@ package body Shaping.Hangul is
                      end if;
                   end if;
                   I := I + Length;
+                  Start := Before + 1;
+                  Finish := R.Length;
                end;
             elsif Is_S (C) then
                declare
@@ -111,6 +160,8 @@ package body Shaping.Hangul is
                   Vowel : constant Code_Point := V_Base + Index mod N_Count / T_Count;
                   Trail_Index : constant Code_Point := Index mod T_Count;
                   Following_T : constant Boolean := Trail_Index = 0 and then Is_T (Next (1));
+                  --  Whether what is emitted is a syllable a tone mark can follow.
+                  Syllable : Boolean := True;
                begin
                   if Following_T and then Combining_T (Next (1)) and then Has_Glyph (C + (Next (1) - T_Base)) then
                      Emit (C + (Next (1) - T_Base), Cluster, 0);
@@ -130,14 +181,29 @@ package body Shaping.Hangul is
                         I := I + 1;
                      end if;
                      I := I + 1;
+                  elsif not Has_Glyph (C) and then Trail_Index /= 0 and then Has_Glyph (C - Trail_Index)
+                    and then Has_Glyph (T_Base + Trail_Index)
+                  then
+                     --  An LVT the font lacks, whose jamo it lacks too, is
+                     --  its canonical pair, the LV and the trailing jamo, as
+                     --  normalization leaves it; the jamo is no syllable's.
+                     Emit (C - Trail_Index, Cluster, 0);
+                     Emit (T_Base + Trail_Index, Cluster, 0);
+                     I := I + 1;
+                     Syllable := False;
                   else
+                     --  Left as it is: a syllable only when the font draws it.
                      Emit (C, Cluster, 0);
                      I := I + 1;
+                     Syllable := Has_Glyph (C);
                   end if;
+                  Start := (if Syllable then Before + 1 else 0);
+                  Finish := R.Length;
                end;
             else
                Emit (C, Cluster, 0);
                I := I + 1;
+               Start := 0;
             end if;
          end;
       end loop;
