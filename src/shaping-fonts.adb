@@ -2762,13 +2762,19 @@ package body Shaping.Fonts is
       end if;
 
       declare
-         Data : aliased Byte_Array := [1 .. Natural (Faces.Original_Length (Info)) => 0];
+         --  A plain face's cmap is read in place: looking up each character
+         --  no longer copies the whole table, which for a CJK face is large.
+         Direct : Internal.Byte_Views.Byte_View;
+         In_Place : constant Boolean := Faces.Direct_Table (Item.Source_Face, Info, Direct);
+         Data : aliased Byte_Array := [1 .. (if In_Place then 0 else Natural (Faces.Original_Length (Info))) => 0];
          View : constant Internal.Byte_Views.Byte_View :=
-           Internal.Byte_Views.Borrow (Data'Unchecked_Access);
-         Written : Natural;
+           (if In_Place then Direct else Internal.Byte_Views.Borrow (Data'Unchecked_Access));
+         Written : Natural := 0;
       begin
-         Status := Faces.Reconstruct_Table_Data (Item.Source_Face, Info, Data, Written);
-         if not Results.Is_Success (Status) or else Written /= Data'Length then
+         if not In_Place then
+            Status := Faces.Reconstruct_Table_Data (Item.Source_Face, Info, Data, Written);
+         end if;
+         if not In_Place and then (not Results.Is_Success (Status) or else Written /= Data'Length) then
             return Unsupported_Mapping;
          elsif Byte_Length (View) < 12 then
             return Unsupported_Mapping;
@@ -2909,13 +2915,19 @@ package body Shaping.Fonts is
       end if;
 
       declare
-         Data : aliased Byte_Array := [1 .. Natural (Faces.Original_Length (Info)) => 0];
+         --  A plain face's cmap is read in place: looking up each character
+         --  no longer copies the whole table, which for a CJK face is large.
+         Direct : Internal.Byte_Views.Byte_View;
+         In_Place : constant Boolean := Faces.Direct_Table (Item.Source_Face, Info, Direct);
+         Data : aliased Byte_Array := [1 .. (if In_Place then 0 else Natural (Faces.Original_Length (Info))) => 0];
          View : constant Internal.Byte_Views.Byte_View :=
-           Internal.Byte_Views.Borrow (Data'Unchecked_Access);
-         Written : Natural;
+           (if In_Place then Direct else Internal.Byte_Views.Borrow (Data'Unchecked_Access));
+         Written : Natural := 0;
       begin
-         Status := Faces.Reconstruct_Table_Data (Item.Source_Face, Info, Data, Written);
-         if not Results.Is_Success (Status) or else Written /= Data'Length then
+         if not In_Place then
+            Status := Faces.Reconstruct_Table_Data (Item.Source_Face, Info, Data, Written);
+         end if;
+         if not In_Place and then (not Results.Is_Success (Status) or else Written /= Data'Length) then
             return Unsupported_Mapping;
          elsif Byte_Length (View) < 12 then
             return Unsupported_Mapping;

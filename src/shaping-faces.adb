@@ -16,7 +16,6 @@ with Shaping.Generated.OpenType_Mvar;
 with Shaping.Generated.OpenType_Sbix;
 with Shaping.Generated.OpenType_SVG;
 with Shaping.Generated.OpenType_Vvar;
-with Shaping.Internal.Byte_Views;
 with Shaping.Internal.SFNT;
 
 package body Shaping.Faces is
@@ -199,6 +198,25 @@ package body Shaping.Faces is
            Byte_Count (Info.Stored_Offset),
            Byte_Count (Info.Stored_Length));
    end Has_Table_Bytes;
+
+   function Direct_Table
+     (Item : Face;
+      Info : Table_Info;
+      View : out Internal.Byte_Views.Byte_View) return Boolean
+   is
+   begin
+      View := Internal.Byte_Views.Borrow (Item.Data);
+      if not Item.Valid or else Item.Data = null
+        or else Item.Format in Containers.WOFF_Format | Containers.WOFF2_Format
+        or else not Internal.Byte_Views.Has_Bytes
+          (View, Byte_Count (Info.Stored_Offset), Byte_Count (Info.Stored_Original_Length))
+      then
+         return False;
+      end if;
+      View := Internal.Byte_Views.Borrow_Slice
+        (Item.Data, Byte_Count (Info.Stored_Offset), Byte_Count (Info.Stored_Original_Length));
+      return True;
+   end Direct_Table;
 
    function Absolute_Offset
      (View   : Table_View;

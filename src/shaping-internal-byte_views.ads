@@ -11,6 +11,15 @@ is
    --  @return Byte view. The caller must keep Data alive while the view is used.
    function Borrow (Data : not null Shaping.Byte_Array_Access) return Byte_View;
 
+   --  A view of Count bytes of Data from Offset (zero-based) on, read in
+   --  place: offsets into it count from that first byte.
+   function Borrow_Slice
+     (Data   : not null Shaping.Byte_Array_Access;
+      Offset : Shaping.Byte_Count;
+      Count  : Shaping.Byte_Count) return Byte_View
+     with Pre => Offset <= Shaping.Byte_Count (Data'Length)
+                 and then Count <= Shaping.Byte_Count (Data'Length) - Offset;
+
    --  Return the number of bytes in a view.
    --  @param View Byte view to inspect.
    --  @return Byte count.
@@ -108,5 +117,9 @@ is
 private
    type Byte_View is record
       Data : Shaping.Byte_Array_Access;
+      --  For a slice: its first byte's zero-based offset in Data, and its length.
+      Sliced : Boolean := False;
+      Base : Shaping.Byte_Count := 0;
+      Count : Shaping.Byte_Count := 0;
    end record;
 end Shaping.Internal.Byte_Views;

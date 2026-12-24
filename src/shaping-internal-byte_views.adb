@@ -4,12 +4,24 @@ package body Shaping.Internal.Byte_Views is
 
    function Borrow (Data : not null Shaping.Byte_Array_Access) return Byte_View is
    begin
-      return (Data => Data);
+      return (Data => Data, others => <>);
    end Borrow;
+
+   function Borrow_Slice
+     (Data   : not null Shaping.Byte_Array_Access;
+      Offset : Shaping.Byte_Count;
+      Count  : Shaping.Byte_Count) return Byte_View is
+   begin
+      return (Data => Data, Sliced => True, Base => Offset, Count => Count);
+   end Borrow_Slice;
+
+   --  The first and last index into View.Data a slice covers.
+   function First (View : Byte_View) return Integer is (View.Data'First + Natural (View.Base));
+   function Last (View : Byte_View) return Integer is (First (View) + Natural (View.Count) - 1);
 
    function Length (View : Byte_View) return Shaping.Byte_Count is
    begin
-      return Shaping.Byte_Count (View.Data'Length);
+      return (if View.Sliced then View.Count else Shaping.Byte_Count (View.Data'Length));
    end Length;
 
    function Has_Bytes
@@ -67,7 +79,11 @@ package body Shaping.Internal.Byte_Views is
       Status : out Results.Status)
    is
    begin
-      Read_Byte_From_Checked (View.Data.all, Offset, Value, Status);
+      if View.Sliced then
+         Read_Byte_From_Checked (View.Data (First (View) .. Last (View)), Offset, Value, Status);
+      else
+         Read_Byte_From_Checked (View.Data.all, Offset, Value, Status);
+      end if;
    end Read_Byte_Checked;
 
    procedure Read_Byte_From_Checked
@@ -107,7 +123,11 @@ package body Shaping.Internal.Byte_Views is
       Status : out Results.Status)
    is
    begin
-      Read_U16_BE_From_Checked (View.Data.all, Offset, Value, Status);
+      if View.Sliced then
+         Read_U16_BE_From_Checked (View.Data (First (View) .. Last (View)), Offset, Value, Status);
+      else
+         Read_U16_BE_From_Checked (View.Data.all, Offset, Value, Status);
+      end if;
    end Read_U16_BE_Checked;
 
    procedure Read_U16_BE_From_Checked
@@ -149,7 +169,11 @@ package body Shaping.Internal.Byte_Views is
       Status : out Results.Status)
    is
    begin
-      Read_U32_BE_From_Checked (View.Data.all, Offset, Value, Status);
+      if View.Sliced then
+         Read_U32_BE_From_Checked (View.Data (First (View) .. Last (View)), Offset, Value, Status);
+      else
+         Read_U32_BE_From_Checked (View.Data.all, Offset, Value, Status);
+      end if;
    end Read_U32_BE_Checked;
 
    procedure Read_U32_BE_From_Checked

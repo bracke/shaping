@@ -1,6 +1,7 @@
 with Ada.Finalization;
 with Interfaces;
 with Shaping.Containers;
+with Shaping.Internal.Byte_Views;
 with Shaping.OpenType.Color;
 with Shaping.OpenType.Names;
 with Shaping.OpenType.Variations;
@@ -186,6 +187,17 @@ package Shaping.Faces is
      (Item : Face;
       Info : Table_Info;
       View : out Table_View) return Results.Status;
+
+   --  A view of a table's bytes read in place, where the face stores them
+   --  as they are (a plain sfnt face, not WOFF or WOFF2): no copy is made.
+   --  @param Item Face containing the table bytes.
+   --  @param Info Validated table metadata.
+   --  @param View The table's bytes when True.
+   --  @return False where the table must be reconstructed instead.
+   function Direct_Table
+     (Item : Face;
+      Info : Table_Info;
+      View : out Internal.Byte_Views.Byte_View) return Boolean;
 
    --  Reconstruct a table payload into caller-provided storage.
    --  @param Item Face containing the table bytes.
