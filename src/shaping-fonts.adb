@@ -281,11 +281,14 @@ package body Shaping.Fonts is
       end if;
 
       declare
-         Data : aliased Byte_Array := [1 .. Natural (Faces.Original_Length (Info)) => 0];
+         Direct : Internal.Byte_Views.Byte_View;
+         In_Place : constant Boolean := Faces.Direct_Table (Item.Source_Face, Info, Direct);
+         Data : aliased Byte_Array :=
+           [1 .. (if In_Place then 0 else Natural (Faces.Original_Length (Info))) => 0];
          View : constant Internal.Byte_Views.Byte_View :=
-           Internal.Byte_Views.Borrow (Data'Unchecked_Access);
+           (if In_Place then Direct else Internal.Byte_Views.Borrow (Data'Unchecked_Access));
       begin
-         Status := Reconstruct_Table (Item, Info, Data);
+         Status := (if In_Place then Results.Success else Reconstruct_Table (Item, Info, Data));
          if not Results.Is_Success (Status) then
             return Status;
          end if;
@@ -1984,11 +1987,14 @@ package body Shaping.Fonts is
       end if;
 
       declare
-         Data : aliased Byte_Array := [1 .. Natural (Faces.Original_Length (Info)) => 0];
+         Direct : Internal.Byte_Views.Byte_View;
+         In_Place : constant Boolean := Faces.Direct_Table (Item.Source_Face, Info, Direct);
+         Data : aliased Byte_Array :=
+           [1 .. (if In_Place then 0 else Natural (Faces.Original_Length (Info))) => 0];
          View : constant Internal.Byte_Views.Byte_View :=
-           Internal.Byte_Views.Borrow (Data'Unchecked_Access);
+           (if In_Place then Direct else Internal.Byte_Views.Borrow (Data'Unchecked_Access));
       begin
-         Status := Reconstruct_Table (Item, Info, Data);
+         Status := (if In_Place then Results.Success else Reconstruct_Table (Item, Info, Data));
          if not Results.Is_Success (Status) then
             return Status;
          end if;
@@ -2026,11 +2032,14 @@ package body Shaping.Fonts is
       end if;
 
       declare
-         Data : aliased Byte_Array := [1 .. Natural (Faces.Original_Length (Info)) => 0];
+         Direct : Internal.Byte_Views.Byte_View;
+         In_Place : constant Boolean := Faces.Direct_Table (Item.Source_Face, Info, Direct);
+         Data : aliased Byte_Array :=
+           [1 .. (if In_Place then 0 else Natural (Faces.Original_Length (Info))) => 0];
          View : constant Internal.Byte_Views.Byte_View :=
-           Internal.Byte_Views.Borrow (Data'Unchecked_Access);
+           (if In_Place then Direct else Internal.Byte_Views.Borrow (Data'Unchecked_Access));
       begin
-         Status := Reconstruct_Table (Item, Info, Data);
+         Status := (if In_Place then Results.Success else Reconstruct_Table (Item, Info, Data));
          if not Results.Is_Success (Status) then
             return Status;
          end if;
@@ -2093,16 +2102,22 @@ package body Shaping.Fonts is
       end if;
 
       declare
-         Hhea_Data : aliased Byte_Array := [1 .. Natural (Faces.Original_Length (Hhea_Info)) => 0];
-         Hmtx_Data : aliased Byte_Array := [1 .. Natural (Faces.Original_Length (Hmtx_Info)) => 0];
+         Hhea_Direct : Internal.Byte_Views.Byte_View;
+         Hhea_In_Place : constant Boolean := Faces.Direct_Table (Item.Source_Face, Hhea_Info, Hhea_Direct);
+         Hhea_Data : aliased Byte_Array :=
+           [1 .. (if Hhea_In_Place then 0 else Natural (Faces.Original_Length (Hhea_Info))) => 0];
+         Hmtx_Direct : Internal.Byte_Views.Byte_View;
+         Hmtx_In_Place : constant Boolean := Faces.Direct_Table (Item.Source_Face, Hmtx_Info, Hmtx_Direct);
+         Hmtx_Data : aliased Byte_Array :=
+           [1 .. (if Hmtx_In_Place then 0 else Natural (Faces.Original_Length (Hmtx_Info))) => 0];
          Hhea_View : constant Internal.Byte_Views.Byte_View :=
-           Internal.Byte_Views.Borrow (Hhea_Data'Unchecked_Access);
+           (if Hhea_In_Place then Hhea_Direct else Internal.Byte_Views.Borrow (Hhea_Data'Unchecked_Access));
          Hmtx_View : constant Internal.Byte_Views.Byte_View :=
-           Internal.Byte_Views.Borrow (Hmtx_Data'Unchecked_Access);
+           (if Hmtx_In_Place then Hmtx_Direct else Internal.Byte_Views.Borrow (Hmtx_Data'Unchecked_Access));
       begin
-         Status := Reconstruct_Table (Item, Hhea_Info, Hhea_Data);
+         Status := (if Hhea_In_Place then Results.Success else Reconstruct_Table (Item, Hhea_Info, Hhea_Data));
          if Results.Is_Success (Status) then
-            Status := Reconstruct_Table (Item, Hmtx_Info, Hmtx_Data);
+            Status := (if Hmtx_In_Place then Results.Success else Reconstruct_Table (Item, Hmtx_Info, Hmtx_Data));
          end if;
          if not Results.Is_Success (Status) then
             return Status;
@@ -2183,16 +2198,22 @@ package body Shaping.Fonts is
       end if;
 
       declare
-         Vhea_Data : aliased Byte_Array := [1 .. Natural (Faces.Original_Length (Vhea_Info)) => 0];
-         Vmtx_Data : aliased Byte_Array := [1 .. Natural (Faces.Original_Length (Vmtx_Info)) => 0];
+         Vhea_Direct : Internal.Byte_Views.Byte_View;
+         Vhea_In_Place : constant Boolean := Faces.Direct_Table (Item.Source_Face, Vhea_Info, Vhea_Direct);
+         Vhea_Data : aliased Byte_Array :=
+           [1 .. (if Vhea_In_Place then 0 else Natural (Faces.Original_Length (Vhea_Info))) => 0];
+         Vmtx_Direct : Internal.Byte_Views.Byte_View;
+         Vmtx_In_Place : constant Boolean := Faces.Direct_Table (Item.Source_Face, Vmtx_Info, Vmtx_Direct);
+         Vmtx_Data : aliased Byte_Array :=
+           [1 .. (if Vmtx_In_Place then 0 else Natural (Faces.Original_Length (Vmtx_Info))) => 0];
          Vhea_View : constant Internal.Byte_Views.Byte_View :=
-           Internal.Byte_Views.Borrow (Vhea_Data'Unchecked_Access);
+           (if Vhea_In_Place then Vhea_Direct else Internal.Byte_Views.Borrow (Vhea_Data'Unchecked_Access));
          Vmtx_View : constant Internal.Byte_Views.Byte_View :=
-           Internal.Byte_Views.Borrow (Vmtx_Data'Unchecked_Access);
+           (if Vmtx_In_Place then Vmtx_Direct else Internal.Byte_Views.Borrow (Vmtx_Data'Unchecked_Access));
       begin
-         Status := Reconstruct_Table (Item, Vhea_Info, Vhea_Data);
+         Status := (if Vhea_In_Place then Results.Success else Reconstruct_Table (Item, Vhea_Info, Vhea_Data));
          if Results.Is_Success (Status) then
-            Status := Reconstruct_Table (Item, Vmtx_Info, Vmtx_Data);
+            Status := (if Vmtx_In_Place then Results.Success else Reconstruct_Table (Item, Vmtx_Info, Vmtx_Data));
          end if;
          if not Results.Is_Success (Status) then
             return Status;
@@ -2292,11 +2313,14 @@ package body Shaping.Fonts is
       end if;
 
       declare
-         VORG_Data : aliased Byte_Array := [1 .. Natural (Faces.Original_Length (VORG_Info)) => 0];
+         VORG_Direct : Internal.Byte_Views.Byte_View;
+         VORG_In_Place : constant Boolean := Faces.Direct_Table (Item.Source_Face, VORG_Info, VORG_Direct);
+         VORG_Data : aliased Byte_Array :=
+           [1 .. (if VORG_In_Place then 0 else Natural (Faces.Original_Length (VORG_Info))) => 0];
          VORG_View : constant Internal.Byte_Views.Byte_View :=
-           Internal.Byte_Views.Borrow (VORG_Data'Unchecked_Access);
+           (if VORG_In_Place then VORG_Direct else Internal.Byte_Views.Borrow (VORG_Data'Unchecked_Access));
       begin
-         Status := Reconstruct_Table (Item, VORG_Info, VORG_Data);
+         Status := (if VORG_In_Place then Results.Success else Reconstruct_Table (Item, VORG_Info, VORG_Data));
          if not Results.Is_Success (Status) then
             return Status;
          end if;
@@ -2391,16 +2415,22 @@ package body Shaping.Fonts is
       end if;
 
       declare
-         Loca_Data : aliased Byte_Array := [1 .. Natural (Faces.Original_Length (Loca_Info)) => 0];
-         Glyf_Data : aliased Byte_Array := [1 .. Natural (Faces.Original_Length (Glyf_Info)) => 0];
+         Loca_Direct : Internal.Byte_Views.Byte_View;
+         Loca_In_Place : constant Boolean := Faces.Direct_Table (Item.Source_Face, Loca_Info, Loca_Direct);
+         Loca_Data : aliased Byte_Array :=
+           [1 .. (if Loca_In_Place then 0 else Natural (Faces.Original_Length (Loca_Info))) => 0];
+         Glyf_Direct : Internal.Byte_Views.Byte_View;
+         Glyf_In_Place : constant Boolean := Faces.Direct_Table (Item.Source_Face, Glyf_Info, Glyf_Direct);
+         Glyf_Data : aliased Byte_Array :=
+           [1 .. (if Glyf_In_Place then 0 else Natural (Faces.Original_Length (Glyf_Info))) => 0];
          Loca_View : constant Internal.Byte_Views.Byte_View :=
-           Internal.Byte_Views.Borrow (Loca_Data'Unchecked_Access);
+           (if Loca_In_Place then Loca_Direct else Internal.Byte_Views.Borrow (Loca_Data'Unchecked_Access));
          Glyf_View : constant Internal.Byte_Views.Byte_View :=
-           Internal.Byte_Views.Borrow (Glyf_Data'Unchecked_Access);
+           (if Glyf_In_Place then Glyf_Direct else Internal.Byte_Views.Borrow (Glyf_Data'Unchecked_Access));
       begin
-         Status := Reconstruct_Table (Item, Loca_Info, Loca_Data);
+         Status := (if Loca_In_Place then Results.Success else Reconstruct_Table (Item, Loca_Info, Loca_Data));
          if Results.Is_Success (Status) then
-            Status := Reconstruct_Table (Item, Glyf_Info, Glyf_Data);
+            Status := (if Glyf_In_Place then Results.Success else Reconstruct_Table (Item, Glyf_Info, Glyf_Data));
          end if;
          if not Results.Is_Success (Status) then
             return Status;
@@ -2595,11 +2625,14 @@ package body Shaping.Fonts is
       end if;
 
       declare
-         Post_Data : aliased Byte_Array := [1 .. Natural (Faces.Original_Length (Post_Info)) => 0];
+         Post_Direct : Internal.Byte_Views.Byte_View;
+         Post_In_Place : constant Boolean := Faces.Direct_Table (Item.Source_Face, Post_Info, Post_Direct);
+         Post_Data : aliased Byte_Array :=
+           [1 .. (if Post_In_Place then 0 else Natural (Faces.Original_Length (Post_Info))) => 0];
          Post_View : constant Internal.Byte_Views.Byte_View :=
-           Internal.Byte_Views.Borrow (Post_Data'Unchecked_Access);
+           (if Post_In_Place then Post_Direct else Internal.Byte_Views.Borrow (Post_Data'Unchecked_Access));
       begin
-         Status := Reconstruct_Table (Item, Post_Info, Post_Data);
+         Status := (if Post_In_Place then Results.Success else Reconstruct_Table (Item, Post_Info, Post_Data));
          if not Results.Is_Success (Status) then
             return Status;
          end if;
